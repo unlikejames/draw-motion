@@ -1,6 +1,6 @@
 # Kiro usage
 
-Counts: steering 4, specs 1, hooks 0, MCP 0, custom agents 0
+Counts: steering 5, specs 1, hooks 0, MCP 0, custom agents 0
 
 | Name | Type | What it does | Why it mattered |
 |---|---|---|---|
@@ -9,3 +9,4 @@ Counts: steering 4, specs 1, hooks 0, MCP 0, custom agents 0
 | design.md | steering (fileMatch src/{app,editor,ui,templates}) | Look and layout from Figma | Matches the UI to the designs |
 | documentation.md | steering (always) | Asks for docs updates after each task | Fills the Kiroween write-up as we go |
 | motion-engine-export | spec (requirements, design and tasks written) | Engine, render and export proven on a dev page | Proves the riskiest part first |
+| safety.md | steering (always) | Five safety rules: ask before deleting, pushing or leaving the project folder; no global installs; commit after each task | Keeps changes undoable and the machine safe |

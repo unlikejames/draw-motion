@@ -5,3 +5,4 @@
 - 2026-11-23: Updated requirements.md (deterministic smoothness, Bounce within 0-1, real export size). Wrote design.md for spec motion-engine-export (tasks not yet written).
 - 2026-11-23: Updated tech.md (Bounce, feel per stretch, fixed-step smoothing). Added export cache and determinism to requirements/design. Wrote tasks.md for spec motion-engine-export.
 - 2026-11-23: Task 1 (spec motion-engine-export): project setup done. Vite, React 18, strict TypeScript, Zustand, Vitest, fast-check, mp4-muxer, gifenc, ESLint no-explicit-any. Tests and build pass.
+- 2026-11-23: Added safety.md steering (5 rules).
