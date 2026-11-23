@@ -1,5 +1,6 @@
 import { useEditor } from '../../store/StoreContext'
 import { FeelCard } from './FeelCard'
+import { MotionPanel } from './MotionPanel'
 import { PathCard } from './PathCard'
 import { PauseCard } from './PauseCard'
 
@@ -15,6 +16,7 @@ export function RightPanel() {
         <>
           <PathCard pathId={selectedPathId} />
           {showPause ? <PauseCard pathId={selectedPause.pathId} pauseIndex={selectedPause.index} /> : <FeelCard pathId={selectedPathId} />}
+          <MotionPanel pathId={selectedPathId} />
         </>
       ) : (
         <section className="dm-panel dm-card">

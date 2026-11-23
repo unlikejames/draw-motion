@@ -753,3 +753,81 @@
   color: var(--dm-panel-muted);
   font: 500 13px Inter, system-ui, sans-serif;
 }
+
+/* Motion panel (Figma 33:1888): a dark panel with a lighter drawer below it for Loop and Reverse */
+.dm-motion {
+  width: 100%;
+  border-radius: var(--dm-radius-panel);
+  background: #565252;
+}
+.dm-motion__panel {
+  border-radius: 18px;
+}
+.dm-motion__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dm-motion__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  padding: 8px 12px;
+}
+.dm-motion__divider {
+  width: 1px;
+  height: 24px;
+  background: rgb(255 255 255 / 15%);
+}
+.dm-switch-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.dm-switch-row__label {
+  color: var(--dm-white);
+  font: 500 14px/20px Inter, system-ui, sans-serif;
+}
+.dm-switch {
+  display: grid;
+  place-items: center;
+  width: 51px;
+  height: var(--dm-target);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+}
+.dm-switch__track {
+  display: block;
+  width: 39px;
+  height: 24px;
+  padding: 2px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: #78716c;
+  transition: background 120ms;
+}
+.dm-switch__knob {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--dm-white);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+  transition: transform 120ms;
+}
+.dm-switch[aria-checked='true'] .dm-switch__track {
+  background: var(--dm-accent);
+}
+.dm-switch[aria-checked='true'] .dm-switch__knob {
+  transform: translateX(15px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-switch__track,
+  .dm-switch__knob {
+    transition: none;
+  }
+}

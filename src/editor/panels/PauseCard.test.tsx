@@ -33,10 +33,10 @@ const less = () => screen.getByRole('button', { name: 'Less time' }) as HTMLButt
 const value = () => screen.getByRole('group', { name: /Seconds/ }).querySelector('.dm-stepper__number')?.textContent
 
 describe('Pause point card: layout', () => {
-  it('sits between the Path card and (later) the Motion panel, in place of the Feel card', () => {
+  it('sits between the Path card and the Motion panel, in place of the Feel card', () => {
     setup()
     const headings = screen.getAllByRole('heading').map((h) => h.textContent)
-    expect(headings).toEqual(['Path', 'Pause point'])
+    expect(headings).toEqual(['Path', 'Pause point', 'Motion Panel'])
     expect(screen.queryByRole('radiogroup')).toBeNull()
   })
 
