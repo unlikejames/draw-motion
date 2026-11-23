@@ -1,0 +1,103 @@
+/* Shared controls. Colours and sizes follow the design steering file. */
+.dm-button,
+.dm-select,
+.dm-toggle,
+.dm-slider__input {
+  font-family: Inter, system-ui, sans-serif;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+.dm-button {
+  min-width: 44px;
+  padding: 0 20px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #404040;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dm-button--primary {
+  background: #6366f1;
+}
+.dm-button--primary:active {
+  border-color: #4f46e5;
+}
+.dm-button--danger {
+  background: #b91c1c;
+}
+.dm-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #ffffff;
+  font: 500 14px Inter, system-ui, sans-serif;
+}
+.dm-field__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.dm-field__value {
+  color: #a8a29e;
+  font-weight: 400;
+}
+
+.dm-slider__input {
+  width: 100%;
+  accent-color: #6366f1;
+  cursor: pointer;
+}
+
+.dm-select {
+  padding: 0 12px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #404040;
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.dm-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #404040;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.dm-toggle__dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #a8a29e;
+}
+.dm-toggle[aria-checked='true'] {
+  background: #6366f1;
+}
+.dm-toggle[aria-checked='true'] .dm-toggle__dot {
+  background: #ffffff;
+}
+
+/* A clear focus ring on every control. */
+.dm-button:focus-visible,
+.dm-select:focus-visible,
+.dm-toggle:focus-visible,
+.dm-slider__input:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #6366f1;
+}

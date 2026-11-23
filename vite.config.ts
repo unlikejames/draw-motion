@@ -6,6 +6,8 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'node',
+    // Lets tests read the shared stylesheet as text (?raw).
+    css: { include: [/ui\.css/] },
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
   },
 })

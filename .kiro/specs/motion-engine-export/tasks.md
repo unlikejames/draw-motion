@@ -52,7 +52,7 @@ After every task (steering rule `documentation.md`): run `npm run test` and `npm
 ## Phase 5: Temporary dev page
 - [x] 18. Dev scene and store. `app/dev/devScene.ts` (Reel 9:16 scene 1080x1920, one S-shaped path, 3 objects: image, shape, text, one pause point at 0.5 for 1.5 s, built-in sample image). `store/devStore.ts` (Zustand) for feel, speed, spacing, loop, reverse, face direction, smoothness, playing, fps, loops. Tests for store defaults and for the scene (3 objects, 1 pause).
   - Covers: R12.1-R12.3, R12.10.
-- [ ] 19. Shared controls. `ui/Button`, `Slider`, `Toggle`, `Select` with visible focus rings and 44 px targets, plain wording.
+- [x] 19. Shared controls. `ui/Button`, `Slider`, `Toggle`, `Select` with visible focus rings and 44 px targets, plain wording.
   - Covers: R12.8.
 - [ ] 20. Dev page preview. `app/main.tsx`, `app/dev/DevPage.tsx`: scaled canvas, `requestAnimationFrame` playback with `PoseCache`, play/pause, feel picker and the six motion controls, "Temporary test page" banner, no backend. Kept apart from `src/editor`.
   - Covers: R12.4, R12.5, R12.7, R12.9.
