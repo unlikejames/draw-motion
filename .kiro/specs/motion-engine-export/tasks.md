@@ -60,8 +60,19 @@ After every task (steering rule `documentation.md`): run `npm run test` and `npm
   - Covers: R12.6, R10.6-R10.9, R11.2.
 
 ## Phase 6: Check and wrap-up
-- [ ] 22. Manual check in Chrome (and Firefox for the GIF offer). Export MP4 at 30 and 60 fps, with loop off, loop on, and ping-pong. Check: file is 1080x1920; preview and video match; objects spread like a train at frame 1; each object stops at the pause; Bounce lands at the end; cancel works; no network calls for images. Also check that switching the star's pause off (task 24) lets the star pass the stop while the others hold. Record results in `docs/BUILD_LOG.md` and anything slow or tricky in `docs/CHALLENGES.md`.
+- [x] 22. Manual check in Chrome (and Firefox for the GIF offer). Export MP4 at 30 and 60 fps, with loop off, loop on, and ping-pong. Check: file is 1080x1920; preview and video match; objects spread like a train at frame 1; each object stops at the pause; Bounce lands at the end; cancel works; no network calls for images. Also check that switching the star's pause off (task 24) lets the star pass the stop while the others hold. Record results in `docs/BUILD_LOG.md` and anything slow or tricky in `docs/CHALLENGES.md`.
   - Covers: R10, R11, R12 (all).
+  - Results (2026-11-23, Brave on James's Mac, which is Chromium; not Chrome itself):
+    1. MP4 at 30 fps: smooth, matches the preview.
+    2. Star switch off: the star passes the pause while the picture and SALE hold.
+    3. Loop off: objects run to the end and stay there.
+    4. Reverse (ping-pong): objects go to the end, come back, and hold at the pause on the way back too.
+    5. Bounce: plays, objects stay on the path.
+    6. MP4 at 60 fps: 455 frames for one loop (30 fps gave 227). Both match the plan formula (7.58 s lap x fps). Saved `draw-motion-1080x1920-60fps.mp4`.
+    7. Cancel: a 3-loop export (1364 frames) cancelled at about frame 120. The page said "Export cancelled. No file was made."
+    8. GIF fallback: no Firefox on hand, so `window.VideoEncoder` was hidden in the page. The page showed "MP4 needs Chrome, Edge or Safari. You can export a GIF instead". Export GIF saved `draw-motion-270x480-15fps.gif`.
+  - Not done: a real Firefox run. It moves to final testing on the real export window.
+  - Known, left as is (dev page is temporary): the time counter keeps counting after a loop-off run ends; after a GIF export the button goes back to "Export MP4".
 - [ ] 23. Final pass. `npm run test` and `npm run build` clean; confirm `docs/` files are up to date and counts in `KIRO_USAGE.md` are right; mark this spec done.
   - Covers: R1.5.
 

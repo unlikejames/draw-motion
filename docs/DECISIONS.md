@@ -47,3 +47,8 @@
 - Choice: B, from the Figma design. It is built in the editor UI spec (Spec 2), not in the motion engine spec.
 - Why: with several paths the lines crowd the canvas. Hiding a line must not change the motion or the exported video, which never draws path lines.
 - Assumed (not in the note, change if wrong): the toggle is a view setting only and is not part of the motion; "Pressed" is the toggle's pressed state and uses the accent pressed border #4F46E5; the toggle is per path.
+
+## 2026-11-23 Hidden path icon and fade (James)
+- Options: (A) eye-slash icon with a faded row preview. (B) outline "eye-closed" icon, and the hidden path's line fades to 15% opacity in the row preview.
+- Choice: B.
+- Why: James's updated design. `design.md` and `product.md` item 13 now say so. `tech.md` also now mentions pause overrides, which were missing since task 24.
