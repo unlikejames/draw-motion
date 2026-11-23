@@ -24,3 +24,4 @@
 - 2026-11-23: Task 17 (download helper and file names) done. Phases 3 and 4 finished.
 - 2026-11-23: Task 18 (dev scene: Reel S-path, 3 objects, 1 pause; dev store) done. 197 tests pass.
 - 2026-11-23: Task 19 (shared controls: Button, Slider, Toggle, Select, with focus rings and 44px targets) done. 206 tests pass.
+- 2026-11-23: Task 20 (dev page preview: canvas, play/pause, feel picker, motion controls, temporary banner) done. 221 tests pass.

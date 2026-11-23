@@ -1,0 +1,87 @@
+/* TEMPORARY styles for the dev test page. */
+html,
+body {
+  margin: 0;
+  background: #404040;
+  color: #ffffff;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.dev-page {
+  min-height: 100vh;
+  padding: 20px 32px 40px;
+  box-sizing: border-box;
+}
+
+.dev-banner {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #f97316;
+  color: #1c1917;
+  font-weight: 600;
+}
+
+.dev-layout {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.dev-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+.dev-canvas {
+  width: 360px;
+  height: 640px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.dev-transport {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.dev-clock {
+  min-width: 56px;
+  color: #a8a29e;
+  font-variant-numeric: tabular-nums;
+}
+
+.dev-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 320px;
+  padding: 24px;
+  border-radius: 20px;
+  background: #1c1917;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.dev-panel h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.dev-muted {
+  margin: 0;
+  color: #a8a29e;
+  font-size: 14px;
+}
+
+.dev-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
