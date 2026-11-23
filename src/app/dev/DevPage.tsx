@@ -1,10 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { PoseCache } from '../../engine'
+import { planExport } from '../../export/plan'
+import { detectExport } from '../../export/support'
+import type { ExportSupport } from '../../export/support'
 import { ImageStore } from '../../render/imageStore'
 import { renderScene } from '../../render/renderScene'
 import { ControlPanel, Transport } from './DevControls'
 import { SAMPLE_IMAGE_ID, loadSampleImage, makeDevScene } from './devScene'
 import { pickSettings, useDevStore } from './devStore'
+import { ExportPanel } from './ExportPanel'
+import { IDLE, exportReducer, runExport } from './exportController'
+import type { ExportKind } from './exportController'
 import { advanceTime, formatSeconds, timeOnPlay } from './playback'
 
 // TEMPORARY test page. It proves the motion engine and the export work end to end.
@@ -27,6 +33,9 @@ export function DevPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const clockRef = useRef<HTMLOutputElement>(null)
   const timeRef = useRef(0)
+  const [exportState, dispatchExport] = useReducer(exportReducer, IDLE)
+  const [support, setSupport] = useState<ExportSupport | null>(null)
+  const abortRef = useRef<AbortController | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -66,6 +75,31 @@ export function DevPage() {
     return () => cancelAnimationFrame(raf)
   }, [scene, s.playing, images, cache, imageReady])
 
+  // Ask the browser what it can export, once per frame rate.
+  const { width: videoWidth, height: videoHeight } = planExport(scene, { fps: s.fps, loops: 1 })
+  useEffect(() => {
+    let stale = false
+    void detectExport(videoWidth, videoHeight, s.fps).then((result) => {
+      if (!stale) setSupport(result)
+    })
+    return () => {
+      stale = true
+    }
+  }, [videoWidth, videoHeight, s.fps])
+
+  useEffect(() => () => abortRef.current?.abort(), [])
+
+  const startExport = (kind: ExportKind) => {
+    const controller = new AbortController()
+    abortRef.current = controller
+    const wasPlaying = s.playing
+    s.setPlaying(false) // the preview rests while the video is made
+    void runExport(kind, scene, { fps: s.fps, loops: s.loops }, images, controller.signal, dispatchExport).finally(() => {
+      abortRef.current = null
+      if (wasPlaying) useDevStore.getState().setPlaying(true)
+    })
+  }
+
   const play = () => {
     timeRef.current = timeOnPlay(scene, timeRef.current)
     s.setPlaying(true)
@@ -89,6 +123,16 @@ export function DevPage() {
           <h1>Draw Motion</h1>
           <p className="dev-muted">One path, three things on it, one stop in the middle.</p>
           <ControlPanel state={s} actions={s} />
+          <ExportPanel
+            support={support}
+            state={exportState}
+            fps={s.fps}
+            loops={s.loops}
+            onFps={s.setFps}
+            onLoops={s.setLoops}
+            onExport={startExport}
+            onCancel={() => abortRef.current?.abort()}
+          />
         </aside>
       </div>
     </main>

@@ -56,7 +56,7 @@ After every task (steering rule `documentation.md`): run `npm run test` and `npm
   - Covers: R12.8.
 - [x] 20. Dev page preview. `app/main.tsx`, `app/dev/DevPage.tsx`: scaled canvas, `requestAnimationFrame` playback with `PoseCache`, play/pause, feel picker and the six motion controls, "Temporary test page" banner, no backend. Kept apart from `src/editor`.
   - Covers: R12.4, R12.5, R12.7, R12.9.
-- [ ] 21. Dev page export. Export MP4 button with fps (30/60) and loops, progress bar, cancel, GIF offer when MP4 is not available, download on finish, clear error message.
+- [x] 21. Dev page export. Export MP4 button with fps (30/60) and loops, progress bar, cancel, GIF offer when MP4 is not available, download on finish, clear error message.
   - Covers: R12.6, R10.6-R10.9, R11.2.
 
 ## Phase 6: Check and wrap-up
