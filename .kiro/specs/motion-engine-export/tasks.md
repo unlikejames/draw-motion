@@ -28,7 +28,7 @@ After every task (steering rule `documentation.md`): run `npm run test` and `npm
   - Covers: R6.1-R6.6.
 - [x] 9. PoseCache. `engine/smoothCache.ts`: keeps filter state per object, continues when `t` moves forward in the same run, restarts on backward `t`, setting change or new run. **[PBT]** cached result equals the pure `smoothedPose` exactly for random forward, backward and jumping call orders. Add a speed test: a long ping-pong run at 60 fps stays linear in frames.
   - Covers: R6.4, R10.14.
-- [ ] 10. Engine index. `engine/index.ts` public exports, and a test that no file under `src/engine` imports React or DOM types.
+- [x] 10. Engine index. `engine/index.ts` public exports, and a test that no file under `src/engine` imports React or DOM types.
   - Covers: R2.6.
 
 ## Phase 3: Render
