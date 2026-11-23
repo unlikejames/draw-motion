@@ -1,6 +1,6 @@
 # Kiro usage
 
-Counts: steering 7 (2 are manual /commands), specs 1, hooks 6 (IDE hook files; the custom agent also carries 2 CLI hooks), MCP 1 (figma, sign-in pending), custom agents 1
+Counts: steering 7 (2 are manual /commands), specs 2, hooks 6 (IDE hook files; the custom agent also carries 2 CLI hooks), MCP 1 (figma, signed in and read test passed), custom agents 1
 
 | Name | Type | What it does | Why it mattered |
 |---|---|---|---|
@@ -9,6 +9,7 @@ Counts: steering 7 (2 are manual /commands), specs 1, hooks 6 (IDE hook files; t
 | design.md | steering (fileMatch src/{app,editor,ui,templates}) | Look and layout from Figma (Motion Stack eye toggle added) | Matches the UI to the designs |
 | documentation.md | steering (always) | Asks for docs updates after each task | Fills the Kiroween write-up as we go |
 | motion-engine-export | spec (done: requirements, design, 24 tasks) | Engine, render and export proven on a dev page | Proves the riskiest part first |
+| editor-ui | spec (requirements, design, 18 tasks; waiting for approval) | Editor screen: shell, Tools, Motion Stack with eye toggle, Path, Feel, Pause point and Motion panels, canvas preview, undo and redo, visual check against Figma | Turns the Figma frames into testable steps; the design lists every Figma vs design.md conflict |
 | safety.md | steering (always) | Five safety rules: ask before deleting, pushing or leaving the project folder; no global installs; commit after each task | Keeps changes undoable and the machine safe |
 | engine-guard | hook (PostFileSave, src/engine) | Runs the engine tests and property tests, explains which property broke | Catches motion-maths bugs the moment they are saved; property tests found 4 real bugs this build |
 | export-guard | hook (PostFileSave, src/render and src/export) | Runs the render and export tests, including export-twice determinism | Keeps preview and exported video identical |
@@ -19,4 +20,4 @@ Counts: steering 7 (2 are manual /commands), specs 1, hooks 6 (IDE hook files; t
 | release-check | manual steering (type /release-check) | Runs npm run check, confirms .kiro is not ignored, LICENSE and README run steps exist | One command shows what is missing before submitting |
 | end-of-day | manual steering (type /end-of-day) | Reads today's commits and docs and drafts BUILD_LOG, CHALLENGES and KIRO_USAGE entries | Turns the day into write-up text for James to edit |
 | draw-motion-dev | custom agent (project copy .kiro/agents/draw-motion-dev.json, user-level copy ~/.kiro/agents/draw-motion-dev.json) with 2 CLI hooks | The build agent. postToolUse: after a write to src/engine, src/render or src/export it runs the matching vitest suite (scripts/kiro-hooks/on-write.mjs). stop: adds any missing task line to docs/BUILD_LOG.md (scripts/kiro-hooks/on-stop.mjs). Each run is logged to kiro-hook-runs.log (git-ignored). | Plain scripts cost no tokens and have unit tests. **Crew runs agent hooks and MCP servers only from user-level agents, so the project copy is the source (it is what the repo shows) and the user-level copy is what runs during the build. Keep them in sync: edit the project copy, then run `node scripts/kiro-hooks/install-user-agent.mjs` (`--check` tells you if they differ).** Status: project copy validates, scripts and the user-level hook commands run correctly when fed a hook's JSON, 29 tests; the user-level file is written by you (the agent may not write ~/.kiro/agents); firing inside a Crew chat not yet confirmed |
-| figma (MCP, remote https://mcp.figma.com/mcp) | MCP server in .kiro/settings/mcp.json (and listed in the user-level agent, because Crew loads MCP only from user-level agents) | Lets the agent read Figma screens (frames, colours) | File added by James, no tokens. Not signed in yet; Figma may refuse the sign-in (it admits only allow-listed clients) |
+| figma (MCP, remote https://mcp.figma.com/mcp) | MCP server in .kiro/settings/mcp.json (and listed in the user-level agent, because Crew loads MCP only from user-level agents) | Lets the agent read Figma screens (frames, colours) | File added by James, no tokens. Signed in. Read test passed on 2026-11-23 (frame 11, then six frames for Spec 2: screenshots, metadata and variables). Used to write the editor-ui spec; screenshots saved in docs/figma/ |

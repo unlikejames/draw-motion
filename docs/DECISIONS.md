@@ -75,3 +75,11 @@
 - Options: (A) the agent writes `~/.kiro/agents/draw-motion-dev.json` (refused: protected config path). (B) James copies the file by hand and edits the paths. (C) a script in the project builds the user-level copy from the project copy, and James runs it.
 - Choice: C.
 - Why: no hand-editing of absolute paths, the copy can be rebuilt whenever the project copy changes, `--check` shows drift, and the script refuses literal secrets. The user-level copy is generated, so the project copy stays the only source.
+
+## 2026-11-23 Spec 2 (editor-ui): scope and defaults
+- Right panel: the Feel card is included (MVP item 6, Figma frame 08) although the request listed only Path, Pause point and Motion. While a pause point is selected the Pause card replaces the Feel card, as in Figma frame 11.
+- Path visibility is view state (not in undo), as confirmed earlier. The hidden line and its pause markers are both skipped on the canvas.
+- Path, Image and Shape tiles are shown but disabled ("Coming soon"); Spacing is wired. Export, scene picker and Create new scene are shown and disabled.
+- Test tooling: jsdom and Testing Library added as local dev dependencies for component tests (options: more string-render tests only, or a real DOM; chose the DOM because clicks and focus need it).
+- Sample data: the dev scene plus two small sample paths, so the Motion Stack and eye toggle can be seen. Pause card gets a "Let <name> pass / Make <name> stop" button because Figma shows no way to switch an object between stop and pass.
+- Open for James: pause marker colour and label, path colour, row colours, danger red, ghost trail (design.md section 9).
