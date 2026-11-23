@@ -35,6 +35,6 @@ export function planExport(scene: Scene, options: ExportOptions): ExportPlan {
     loops,
     lapMs,
     durationMs,
-    frameCount: Math.max(1, Math.round((durationMs / 1000) * options.fps)),
+    frameCount: Math.max(1, Math.round((durationMs * options.fps) / 1000)),
   }
 }

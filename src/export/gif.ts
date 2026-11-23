@@ -57,7 +57,7 @@ export function planGif(scene: Scene, options: ExportOptions): ExportPlan {
     width: Math.max(1, Math.round(scene.width * shrink)),
     height: Math.max(1, Math.round(scene.height * shrink)),
     fps,
-    frameCount: Math.max(1, Math.round((base.durationMs / 1000) * fps)),
+    frameCount: Math.max(1, Math.round((base.durationMs * fps) / 1000)),
   }
 }
 

@@ -21,3 +21,4 @@
 - 2026-11-23: Task 14 (export support detection: VideoEncoder and H.264 check, GIF message) done. 149 tests pass.
 - 2026-11-23: Task 15 (MP4 export with injected browser parts; one PoseCache for the whole export) done. 164 tests pass, including the export-twice determinism test.
 - 2026-11-23: Task 16 (GIF export: 15 fps and 480 px caps, exact-length frame delays) done. 179 tests pass. One property test caught a size bug (see CHALLENGES.md).
+- 2026-11-23: Task 17 (download helper and file names) done. Phases 3 and 4 finished.

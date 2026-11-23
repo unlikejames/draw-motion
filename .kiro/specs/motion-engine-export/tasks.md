@@ -46,7 +46,7 @@ After every task (steering rule `documentation.md`): run `npm run test` and `npm
   - Covers: R10.1, R10.4, R10.6-R10.9, R10.13, R10.14.
 - [x] 16. GIF export. `export/gif.ts`: same render function and time step, size capped to 480 px long side, 15 fps cap, `gifenc` quantize and write, progress and cancel. Tests: cap applied, frame count, cancel, message text about the cap.
   - Covers: R11.4, R11.5.
-- [ ] 17. Download helper. `export/download.ts` `saveBlob(blob, name)` with object URL cleanup. Small test.
+- [x] 17. Download helper. `export/download.ts` `saveBlob(blob, name)` with object URL cleanup. Small test.
   - Covers: R10.8.
 
 ## Phase 5: Temporary dev page

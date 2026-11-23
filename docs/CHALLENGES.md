@@ -14,3 +14,8 @@
 - Found by: the property test "never bigger than 480 px". Counterexample: a 2 x 11 scene. The GIF plan took the MP4 plan's even-rounded size (12) and then capped it, so it came out 1 px larger than the scene.
 - What I got wrong: I built the GIF size from the MP4 plan. The even-size rule is an H.264 rule; GIFs do not need it.
 - Fix: the GIF size is now worked out from the scene's own size. The rest of the GIF plan (length, frame count) still uses the shared plan.
+
+## 2026-11-23 Task 17 check: frame count was off by one on rare inputs
+- Found by: the Task 13 property test "frame count = duration x fps", which failed on one run out of many (random inputs differ each run). The code divided by 1000 and then multiplied by fps; the test multiplied first. At an exact half frame the two orders round differently.
+- What I got wrong: I divided first, which adds a rounding step for no reason.
+- Fix: both the MP4 plan and the GIF plan now multiply first and divide last (`duration x fps / 1000`). Whole-number inputs stay exact. 25 repeat runs of the plan and GIF tests passed.
