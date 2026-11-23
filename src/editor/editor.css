@@ -463,3 +463,121 @@
 .dm-empty p {
   margin: 6px 0 0;
 }
+
+/* Right-hand cards */
+.dm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  width: 100%;
+}
+.dm-card__label {
+  margin: 0;
+  color: var(--dm-panel-muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.dm-tray {
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--dm-control);
+}
+.dm-tray__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dm-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 66px;
+  height: 66px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--dm-white);
+  box-shadow: inset 0 0 1px rgb(0 0 0 / 50%);
+  color: var(--dm-panel);
+}
+.dm-tile__picture {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+.dm-tile__text {
+  font: 800 13px Inter, system-ui, sans-serif;
+}
+.dm-tile--add {
+  padding: 0;
+  border: 1px dashed var(--dm-panel-muted);
+  background: transparent;
+  box-shadow: none;
+  color: var(--dm-white);
+  font: 500 12px/16px Inter, system-ui, sans-serif;
+  cursor: not-allowed;
+}
+.dm-tile__remove {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: not-allowed;
+}
+/* the 44px target around the small mark */
+.dm-tile__remove::after {
+  content: '';
+  position: absolute;
+  inset: -14px;
+}
+.dm-card .dm-field {
+  gap: 12px;
+  color: var(--dm-panel-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+.dm-card .dm-slider__input {
+  --dm-fill: 50%;
+  appearance: none;
+  height: var(--dm-target);
+  margin: -14px 0;
+  background: transparent;
+}
+.dm-card .dm-slider__input::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 100px;
+  background: linear-gradient(to right, var(--dm-accent) var(--dm-fill), var(--dm-control) var(--dm-fill));
+}
+.dm-card .dm-slider__input::-moz-range-track {
+  height: 8px;
+  border-radius: 100px;
+  background: linear-gradient(to right, var(--dm-accent) var(--dm-fill), var(--dm-control) var(--dm-fill));
+}
+.dm-card .dm-slider__input::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--dm-white);
+  box-shadow: var(--dm-shadow-button);
+}
+.dm-card .dm-slider__input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dm-white);
+  box-shadow: var(--dm-shadow-button);
+}

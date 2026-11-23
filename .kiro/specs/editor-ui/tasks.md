@@ -37,7 +37,7 @@ Decisions from James (2026-11-23) are in `design.md` section 9 and `docs/DECISIO
   - Covers: R5.1-R5.6, R6.1-R6.3, R6.7.
 
 ## Phase 4: Right panel
-- [ ] 12. Path card. `panels/PathCard.tsx` and `panels/RightPanel.tsx` (choose cards; "Pick a path" card when none selected): object tiles (picture, shape, text), disabled add tiles and remove marks, Spacing slider with gesture handling and `aria-valuetext`. Tests: tiles match the path's objects in train order; slider updates the store and the preview; one drag = one undo step; no card without a selected path. **[PBT]** any input leaves spacing within 0-100.
+- [x] 12. Path card. `panels/PathCard.tsx` and `panels/RightPanel.tsx` (choose cards; "Pick a path" card when none selected): object tiles (picture, shape, text), disabled add tiles and remove marks, Spacing slider with gesture handling and `aria-valuetext`. Tests: tiles match the path's objects in train order; slider updates the store and the preview; one drag = one undo step; no card without a selected path. **[PBT]** any input leaves spacing within 0-100.
   - Covers: R8.1-R8.5, R11.6.
 - [ ] 13. Feel card. `panels/FeelCard.tsx` from Figma 88:2375: title "Feel" only, one row of four small tiles (Glide, Bounce, Zip, Steady), curve above the name, no description text, picked tile indigo; tooltips and `aria-describedby` carry the plain-words descriptions; radio group with arrow keys. Tests: choice sets the feel through the store (all four); no description text on the tiles; card hidden while a pause is selected; Feel badge updates; wording check (no "easing", "keyframe", "Bézier"); no Float.
   - Covers: R9.1-R9.5.

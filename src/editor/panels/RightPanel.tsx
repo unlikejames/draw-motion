@@ -1,4 +1,19 @@
-/** The right column: Path, Feel (or Pause point) and Motion cards. Filled in by the next tasks. */
+import { useEditor } from '../../store/StoreContext'
+import { PathCard } from './PathCard'
+
+/** The right column: Path, then Feel (or Pause point when one is selected), then Motion. */
 export function RightPanel() {
-  return <aside className="dm-right" aria-label="Settings for the selected path" />
+  const selectedPathId = useEditor((s) => s.selectedPathId)
+  const exists = useEditor((s) => s.document.paths.some((p) => p.id === s.selectedPathId))
+  return (
+    <aside className="dm-right" aria-label="Settings for the selected path">
+      {selectedPathId !== null && exists ? (
+        <PathCard pathId={selectedPathId} />
+      ) : (
+        <section className="dm-panel dm-card">
+          <p className="dm-card__label">Pick a path to change how it moves.</p>
+        </section>
+      )}
+    </aside>
+  )
 }

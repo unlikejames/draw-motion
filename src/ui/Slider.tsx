@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import type { CSSProperties } from 'react'
 
 export interface SliderProps {
   label: string
@@ -11,9 +12,12 @@ export interface SliderProps {
   format?: (value: number) => string
   /** Hides the number on screen (the panels in the editor show none). Screen readers still hear it. */
   hideValue?: boolean
+  /** A drag (or a run of key presses) starts and ends. The editor turns one drag into one undo step. */
+  onGestureStart?: () => void
+  onGestureEnd?: () => void
 }
 
-export function Slider({ label, value, min, max, step = 1, onChange, format = String, hideValue = false }: SliderProps) {
+export function Slider({ label, value, min, max, step = 1, onChange, format = String, hideValue = false, onGestureStart, onGestureEnd }: SliderProps) {
   const id = useId()
   return (
     <div className="dm-field">
@@ -34,7 +38,14 @@ export function Slider({ label, value, min, max, step = 1, onChange, format = St
         step={step}
         value={value}
         aria-valuetext={format(value)}
+        style={{ '--dm-fill': `${max > min ? ((value - min) / (max - min)) * 100 : 0}%` } as CSSProperties}
         onChange={(e) => onChange(Number(e.target.value))}
+        onPointerDown={onGestureStart}
+        onPointerUp={onGestureEnd}
+        onPointerCancel={onGestureEnd}
+        onKeyDown={onGestureStart}
+        onKeyUp={onGestureEnd}
+        onBlur={onGestureEnd}
       />
     </div>
   )
