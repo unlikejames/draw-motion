@@ -10,7 +10,7 @@ Counts: steering 7 (2 are manual /commands), specs 1, hooks 6, MCP 0, custom age
 | documentation.md | steering (always) | Asks for docs updates after each task | Fills the Kiroween write-up as we go |
 | motion-engine-export | spec (done: requirements, design, 24 tasks) | Engine, render and export proven on a dev page | Proves the riskiest part first |
 | safety.md | steering (always) | Five safety rules: ask before deleting, pushing or leaving the project folder; no global installs; commit after each task | Keeps changes undoable and the machine safe |
-| engine-guard | hook (PostFileSave, src/engine) | Runs the engine tests and property tests, explains which property broke | Catches motion-maths bugs the moment they are saved; property tests found 5 real bugs this build |
+| engine-guard | hook (PostFileSave, src/engine) | Runs the engine tests and property tests, explains which property broke | Catches motion-maths bugs the moment they are saved; property tests found 4 real bugs this build |
 | export-guard | hook (PostFileSave, src/render and src/export) | Runs the render and export tests, including export-twice determinism | Keeps preview and exported video identical |
 | kiro-usage-log | hook (PostFileSave, PostFileCreate, PostFileDelete in .kiro) | Keeps the counts and rows in this file right and adds a line for each change | The Kiro write-up stays true without anyone remembering to update it |
 | build-log-on-task | hook (PostFileSave, a spec's tasks.md) | Adds a dated BUILD_LOG line when a task is newly ticked | The build story fills itself in as tasks finish |
