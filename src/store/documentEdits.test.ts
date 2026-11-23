@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { MAX_SMOOTHNESS, movingTimeMs } from '../engine'
 import { makePath } from '../engine/testHelpers'
 import type { Scene } from '../render/scene'
-import { removePause, setFeel, setLoop, setReverse, setSmoothness, setSpacing, setSpeed } from './documentEdits'
+import { gapForPointer, movePath, removePause, setFeel, setLoop, setReverse, setSmoothness, setSpacing, setSpeed, targetIndexForGap } from './documentEdits'
 import { MAX_HISTORY } from './history'
 import { sliderToSmoothness, smoothnessToSlider } from './smoothMap'
 import { makeTestScene } from './testScene'
@@ -111,6 +111,82 @@ describe('smoothness slider map', () => {
       fc.property(fc.double({ min: -50, max: 150, noNaN: true }), fc.double({ min: -50, max: 150, noNaN: true }), (a, b) => {
         const [lo, hi] = a <= b ? [a, b] : [b, a]
         return sliderToSmoothness(lo) <= sliderToSmoothness(hi)
+      }),
+    )
+  })
+})
+
+describe('movePath (layer order)', () => {
+  const ids = (scene: Scene) => scene.paths.map((p) => p.id)
+
+  it('moves a path to a new place and nothing else', () => {
+    const scene = makeTestScene(4)
+    expect(ids(movePath('p1', 2)(scene))).toEqual(['p2', 'p3', 'p1', 'p4'])
+    expect(ids(movePath('p4', 0)(scene))).toEqual(['p4', 'p1', 'p2', 'p3'])
+    expect(movePath('p1', 2)(scene).objects).toBe(scene.objects)
+  })
+
+  it('does nothing for the same place, an unknown path or a number that is not a number', () => {
+    const scene = makeTestScene(3)
+    expect(movePath('p2', 1)(scene)).toBe(scene)
+    expect(movePath('zz', 0)(scene)).toBe(scene)
+    expect(movePath('p2', Number.NaN)(scene)).toBe(scene)
+  })
+
+  it('clamps to the top and the bottom', () => {
+    const scene = makeTestScene(3)
+    expect(ids(movePath('p2', -5)(scene))).toEqual(['p2', 'p1', 'p3'])
+    expect(ids(movePath('p2', 99)(scene))).toEqual(['p1', 'p3', 'p2'])
+  })
+
+  it('[PBT] any run of moves keeps the same paths and objects: no duplicates, none lost', () => {
+    fc.assert(
+      fc.property(fc.array(fc.tuple(fc.integer({ min: 1, max: 5 }), fc.integer({ min: -3, max: 9 })), { maxLength: 30 }), (moves) => {
+        const start = makeTestScene(5)
+        let scene = start
+        for (const [n, to] of moves) scene = movePath(`p${n}`, to)(scene)
+        expect(ids(scene).sort()).toEqual(ids(start).sort())
+        expect(new Set(ids(scene)).size).toBe(5)
+        expect(scene.objects).toEqual(start.objects)
+        expect(scene.paths.map((p) => JSON.stringify(p)).sort()).toEqual(start.paths.map((p) => JSON.stringify(p)).sort())
+      }),
+    )
+  })
+
+  it('[PBT] a move and its reverse restore the order, and the moved path lands where it was sent', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 4 }), fc.integer({ min: 0, max: 4 }), (from, to) => {
+        const scene = makeTestScene(5)
+        const id = `p${from + 1}`
+        const moved = movePath(id, to)(scene)
+        expect(ids(moved)[to]).toBe(id)
+        expect(ids(movePath(id, from)(moved))).toEqual(ids(scene))
+      }),
+    )
+  })
+
+  it('[PBT] dropping into a gap lands where the drop line was drawn', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 4 }), fc.integer({ min: 0, max: 5 }), (from, gap) => {
+        const scene = makeTestScene(5)
+        const id = `p${from + 1}`
+        const after = ids(movePath(id, targetIndexForGap(from, gap))(scene))
+        const before = ids(scene).filter((x) => x !== id)
+        // the dragged row sits just before the row that used to follow the gap
+        const gapAmongOthers = gap > from ? gap - 1 : gap
+        expect(after).toEqual([...before.slice(0, gapAmongOthers), id, ...before.slice(gapAmongOthers)])
+      }),
+    )
+  })
+
+  it('[PBT] the gap under the pointer is the first row whose middle is below it', () => {
+    const rows = Array.from({ length: 4 }, (_, k) => ({ top: k * 52, height: 48 }))
+    fc.assert(
+      fc.property(fc.double({ min: -50, max: 300, noNaN: true }), (y) => {
+        const gap = gapForPointer(y, rows)
+        expect(gap >= 0 && gap <= 4).toBe(true)
+        if (gap > 0) expect(y).toBeGreaterThanOrEqual((rows[gap - 1] as { top: number; height: number }).top + 24)
+        if (gap < 4) expect(y).toBeLessThan((rows[gap] as { top: number; height: number }).top + 24)
       }),
     )
   })

@@ -1,0 +1,13 @@
+# Notes for Spec 3 (drawing tools)
+
+Things Spec 2 prepared or promised, so Spec 3 does not forget them.
+
+- **Drawing fade.** While a Freehand or Pen path is being drawn, set the render option `focusPathId` to the path being drawn (`paintPreview` passes it to `renderScene`). All other path lines and pause markers are drawn at 20% opacity and the new line at 100%. Clear it (set to undefined) when the drawing is finished or cancelled. No button. Objects are never faded. Built and tested in Spec 2 task 21; not wired to any tool yet.
+- **A new path is selected the moment it is finished** (store action `addFinishedPath`, already in Spec 2 and tested). Call it from Freehand release, Pen close, Enter or Done, and shape placement.
+- **Hidden layers stay out of the export.** The export must draw `withoutHidden(scene, hiddenPathIds)` (in `src/render/scene.ts`) and size the video from that scene too, so a hidden layer that is the longest one does not stretch the video. The editor's hidden set lives in the editor store (`hiddenPathIds`).
+- **Layer order.** The first path in `document.paths` is the top row of the Motion Stack and draws on top. New paths from the drawing tools should be added at the top (index 0) so the new path is on top, unless James decides otherwise.
+- **Show line** (`Path.showLine`, absent = on) hides a path's line and pause markers on the canvas only. The export never draws lines.
+- **Pause points** are removed with the "x" in the Pause point card, or by clicking the selected marker again. The Pen's "Pause point" sub-tool adds them (an indigo marker, no text on the canvas).
+- **Image card, Scene card, Add Image and Add Shape tiles** are not built (shown disabled). Face Direction lives in the Image card in Figma.
+- **Pause icon on the round Play button** has no Figma picture. Ask James whether Figma should get one.
+- **Zoom and pan** (task 20): the drawing tools must use `clientToScene` from `view.ts` for every pointer position, so drawing works at any zoom.

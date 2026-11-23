@@ -134,3 +134,9 @@
 ## 2026-11-23 Spec 2: the "Feel: ..." badge is removed from the canvas
 - Options: keep the small badge from Figma frame 08, or remove it.
 - Choice (James): remove it. The Feel card already shows the feel, and the canvas stays clean. Requirement 7.7 now says no badge. The Figma chip (88:2523) is not built. `src/editor/canvas/FeelBadge.tsx` is no longer used; it is left in place until James agrees to delete it.
+
+## 2026-11-23 Spec 2: layer order, zoom and pan, Show line, drawing fade (new tasks 19 to 21)
+- Layer order (task 19): the order of paths in the Motion Stack is the layer order. The top row draws on top, on the canvas and in the export. The render now draws the last path first, each path's line and markers and then its objects.
+- Zoom and pan (task 20): only the scene and the grid positions scale; panels, dots, line widths, marks, markers, click targets and outlines keep their screen size. Zoom 10% to 800%, starting at fit. View state, not in undo.
+- Show line (task 21a): per path switch in the Path card header, on by default, stored with the path (`showLine`, the engine ignores it). It hides only the line, marks and pause markers on the canvas; objects keep moving. It is not the Motion Stack eye, which hides the whole layer and leaves it out of the export. Options considered: store it as view state like the eye (not saved with the path), or with the path. James asked for "stored with the path", so it is in the document and undoable.
+- Drawing fade (task 21b): other paths' guides drop to 20% while a new path is drawn. Built now as a render option `focusPathId`, not wired to any button. Spec 3 sets and clears it (note in docs/SPEC3_NOTES.md).

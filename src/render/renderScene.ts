@@ -3,7 +3,7 @@ import type { Path, Pose, PoseCache, PreparedPath } from '../engine'
 import { drawObject } from './drawObject'
 import type { Ctx2D } from './drawObject'
 import type { ImageStore } from './imageStore'
-import { withoutHidden } from './scene'
+import { objectsOnPath, withoutHidden } from './scene'
 import type { Scene } from './scene'
 
 export interface RenderOptions {
@@ -81,28 +81,15 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
   ctx.fillStyle = scene.background
   ctx.fillRect(0, 0, scene.width, scene.height)
 
-  const prepared = new Map<string, PreparedPath>()
-  const pathsById = new Map<string, Path>()
-  for (const path of scene.paths) {
-    pathsById.set(path.id, path)
-    prepared.set(path.id, preparePath(path.points))
-  }
-
-  if (showPaths) {
-    for (const path of scene.paths) {
-      const p = prepared.get(path.id)
-      if (p) drawPathGuide(ctx, path, p, guide > 0 ? 1 / guide : 1)
-    }
-  }
-
-  const slots = new Map<string, number>()
-  for (const object of scene.objects) {
-    const path = pathsById.get(object.pathId)
-    const prep = prepared.get(object.pathId)
-    if (!path || !prep) continue
-    const slot = slots.get(object.pathId) ?? 0
-    slots.set(object.pathId, slot + 1)
-    const pose: Pose = cache ? cache.smoothedPose(path, prep, slot, t, object.id) : smoothedPose(path, prep, slot, t, object.id)
-    drawObject(ctx, object, pose, images)
+  // Layer order: the first path in the list is the top row of the Motion Stack, so it is drawn last, on top.
+  // Each layer draws its own line and pause markers, then its objects (in their order on the path).
+  const unit = guide > 0 ? 1 / guide : 1
+  for (const path of [...scene.paths].reverse()) {
+    const prepared = preparePath(path.points)
+    if (showPaths) drawPathGuide(ctx, path, prepared, unit)
+    objectsOnPath(scene, path.id).forEach((object, slot) => {
+      const pose: Pose = cache ? cache.smoothedPose(path, prepared, slot, t, object.id) : smoothedPose(path, prepared, slot, t, object.id)
+      drawObject(ctx, object, pose, images)
+    })
   }
 }

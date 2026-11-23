@@ -201,3 +201,33 @@ Acceptance criteria
 7. THE SYSTEM SHALL never lose or repeat a path or an object when reordering.
 
 Property-based tests: any sequence of moves keeps the same set of paths and objects with no duplicates; a move and its reverse restore the order; the layer order puts lower rows first in the draw order.
+
+### Requirement 16: Zoom and pan the workspace
+**User story:** As a user, I want to zoom and move around the workspace like in Figma or Canva, so that I can see small details and big scenes.
+
+Acceptance criteria
+1. THE SYSTEM SHALL start with the scene at "fit" (as it is drawn today).
+2. WHEN the user holds Cmd (Mac) or Ctrl and turns the wheel or pinches on a trackpad, THE SYSTEM SHALL zoom around the pointer, so the spot under the pointer stays under it.
+3. WHEN the user presses Cmd or Ctrl + plus or minus, THE SYSTEM SHALL zoom in or out around the centre of the workspace. WHEN the user presses Cmd or Ctrl + 0, THE SYSTEM SHALL return to fit.
+4. WHEN the user scrolls with the wheel or a trackpad (without Cmd or Ctrl), THE SYSTEM SHALL pan the workspace. WHEN the user holds Space and drags, THE SYSTEM SHALL pan, with a hand cursor.
+5. THE SYSTEM SHALL keep the zoom between 10% and 800%.
+6. THE SYSTEM SHALL zoom and move only the scene and the positions of the dot grid. THE SYSTEM SHALL keep the same size on screen at every zoom: the dots (2px), all panels and bars, the path line width, the start ring and end dot, the pause markers and their click targets, and selection outlines.
+7. THE SYSTEM SHALL map a click to the scene position within 1px at any zoom and pan.
+8. THE SYSTEM SHALL keep zoom and pan out of the undo history and out of the export. THE SYSTEM SHALL show the zoom level and a Fit button.
+
+Property-based tests: zoom then the inverse zoom returns the same view; the point under the pointer stays put; click-to-scene round trip within 1px; zoom stays inside 10% to 800%.
+
+### Requirement 17: Show line switch and drawing fade
+**User story:** As a user, I want to hide one path's line while I edit, and see the new line clearly while I draw it.
+
+Acceptance criteria
+1. THE SYSTEM SHALL show a "Show line" switch at the right of the Path card header, in the style of the Loop and Reverse switches, on by default.
+2. WHEN the user turns "Show line" off, THE SYSTEM SHALL hide that path's line, its start and end marks and its pause markers on the canvas. THE SYSTEM SHALL keep its objects moving and SHALL NOT change any other path.
+3. THE SYSTEM SHALL store the setting with the path and make each change one undo step.
+4. THE SYSTEM SHALL show the tooltip "Hide this path's line while you edit. It never appears in your video."
+5. THE SYSTEM SHALL NOT draw any path line in the exported video, whatever the switch says.
+6. WHERE a render option `focusPathId` is set, THE SYSTEM SHALL draw the lines and pause markers of every other path at 20% opacity and the focused path at 100%. THE SYSTEM SHALL NOT fade objects.
+7. THE SYSTEM SHALL leave `focusPathId` unset in this spec (Spec 3 sets it while a Freehand or Pen path is being drawn and clears it when the drawing ends or is cancelled).
+
+Property-based tests: Show line off on one path never changes what is drawn for other paths and never changes an object's pose; the fade draws other guides at 20% and the focused one at 100% with identical object calls.
+

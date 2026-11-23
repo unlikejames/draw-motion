@@ -70,3 +70,35 @@ export function removePause(pathId: string, index: number): SceneEdit {
       index < 0 || index >= path.pauses.length ? path : { ...path, pauses: path.pauses.filter((_, k) => k !== index) },
     )
 }
+
+/**
+ * Moves one path to a new place in the list, which is its layer order: the first path is the top row of the Motion Stack
+ * and is drawn on top. `toIndex` is the place it should have afterwards (clamped to the list). Same scene when nothing moves.
+ */
+export function movePath(pathId: string, toIndex: number): SceneEdit {
+  return (scene) => {
+    const from = scene.paths.findIndex((p) => p.id === pathId)
+    if (from < 0 || !Number.isFinite(toIndex)) return scene
+    const to = Math.min(scene.paths.length - 1, Math.max(0, Math.round(toIndex)))
+    if (to === from) return scene
+    const paths = [...scene.paths]
+    const [moved] = paths.splice(from, 1)
+    if (!moved) return scene
+    paths.splice(to, 0, moved)
+    return { ...scene, paths }
+  }
+}
+
+/**
+ * Where a row ends up when it is dropped into a gap. Gap `g` is the space before row `g` (0 to n, n = after the last row).
+ * Dropping below its own place moves everything up by one, so the target is one less.
+ */
+export function targetIndexForGap(from: number, gap: number): number {
+  return gap > from ? gap - 1 : gap
+}
+
+/** The gap under a pointer: before the first row whose middle is below the pointer, or the last gap. */
+export function gapForPointer(pointerY: number, rows: readonly { top: number; height: number }[]): number {
+  const found = rows.findIndex((r) => pointerY < r.top + r.height / 2)
+  return found < 0 ? rows.length : found
+}
