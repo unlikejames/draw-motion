@@ -292,3 +292,75 @@
 .dm-play:active {
   border-color: var(--dm-accent-pressed);
 }
+
+/* Left panel and tools */
+.dm-panel__title {
+  margin: 0;
+  padding: 0 0 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--dm-panel-text);
+}
+.dm-tools__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+}
+.dm-tool {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--dm-target);
+  padding: 0 12px;
+  border: 2px solid transparent;
+  border-radius: var(--dm-radius-small);
+  background: transparent;
+  color: var(--dm-panel-text);
+  font: 500 16px Inter, system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.dm-tool--freehand svg {
+  color: var(--dm-accent);
+}
+.dm-tool--pen svg {
+  color: var(--dm-pen);
+}
+.dm-tool--move.dm-tool--active {
+  background: var(--dm-white);
+  color: var(--dm-panel);
+}
+.dm-tool--freehand.dm-tool--active {
+  background: var(--dm-accent);
+  color: var(--dm-white);
+}
+.dm-tool--pen.dm-tool--active {
+  background: var(--dm-pen);
+  color: var(--dm-white);
+}
+.dm-tool--freehand.dm-tool--active svg,
+.dm-tool--pen.dm-tool--active svg {
+  color: var(--dm-white);
+}
+.dm-shapes {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #44403c;
+}
+.dm-shape {
+  display: grid;
+  place-items: center;
+  width: var(--dm-target);
+  height: var(--dm-target);
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--dm-radius-small);
+  background: var(--dm-cream);
+  color: var(--dm-panel);
+  cursor: not-allowed;
+  opacity: 0.9;
+}

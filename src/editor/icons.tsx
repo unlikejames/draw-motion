@@ -66,3 +66,47 @@ export const PauseIcon = (p: IconProps) => (
     <rect x="13.5" y="4" width="4.5" height="16" rx="1.2" fill="currentColor" stroke="none" />
   </Svg>
 )
+
+export const CursorIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m4 3 7.5 17.5 2.3-7.2 7.2-2.3Z" fill="currentColor" stroke="none" />
+  </Svg>
+)
+
+export const FreehandIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M15 4.5 19.5 9 9 19.5 4 20l.5-5Z" fill="currentColor" stroke="none" />
+    <path d="M3 22c3-1.5 4-1.5 6 0s3 1.5 5 0" />
+  </Svg>
+)
+
+export const PenIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m14.5 3.5 6 6-3 1-7.5 7.5-5 3 3-5L15.5 9Z" fill="currentColor" stroke="none" />
+    <circle cx="10.5" cy="13.5" r="1.6" fill="#1C1917" stroke="none" />
+  </Svg>
+)
+
+export const SquareShapeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="4" y="4" width="16" height="16" rx="2" fill="currentColor" stroke="none" />
+  </Svg>
+)
+
+export const CircleShapeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8.5" fill="currentColor" stroke="none" />
+  </Svg>
+)
+
+export const StarShapeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9Z" fill="currentColor" stroke="none" />
+  </Svg>
+)
+
+export const SpiralShapeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 12.5a1 1 0 1 1 1-1 3 3 0 1 1-3.5-3 5.5 5.5 0 1 1 1.5 10.7A8 8 0 1 1 20 11" strokeWidth="2.4" />
+  </Svg>
+)
