@@ -17,3 +17,68 @@
   --dm-shadow-button: 0 4px 10.8px -2px rgb(16 24 40 / 15%), 0 1px 4px rgb(0 0 0 / 25%);
   --dm-target: 44px;
 }
+
+/* Canvas stage */
+.dm-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  font-family: Inter, system-ui, sans-serif;
+}
+.dm-stage__label {
+  align-self: flex-start;
+  margin: 0 0 6px;
+  color: var(--dm-panel-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+.dm-stage__scene {
+  position: relative;
+  background: var(--dm-white);
+  box-shadow: var(--dm-shadow-panel);
+}
+.dm-stage__canvas {
+  display: block;
+}
+.dm-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.dm-marker {
+  pointer-events: all;
+  cursor: pointer;
+  outline: none;
+}
+.dm-marker__hit {
+  fill: transparent;
+}
+.dm-marker__ring {
+  fill: none;
+  stroke: var(--dm-accent);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+}
+.dm-marker--selected .dm-marker__ring {
+  opacity: 1;
+}
+.dm-marker:focus-visible .dm-marker__ring {
+  opacity: 1;
+  stroke: var(--dm-pen);
+  stroke-width: 3px;
+}
+.dm-feel-badge {
+  position: absolute;
+  top: -22px;
+  right: 0;
+  padding: 4px 10px;
+  border-radius: 10px 10px 0 0;
+  background: var(--dm-accent);
+  color: var(--dm-white);
+  font-size: 11px;
+  font-weight: 600;
+}

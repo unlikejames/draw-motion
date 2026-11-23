@@ -11,6 +11,8 @@ export interface RenderOptions {
   /** True on the dev page preview, false in export. */
   showPaths: boolean
   images: ImageStore
+  /** Preview pixels per scene pixel for sizing the guide, when it differs from `scale` (a sharp canvas on a dense screen). Default: `scale`. */
+  guideScale?: number
   /** Paths whose guide (line, marks and pause markers) is not drawn. Their objects still move. Ignored when `showPaths` is false. */
   hiddenPathIds?: ReadonlySet<string>
   /** Optional. Pass one for playback or export so smoothing only runs the new steps. */
@@ -70,7 +72,8 @@ function drawPathGuide(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: num
  * Never throws: a missing image becomes a placeholder.
  */
 export function renderScene(ctx: Ctx2D, scene: Scene, t: number, options: RenderOptions): void {
-  const { scale, showPaths, images, cache, hiddenPathIds } = options
+  const { scale, showPaths, images, cache, hiddenPathIds, guideScale } = options
+  const guide = guideScale ?? scale
   ctx.setTransform(scale, 0, 0, scale, 0, 0)
   ctx.fillStyle = scene.background
   ctx.fillRect(0, 0, scene.width, scene.height)
@@ -85,7 +88,7 @@ export function renderScene(ctx: Ctx2D, scene: Scene, t: number, options: Render
   if (showPaths) {
     for (const path of scene.paths) {
       const p = prepared.get(path.id)
-      if (p && !hiddenPathIds?.has(path.id)) drawPathGuide(ctx, path, p, scale > 0 ? 1 / scale : 1)
+      if (p && !hiddenPathIds?.has(path.id)) drawPathGuide(ctx, path, p, guide > 0 ? 1 / guide : 1)
     }
   }
 

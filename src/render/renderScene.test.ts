@@ -51,6 +51,12 @@ describe('renderScene', () => {
     expect(calls.some((c) => c[0].startsWith('set:') && String(c[1]).toUpperCase() === '#F97316')).toBe(false)
   })
 
+  it('sizes the guide by guideScale when it is given (a dense screen)', () => {
+    const { ctx, calls } = createFakeCtx()
+    renderScene(ctx, sceneWith([]), 0, { ...options, showPaths: true, scale: 0.5, guideScale: 0.25 })
+    expect(calls).toContainEqual(['set:lineWidth', 12])
+  })
+
   it('keeps the guide the same size on screen when the preview is scaled down', () => {
     const { ctx, calls } = createFakeCtx()
     renderScene(ctx, sceneWith([]), 0, { ...options, showPaths: true, scale: 0.25 })
