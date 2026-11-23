@@ -39,12 +39,22 @@ describe('renderScene', () => {
     expect(callsNamed(calls, 'fillText')).toHaveLength(0)
   })
 
-  it('shows the path line and the pause marker when asked', () => {
+  it('shows the path line, start ring, end dot and pause marker in indigo, with no text', () => {
     const { ctx, calls } = createFakeCtx()
     renderScene(ctx, sceneWith([circle]), 100, { ...options, showPaths: true })
-    expect(callsNamed(calls, 'stroke')).toHaveLength(1)
     expect(callsNamed(calls, 'lineTo')).toHaveLength(1)
-    expect(callsNamed(calls, 'fillText')[0][1]).toBe('Pause 1.5s')
+    // the line, the start ring and the pause marker's rim
+    expect(callsNamed(calls, 'stroke')).toHaveLength(3)
+    expect(callsNamed(calls, 'fillText')).toHaveLength(0)
+    expect(calls).toContainEqual(['set:strokeStyle', '#6366F1'])
+    expect(calls).toContainEqual(['set:fillStyle', '#6366F1'])
+    expect(calls.some((c) => c[0].startsWith('set:') && String(c[1]).toUpperCase() === '#F97316')).toBe(false)
+  })
+
+  it('keeps the guide the same size on screen when the preview is scaled down', () => {
+    const { ctx, calls } = createFakeCtx()
+    renderScene(ctx, sceneWith([]), 0, { ...options, showPaths: true, scale: 0.25 })
+    expect(calls).toContainEqual(['set:lineWidth', 12])
   })
 
   it('moves each object to the engine position and angle', () => {

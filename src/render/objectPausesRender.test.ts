@@ -80,10 +80,10 @@ describe('renderScene with per-object pauses', () => {
     expect(callsNamed(calls, 'translate')[1]).toEqual(['translate', want.x, want.y])
   })
 
-  it('shows the pause marker with the default seconds', () => {
+  it('shows the pause marker without any text', () => {
     const { ctx, calls } = createFakeCtx()
     renderScene(ctx, sceneOf(['photo']), 0, { ...options, showPaths: true })
-    expect(callsNamed(calls, 'fillText')[0][1]).toBe('Pause 2s')
+    expect(callsNamed(calls, 'fillText')).toHaveLength(0)
   })
 })
 

@@ -11,37 +11,56 @@ export interface RenderOptions {
   /** True on the dev page preview, false in export. */
   showPaths: boolean
   images: ImageStore
+  /** Paths whose guide (line, marks and pause markers) is not drawn. Their objects still move. Ignored when `showPaths` is false. */
+  hiddenPathIds?: ReadonlySet<string>
   /** Optional. Pass one for playback or export so smoothing only runs the new steps. */
   cache?: PoseCache
 }
 
-const PATH_COLOR = '#6366F1'
-const PAUSE_COLOR = '#F97316'
+const GUIDE_COLOR = '#6366F1'
+const GUIDE_RIM = '#FFFFFF'
 
-function drawPathGuide(ctx: Ctx2D, path: Path, prepared: PreparedPath): void {
+/**
+ * Draws one path's guide: the line, a hollow ring at the start, a dot at the end, and a marker for each
+ * pause point. No text. Sizes are in screen pixels (`unit` = 1 / scale), so the guide looks the same at any preview size.
+ */
+function drawPathGuide(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: number): void {
   if (path.points.length < 2) return
+  const first = path.points[0]
+  const last = path.points[path.points.length - 1]
   ctx.save()
-  ctx.strokeStyle = PATH_COLOR
-  ctx.lineWidth = 6
+  ctx.strokeStyle = GUIDE_COLOR
+  ctx.lineWidth = 3 * unit
   ctx.lineJoin = 'round'
   ctx.lineCap = 'round'
   ctx.beginPath()
   path.points.forEach((p, k) => (k === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
   ctx.stroke()
+  if (first) {
+    ctx.fillStyle = GUIDE_RIM
+    ctx.beginPath()
+    ctx.arc(first.x, first.y, 6 * unit, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+  }
+  if (last) {
+    ctx.fillStyle = GUIDE_COLOR
+    ctx.beginPath()
+    ctx.arc(last.x, last.y, 6 * unit, 0, Math.PI * 2)
+    ctx.fill()
+  }
   for (const stop of normalizePauses(path.pauses)) {
     const { x, y } = pointAt(prepared, stop.at)
-    ctx.fillStyle = PAUSE_COLOR
+    ctx.fillStyle = GUIDE_COLOR
+    ctx.strokeStyle = GUIDE_RIM
+    ctx.lineWidth = 2 * unit
     ctx.beginPath()
-    ctx.arc(x, y, 24, 0, Math.PI * 2)
+    ctx.arc(x, y, 13 * unit, 0, Math.PI * 2)
     ctx.fill()
-    ctx.fillStyle = '#FFFFFF'
-    ctx.fillRect(x - 9, y - 11, 6, 22)
-    ctx.fillRect(x + 3, y - 11, 6, 22)
-    ctx.fillStyle = PAUSE_COLOR
-    ctx.font = '600 28px Inter, sans-serif'
-    ctx.textAlign = 'left'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(`Pause ${Math.round(stop.ms / 100) / 10}s`, x + 34, y)
+    ctx.stroke()
+    ctx.fillStyle = GUIDE_RIM
+    ctx.fillRect(x - 5 * unit, y - 6 * unit, 3.5 * unit, 12 * unit)
+    ctx.fillRect(x + 1.5 * unit, y - 6 * unit, 3.5 * unit, 12 * unit)
   }
   ctx.restore()
 }
@@ -51,7 +70,7 @@ function drawPathGuide(ctx: Ctx2D, path: Path, prepared: PreparedPath): void {
  * Never throws: a missing image becomes a placeholder.
  */
 export function renderScene(ctx: Ctx2D, scene: Scene, t: number, options: RenderOptions): void {
-  const { scale, showPaths, images, cache } = options
+  const { scale, showPaths, images, cache, hiddenPathIds } = options
   ctx.setTransform(scale, 0, 0, scale, 0, 0)
   ctx.fillStyle = scene.background
   ctx.fillRect(0, 0, scene.width, scene.height)
@@ -66,7 +85,7 @@ export function renderScene(ctx: Ctx2D, scene: Scene, t: number, options: Render
   if (showPaths) {
     for (const path of scene.paths) {
       const p = prepared.get(path.id)
-      if (p) drawPathGuide(ctx, path, p)
+      if (p && !hiddenPathIds?.has(path.id)) drawPathGuide(ctx, path, p, scale > 0 ? 1 / scale : 1)
     }
   }
 

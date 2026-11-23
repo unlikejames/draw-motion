@@ -91,3 +91,8 @@
 - Stop vs pass: no toggle. Each object has its own seconds; 0 means it passes (chip hidden, row faded); default is the point's seconds. Stored as `{stops:false}` for 0, so the engine rule is unchanged.
 - Feels: Float removed (too close to Glide). Three feels: Glide, Bounce, Zip. Changed in engine, types, tests, dev page, steering (product, design, tech) and both specs.
 - Accepted defaults: row colours from the screens, danger red from Figma, no ghost trail, Feel card included, per-path hidden option in render, jsdom + Testing Library as local dev deps, Export / scene picker / Create new scene disabled.
+
+## 2026-11-23 Spec 2 Task 6: guide size on screen
+- Options: guide sizes in scene units (thin and tiny on a scaled-down Reel preview), or in screen pixels (divide by the preview scale).
+- Choice: screen pixels (3px line, 6px start and end marks, 13px pause marker).
+- Why: the path line and markers look the same at any preview size, and match the Figma look. Export draws no guide, so it is unchanged.
