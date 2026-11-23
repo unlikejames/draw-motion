@@ -86,9 +86,11 @@ describe('eye toggle', () => {
     expect(src()).toContain('eye-closed')
   })
 
-  it('has the pressed border, a 44px target and a focus ring in the stylesheet', () => {
-    expect(editorCss).toMatch(/\.dm-eye\s*{[^}]*width:\s*var\(--dm-target\)[^}]*height:\s*var\(--dm-target\)/)
-    expect(editorCss).toMatch(/\.dm-eye\[aria-pressed='true'\]\s*{[^}]*border-color:\s*var\(--dm-accent-pressed\)/)
+  it('has the pressed border, a 44px click area and a focus ring in the stylesheet', () => {
+    // the eye is drawn 20 x 28 as in Figma, and its click area grows to 44 x 44
+    expect(editorCss).toMatch(/\.dm-eye\s*{[^}]*width:\s*20px[^}]*height:\s*28px/)
+    expect(editorCss).toMatch(/\.dm-eye::after\s*{[^}]*inset:\s*-8px -12px/)
+    expect(editorCss).toMatch(/\.dm-eye\[aria-pressed='true'\]\s*{[^}]*outline:\s*2px solid var\(--dm-accent-pressed\)/)
     expect(editorCss).toMatch(/--dm-accent-pressed:\s*#4f46e5/i)
     expect(editorCss).toMatch(/\.dm-editor :focus-visible/)
   })

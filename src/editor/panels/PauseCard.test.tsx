@@ -163,8 +163,9 @@ describe('Pause point card: remove', () => {
     expect(store.getState().document.paths[0]?.pauses).toHaveLength(1)
   })
 
-  it('the x button has a 44px target in the stylesheet', async () => {
+  it('the x button is drawn 16px as in Figma with a 44px click area', async () => {
     const css = (await import('../editor.css?raw')).default
-    expect(css).toMatch(/\.dm-pause__close\s*{[^}]*width:\s*var\(--dm-target\)[^}]*height:\s*var\(--dm-target\)/)
+    expect(css).toMatch(/\.dm-pause__close\s*{[^}]*width:\s*16px[^}]*height:\s*16px/)
+    expect(css).toMatch(/\.dm-pause__close::after\s*{[^}]*inset:\s*-14px/)
   })
 })

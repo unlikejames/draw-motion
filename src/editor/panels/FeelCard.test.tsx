@@ -1,14 +1,13 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import fc from 'fast-check'
 import { afterEach, describe, expect, it } from 'vitest'
 import { ALL_FEELS } from '../../engine'
 import { EditorStoreProvider } from '../../store/StoreContext'
 import { createEditorStore } from '../../store/editorStore'
 import { makeSampleScene } from '../sampleScene'
 import { bannedWordsIn } from '../words'
-import { CURVE_HEIGHT, CURVE_WIDTH, feelCurvePath } from './FeelCard'
+import { figma } from '../figma'
 import { RightPanel } from './RightPanel'
 
 afterEach(cleanup)
@@ -85,22 +84,13 @@ describe('Feel card', () => {
 })
 
 describe('feel curves', () => {
-  it('Steady is a straight line and Glide is an S', () => {
-    const points = (d: string) => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number)
-    const steady = points(feelCurvePath('steady'))
-    const slopes = steady.filter((_, i) => i % 2 === 1).map((y, k, ys) => (k === 0 ? 0 : (ys[k - 1] as number) - y))
-    for (const s of slopes.slice(1)) expect(s).toBeCloseTo(slopes[1] as number, 1)
-  })
-
-  it('[PBT] every curve stays inside its box, for every feel and any number of steps', () => {
-    fc.assert(
-      fc.property(fc.constantFrom(...ALL_FEELS), fc.integer({ min: 2, max: 60 }), (feel, steps) => {
-        const numbers = (feelCurvePath(feel, steps).match(/-?\d+(\.\d+)?/g) ?? []).map(Number)
-        numbers.forEach((n, i) => {
-          expect(n).toBeGreaterThanOrEqual(0)
-          expect(n).toBeLessThanOrEqual(i % 2 === 0 ? CURVE_WIDTH : CURVE_HEIGHT)
-        })
-      }),
-    )
+  it('every tile shows the picture exported from Figma for its feel, at the Figma size', () => {
+    setup()
+    for (const feel of ALL_FEELS) {
+      const img = screen.getByRole('radio', { name: new RegExp(feel, 'i') }).querySelector('img')
+      expect(img?.getAttribute('src')).toBe(figma.feel[feel])
+      expect(img?.getAttribute('width')).toBe('30.8')
+      expect(img?.getAttribute('height')).toBe('24.2')
+    }
   })
 })

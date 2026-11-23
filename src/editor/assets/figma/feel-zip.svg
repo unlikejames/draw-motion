@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="30.8" height="24.2" viewBox="0 0 30.8 24.2" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Curve" clip-path="url(#clip0_0_7)">
+<path id="Vector" d="M2.2 22H28.6" stroke-width="0.55" stroke="#78716C" stroke-opacity="0.35"/>
+<path id="Vector_2" d="M2.2 22C4.4 4.4 7.7 3.3 28.6 3.3" stroke-width="1.375" stroke-linecap="round" stroke="#EFE9E1"/>
+<path id="Vector_3" d="M28.6 5.225C29.6631 5.225 30.525 4.36315 30.525 3.3C30.525 2.23685 29.6631 1.375 28.6 1.375C27.5369 1.375 26.675 2.23685 26.675 3.3C26.675 4.36315 27.5369 5.225 28.6 5.225Z" fill="#F97316"/>
+</g>
+<defs>
+<clipPath id="clip0_0_7">
+<rect width="30.8" height="24.2" fill="white"/>
+</clipPath>
+</defs>
+</svg>

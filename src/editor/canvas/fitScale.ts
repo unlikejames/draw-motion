@@ -3,13 +3,19 @@ export interface Size {
   height: number
 }
 
-/** The area the scene preview may use, in CSS pixels. */
-export const DEFAULT_BOX: Size = { width: 760, height: 540 }
+/** The area the scene preview may use when the browser cannot measure it, in CSS pixels. */
+export const DEFAULT_BOX: Size = { width: 736, height: 700 }
 
-/** How much to shrink the scene to fit the box. Never above 1, so the picture is never stretched. */
-export function fitScale(scene: Size, box: Size): number {
-  if (!(scene.width > 0) || !(scene.height > 0) || !(box.width > 0) || !(box.height > 0)) return 1
-  return Math.min(1, box.width / scene.width, box.height / scene.height)
+/** Figma frame 02 shows a 1920 x 1080 scene at 658 x 370. That is the biggest the preview is drawn (never stretched). */
+export const REFERENCE_SCALE = 658 / 1920
+
+/**
+ * How much to shrink the scene so it fits the box, never above `maxScale`.
+ * At the Figma window size the scene is 658 wide; in a shorter window it shrinks to keep clear of the bars.
+ */
+export function fitScale(scene: Size, box: Size, maxScale = 1): number {
+  if (!(scene.width > 0) || !(scene.height > 0) || !(box.width > 0) || !(box.height > 0)) return maxScale
+  return Math.min(maxScale, box.width / scene.width, box.height / scene.height)
 }
 
 export interface Point2 {

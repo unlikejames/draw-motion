@@ -1,37 +1,11 @@
 import type { KeyboardEvent } from 'react'
-import { applyFeel } from '../../engine'
 import type { Feel } from '../../engine'
 import { setFeel } from '../../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { FEEL_INFO, FEEL_ORDER } from '../feelInfo'
+import { figma } from '../figma'
 
-export const CURVE_WIDTH = 31
-export const CURVE_HEIGHT = 24
-const CURVE_PAD = 2
-
-/** The curve of a feel, drawn from the engine's own function: how far along the path (up) against time (right). */
-export function feelCurvePath(feel: Feel, steps = 24): string {
-  const innerW = CURVE_WIDTH - CURVE_PAD * 2
-  const innerH = CURVE_HEIGHT - CURVE_PAD * 2
-  const round = (n: number) => Math.round(n * 100) / 100
-  return Array.from({ length: steps + 1 }, (_, k) => {
-    const q = k / steps
-    const x = CURVE_PAD + q * innerW
-    const y = CURVE_PAD + (1 - applyFeel(feel, q)) * innerH
-    return `${k === 0 ? 'M' : 'L'}${round(x)} ${round(y)}`
-  }).join(' ')
-}
-
-function FeelCurve({ feel }: { feel: Feel }) {
-  return (
-    <svg className="dm-feel__curve" width={CURVE_WIDTH} height={CURVE_HEIGHT} viewBox={`0 0 ${CURVE_WIDTH} ${CURVE_HEIGHT}`} aria-hidden="true" focusable="false">
-      <path d={feelCurvePath(feel)} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={CURVE_WIDTH - CURVE_PAD} cy={CURVE_PAD} r="2.2" fill="#F97316" />
-    </svg>
-  )
-}
-
-/** The Feel card: one row of four small tiles. Plain-words descriptions live in the tooltip, not on the tile. */
+/** The Feel card (Figma 88:2375): one row of four small tiles. Plain-words descriptions live in the tooltip, not on the tile. */
 export function FeelCard({ pathId }: { pathId: string }) {
   const store = useEditorStoreApi()
   const current = useEditor((s) => s.document.paths.find((p) => p.id === pathId)?.feel)
@@ -71,7 +45,7 @@ export function FeelCard({ pathId }: { pathId: string }) {
               onClick={() => choose(feel)}
               onKeyDown={(e) => onKeyDown(e, index)}
             >
-              <FeelCurve feel={feel} />
+              <img className="dm-feel__curve" src={figma.feel[feel]} alt="" width={30.8} height={24.2} />
               <span className="dm-feel__name">{info.label}</span>
             </button>
           )

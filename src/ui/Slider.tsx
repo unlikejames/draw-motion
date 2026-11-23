@@ -19,6 +19,7 @@ export interface SliderProps {
 
 export function Slider({ label, value, min, max, step = 1, onChange, format = String, hideValue = false, onGestureStart, onGestureEnd }: SliderProps) {
   const id = useId()
+  const fraction = max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0
   return (
     <div className="dm-field">
       <div className="dm-field__row">
@@ -38,7 +39,7 @@ export function Slider({ label, value, min, max, step = 1, onChange, format = St
         step={step}
         value={value}
         aria-valuetext={format(value)}
-        style={{ '--dm-fill': `${max > min ? ((value - min) / (max - min)) * 100 : 0}%` } as CSSProperties}
+        style={{ '--dm-fill': `${fraction * 100}%`, '--dm-p': String(fraction) } as CSSProperties}
         onChange={(e) => onChange(Number(e.target.value))}
         onPointerDown={onGestureStart}
         onPointerUp={onGestureEnd}

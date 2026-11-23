@@ -7,13 +7,21 @@ fileMatchPattern: "src/{app,editor,ui,templates}/**"
 
 Follow the Figma screens 00, 01-03 and 05-11. When unsure, match the closest screen rather than inventing.
 
+## Figma is the source of truth (permanent rule)
+Figma file `S7xg55ZnXUHVwIZBs4BHq8` decides how the UI looks. This section outranks everything below it when they disagree.
+- Every UI task starts by reading the exact values for each component from its Figma node with `get_design_context` (and `get_screenshot`): sizes, spacing, radius, colours, font size and weight, icons and states. Copy the numbers. Do not guess, round or redraw from memory.
+- Icons and images are exported from Figma (`get_design_context` asset URLs or `download_assets`) and saved in `src/editor/assets/`. Never draw a replacement icon by hand.
+- Every UI task ends with a side-by-side screenshot check against the Figma frame, at 1440 x 1024 and at a shorter window (about 1430 x 757). Keep going until they match.
+- Any intentional difference (for example the 44px minimum target) is listed in `docs/VISUAL_CHECK.md` with the reason. A difference that is not listed is a bug.
+- Where Figma and the rules below disagree, tell James before choosing.
+
 ## Look
 - Font: Inter only (400, 500, 600, 700, 800). No serif fonts.
 - App background: #404040 with the dark graveyard silhouette along the bottom.
 - Panels: #1C1917, 20px corners, soft panel shadow. Controls inside panels: #404040.
 - Text on dark: #FFFFFF for headings, #A8A29E for secondary text.
 - Accent: indigo #6366F1 (selected states, primary buttons, paths). Pressed border #4F46E5.
-- Pen tool active colour: orange #F97316.
+- Pen tool active colour: Figma accent/pumpkin #F26B1D with a #B45309 border (Tools component set 25:1186). Older notes said #F97316; Figma wins.
 - Light surfaces where used (canvas, cards): #FFFFFF and #EFE9E1.
 - Corners: 12px small controls, 18-20px panels and cards, 24px windows.
 

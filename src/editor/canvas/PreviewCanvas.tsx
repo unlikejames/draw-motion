@@ -7,9 +7,10 @@ import { SAMPLE_IMAGE_ID, loadSampleImage } from '../../app/dev/devScene'
 import { removePause } from '../../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import type { PauseSelection } from '../../store/editorStore'
+import { figma } from '../figma'
 import { FeelBadge } from './FeelBadge'
 import { PauseMarkers } from './PauseMarkers'
-import { DEFAULT_BOX, fitScale } from './fitScale'
+import { DEFAULT_BOX, REFERENCE_SCALE, fitScale } from './fitScale'
 import type { Size } from './fitScale'
 import { paintPreview } from './paintPreview'
 
@@ -20,6 +21,9 @@ export const loadSampleImages: LoadImages = async (images) => {
   images.set(SAMPLE_IMAGE_ID, await loadSampleImage())
 }
 
+/** The scene label (15px) and the 8px gap under it. */
+export const LABEL_SPACE = 23
+
 /** The space the preview may use. It follows the centre area when the browser can measure it. */
 function useBox(): [RefObject<HTMLDivElement>, Size] {
   const ref = useRef<HTMLDivElement>(null)
@@ -29,7 +33,8 @@ function useBox(): [RefObject<HTMLDivElement>, Size] {
     if (!el || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(() => {
       const { width, height } = el.getBoundingClientRect()
-      if (width > 0 && height > 0) setBox({ width: Math.min(width, DEFAULT_BOX.width), height: Math.min(height, DEFAULT_BOX.height) })
+      // the label above the scene takes 15px and an 8px gap
+      if (width > 0 && height > 0) setBox({ width, height: height - LABEL_SPACE })
     })
     observer.observe(el)
     return () => observer.disconnect()
@@ -47,7 +52,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages }: { loadImages?: 
   const selectedFeel = useEditor((s) => s.document.paths.find((p) => p.id === s.selectedPathId)?.feel ?? null)
 
   const [boxRef, box] = useBox()
-  const scale = fitScale(scene, box)
+  const scale = fitScale(scene, box, REFERENCE_SCALE)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const timeRef = useRef(0)
   const images = useMemo(() => new ImageStore(), [])
@@ -124,16 +129,21 @@ export function PreviewCanvas({ loadImages = loadSampleImages }: { loadImages?: 
 
   return (
     <div className="dm-stage" ref={boxRef}>
-      <div className="dm-stage__label">Scene 1</div>
-      <div
-        className="dm-stage__scene"
-        style={{ width: scene.width * scale, height: scene.height * scale }}
-        onClick={() => storeApi.getState().selectPause(null)}
-        data-path={selectedPathId ?? ''}
-      >
-        <canvas ref={canvasRef} className="dm-stage__canvas" style={{ width: scene.width * scale, height: scene.height * scale }} aria-label="Your scene" role="img" />
-        <PauseMarkers scene={scene} hiddenPathIds={hidden} scale={scale} selected={selectedPause} onActivate={onActivate} />
-        {selectedFeel ? <FeelBadge feel={selectedFeel} /> : null}
+      <div className="dm-stage__block">
+        <div className="dm-stage__label">
+          <img src={figma.sceneFilm} alt="" width={14} height={14} />
+          Scene 1
+        </div>
+        <div
+          className="dm-stage__scene"
+          style={{ width: scene.width * scale, height: scene.height * scale }}
+          onClick={() => storeApi.getState().selectPause(null)}
+          data-path={selectedPathId ?? ''}
+        >
+          <canvas ref={canvasRef} className="dm-stage__canvas" style={{ width: scene.width * scale, height: scene.height * scale }} aria-label="Your scene" role="img" />
+          <PauseMarkers scene={scene} hiddenPathIds={hidden} scale={scale} selected={selectedPause} onActivate={onActivate} />
+          {selectedFeel ? <FeelBadge feel={selectedFeel} /> : null}
+        </div>
       </div>
     </div>
   )

@@ -1,13 +1,14 @@
 import type { Point } from '../engine'
 
-export const ICON_WIDTH = 100
-export const ICON_HEIGHT = 28
+/** The drawing box in a Motion Stack row (Figma 153:5153): 116 wide, 32 high. */
+export const ICON_WIDTH = 116
+export const ICON_HEIGHT = 32
 const PADDING = 2
 const MAX_POINTS = 48
 
 /**
- * The little drawing of a path for a Motion Stack row, as an SVG path string. The path is shrunk to fit the box,
- * keeps its proportions and sits in the middle. Every coordinate stays inside the box.
+ * The little drawing of a path for a Motion Stack row, as an SVG path string. Like the Figma drawing it is a wide
+ * line that fills the box: the path is stretched to the box, whatever the shape of the scene. Every coordinate stays inside the box.
  */
 export function previewPath(points: readonly Point[], width = ICON_WIDTH, height = ICON_HEIGHT): string {
   if (points.length < 2) return ''
@@ -19,13 +20,12 @@ export function previewPath(points: readonly Point[], width = ICON_WIDTH, height
   const minY = Math.min(...ys)
   const spanX = Math.max(...xs) - minX
   const spanY = Math.max(...ys) - minY
-  const room = { w: width - PADDING * 2, h: height - PADDING * 2 }
-  const scale = Math.min(spanX > 0 ? room.w / spanX : Infinity, spanY > 0 ? room.h / spanY : Infinity)
-  const k = Number.isFinite(scale) ? scale : 0
-  const offsetX = (width - spanX * k) / 2
-  const offsetY = (height - spanY * k) / 2
+  const roomW = width - PADDING * 2
+  const roomH = height - PADDING * 2
   const round = (n: number) => Math.round(n * 100) / 100
-  return picked.map((p, i) => `${i === 0 ? 'M' : 'L'}${round(offsetX + (p.x - minX) * k)} ${round(offsetY + (p.y - minY) * k)}`).join(' ')
+  const toX = (x: number) => (spanX > 0 ? PADDING + ((x - minX) / spanX) * roomW : width / 2)
+  const toY = (y: number) => (spanY > 0 ? PADDING + ((y - minY) / spanY) * roomH : height / 2)
+  return picked.map((p, i) => `${i === 0 ? 'M' : 'L'}${round(toX(p.x))} ${round(toY(p.y))}`).join(' ')
 }
 
 /** A path's small drawing. `faded` is the Hidden look: the line at 15% opacity. */
@@ -34,11 +34,13 @@ export function PathPreviewIcon({ points, faded }: { points: readonly Point[]; f
     <svg
       className={faded ? 'dm-path-icon dm-path-icon--faded' : 'dm-path-icon'}
       viewBox={`0 0 ${ICON_WIDTH} ${ICON_HEIGHT}`}
+      width={ICON_WIDTH}
+      height={ICON_HEIGHT}
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
       focusable="false"
     >
-      <path d={previewPath(points)} fill="none" stroke="#1C1917" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={previewPath(points)} fill="none" stroke="#000000" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }

@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Checkbox" clip-path="url(#clip0_0_26)">
+<path id="Vector" d="M20 0.75H4C2.20507 0.75 0.75 2.20507 0.75 4V20C0.75 21.7949 2.20507 23.25 4 23.25H20C21.7949 23.25 23.25 21.7949 23.25 20V4C23.25 2.20507 21.7949 0.75 20 0.75Z" fill="#323232" stroke-width="1.5" stroke="#AEA9A5"/>
+</g>
+<defs>
+<clipPath id="clip0_0_26">
+<rect width="24" height="24" fill="white"/>
+</clipPath>
+</defs>
+</svg>

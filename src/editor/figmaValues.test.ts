@@ -1,0 +1,159 @@
+import { describe, expect, it } from 'vitest'
+import css from './editor.css?raw'
+
+/**
+ * Spot checks that the stylesheet still carries the numbers read from Figma (get_design_context).
+ * Each line names the Figma node it comes from. If Figma changes, read the node again and update both.
+ */
+function rule(selector: string): string {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const found = new RegExp(`(?:^|\\n)${escaped}\\s*{([^}]*)}`).exec(css)
+  if (!found) throw new Error(`no rule for ${selector}`)
+  return found[1] ?? ''
+}
+
+describe('values copied from Figma', () => {
+  it('left panel 60:5820: 225 wide, 16 from the corner, 12 padding, 24 between sections', () => {
+    const r = rule('.dm-left')
+    expect(r).toMatch(/top:\s*16px/)
+    expect(r).toMatch(/left:\s*16px/)
+    expect(r).toMatch(/width:\s*225px/)
+    expect(r).toMatch(/padding:\s*12px/)
+    expect(r).toMatch(/gap:\s*24px/)
+  })
+
+  it('tool row 25:1186: 6px and 8px padding, 8px gap, 10px corners, 16/24 medium text; the chosen row is a full-width pill', () => {
+    const r = rule('.dm-tool')
+    expect(r).toMatch(/padding:\s*6px 8px/)
+    expect(r).toMatch(/gap:\s*8px/)
+    expect(r).toMatch(/border-radius:\s*10px/)
+    expect(r).toMatch(/font:\s*500 16px\/24px/)
+    expect(rule('.dm-tool--active')).toMatch(/align-self:\s*stretch/)
+    expect(rule('.dm-tool--freehand.dm-tool--active')).toMatch(/border-color:\s*var\(--dm-accent-pressed\)/)
+    expect(css).toMatch(/--dm-accent:\s*#6366f1/i)
+    expect(css).toMatch(/--dm-accent-pressed:\s*#4f46e5/i)
+    expect(css).toMatch(/--dm-pen:\s*#f26b1d/i)
+    expect(css).toMatch(/--dm-pen-border:\s*#b45309/i)
+  })
+
+  it('shape button 25:1186: 24px icon in 8px padding on #efe9e1, 10px corners', () => {
+    const r = rule('.dm-shape')
+    expect(r).toMatch(/padding:\s*8px/)
+    expect(r).toMatch(/border-radius:\s*10px/)
+    expect(r).toMatch(/background:\s*var\(--dm-cream\)/)
+    expect(css).toMatch(/--dm-cream:\s*#efe9e1/i)
+  })
+
+  it('Motion Stack row 60:5820: grey #857f7b or white, 10px corners, 16 and 8 padding, 12 gap, 32px drawing, 4px between rows', () => {
+    const r = rule('.dm-row')
+    expect(r).toMatch(/background:\s*#857f7b/i)
+    expect(r).toMatch(/padding:\s*8px 16px/)
+    expect(r).toMatch(/gap:\s*12px/)
+    expect(r).toMatch(/border-radius:\s*10px/)
+    expect(rule('.dm-row--selected')).toMatch(/background:\s*var\(--dm-white\)/)
+    expect(rule('.dm-path-icon')).toMatch(/height:\s*32px/)
+    expect(rule('.dm-stack__list')).toMatch(/gap:\s*4px/)
+    expect(rule('.dm-path-icon--faded')).toMatch(/opacity:\s*0\.15/)
+  })
+
+  it('top bar 26:1194: 22px gap, 8 and 10 padding, 20px corners; 40px #efe9e1 buttons with 12px corners', () => {
+    const r = rule('.dm-topbar')
+    expect(r).toMatch(/gap:\s*22px/)
+    expect(r).toMatch(/padding:\s*8px 10px/)
+    expect(r).toMatch(/border-radius:\s*var\(--dm-radius-panel\)/)
+    const b = rule('.dm-round-button')
+    expect(b).toMatch(/width:\s*40px/)
+    expect(b).toMatch(/height:\s*40px/)
+    expect(b).toMatch(/background:\s*var\(--dm-cream\)/)
+    expect(rule('.dm-round-button:disabled')).not.toMatch(/background/)
+  })
+
+  it('Export button 26:1194: indigo with a #4f46e5 border, 18/28 medium text, 6 and 8 padding', () => {
+    const r = rule('.dm-export')
+    expect(r).toMatch(/background:\s*var\(--dm-accent\)/)
+    expect(r).toMatch(/border:\s*1px solid var\(--dm-accent-pressed\)/)
+    expect(r).toMatch(/font:\s*500 18px\/28px/)
+    expect(r).toMatch(/padding:\s*6px 8px/)
+    expect(rule('.dm-topbar__group')).toMatch(/background:\s*var\(--dm-control\)/)
+    expect(rule('.dm-topbar__group')).toMatch(/gap:\s*7px/)
+  })
+
+  it('bottom bar 50:1793: 476 x 100, dark rim 485 wide, Create new scene at 112,27 with 14 gap', () => {
+    const r = rule('.dm-bottombar')
+    expect(r).toMatch(/width:\s*476px/)
+    expect(r).toMatch(/height:\s*100px/)
+    expect(rule('.dm-bottombar__rim')).toMatch(/width:\s*485px/)
+    const p = rule('.dm-bottombar__panel')
+    expect(p).toMatch(/top:\s*27px/)
+    expect(p).toMatch(/left:\s*112px/)
+    expect(p).toMatch(/gap:\s*14px/)
+    expect(rule('.dm-reel')).toMatch(/width:\s*72px/)
+  })
+
+  it('scene label 18:3610: 12px medium #a8a29e, 14px film icon, 6px gap; scene 8px below it, white', () => {
+    const l = rule('.dm-stage__label')
+    expect(l).toMatch(/font:\s*500 12px/)
+    expect(l).toMatch(/gap:\s*6px/)
+    expect(rule('.dm-stage__block')).toMatch(/gap:\s*8px/)
+    expect(rule('.dm-stage__scene')).toMatch(/background:\s*var\(--dm-white\)/)
+  })
+
+  it('right column: 320 wide, 16 from the corner, 12 between cards; cards pad 12 with 20px corners', () => {
+    const r = rule('.dm-right')
+    expect(r).toMatch(/width:\s*320px/)
+    expect(r).toMatch(/top:\s*16px/)
+    expect(r).toMatch(/right:\s*16px/)
+    expect(r).toMatch(/gap:\s*12px/)
+    expect(rule('.dm-card')).toMatch(/padding:\s*12px/)
+    expect(rule('.dm-panel')).toMatch(/border-radius:\s*var\(--dm-radius-panel\)/)
+    expect(css).toMatch(/--dm-radius-panel:\s*20px/)
+  })
+
+  it('panel title 36:1628: Inter extra bold 18 on a 28px line, 4px above and below', () => {
+    const r = rule('.dm-panel__title')
+    expect(r).toMatch(/font:\s*800 18px\/28px/)
+    expect(r).toMatch(/padding:\s*4px 0/)
+  })
+
+  it('Path card 33:1802: 66px tiles in a #404040 tray with 6px padding and gaps, dashed add tiles', () => {
+    expect(rule('.dm-tile')).toMatch(/width:\s*66px/)
+    expect(rule('.dm-tile')).toMatch(/height:\s*66px/)
+    expect(rule('.dm-tray')).toMatch(/padding:\s*6px/)
+    expect(rule('.dm-tray__list')).toMatch(/gap:\s*6px/)
+    expect(rule('.dm-tile--add')).toMatch(/border:\s*1px dashed/)
+  })
+
+  it('sliders: 8px bar, 18px knob with a hairline #d6d3d1 edge, fill ends at the knob', () => {
+    expect(css).toMatch(/slider-runnable-track[^{]*{[^}]*height:\s*8px/)
+    expect(css).toMatch(/slider-thumb[^{]*{[^}]*width:\s*18px[^}]*height:\s*18px/)
+    expect(css).toMatch(/border:\s*0\.5px solid #d6d3d1/)
+  })
+
+  it('Feel card 88:2375: tiles take equal shares with 8px gaps, 8 and 6 padding, 10px corners, 14 semibold names', () => {
+    expect(rule('.dm-feels')).toMatch(/gap:\s*8px/)
+    const r = rule('.dm-feel')
+    expect(r).toMatch(/flex:\s*1/)
+    expect(r).toMatch(/padding:\s*8px 6px/)
+    expect(r).toMatch(/border-radius:\s*10px/)
+    expect(rule('.dm-feel__name')).toMatch(/font:\s*600 14px/)
+    expect(rule('.dm-feel--selected')).toMatch(/background:\s*var\(--dm-accent\)/)
+  })
+
+  it('Pause card 137:2578: rows pad 6 and 8 with a 28px thumb, chip on #57534e, stepper buttons 36px', () => {
+    expect(rule('.dm-pause-row')).toMatch(/padding:\s*6px 8px/)
+    expect(rule('.dm-pause-row__thumb')).toMatch(/width:\s*28px/)
+    expect(rule('.dm-chip')).toMatch(/padding:\s*4px 10px/)
+    expect(css).toMatch(/--dm-stone-600:\s*#57534e/i)
+    expect(rule('.dm-stepper__button')).toMatch(/width:\s*36px/)
+    expect(rule('.dm-stepper__number')).toMatch(/font:\s*700 20px/)
+  })
+
+  it('Motion panel 33:1888: #565252 drawer, 18px inner corners, 16 and 12 padding with 26px between switches', () => {
+    expect(rule('.dm-motion')).toMatch(/background:\s*#565252/i)
+    expect(rule('.dm-motion__panel')).toMatch(/border-radius:\s*18px/)
+    const c = rule('.dm-motion__controls')
+    expect(c).toMatch(/padding:\s*16px 12px/)
+    expect(c).toMatch(/gap:\s*26px/)
+    expect(rule('.dm-switch')).toMatch(/width:\s*39px/)
+  })
+})

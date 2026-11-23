@@ -1,26 +1,55 @@
 import { useEditor, useEditorStoreApi } from '../store/StoreContext'
-import reel from './assets/web-reel.svg'
-import { FilmIcon, PauseIcon, PlayIcon } from './icons'
+import { PauseIcon } from './icons'
+import { figma } from './figma'
 import { COMING_SOON } from './TopBar'
 
-function WebReel() {
+/** One wooden web reel (Figma "Wood web reel", 72 x 72). It spins while the scene plays. */
+function WebReel({ left }: { left: number }) {
   return (
-    <span className="dm-reel" aria-hidden="true">
-      <img src={reel} alt="" />
+    <span className="dm-reel" style={{ left }} aria-hidden="true">
+      <span className="dm-reel__hollow">
+        <img src={figma.reel.hollow} alt="" width={52} height={52} />
+      </span>
+      <span className="dm-reel__web">
+        <img src={figma.reel.web} alt="" />
+      </span>
+      <span className="dm-reel__web-small">
+        <img src={figma.reel.webSmall} alt="" />
+      </span>
+      <span className="dm-reel__ring">
+        <img src={figma.reel.ring} alt="" />
+      </span>
+      <span className="dm-reel__twig">
+        <img src={figma.reel.twig} alt="" />
+      </span>
     </span>
   )
 }
 
-/** The wooden bottom bar: "Create new scene" (not available yet) and the Play and Pause button. */
+/**
+ * The wooden bottom bar (Figma 50:1793, 476 x 100): the log with two web reels, "Create new scene"
+ * (not available yet) and the round Play button.
+ */
 export function BottomBar() {
   const store = useEditorStoreApi()
   const playing = useEditor((s) => s.playing)
   return (
-    <footer className="dm-bottombar" aria-label="Playback">
-      <div className="dm-bottombar__wood">
-        <WebReel />
+    <footer className={playing ? 'dm-bottombar dm-bottombar--playing' : 'dm-bottombar'} aria-label="Playback">
+      <span className="dm-bottombar__rim" aria-hidden="true" />
+      <span className="dm-bottombar__twig" style={{ left: 168, top: 0, width: 14, height: 14, position: 'absolute' }} aria-hidden="true">
+        <img src={figma.bar.twig1} alt="" width={21} height={21} />
+      </span>
+      <span className="dm-bottombar__twig" style={{ left: 296, top: 86, width: 16, height: 15, position: 'absolute' }} aria-hidden="true">
+        <img src={figma.bar.twig2} alt="" width={23} height={22} />
+      </span>
+      <span className="dm-bottombar__log" aria-hidden="true">
+        <img src={figma.bar.log} alt="" />
+      </span>
+      <WebReel left={16} />
+      <WebReel left={388} />
+      <div className="dm-bottombar__panel">
         <button type="button" className="dm-new-scene" aria-disabled="true" title={COMING_SOON}>
-          <FilmIcon />
+          <img src={figma.bar.filmstrip} alt="" width={24} height={24} />
           Create new scene
         </button>
         <button
@@ -30,9 +59,8 @@ export function BottomBar() {
           title={playing ? 'Pause (Space)' : 'Play (Space)'}
           onClick={() => store.getState().setPlaying(!playing)}
         >
-          {playing ? <PauseIcon size={22} /> : <PlayIcon size={22} />}
+          {playing ? <PauseIcon /> : <img src={figma.bar.play} alt="" width={24} height={24} />}
         </button>
-        <WebReel />
       </div>
     </footer>
   )

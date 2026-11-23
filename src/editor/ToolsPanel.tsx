@@ -1,21 +1,31 @@
-import type { KeyboardEvent, ReactNode } from 'react'
+import type { KeyboardEvent } from 'react'
 import { useEditor, useEditorStoreApi } from '../store/StoreContext'
 import type { ToolId } from '../store/editorStore'
-import { CircleShapeIcon, CursorIcon, FreehandIcon, PenIcon, SpiralShapeIcon, SquareShapeIcon, StarShapeIcon } from './icons'
+import { figma } from './figma'
 import { COMING_SOON } from './TopBar'
 
-const TOOLS: { id: ToolId; label: string; icon: ReactNode }[] = [
-  { id: 'move', label: 'Move', icon: <CursorIcon /> },
-  { id: 'freehand', label: 'Freehand', icon: <FreehandIcon /> },
-  { id: 'pen', label: 'Pen', icon: <PenIcon /> },
+const TOOLS: { id: ToolId; label: string }[] = [
+  { id: 'move', label: 'Move' },
+  { id: 'freehand', label: 'Freehand' },
+  { id: 'pen', label: 'Pen' },
 ]
 
-const SHAPES: { label: string; icon: ReactNode }[] = [
-  { label: 'Square', icon: <SquareShapeIcon size={22} /> },
-  { label: 'Circle', icon: <CircleShapeIcon size={22} /> },
-  { label: 'Star', icon: <StarShapeIcon size={22} /> },
-  { label: 'Spiral', icon: <SpiralShapeIcon size={22} /> },
+const SHAPES: { label: string; icon: string }[] = [
+  { label: 'Square', icon: figma.shape.square },
+  { label: 'Circle', icon: figma.shape.circle },
+  { label: 'Star', icon: figma.shape.star },
+  { label: 'Spiral', icon: figma.shape.spiral },
 ]
+
+/** The picture a tool row shows. Figma swaps the icons with the active tool, so this follows the Tools component set (25:1186). */
+export function toolIcon(tool: ToolId, active: ToolId): string {
+  if (tool === 'move') return active === 'move' ? figma.tool.move.active : figma.tool.move.default
+  if (tool === 'pen') return active === 'pen' ? figma.tool.pen.active : figma.tool.pen.default
+  if (active === 'freehand') return figma.tool.freehand.active
+  if (active === 'move') return figma.tool.freehand.whenMove
+  if (active === 'pen') return figma.tool.freehand.whenPen
+  return figma.tool.freehand.default
+}
 
 /**
  * The Tools list. Choosing a tool only marks it: nothing is drawn yet.
@@ -55,7 +65,7 @@ export function ToolsPanel() {
               onClick={() => store.getState().setTool(tool.id)}
               onKeyDown={(e) => onKeyDown(e, index)}
             >
-              {tool.icon}
+              <img src={toolIcon(tool.id, active)} alt="" width={24} height={24} />
               {tool.label}
             </button>
           )
@@ -63,8 +73,8 @@ export function ToolsPanel() {
       </div>
       <div className="dm-shapes">
         {SHAPES.map((shape) => (
-          <button key={shape.label} type="button" className="dm-shape" aria-label={shape.label} aria-disabled="true" title={`${shape.label}: ${COMING_SOON}`}>
-            {shape.icon}
+          <button key={shape.label} type="button" className="dm-shape dm-hit" aria-label={shape.label} aria-disabled="true" title={`${shape.label}: ${COMING_SOON}`}>
+            <img src={shape.icon} alt="" width={24} height={24} />
           </button>
         ))}
       </div>

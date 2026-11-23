@@ -2,20 +2,7 @@ import { setLoop, setReverse, setSmoothness, setSpeed } from '../../store/docume
 import { sliderToSmoothness, smoothnessToSlider } from '../../store/smoothMap'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { Slider } from '../../ui'
-
-function FilmReelIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <circle cx="12" cy="12" r="10" fill="#6366F1" />
-      <circle cx="12" cy="12" r="2" fill="#1C1917" />
-      <circle cx="12" cy="6.2" r="2" fill="#1C1917" />
-      <circle cx="17.5" cy="10.2" r="2" fill="#1C1917" />
-      <circle cx="15.4" cy="16.6" r="2" fill="#1C1917" />
-      <circle cx="8.6" cy="16.6" r="2" fill="#1C1917" />
-      <circle cx="6.5" cy="10.2" r="2" fill="#1C1917" />
-    </svg>
-  )
-}
+import { figma } from '../figma'
 
 function Switch({ id, label, on, onChange }: { id: string; label: string; on: boolean; onChange: (on: boolean) => void }) {
   return (
@@ -24,9 +11,7 @@ function Switch({ id, label, on, onChange }: { id: string; label: string; on: bo
         {label}
       </span>
       <button type="button" id={id} role="switch" aria-checked={on} aria-labelledby={`${id}-label`} className="dm-switch" onClick={() => onChange(!on)}>
-        <span className="dm-switch__track" aria-hidden="true">
-          <span className="dm-switch__knob" />
-        </span>
+        <img src={on ? figma.motion.switchOn : figma.motion.switchOff} alt="" width={39} height={24} />
       </button>
     </div>
   )
@@ -46,9 +31,10 @@ export function MotionPanel({ pathId }: { pathId: string }) {
     <section className="dm-motion" aria-labelledby="dm-motion-title">
       <div className="dm-panel dm-card dm-motion__panel">
         <h2 id="dm-motion-title" className="dm-panel__title dm-motion__title">
-          <FilmReelIcon />
+          <img src={figma.motion.reel} alt="" width={24} height={24} />
           Motion Panel
         </h2>
+        <div className="dm-motion__fields">
         <Slider
           label="Smoothness"
           value={smoothnessToSlider(motion.smoothness)}
@@ -71,6 +57,7 @@ export function MotionPanel({ pathId }: { pathId: string }) {
           onGestureStart={begin}
           onGestureEnd={end}
         />
+        </div>
       </div>
       <div className="dm-motion__controls">
         <Switch id="dm-loop" label="Loop" on={motion.loop} onChange={(on) => edit(setLoop(pathId, on))} />

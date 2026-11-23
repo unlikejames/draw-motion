@@ -1,7 +1,6 @@
 import type { Path } from '../engine'
 import { useEditor, useEditorStoreApi } from '../store/StoreContext'
-import eyeClosed from './assets/eye-closed.svg'
-import eyeOpen from './assets/eye-open.svg'
+import { figma } from './figma'
 import { PathPreviewIcon } from './PathPreviewIcon'
 
 function Handle() {
@@ -41,7 +40,7 @@ export function MotionRow({ path, number, selected, hidden, onSelect, onToggleEy
         title={hidden ? 'Show path' : 'Hide path'}
         onClick={onToggleEye}
       >
-        <img src={hidden ? eyeClosed : eyeOpen} alt="" width={20} height={20} />
+        <img src={hidden ? figma.eye.closed : figma.eye.open} alt="" width={20} height={20} />
       </button>
     </li>
   )
