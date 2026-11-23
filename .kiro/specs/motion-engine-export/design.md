@@ -17,7 +17,7 @@ One render function serves preview and export. The engine never knows about Reac
 ```
 src/
   engine/
-    types.ts          Point, PausePoint, Feel, MotionSettings, Path, Pose
+    types.ts          Point, PausePoint, PauseOverride, Feel, MotionSettings, Path, Pose
     path.ts           preparePath, pointAt, angleAt (arc-length lookup)
     feels.ts          glide, bounce, zip, float, applyFeel
     timeline.ts       clampSettings, movingTimeMs, cycleLengthMs, timelineAt (the timing function)
@@ -55,7 +55,17 @@ Config files: `vite.config.ts`, `tsconfig.json` (`strict: true`, `noImplicitAny`
 // engine/types.ts
 export interface Point { x: number; y: number }
 
-export interface PausePoint { at: number; seconds: number }      // at: fraction 0-1
+export interface PausePoint {
+  at: number                 // fraction 0-1
+  seconds: number            // default hold for every object on the path
+  /** Optional, keyed by object id. An object with no entry uses `seconds`. */
+  overrides?: Record<string, PauseOverride>
+}
+
+export interface PauseOverride {
+  stops: boolean             // false: this object passes the point without holding
+  seconds?: number           // when stops is true: this object's own hold (default: the point's seconds)
+}
 
 export type Feel = 'glide' | 'bounce' | 'zip' | 'float'
 
@@ -99,11 +109,11 @@ export interface Scene {
 An object's index `i` is its position among the objects with the same `pathId`. `i = 0` is the object at the back of the train; higher `i` is further ahead.
 
 ## 4. The timing function
-`timelineAt(path, i, t)` maps scene time `t` (ms) to a path fraction `f` (0-1) and a travel direction. Steps run in exactly this order:
+`timelineAt(path, i, t, objectId?)` maps scene time `t` (ms) to a path fraction `f` (0-1) and a travel direction. Steps run in exactly this order:
 
-1. **Clamp settings.** speed and spacing to 0-100, smoothness to 0-1, each `at` to 0-1, each `seconds` to 0 or more. Sort pauses by `at` and merge pauses with the same `at` (add their seconds).
+1. **Clamp settings.** speed and spacing to 0-100, smoothness to 0-1, each `at` to 0-1, each `seconds` to 0 or more. Work out this object's own pause seconds at each point: the point's `seconds`, unless the point has an override for this object (`stops: false` gives 0; `stops: true` with `seconds` gives those seconds). Overrides for ids that are not on the path are never looked up, and an id is only matched as an own key (so ids like `constructor` are safe). Sort pauses by `at` and merge pauses with the same `at` (add their seconds). Drop pauses of 0 ms.
 2. **Moving time.** `M = 10000 − speed × 98` ms.
-3. **Lap length.** `P` = sum of pause seconds in ms. `L = M + P`.
+3. **Lap length, per object.** `P` = sum of this object's own pause ms. `L = M + P`. Two objects on one path can have different `L`.
 4. **Object clock (head start).** `τ = t + i × (spacing / 100) × M`.
 5. **Loop and reverse give the timeline time `u` (0 to L) and a direction.**
 
@@ -125,7 +135,9 @@ An object's index `i` is its position among the objects with the same `pathId`. 
 Notes
 - Order summary: clamp, moving time, lap, head start, loop/reverse, pauses, feel, lookup, angle, smooth.
 - Because `f` is always inside its stretch (every feel is within 0-1), no clamp is needed.
-- One lap length for export: `L` for off/off, off/on and on/off; `2L` for ping-pong.
+- One lap length for export: `L` for off/off, off/on and on/off; `2L` for ping-pong. The scene lap is the longest lap of any object (each object's own `L`).
+- Objects that hold at the same point may overlap. Nothing moves them apart.
+- Different speed or feel per object is not an override. The tool for that is a duplicated path. Overrides cover pauses only.
 - Head start uses moving time `M`, not `L`. At `t = 0` the objects are already spread like a train. Each object passes pauses on its own clock.
 
 ## 5. Path lookup and face direction
@@ -133,7 +145,7 @@ Notes
 - Face direction: `angle = atan2` from `pointAt(f)` to `pointAt(f ± 0.01)`. The sign follows the **travel direction of the leg** (forward leg: ahead is `f + 0.01`; backward leg: `f − 0.01`). It does not follow a short Bounce rebound, so the object does not flip back and forth. Near an end, the last (or first) segment's angle is used. Face direction off gives angle 0.
 
 ## 6. Smoothness (deterministic)
-`smoothedPose(path, i, t)`:
+`smoothedPose(path, prepared, i, t, objectId?)` (the object id picks that object's pauses; `rawPose`, `runStartMs` and `PoseCache.smoothedPose` take it the same way, and the cache key is path id + slot + object id):
 1. Find the **run start** `t0`: `0`, or for plain loop (loop on, reverse off) the latest moment `≤ t` where the object clock `τ` crosses a multiple of `L` (the jump back to the start). Ping-pong has no jump, so it never restarts.
 2. `h = 1000/120` ms. `alpha = 1 − smoothness^(h/16)`.
 3. State `s = rawPose(t0)`. For `n = 1 … N` where `N = floor((t − t0) / h)`: `s = s + alpha × (rawPose(t0 + n×h) − s)`. Angle uses the shortest way: `s.angle += alpha × wrap(target − s.angle)`, `wrap` to (−π, π].
@@ -167,7 +179,7 @@ Preview: the dev page canvas is `1080×1920` scaled down by CSS and by `scale`. 
 ## 8. Export pipeline
 `planExport(scene, { fps, loops })` (pure) returns `{ width, height, fps, durationMs, frameCount }`:
 - `width`, `height` = scene size rounded to even numbers (presets are already exact).
-- `durationMs = loops × lap`, where `lap` is the longest lap among the scene's paths (section 4).
+- `durationMs = loops × lap`, where `lap` is the longest lap of any object in the scene (each object's own lap, section 4). A path with no objects counts as one object with the default pauses.
 - `frameCount = round(durationMs / 1000 × fps)`; frame `n` has `t = n × 1000 / fps`.
 
 **MP4 (`exportMp4`)**
@@ -193,11 +205,11 @@ Preview: the dev page canvas is `1080×1920` scaled down by CSS and by `scale`. 
 |---|---|---|
 | path | segment lookup, 0-1 and degenerate paths | position on path; f=0 start; f=1 end; distance never decreases |
 | feels | known values at 0, 0.5, 1 | all within 0-1; 0 to 0 and 1 to 1; Glide and Zip monotone |
-| timeline | each row of the loop/reverse table; head start at t=0; pause hold; merged pauses; clamped inputs | total time = M + pauses; fraction never decreases (forward, no loop); position still during pause; no pauses = plain feel; reverse twice = identity; `f(t + lap) = f(t)` with loop; spacing 0 = same position |
+| timeline | each row of the loop/reverse table; head start at t=0; pause hold; merged pauses; clamped inputs; per-object overrides (no stop, own seconds, unknown ids, `constructor` as an id) | total time = M + pauses; fraction never decreases (forward, no loop); position still during pause; no pauses = plain feel; reverse twice = identity; `f(t + lap) = f(t)` with loop; spacing 0 = same position; **no overrides = as before; "does not stop" = motion with no pauses; per-object lap = moving + own pauses** |
 | pose | angle on a straight line; angle on reverse leg; near end | angle matches travel direction on random polylines |
 | smooth | known filter values; wrap at 359° to 1° | **same value at t from 30 fps, 60 fps, uneven steps and a direct jump**; stays between old and new; smoothness 0 = input; `PoseCache` equals pure result |
 | render | fake context records draw calls: paths hidden when `showPaths` is false; placeholder for missing image; scale applied | none |
-| export plan | presets give 1080x1920, 1080x1080, 1920x1080; odd custom size rounds to even | frame count = duration x fps; sizes always even; frame times evenly spaced |
+| export plan | presets give 1080x1920, 1080x1080, 1920x1080; odd custom size rounds to even; duration uses the longest object lap | frame count = duration x fps; sizes always even; frame times evenly spaced |
 | export run | fake `VideoEncoder` and muxer: exact frame count, progress calls, cancel closes everything, error path; **same scene exported twice gives identical frame times and identical poses per frame** | none |
 | store / editor rules | none yet | none |
 
@@ -211,6 +223,7 @@ Before a task is done: `npm run test` and `npm run build` must pass (steering ru
 - **Fixed-step smoothing:** the same value at any frame rate, at the cost of replaying steps. `PoseCache` removes that cost in preview.
 - **Backward legs reuse the timeline in reverse:** pauses stay at the same places.
 - **Scene in real pixels:** the preview only scales down. Export never scales up.
+- **Per-object pauses:** one shared path, a pause point that stops everyone by default, and optional per-object overrides (no stop, or own seconds). Objects that hold at the same point may stack. Duplicate path is the tool for a different speed or feel.
 
 ## 12. Steering
 `tech.md` was updated to match this design (Bounce, feel per stretch, fixed-step smoothing, cache in export).

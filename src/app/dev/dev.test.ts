@@ -40,9 +40,26 @@ describe('makeDevScene', () => {
   })
 
   it('applies every control to the path', () => {
-    const custom = makeDevScene({ feel: 'bounce', speed: 90, spacing: 30, loop: false, reverse: true, faceDirection: true, smoothness: 0.8 })
+    const custom = makeDevScene({ feel: 'bounce', speed: 90, spacing: 30, loop: false, reverse: true, faceDirection: true, smoothness: 0.8, starStops: true })
     expect(custom.paths[0].feel).toBe('bounce')
     expect(custom.paths[0].motion).toEqual({ speed: 90, spacing: 30, loop: false, reverse: true, faceDirection: true, smoothness: 0.8 })
+  })
+
+  it('can switch the pause off for the star only', () => {
+    const off = makeDevScene({ ...DEV_DEFAULTS, starStops: false })
+    expect(off.paths[0].pauses).toEqual([{ at: 0.5, seconds: 1.5, overrides: { star: { stops: false } } }])
+    expect(off.objects.map((o) => o.id)).toContain('star')
+    expect(makeDevScene({ ...DEV_DEFAULTS, starStops: true }).paths[0].pauses[0].overrides).toBeUndefined()
+  })
+
+  it('with the star pause off, the star passes the stop while the other two hold', () => {
+    const off = makeDevScene({ ...DEV_DEFAULTS, starStops: false, spacing: 0, loop: false, smoothness: 0 })
+    const path = off.paths[0]
+    const prepared = preparePath(path.points)
+    const during = 6080 * 0.5 + 600 // speed 40 gives 6080 ms of moving time, so this is inside the pause
+    const poses = off.objects.map((o, i) => rawPose(path, prepared, i, during, o.id))
+    expect(poses[1].y).toBeGreaterThan(poses[0].y) // the star has moved past the stop
+    expect(poses[0]).toEqual(poses[2]) // the picture and the text hold at the same place
   })
 
   it('makes a fresh scene each time, so changes are never shared', () => {

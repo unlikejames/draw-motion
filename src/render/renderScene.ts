@@ -77,7 +77,7 @@ export function renderScene(ctx: Ctx2D, scene: Scene, t: number, options: Render
     if (!path || !prep) continue
     const slot = slots.get(object.pathId) ?? 0
     slots.set(object.pathId, slot + 1)
-    const pose: Pose = cache ? cache.smoothedPose(path, prep, slot, t) : smoothedPose(path, prep, slot, t)
+    const pose: Pose = cache ? cache.smoothedPose(path, prep, slot, t, object.id) : smoothedPose(path, prep, slot, t, object.id)
     drawObject(ctx, object, pose, images)
   }
 }

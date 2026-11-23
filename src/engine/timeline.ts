@@ -25,14 +25,26 @@ export function clampSettings(m: MotionSettings): MotionSettings {
 }
 
 /**
+ * This object's hold at a pause point, in seconds: the point's own `seconds`, unless it has an
+ * override for this object. Only own keys count, so an id like "constructor" is safe.
+ */
+function secondsFor(pause: PausePoint, objectId: string | undefined): number {
+  const overrides = pause.overrides
+  if (objectId === undefined || !overrides || !Object.prototype.hasOwnProperty.call(overrides, objectId)) return pause.seconds
+  const o = overrides[objectId]
+  if (!o.stops) return 0
+  return o.seconds !== undefined ? o.seconds : pause.seconds
+}
+
+/**
  * Clamps `at` to 0-1 and `seconds` to 0 or more, sorts by `at`, adds up the seconds
  * of pauses that share one `at`, and drops pauses that last 0 ms.
  */
-export function normalizePauses(pauses: readonly PausePoint[]): Stop[] {
-  const cleaned = pauses.map((p) => ({
-    at: clamp(p.at, 0, 1),
-    ms: Number.isFinite(p.seconds) && p.seconds > 0 ? p.seconds * 1000 : 0,
-  }))
+export function normalizePauses(pauses: readonly PausePoint[], objectId?: string): Stop[] {
+  const cleaned = pauses.map((p) => {
+    const seconds = secondsFor(p, objectId)
+    return { at: clamp(p.at, 0, 1), ms: Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 0 }
+  })
   cleaned.sort((a, b) => a.at - b.at)
   const merged: Stop[] = []
   for (const s of cleaned) {
@@ -48,16 +60,16 @@ export function movingTimeMs(speed: number): number {
   return 10000 - clamp(speed, 0, 100) * 98
 }
 
-/** One trip, in ms: moving time plus every pause. */
-export function lapLengthMs(path: Path): number {
+/** One trip of one object, in ms: moving time plus that object's own pauses. */
+export function lapLengthMs(path: Path, objectId?: string): number {
   const moving = movingTimeMs(path.motion.speed)
-  return normalizePauses(path.pauses).reduce((sum, s) => sum + s.ms, moving)
+  return normalizePauses(path.pauses, objectId).reduce((sum, s) => sum + s.ms, moving)
 }
 
 /** Time before the motion repeats: two laps for ping-pong (loop + reverse), otherwise one. */
-export function cycleLengthMs(path: Path): number {
+export function cycleLengthMs(path: Path, objectId?: string): number {
   const m = clampSettings(path.motion)
-  const lap = lapLengthMs(path)
+  const lap = lapLengthMs(path, objectId)
   return m.loop && m.reverse ? lap * 2 : lap
 }
 
@@ -88,9 +100,9 @@ export interface LapState {
  *   loop on,  reverse on:  ping-pong over 2L       forward then backward
  * Backward legs run the same timeline in reverse, so pauses keep their places.
  */
-export function lapState(path: Path, i: number, t: number): LapState {
+export function lapState(path: Path, i: number, t: number, objectId?: string): LapState {
   const m = clampSettings(path.motion)
-  const lapMs = lapLengthMs(path)
+  const lapMs = lapLengthMs(path, objectId)
   const tau = (Number.isFinite(t) && t > 0 ? t : 0) + headStartMs(path, i)
   if (!m.loop) {
     const c = Math.min(tau, lapMs)
@@ -113,10 +125,10 @@ export function lapState(path: Path, i: number, t: number): LapState {
  * A stretch from a(k) to a(k+1) lasts (a(k+1) - a(k)) x moving time. The feel runs
  * on each stretch on its own, never on a pause, so the object stops exactly at each `at`.
  */
-export function fractionAtLapTime(path: Path, u: number): number {
+export function fractionAtLapTime(path: Path, u: number, objectId?: string): number {
   const m = clampSettings(path.motion)
   const moving = movingTimeMs(m.speed)
-  const stops = normalizePauses(path.pauses)
+  const stops = normalizePauses(path.pauses, objectId)
   const now = u > 0 ? u : 0
   // Same sum as lapLengthMs, so the very end of the lap is exactly 1 (no rounding crumbs).
   const lap = stops.reduce((sum, s) => sum + s.ms, moving)
@@ -149,7 +161,7 @@ export interface TimelinePoint {
  * clamp settings, moving time, lap length, head start, loop and reverse,
  * pauses (hold or moving stretch), feel on the stretch.
  */
-export function timelineAt(path: Path, i: number, t: number): TimelinePoint {
-  const state = lapState(path, i, t)
-  return { f: fractionAtLapTime(path, state.u), backward: state.backward, state }
+export function timelineAt(path: Path, i: number, t: number, objectId?: string): TimelinePoint {
+  const state = lapState(path, i, t, objectId)
+  return { f: fractionAtLapTime(path, state.u, objectId), backward: state.backward, state }
 }

@@ -3,10 +3,21 @@ export interface Point {
   y: number
 }
 
+/** What one object does at a pause point, when it differs from the default. */
+export interface PauseOverride {
+  /** False: this object passes the point without holding. */
+  stops: boolean
+  /** When `stops` is true: this object's own hold in seconds. Default: the point's `seconds`. */
+  seconds?: number
+}
+
 /** A stop on a path. `at` is a fraction 0-1 along the path. */
 export interface PausePoint {
   at: number
+  /** The hold for every object on the path, unless it has an override. */
   seconds: number
+  /** Optional, keyed by object id. An object with no entry stops for `seconds`. */
+  overrides?: Record<string, PauseOverride>
 }
 
 export type Feel = 'glide' | 'bounce' | 'zip' | 'float'

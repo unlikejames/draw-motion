@@ -34,3 +34,10 @@
 - Options: (A) use smoothness as given, so 1 gives alpha 0 and the object never moves. (B) treat 1 as 0.99 inside the filter.
 - Choice: B. The slider still runs 0-1.
 - Why: a frozen object is never wanted. At 0.99 the object trails by about 1.6 s.
+
+## 2026-11-23 Per-object pauses with overrides (James)
+- Options: (A) one pause for all objects only. (B) a pause point stops everyone by default and may carry per-object overrides (does not stop, or own seconds). (C) a separate pause list per object.
+- Choice: B.
+- Why: objects share one path and still need their own pause (for example the star flies past while the photo holds). Overrides keep one pause list, one marker on the path and one card in the panel. Objects that hold at the same point may stack; nothing moves them apart.
+- Not covered: a different speed or feel per object. The tool for that is a duplicated path.
+- Effect: lap time is worked out per object (moving time plus its own pauses). Export length uses the longest object lap.

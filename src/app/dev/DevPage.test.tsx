@@ -18,6 +18,7 @@ const actions = {
   setLoop: noop,
   setReverse: noop,
   setFaceDirection: noop,
+  setStarStops: noop,
 }
 
 describe('DevPage', () => {
@@ -50,10 +51,10 @@ describe('ControlPanel', () => {
     for (const feel of ['Glide', 'Bounce', 'Zip', 'Float']) expect(html).toContain(`>${feel}<`)
   })
 
-  it('has three sliders and three switches', () => {
+  it('has three sliders and four switches', () => {
     expect((html.match(/type="range"/g) ?? []).length).toBe(3)
-    expect((html.match(/role="switch"/g) ?? []).length).toBe(3)
-    for (const label of ['Loop', 'Reverse', 'Face where it goes']) expect(html).toContain(label)
+    expect((html.match(/role="switch"/g) ?? []).length).toBe(4)
+    for (const label of ['Loop', 'Reverse', 'Face where it goes', 'Star stops at the pause']) expect(html).toContain(label)
   })
 
   it('shows the current values and switch states', () => {

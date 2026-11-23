@@ -20,6 +20,8 @@ export interface DevSettings {
   faceDirection: boolean
   /** 0-1 */
   smoothness: number
+  /** Off: the star passes the pause point without stopping (the others still stop). */
+  starStops: boolean
 }
 
 export const DEV_DEFAULTS: DevSettings = {
@@ -30,10 +32,14 @@ export const DEV_DEFAULTS: DevSettings = {
   reverse: false,
   faceDirection: false,
   smoothness: 0.3,
+  starStops: true,
 }
 
 /** One stop in the middle of the path, for 1.5 s. */
 export const DEV_PAUSE: PausePoint = { at: 0.5, seconds: 1.5 }
+
+/** Object ids on the dev page. */
+export const STAR_ID = 'star'
 
 /** A smooth S down the Reel canvas, as flattened points. */
 export function sPathPoints(): Point[] {
@@ -51,7 +57,7 @@ export function makeDevScene(settings: DevSettings = DEV_DEFAULTS): Scene {
   const path: Path = {
     id: DEV_PATH_ID,
     points: sPathPoints(),
-    pauses: [{ ...DEV_PAUSE }],
+    pauses: [settings.starStops ? { ...DEV_PAUSE } : { ...DEV_PAUSE, overrides: { [STAR_ID]: { stops: false } } }],
     feel: settings.feel,
     motion: {
       speed: settings.speed,
@@ -68,7 +74,7 @@ export function makeDevScene(settings: DevSettings = DEV_DEFAULTS): Scene {
     paths: [path],
     objects: [
       { id: 'photo', pathId: DEV_PATH_ID, kind: 'image', imageId: SAMPLE_IMAGE_ID, width: 220, height: 220 },
-      { id: 'star', pathId: DEV_PATH_ID, kind: 'shape', shape: 'star', size: 160, fill: '#F97316' },
+      { id: STAR_ID, pathId: DEV_PATH_ID, kind: 'shape', shape: 'star', size: 160, fill: '#F97316' },
       { id: 'label', pathId: DEV_PATH_ID, kind: 'text', text: 'SALE', fontSize: 110, fontWeight: 800, fill: '#1C1917' },
     ],
   }

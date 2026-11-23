@@ -25,7 +25,7 @@ export function DevPage() {
   const scene = useMemo(
     () => makeDevScene(pickSettings(s)),
     // Rebuilt only when a control changes.
-    [s.feel, s.speed, s.spacing, s.loop, s.reverse, s.faceDirection, s.smoothness],
+    [s.feel, s.speed, s.spacing, s.loop, s.reverse, s.faceDirection, s.smoothness, s.starStops],
   )
   const images = useMemo(() => new ImageStore(), [])
   const cache = useMemo(() => new PoseCache(), [scene])

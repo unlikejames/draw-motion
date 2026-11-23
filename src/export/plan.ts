@@ -1,4 +1,5 @@
 import { cycleLengthMs } from '../engine'
+import { objectsOnPath } from '../render/scene'
 import type { Scene } from '../render/scene'
 import type { ExportOptions, ExportPlan } from './types'
 
@@ -13,9 +14,18 @@ export function wholeLoops(loops: number): number {
   return Number.isFinite(loops) ? Math.max(1, Math.floor(loops)) : 1
 }
 
-/** One lap of the whole scene: the longest cycle among its paths. */
+/**
+ * One lap of the whole scene: the longest cycle of any object, since each object has its own pauses.
+ * A path with no objects counts once, with the default pauses.
+ */
 export function sceneLapMs(scene: Scene): number {
-  return scene.paths.reduce((longest, path) => Math.max(longest, cycleLengthMs(path)), 0)
+  let longest = 0
+  for (const path of scene.paths) {
+    const objects = objectsOnPath(scene, path.id)
+    if (objects.length === 0) longest = Math.max(longest, cycleLengthMs(path))
+    for (const object of objects) longest = Math.max(longest, cycleLengthMs(path, object.id))
+  }
+  return longest
 }
 
 /** Time of frame `n` in ms. Frames are evenly spaced by 1000 / fps. */

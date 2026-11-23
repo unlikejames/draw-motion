@@ -60,10 +60,14 @@ After every task (steering rule `documentation.md`): run `npm run test` and `npm
   - Covers: R12.6, R10.6-R10.9, R11.2.
 
 ## Phase 6: Check and wrap-up
-- [ ] 22. Manual check in Chrome (and Firefox for the GIF offer). Export MP4 at 30 and 60 fps, with loop off, loop on, and ping-pong. Check: file is 1080x1920; preview and video match; objects spread like a train at frame 1; each object stops at the pause; Bounce lands at the end; cancel works; no network calls for images. Record results in `docs/BUILD_LOG.md` and anything slow or tricky in `docs/CHALLENGES.md`.
+- [ ] 22. Manual check in Chrome (and Firefox for the GIF offer). Export MP4 at 30 and 60 fps, with loop off, loop on, and ping-pong. Check: file is 1080x1920; preview and video match; objects spread like a train at frame 1; each object stops at the pause; Bounce lands at the end; cancel works; no network calls for images. Also check that switching the star's pause off (task 24) lets the star pass the stop while the others hold. Record results in `docs/BUILD_LOG.md` and anything slow or tricky in `docs/CHALLENGES.md`.
   - Covers: R10, R11, R12 (all).
 - [ ] 23. Final pass. `npm run test` and `npm run build` clean; confirm `docs/` files are up to date and counts in `KIRO_USAGE.md` are right; mark this spec done.
   - Covers: R1.5.
 
+## Added after the first manual check
+- [x] 24. Per-object pauses. A pause point stops all objects by default and may carry per-object overrides (`stops: false`, or its own `seconds`). Engine: `PauseOverride` type; `normalizePauses`, `lapLengthMs`, `cycleLengthMs`, `lapState`, `fractionAtLapTime`, `timelineAt`, `rawPose`, `runStartMs`, `smoothedPose` and `PoseCache` take the object id; export plan uses the longest object lap; `renderScene` passes each object's id. Dev page: a "Star stops at the pause" switch (off = the star passes the stop). Tests for each. **[PBT]** no overrides = exactly as before; "does not stop" = motion with no pauses; per-object lap = moving time + own pauses; hold windows use the object's own seconds.
+  - Covers: R8.10-R8.17, R10.3, R12.11.
+
 ## Property-test tasks at a glance
-Tasks 2, 3, 4, 5, 6, 7, 8, 9, 13. Task 15 adds the export determinism test (a normal test, not property-based).
+Tasks 2, 3, 4, 5, 6, 7, 8, 9, 13, 24. Task 15 adds the export determinism test (a normal test, not property-based).

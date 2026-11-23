@@ -23,6 +23,7 @@ export interface DevActions {
   setLoop(loop: boolean): void
   setReverse(reverse: boolean): void
   setFaceDirection(face: boolean): void
+  setStarStops(stops: boolean): void
   setPlaying(playing: boolean): void
   setFps(fps: Fps): void
   setLoops(loops: number): void
@@ -46,6 +47,7 @@ export const useDevStore = create<DevState & DevActions>()((set) => ({
   setLoop: (loop) => set({ loop }),
   setReverse: (reverse) => set({ reverse }),
   setFaceDirection: (faceDirection) => set({ faceDirection }),
+  setStarStops: (starStops) => set({ starStops }),
   setPlaying: (playing) => set({ playing }),
   setFps: (fps) => set({ fps }),
   setLoops: (loops) => set({ loops: Math.floor(clampNumber(loops, 1, MAX_DEV_LOOPS)) }),
@@ -62,5 +64,6 @@ export function pickSettings(s: DevSettings): DevSettings {
     reverse: s.reverse,
     faceDirection: s.faceDirection,
     smoothness: s.smoothness,
+    starStops: s.starStops,
   }
 }

@@ -48,11 +48,11 @@ export function blendPose(a: Pose, b: Pose, r: number): Pose {
  * (loop on, reverse off) the moment the object jumped back to the path start.
  * Ping-pong has no jump, so it runs on from 0.
  */
-export function runStartMs(path: Path, i: number, t: number): number {
+export function runStartMs(path: Path, i: number, t: number, objectId?: string): number {
   const now = Number.isFinite(t) && t > 0 ? t : 0
   const m = clampSettings(path.motion)
   if (!m.loop || m.reverse) return 0
-  const state = lapState(path, i, now)
+  const state = lapState(path, i, now, objectId)
   const head = state.tau - now
   return Math.min(now, Math.max(0, state.cycle * state.lapMs - head))
 }
@@ -67,10 +67,11 @@ export function advanceSteps(
   from: number,
   to: number,
   alpha: number,
+  objectId?: string,
 ): Pose {
   let cur = s
   for (let n = from + 1; n <= to; n++) {
-    cur = stepPose(cur, rawPose(path, prepared, i, t0 + n * STEP_MS), alpha)
+    cur = stepPose(cur, rawPose(path, prepared, i, t0 + n * STEP_MS, objectId), alpha)
   }
   return cur
 }
@@ -90,26 +91,27 @@ export function finishPose(
   steps: number,
   t: number,
   alpha: number,
+  objectId?: string,
 ): Pose {
   const r = (t - t0 - steps * STEP_MS) / STEP_MS
   if (!(r > 0)) return cur
-  const next = stepPose(cur, rawPose(path, prepared, i, t0 + (steps + 1) * STEP_MS), alpha)
+  const next = stepPose(cur, rawPose(path, prepared, i, t0 + (steps + 1) * STEP_MS, objectId), alpha)
   return blendPose(cur, next, Math.min(r, 1))
 }
 
 /**
- * Smoothed position and angle of object `i` at scene time `t` (ms).
+ * Smoothed position and angle of object `i` at scene time `t` (ms). `objectId` picks that object's own pauses.
  * Runs the lag filter in fixed 1/120 s steps from the start of the run, so the value
  * for a given `t` is the same at any frame rate and in any call order.
  */
-export function smoothedPose(path: Path, prepared: PreparedPath, i: number, t: number): Pose {
+export function smoothedPose(path: Path, prepared: PreparedPath, i: number, t: number, objectId?: string): Pose {
   const now = Number.isFinite(t) && t > 0 ? t : 0
   const smoothness = clampSettings(path.motion).smoothness
-  if (smoothness <= 0) return rawPose(path, prepared, i, now)
+  if (smoothness <= 0) return rawPose(path, prepared, i, now, objectId)
   const alpha = smoothAlpha(smoothness)
-  const t0 = runStartMs(path, i, now)
+  const t0 = runStartMs(path, i, now, objectId)
   const steps = stepsBetween(t0, now)
-  const start = rawPose(path, prepared, i, t0)
-  const cur = advanceSteps(path, prepared, i, t0, start, 0, steps, alpha)
-  return finishPose(path, prepared, i, t0, cur, steps, now, alpha)
+  const start = rawPose(path, prepared, i, t0, objectId)
+  const cur = advanceSteps(path, prepared, i, t0, start, 0, steps, alpha, objectId)
+  return finishPose(path, prepared, i, t0, cur, steps, now, alpha, objectId)
 }

@@ -43,7 +43,7 @@ export function Transport({ playing, onPlay, onPause, onRestart, clockRef }: Tra
 
 export interface ControlPanelProps {
   state: DevState
-  actions: Pick<DevActions, 'setFeel' | 'setSpeed' | 'setSpacing' | 'setSmoothness' | 'setLoop' | 'setReverse' | 'setFaceDirection'>
+  actions: Pick<DevActions, 'setFeel' | 'setSpeed' | 'setSpacing' | 'setSmoothness' | 'setLoop' | 'setReverse' | 'setFaceDirection' | 'setStarStops'>
 }
 
 /** Feel picker, speed, spacing, smoothness, and the loop, reverse and face switches. */
@@ -65,6 +65,7 @@ export function ControlPanel({ state, actions }: ControlPanelProps) {
         <Toggle label="Loop" checked={state.loop} onChange={actions.setLoop} />
         <Toggle label="Reverse" checked={state.reverse} onChange={actions.setReverse} />
         <Toggle label="Face where it goes" checked={state.faceDirection} onChange={actions.setFaceDirection} />
+        <Toggle label="Star stops at the pause" checked={state.starStops} onChange={actions.setStarStops} />
       </div>
     </>
   )

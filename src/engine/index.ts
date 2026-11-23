@@ -1,4 +1,4 @@
-export type { Feel, MotionSettings, Path, PausePoint, Point, Pose } from './types'
+export type { Feel, MotionSettings, Path, PauseOverride, PausePoint, Point, Pose } from './types'
 export { angleAt, LOOKAHEAD, pointAt, preparePath } from './path'
 export type { PreparedPath } from './path'
 export { ALL_FEELS, applyFeel } from './feels'

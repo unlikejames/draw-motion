@@ -97,7 +97,7 @@ Property-based tests: every feel stays within 0-1; every feel maps 0 to 0 and 1 
 
 Acceptance criteria
 1. THE SYSTEM SHALL let a path carry several pause points, each with `at` (0-1) and `seconds`.
-2. THE SYSTEM SHALL set total trip time to moving time plus the sum of all pauses.
+2. THE SYSTEM SHALL set the total trip time of each object to moving time plus the sum of that object's own pauses.
 3. WHEN an object reaches a pause point, THE SYSTEM SHALL hold it at `at` for `seconds`, then let it continue.
 4. THE SYSTEM SHALL give every object its own pauses on its own clock, so objects stop one after another at the same point.
 5. WHEN loop is on, THE SYSTEM SHALL repeat the pauses on every lap.
@@ -105,8 +105,16 @@ Acceptance criteria
 7. IF two pause points share the same `at`, THE SYSTEM SHALL add their seconds together.
 8. IF `at` is outside 0-1 or `seconds` is negative, THE SYSTEM SHALL clamp the value (0-1 for `at`, 0 or more for `seconds`).
 9. WHEN reverse is on, THE SYSTEM SHALL apply pauses at their same places on the path.
+10. THE SYSTEM SHALL make a pause point stop all objects on the path by default.
+11. THE SYSTEM SHALL let a pause point carry per-object overrides, each naming an object and saying either "does not stop here" or "stops for its own seconds".
+12. WHEN an object has no override at a pause point, THE SYSTEM SHALL behave exactly as if overrides did not exist.
+13. WHEN an object is marked "does not stop here", THE SYSTEM SHALL let it pass that point without holding, and leave its trip time shorter by that pause.
+14. THE SYSTEM SHALL compute the lap time of each object on its own: moving time plus that object's pauses.
+15. WHEN several objects hold at the same pause point, THE SYSTEM SHALL let them overlap. It SHALL NOT move them apart.
+16. IF an override names an object that is not on the path, THE SYSTEM SHALL ignore it. IF an override gives negative seconds, THE SYSTEM SHALL use 0.
+17. THE SYSTEM SHALL leave different speed or feel per object to a duplicated path. Overrides cover pauses only.
 
-Property-based tests: total trip time equals moving time plus pauses; fraction never decreases over time (forward, no loop); during a pause the position does not change; with no pauses the result equals the plain motion.
+Property-based tests: total trip time equals moving time plus pauses; fraction never decreases over time (forward, no loop); during a pause the position does not change; with no pauses the result equals the plain motion; an object with no overrides behaves exactly as before; an object marked "does not stop" passes every point without holding (its motion equals the motion with no pauses); each object's lap time equals moving time plus its own pauses.
 
 ### Requirement 9: Render a scene at time t
 **User story:** As the builder, I want one render function that draws any moment of a scene, so that preview and export look identical.
@@ -126,7 +134,7 @@ Acceptance criteria
 Acceptance criteria
 1. WHEN export starts, THE SYSTEM SHALL render each frame with the render function at a fixed time step of 1/fps. It SHALL NOT screen-record.
 2. THE SYSTEM SHALL offer 30 fps and 60 fps.
-3. THE SYSTEM SHALL let the user set length as a number of loops (whole laps, including pauses).
+3. THE SYSTEM SHALL let the user set length as a number of loops (whole laps, including pauses). One lap is the longest lap of any object in the scene.
 4. THE SYSTEM SHALL encode H.264 with `VideoEncoder` and mux with `mp4-muxer`, video only, no audio.
 5. THE SYSTEM SHALL round export width and height to even numbers.
 6. WHILE exporting, THE SYSTEM SHALL show progress as frame n of total.
@@ -165,6 +173,7 @@ Acceptance criteria
 8. THE SYSTEM SHALL use plain words in the page ("feel", "path", "speed"), not "keyframe" or "easing".
 9. WHEN a judge opens the page with no login or setup, THE SYSTEM SHALL work with no backend.
 10. THE SYSTEM SHALL use a Reel 9:16 scene (1080 x 1920) on the dev page, shown scaled down on screen and exported at full size.
+11. THE SYSTEM SHALL let the user switch the pause off for one object (the star) on the dev page, to show per-object pauses.
 
 ## Property-based test summary
 | Requirement | Properties |
@@ -174,7 +183,7 @@ Acceptance criteria
 | 4 Loop | reverse twice = identity; fraction within 0-1; lap repeats |
 | 6 Smoothness | same value at t at any frame rate; result between old and new; smoothness 0 = input |
 | 7 Feels | every feel within 0-1; 0 to 0, 1 to 1; Glide and Zip never decrease |
-| 8 Pauses | total time = moving + pauses; no movement during pause; no pauses = plain motion |
+| 8 Pauses | total time = moving + pauses; no movement during pause; no pauses = plain motion; no overrides = as before; "does not stop" = motion with no pauses; per-object lap = moving + own pauses |
 | 10 Export | frame count; even dimensions; even frame spacing; preset sizes |
 
 ## Open points (assumed, change if wrong)
