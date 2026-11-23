@@ -581,3 +581,47 @@
   background: var(--dm-white);
   box-shadow: var(--dm-shadow-button);
 }
+
+/* Feel card (Figma 88:2375) */
+.dm-panel__title--bold {
+  font-weight: 700;
+  line-height: normal;
+}
+.dm-card--feel {
+  gap: 12px;
+}
+.dm-feels {
+  display: flex;
+  gap: 8px;
+}
+.dm-feel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: var(--dm-target);
+  padding: 8px 6px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--dm-control);
+  color: var(--dm-white);
+  cursor: pointer;
+}
+.dm-feel--selected {
+  background: var(--dm-accent);
+  border-color: var(--dm-accent-pressed);
+}
+.dm-feel__name {
+  font: 600 14px Inter, system-ui, sans-serif;
+  white-space: nowrap;
+}
+.dm-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
