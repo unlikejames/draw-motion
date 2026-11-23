@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Visual check harness</title>
+    <style>
+      body { margin: 0; background: #111; }
+      iframe { display: block; border: 0; }
+    </style>
+  </head>
+  <body>
+    <!-- Dev tool for docs/VISUAL_CHECK.md: shows the editor in a window of an exact size.
+         Open /visual-check.html?w=1440&h=1024 (or w=1430&h=757) and take a full-page screenshot. -->
+    <script>
+      const q = new URLSearchParams(location.search)
+      const f = document.createElement('iframe')
+      f.width = q.get('w') || '1440'
+      f.height = q.get('h') || '1024'
+      f.src = q.get('path') || '/'
+      document.body.appendChild(f)
+    </script>
+  </body>
+</html>

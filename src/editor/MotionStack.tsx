@@ -27,7 +27,7 @@ interface RowProps {
 export function MotionRow({ path, number, selected, hidden, onSelect, onToggleEye }: RowProps) {
   const name = `Path ${number}`
   return (
-    <li className={selected ? 'dm-row dm-row--selected' : 'dm-row'} data-path-id={path.id}>
+    <li className={['dm-row', selected ? 'dm-row--selected' : '', hidden ? 'dm-row--hidden' : ''].filter(Boolean).join(' ')} data-path-id={path.id}>
       <button type="button" className="dm-row__select" aria-label={name} aria-current={selected ? 'true' : undefined} onClick={onSelect}>
         <Handle />
         <PathPreviewIcon points={path.points} faded={hidden} />

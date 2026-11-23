@@ -3,7 +3,7 @@
 Rule (steering design.md, "Figma is the source of truth"): every UI value comes from the Figma node, icons are exported from Figma, and every UI task ends with a side-by-side screenshot at 1440 x 1024 and at about 1430 x 757. This file lists what was compared, what was fixed, and every intentional difference.
 
 ## Status
-- 2026-11-23: values and pictures re-read from Figma and rebuilt (below). The side-by-side screenshots are **not done yet**: the browser tool refuses `localhost:5173` until it is added under Settings -> Browser -> Local preview origins. See "Waiting for".
+- 2026-11-23: done at 1440 x 1024 and 1430 x 757. Screenshots: `docs/figma/build-1440x1024.png` and `docs/figma/build-1430x757.png`, next to the Figma frames 02 (18:2127), 08 (88:598) and 11 (137:598). To repeat: run `npm run dev`, open `/visual-check.html?w=1440&h=1024` (or `w=1430&h=757`) and take a full-page screenshot. The harness page shows the editor in a window of that exact size.
 
 ## Where each value came from
 | Part | Figma node |
@@ -29,9 +29,21 @@ All pictures are in `src/editor/assets/figma/` and listed in `src/editor/figma.t
 | 5 | Right panel | Cards rebuilt from their nodes: 12px padding, 1px #1C1917 border, 20px corners, 12px between cards, titles Inter 800 or 700 at 18px, tiles 66px, slider bar 8px with an 18px knob, Feel tiles, Pause rows and stepper, Motion drawer |
 | 6 | Wooden bar | Uses the Figma log, twigs and reel pictures at the Figma positions instead of my downsized textures |
 
+## Fixed in the second round (edges, font, rows, reels)
+| # | What | Fix |
+|---|---|---|
+| 7 | Edge distance | James moved every edge element in Figma to exactly 10px from the window edge (frames 02, 08, 11). Left panel (10,10), right column (x 1110, 10px from the right), top bar (y 10), wooden bar (y 914, 10px from the bottom). The app now uses 10px at every window size |
+| 8 | Font | Inter was not loaded, so text was a little narrower than Figma. Inter now ships with the project (`@fontsource-variable/inter`, no network) |
+| 9 | Selected row | Frame 11 (137:2041): white row with a 2px #6366F1 border (the row grows 48 to 52px, as in Figma) |
+| 10 | Hidden row | Frame 11: the hidden row is a lighter #A8A29E with the drawing at 15% and the outline eye-closed icon |
+| 11 | Scene position | The scene block is centred on the page and sits at 391,311 (label at 391,288) at 1440 x 1024, like Figma; at 1430 x 757 it keeps 72px under the top bar and 100px above the wooden bar |
+| 12 | Wooden bar: only the web turns | Each reel is two layers. The wood (hollow, ring, twig) never moves; the web and the small web inside it turn (Figma assets). Test: `reelSpin.test.tsx` |
+| 13 | Wooden bar: ease in and out | Pause: the webs coast to a stop in about a second (speed eases with a 0.2 s time constant). Play: they ease back up. With reduced motion on, nothing turns (code and stylesheet). Tests: `reelSpin.test.tsx` (ease, frame-rate independence, coast then stop, restart, reduced motion) |
+
 ## Intentional differences (the rule asks for each to be listed)
 | Where | Figma | Build | Why |
 |---|---|---|---|
+| Hidden and selected together | Not designed | White row with the indigo border (selected wins), the drawing faded | Pick one; tell me if Figma should have a state for it |
 | Every small control | Drawn 16 to 40px | Drawn at the Figma size, with an invisible click area of at least 44 x 44 around it | Design rule: 44px minimum target. The picture does not change |
 | Pause button on the round Play button | Only the Play triangle exists | A white Pause symbol drawn by me (`icons.tsx`) | Nothing to export. **Ask James** whether Figma should get a Pause variant |
 | Focus ring | Not designed | White 2px ring with an indigo halo on every control | Design rule: visible focus ring |
@@ -43,5 +55,5 @@ All pictures are in `src/editor/assets/figma/` and listed in `src/editor/figma.t
 | Ghost trail behind moving objects | Faded copies | Not built | Agreed earlier (changes the shared render and export) |
 | Right column when a Pause card is open | Fits in 1024 | Scrolls inside the column if the window is too short (757) | No room otherwise |
 
-## Waiting for
-- Screenshots at 1440 x 1024 and 1430 x 757 next to the Figma frames 02 and 08. Needs `localhost:5173` added to Settings -> Browser -> Local preview origins (or the command `kirocrew config set dashboard.browser_local_origins '["localhost:5173"]'`). The dev server is already running.
+## Still open
+- Reordering by the drag handle (task 19) is added after this check.

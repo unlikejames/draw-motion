@@ -1,20 +1,28 @@
+import { useRef } from 'react'
+import type { RefObject } from 'react'
 import { useEditor, useEditorStoreApi } from '../store/StoreContext'
 import { PauseIcon } from './icons'
 import { figma } from './figma'
 import { COMING_SOON } from './TopBar'
+import { useReelSpin } from './useReelSpin'
 
-/** One wooden web reel (Figma "Wood web reel", 72 x 72). It spins while the scene plays. */
-function WebReel({ left }: { left: number }) {
+/**
+ * One wooden web reel (Figma "Wood web reel", 72 x 72), in two layers: the wood (hollow, ring and twig) stays still,
+ * and only the spider web inside it turns while the scene plays.
+ */
+function WebReel({ left, spinRef }: { left: number; spinRef: RefObject<HTMLSpanElement> }) {
   return (
     <span className="dm-reel" style={{ left }} aria-hidden="true">
       <span className="dm-reel__hollow">
         <img src={figma.reel.hollow} alt="" width={52} height={52} />
       </span>
-      <span className="dm-reel__web">
-        <img src={figma.reel.web} alt="" />
-      </span>
-      <span className="dm-reel__web-small">
-        <img src={figma.reel.webSmall} alt="" />
+      <span className="dm-reel__spin" ref={spinRef}>
+        <span className="dm-reel__web">
+          <img src={figma.reel.web} alt="" />
+        </span>
+        <span className="dm-reel__web-small">
+          <img src={figma.reel.webSmall} alt="" />
+        </span>
       </span>
       <span className="dm-reel__ring">
         <img src={figma.reel.ring} alt="" />
@@ -33,8 +41,11 @@ function WebReel({ left }: { left: number }) {
 export function BottomBar() {
   const store = useEditorStoreApi()
   const playing = useEditor((s) => s.playing)
+  const leftWeb = useRef<HTMLSpanElement>(null)
+  const rightWeb = useRef<HTMLSpanElement>(null)
+  useReelSpin(playing, [leftWeb, rightWeb])
   return (
-    <footer className={playing ? 'dm-bottombar dm-bottombar--playing' : 'dm-bottombar'} aria-label="Playback">
+    <footer className="dm-bottombar" aria-label="Playback">
       <span className="dm-bottombar__rim" aria-hidden="true" />
       <span className="dm-bottombar__twig" style={{ left: 168, top: 0, width: 14, height: 14, position: 'absolute' }} aria-hidden="true">
         <img src={figma.bar.twig1} alt="" width={21} height={21} />
@@ -45,8 +56,8 @@ export function BottomBar() {
       <span className="dm-bottombar__log" aria-hidden="true">
         <img src={figma.bar.log} alt="" />
       </span>
-      <WebReel left={16} />
-      <WebReel left={388} />
+      <WebReel left={16} spinRef={leftWeb} />
+      <WebReel left={388} spinRef={rightWeb} />
       <div className="dm-bottombar__panel">
         <button type="button" className="dm-new-scene" aria-disabled="true" title={COMING_SOON}>
           <img src={figma.bar.filmstrip} alt="" width={24} height={24} />

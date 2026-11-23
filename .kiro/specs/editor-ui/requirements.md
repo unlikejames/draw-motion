@@ -186,3 +186,17 @@ Acceptance criteria
 1. THE SYSTEM SHALL be compared with each of the Figma frames 02, 03 (left side and canvas only), 08, 11 (without the sub-tool bar) and the Components frame at 1440 x 1024, panel by panel.
 2. THE SYSTEM SHALL record the result of each panel (match, or what differs and why) in `docs/VISUAL_CHECK.md`.
 3. IF a difference is not decided, THEN THE SYSTEM SHALL list it for the designer instead of choosing silently.
+
+### Requirement 15: Reorder paths (layer order)
+**User story:** As a user, I want to drag my motion paths up and down in the Motion Stack, so that I choose which one sits on top.
+
+Acceptance criteria
+1. THE SYSTEM SHALL treat the four dots on a Motion Stack row as a drag handle.
+2. WHEN the user drags a row by its handle, THE SYSTEM SHALL show a drop line where the row will land, and SHALL keep the dragged row selected.
+3. WHEN the user drops the row, THE SYSTEM SHALL move that path to the new place in the scene's list, as one undo step. WHEN the user presses Esc during the drag, THE SYSTEM SHALL cancel it and change nothing.
+4. THE SYSTEM SHALL use the order as the layer order: a row higher up draws on top of the rows below it, on the canvas and in the exported video.
+5. WHEN the handle has focus and the user presses Alt or Option + Up or Down, THE SYSTEM SHALL move the row one place up or down (one undo step each), keep it selected and keep the handle focused. At the top or bottom edge nothing happens.
+6. THE SYSTEM SHALL announce the move to screen readers ("Path 2 moved to place 1 of 3").
+7. THE SYSTEM SHALL never lose or repeat a path or an object when reordering.
+
+Property-based tests: any sequence of moves keeps the same set of paths and objects with no duplicates; a move and its reverse restore the order; the layer order puts lower rows first in the draw order.

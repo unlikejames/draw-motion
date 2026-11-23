@@ -2,6 +2,7 @@
  * Editor screen. Every size, space, radius, colour and font value here is copied from the Figma file
  * (S7xg55ZnXUHVwIZBs4BHq8) through get_design_context. Figma is the source of truth: see steering design.md.
  * Where the editor differs on purpose (44px click targets), docs/VISUAL_CHECK.md lists it.
+ * Edge rule (James, 2026-11-23): every panel and bar sits exactly 10px from the window edge, at every window size.
  */
 :root {
   --dm-page: #404040;
@@ -24,6 +25,16 @@
   --dm-shadow-panel: 0 1px 4px rgb(0 0 0 / 5%), 0 7px 7px rgb(16 24 40 / 7%);
   --dm-shadow-button: 0 1px 4px rgb(0 0 0 / 25%), 0 4px 10.8px -2px rgb(16 24 40 / 15%);
   --dm-target: 44px;
+}
+
+/* Inter, served from the project (no network): the Figma file uses Inter only. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* ---------- Screen ---------- */
@@ -90,8 +101,8 @@
 /* ---------- Left panel (Figma 60:5820): 225 wide, 12 padding, 24 between sections ---------- */
 .dm-left {
   position: absolute;
-  top: 16px;
-  left: 16px;
+  top: 10px;
+  left: 10px;
   width: 225px;
   padding: 12px;
   display: flex;
@@ -209,7 +220,12 @@
   background: #857f7b;
   --dm-handle: var(--dm-stone-700);
 }
+.dm-row--hidden {
+  background: #a8a29e;
+  --dm-handle: var(--dm-stone-500);
+}
 .dm-row--selected {
+  border: 2px solid var(--dm-accent);
   background: var(--dm-white);
   --dm-handle: var(--dm-stone-500);
 }
@@ -297,7 +313,7 @@
 /* ---------- Top bar (Figma 26:1194) ---------- */
 .dm-topbar {
   position: absolute;
-  top: 20px;
+  top: 10px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -332,8 +348,10 @@
   height: 24px;
 }
 .dm-round-button:disabled {
-  opacity: 0.45;
   cursor: default;
+}
+.dm-round-button:disabled img {
+  opacity: 0.35;
 }
 .dm-topbar__divider {
   display: grid;
@@ -401,7 +419,7 @@
 /* ---------- Bottom bar (Figma 50:1793): 476 x 100 ---------- */
 .dm-bottombar {
   position: absolute;
-  bottom: 14px;
+  bottom: 10px;
   left: 50%;
   width: 476px;
   height: 100px;
@@ -558,27 +576,30 @@
     inset 0 1px 1px rgb(165 180 252 / 85%);
   color: var(--dm-white);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .dm-bottombar--playing .dm-reel > :not(.dm-reel__twig) {
-    animation: dm-spin 6s linear infinite;
-    transform-origin: center;
-  }
+/* Only the web turns (useReelSpin writes the angle); the wood ring around it never moves. */
+.dm-reel__spin > * {
+  position: absolute;
 }
-@keyframes dm-spin {
-  to {
-    transform: rotate(360deg);
+.dm-reel__spin {
+  inset: 0;
+  transform-origin: 36px 36px;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-reel__spin {
+    transform: none !important;
   }
 }
 
 /* ---------- Scene (Figma 18:3610 and 18:3613) ---------- */
 .dm-editor__stage {
   position: absolute;
-  top: 96px;
-  bottom: 124px;
+  top: 86px;
+  bottom: 120px;
   left: 352px;
   right: 352px;
   display: flex;
-  padding-bottom: 27px;
+  padding-bottom: 21px;
 }
 .dm-stage {
   display: flex;
@@ -656,10 +677,10 @@
 /* ---------- Right column (Figma: x 1104, 320 wide, 12 between cards) ---------- */
 .dm-right {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 10px;
+  right: 10px;
   width: 320px;
-  max-height: calc(100vh - 32px);
+  max-height: calc(100vh - 20px);
   display: flex;
   flex-direction: column;
   gap: 12px;

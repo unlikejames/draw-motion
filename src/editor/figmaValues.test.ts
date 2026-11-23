@@ -13,10 +13,10 @@ function rule(selector: string): string {
 }
 
 describe('values copied from Figma', () => {
-  it('left panel 60:5820: 225 wide, 16 from the corner, 12 padding, 24 between sections', () => {
+  it('left panel 60:5820: 225 wide, 10 from the corner, 12 padding, 24 between sections', () => {
     const r = rule('.dm-left')
-    expect(r).toMatch(/top:\s*16px/)
-    expect(r).toMatch(/left:\s*16px/)
+    expect(r).toMatch(/top:\s*10px/)
+    expect(r).toMatch(/left:\s*10px/)
     expect(r).toMatch(/width:\s*225px/)
     expect(r).toMatch(/padding:\s*12px/)
     expect(r).toMatch(/gap:\s*24px/)
@@ -51,6 +51,8 @@ describe('values copied from Figma', () => {
     expect(r).toMatch(/gap:\s*12px/)
     expect(r).toMatch(/border-radius:\s*10px/)
     expect(rule('.dm-row--selected')).toMatch(/background:\s*var\(--dm-white\)/)
+    expect(rule('.dm-row--selected')).toMatch(/border:\s*2px solid var\(--dm-accent\)/)
+    expect(rule('.dm-row--hidden')).toMatch(/background:\s*#a8a29e/i)
     expect(rule('.dm-path-icon')).toMatch(/height:\s*32px/)
     expect(rule('.dm-stack__list')).toMatch(/gap:\s*4px/)
     expect(rule('.dm-path-icon--faded')).toMatch(/opacity:\s*0\.15/)
@@ -65,7 +67,8 @@ describe('values copied from Figma', () => {
     expect(b).toMatch(/width:\s*40px/)
     expect(b).toMatch(/height:\s*40px/)
     expect(b).toMatch(/background:\s*var\(--dm-cream\)/)
-    expect(rule('.dm-round-button:disabled')).not.toMatch(/background/)
+    expect(rule('.dm-round-button:disabled')).not.toMatch(/background|opacity/)
+    expect(rule('.dm-round-button:disabled img')).toMatch(/opacity:\s*0\.35/)
   })
 
   it('Export button 26:1194: indigo with a #4f46e5 border, 18/28 medium text, 6 and 8 padding', () => {
@@ -76,6 +79,11 @@ describe('values copied from Figma', () => {
     expect(r).toMatch(/padding:\s*6px 8px/)
     expect(rule('.dm-topbar__group')).toMatch(/background:\s*var\(--dm-control\)/)
     expect(rule('.dm-topbar__group')).toMatch(/gap:\s*7px/)
+  })
+
+  it('top bar and bottom bar sit 10px from the window edge (James, 2026-11-23)', () => {
+    expect(rule('.dm-topbar')).toMatch(/top:\s*10px/)
+    expect(rule('.dm-bottombar')).toMatch(/bottom:\s*10px/)
   })
 
   it('bottom bar 50:1793: 476 x 100, dark rim 485 wide, Create new scene at 112,27 with 14 gap', () => {
@@ -98,11 +106,12 @@ describe('values copied from Figma', () => {
     expect(rule('.dm-stage__scene')).toMatch(/background:\s*var\(--dm-white\)/)
   })
 
-  it('right column: 320 wide, 16 from the corner, 12 between cards; cards pad 12 with 20px corners', () => {
+  it('right column: 320 wide, 10 from the corner, 12 between cards; cards pad 12 with 20px corners', () => {
     const r = rule('.dm-right')
     expect(r).toMatch(/width:\s*320px/)
-    expect(r).toMatch(/top:\s*16px/)
-    expect(r).toMatch(/right:\s*16px/)
+    expect(r).toMatch(/top:\s*10px/)
+    expect(r).toMatch(/right:\s*10px/)
+    expect(r).toMatch(/max-height:\s*calc\(100vh - 20px\)/)
     expect(r).toMatch(/gap:\s*12px/)
     expect(rule('.dm-card')).toMatch(/padding:\s*12px/)
     expect(rule('.dm-panel')).toMatch(/border-radius:\s*var\(--dm-radius-panel\)/)
