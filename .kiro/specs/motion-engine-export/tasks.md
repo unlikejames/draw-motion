@@ -22,7 +22,7 @@ After every task (steering rule `documentation.md`): run `npm run test` and `npm
   - Covers: R3.3-R3.5, R4.1-R4.5.
 - [x] 6. Timeline: pauses and feel per stretch. Extend `timelineAt`: split into stretches, hold at each `at`, feel per stretch, pauses on backward legs at the same places, repeat each lap, wait at the end without loop. **[PBT]** total time = moving + pauses; fraction never decreases (forward, no loop); position still during a pause; no pauses = plain feel; object stops exactly at each `at`.
   - Covers: R7.5, R8.1-R8.9.
-- [ ] 7. Pose: position and face direction. `engine/pose.ts` `rawPose(path, i, t)` returns `{x, y, angle}`. Angle follows the leg's travel direction; end segment used near the ends; 0 when face direction is off. **[PBT]** on random polylines the angle matches the travel direction; position equals the lookup of the timeline fraction.
+- [x] 7. Pose: position and face direction. `engine/pose.ts` `rawPose(path, i, t)` returns `{x, y, angle}`. Angle follows the leg's travel direction; end segment used near the ends; 0 when face direction is off. **[PBT]** on random polylines the angle matches the travel direction; position equals the lookup of the timeline fraction.
   - Covers: R5.1-R5.4.
 - [ ] 8. Smoothing (pure). `engine/smooth.ts` `smoothedPose`: fixed 1/120 s steps from the run start (t=0, or each jump back in a plain loop), blend for the remainder, shortest-way angle, smoothness 0 returns the raw value. **[PBT]** same value at `t` from 30 fps, 60 fps, uneven steps and a direct jump; result between old and new; smoothness 0 = input.
   - Covers: R6.1-R6.6.
