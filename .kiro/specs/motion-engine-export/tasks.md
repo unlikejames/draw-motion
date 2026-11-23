@@ -40,7 +40,7 @@ After every task (steering rule `documentation.md`): run `npm run test` and `npm
 ## Phase 4: Export
 - [x] 13. Export plan. `export/types.ts`, `export/plan.ts`: `planExport(scene, { fps, loops })` returns even width and height, fps, duration, frame count, and frame times. Preset sizes Reel 1080x1920, Post 1080x1080, Wide 1920x1080. **[PBT]** frame count = duration x fps; sizes always even; frame times evenly spaced by 1/fps; preset sizes exact.
   - Covers: R10.1-R10.3, R10.5, R10.10-R10.12.
-- [ ] 14. Export support detection. `export/support.ts`: feature-detect `VideoEncoder`, try the H.264 codec strings with `isConfigSupported`, return `mp4` or `gif-only` with the message "MP4 needs Chrome, Edge or Safari". Tests with fake globals.
+- [x] 14. Export support detection. `export/support.ts`: feature-detect `VideoEncoder`, try the H.264 codec strings with `isConfigSupported`, return `mp4` or `gif-only` with the message "MP4 needs Chrome, Edge or Safari". Tests with fake globals.
   - Covers: R11.1-R11.3.
 - [ ] 15. MP4 export. `export/mp4.ts`: render with `OffscreenCanvas` at real size, one `PoseCache` for the whole export advancing frame by frame, `VideoFrame` with exact timestamps, `VideoEncoder` and `mp4-muxer` (video only), progress `{frame, total}`, queue limit, cancel with `AbortSignal` that closes everything and returns no file, clear error result. Tests with a fake encoder and muxer: exact frame count, progress, cancel, error path, **same scene exported twice gives identical frame times and identical poses per frame**.
   - Covers: R10.1, R10.4, R10.6-R10.9, R10.13, R10.14.
