@@ -13,3 +13,4 @@
 - 2026-11-23: Task 6 (pauses and feel per stretch, timelineAt) done. 71 tests pass. One property test caught a rounding bug at the lap end (see CHALLENGES.md).
 - 2026-11-23: Task 7 (rawPose: position and face direction) done. 79 tests pass.
 - 2026-11-23: Task 8 (fixed-step smoothing, pure) done. 93 tests pass. Smoothness 1 capped at 0.99 inside the filter (see DECISIONS.md).
+- 2026-11-23: Task 9 (PoseCache) done. 100 tests pass. Cached results equal the pure filter exactly; 60 s ping-pong at 60 fps with 3 objects runs about 21600 filter steps.
