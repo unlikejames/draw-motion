@@ -1,11 +1,10 @@
 import { useMemo } from 'react'
-import { SAMPLE_IMAGE_URL } from '../../app/dev/devScene'
 import { objectsOnPath } from '../../render/scene'
-import type { MotionObject } from '../../render/scene'
 import { setSpacing } from '../../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { Slider } from '../../ui'
 import { objectLabel } from '../objectLabel'
+import { ObjectPicture } from './ObjectPicture'
 import { COMING_SOON } from '../TopBar'
 
 function PlusCircle({ colour }: { colour: string }) {
@@ -23,26 +22,6 @@ function Cross() {
       <circle cx="8" cy="8" r="7.5" fill="#FFFFFF" stroke="#1C1917" strokeWidth="1" />
       <path d="m5.3 5.3 5.4 5.4m0-5.4-5.4 5.4" stroke="#1C1917" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
-  )
-}
-
-function ShapeDrawing({ shape, fill }: { shape: 'circle' | 'square' | 'star'; fill: string }) {
-  return (
-    <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      {shape === 'circle' ? <circle cx="12" cy="12" r="9.5" fill={fill} /> : null}
-      {shape === 'square' ? <rect x="3" y="3" width="18" height="18" rx="2" fill={fill} /> : null}
-      {shape === 'star' ? <path d="m12 2 3 6.3 6.9.9-5 4.8 1.3 6.8L12 17.4l-6.2 3.4L7.1 14l-5-4.8 6.9-.9Z" fill={fill} /> : null}
-    </svg>
-  )
-}
-
-function ObjectPicture({ object }: { object: MotionObject }) {
-  if (object.kind === 'image') return <img className="dm-tile__picture" src={SAMPLE_IMAGE_URL} alt="" width={54} height={54} />
-  if (object.kind === 'shape') return <ShapeDrawing shape={object.shape} fill={object.fill} />
-  return (
-    <span className="dm-tile__text" style={{ color: object.fill }} aria-hidden="true">
-      {object.text}
-    </span>
   )
 }
 
@@ -64,7 +43,7 @@ export function PathCard({ pathId }: { pathId: string }) {
         <ul className="dm-tray__list" aria-label="Motion objects on this path">
           {objects.map((object) => (
             <li key={object.id} className="dm-tile" aria-label={objectLabel(object)}>
-              <ObjectPicture object={object} />
+              <ObjectPicture object={object} size={object.kind === 'image' ? 54 : 34} />
               <button type="button" className="dm-tile__remove" aria-label={`Remove ${objectLabel(object)}`} aria-disabled="true" title={COMING_SOON}>
                 <Cross />
               </button>

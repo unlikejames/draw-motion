@@ -112,3 +112,8 @@
 - Space plays or pauses only when no button, switch, slider or text field has focus (those use Space themselves). Options: grab Space everywhere (double action on a focused button), or leave it to controls. Chose the second.
 - Export, the scene picker and Create new scene use `aria-disabled` with a "Coming soon" tooltip instead of `disabled`, so keyboard users can still reach them and hear why.
 - Buttons are 44px, the Figma buttons are 40px: the design rules ask for a 44px target.
+
+## 2026-11-23 Spec 2 Task 14: Pause point card follows the updated Figma (no quick picks)
+- Options: keep the quick picks (0.5s to 3s) from the earlier design and the first brief, or follow the updated Figma node 137:2578 (stepper only, shown as a number with "sec").
+- Choice: follow the updated Figma. The stepper steps by 0.5 from 0 to 10, so every value is still reachable. Quick picks are cheap to add back if you want them.
+- Also: the stepper has no "for <name>" text on screen; the selected row shows who it edits, and screen readers hear "Seconds for <name>". Steering design.md and the spec were updated.

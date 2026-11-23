@@ -131,7 +131,7 @@ Acceptance criteria
 4. WHEN an object's hold is 0 seconds, THE SYSTEM SHALL hide its chip and fade its row. An object with 0 seconds passes through the pause point without stopping.
 5. THE SYSTEM SHALL give every object the pause point's own seconds as its hold until the user changes it.
 6. WHEN the user presses an object row, THE SYSTEM SHALL select that row (indigo outline) and the stepper SHALL edit that object. THE SYSTEM SHALL select the first object when the card opens.
-7. THE SYSTEM SHALL show a seconds stepper reading "<n> seconds for <name>" with a minus and a plus button (step 0.5, from 0 to 10), and quick picks 0.5s, 1s, 1.5s, 2s, 3s. The pick matching the current hold SHALL be indigo. No pick SHALL be indigo at 0.
+7. THE SYSTEM SHALL show a seconds stepper, as in Figma node 137:2578: a minus button, the number with "sec" beside it, and a plus button (step 0.5, from 0 to 10). THE SYSTEM SHALL name the stepper for the selected object for screen readers ("Seconds for SALE"). THE SYSTEM SHALL NOT show quick-pick buttons (the updated Figma card has none).
 8. WHEN the user changes the seconds for an object, THE SYSTEM SHALL store them as that object's own hold: 0 as `{ stops: false }`, any other value as `{ stops: true, seconds }`. IF the new hold equals the point's own seconds, THEN THE SYSTEM SHALL remove the object's override.
 9. THE SYSTEM SHALL NOT show a separate stop or pass switch or button.
 10. THE SYSTEM SHALL make every change here part of the undo history, one step per change.
