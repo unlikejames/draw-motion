@@ -41,3 +41,4 @@
 - 2026-11-23: Spec 2 Task 2 (history and editor store) done: history.ts, editorStore.ts (document, 50-step undo, drag gestures, selection, eye, addFinishedPath), StoreContext. 22 new tests, 6 property tests. 325 tests pass.
 - 2026-11-23: Spec 2 Task 3 (document edits) done: documentEdits.ts (speed, spacing, smoothness, loop, reverse, feel, removePause) and smoothMap.ts. 4 property tests. 335 tests pass. setPauseSeconds moved to task 4.
 - 2026-11-23: Spec 2 Task 4 (pause holds) done: pauseHolds.ts (holdFor, setHold, roundHold) and setPauseSeconds. Card hold equals the engine's answer in property tests (6 property tests). 348 tests pass.
+- 2026-11-23: Spec 2 Task 5 (sample scene and routes) done: sampleScene.ts (dev scene + 2 sample paths), routes.ts, EditorApp with the small-screen note, editor stand-in, / is the editor and /dev the test page, public/_redirects for Netlify. 354 tests pass.

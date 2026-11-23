@@ -1,15 +1,14 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../ui/ui.css'
+import '../editor/editor.css'
 import './dev/dev.css'
 import { DevPage } from './dev/DevPage'
+import { EditorApp } from './EditorApp'
+import { routeFor } from './routes'
 
-// TEMPORARY: the dev test page is the whole app for now. The real start screen and editor replace it later.
+// "/" is the editor. "/dev" is the temporary test page (it stays until Spec 4).
 const root = document.getElementById('root')
 if (root) {
-  createRoot(root).render(
-    <StrictMode>
-      <DevPage />
-    </StrictMode>,
-  )
+  createRoot(root).render(<StrictMode>{routeFor(window.location.pathname) === 'dev' ? <DevPage /> : <EditorApp />}</StrictMode>)
 }

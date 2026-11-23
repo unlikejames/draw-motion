@@ -17,7 +17,7 @@ Decisions from James (2026-11-23) are in `design.md` section 9 and `docs/DECISIO
   - Covers: R8.3, R11.2-R11.4, R12.7, R12.9.
 - [x] 4. Pause holds. `store/pauseHolds.ts`: `holdFor` (seconds per object, 0 = passes) and `setHold` (0 writes `{ stops: false }`, the point's own seconds removes the override, anything else writes `{ stops: true, seconds }`; clamp 0-10, round to 0.5; drop empty `overrides`). **[PBT]** holds are 0 or within 0.5-10; no stored override equals the default; for random override maps `holdFor` equals the engine's (`timelineAt`) answer; an object at 0 never holds; total trip time = moving time + sum of holds; `setHold` then `holdFor` gives back the rounded value.
   - Covers: R10.4, R10.5, R10.8, R10.11.
-- [ ] 5. Sample scene and routes. `editor/sampleScene.ts` (the dev scene's path, objects and pause, plus two small sample paths with one shape each, all with the same size). `app/main.tsx` routes `/` to the editor and `/dev` to the dev page; `EditorApp` shows the small-screen note under 1280px. Tests: the sample scene is a valid `Scene` (every object's `pathId` exists, ids unique); `/dev` still renders.
+- [x] 5. Sample scene and routes. `editor/sampleScene.ts` (the dev scene's path, objects and pause, plus two small sample paths with one shape each, all with the same size). `app/main.tsx` routes `/` to the editor and `/dev` to the dev page; `EditorApp` shows the small-screen note under 1280px. Tests: the sample scene is a valid `Scene` (every object's `pathId` exists, ids unique); `/dev` still renders.
   - Covers: R1.1, R1.4, R1.5, R1.6.
 
 ## Phase 2: Render and canvas
