@@ -21,7 +21,7 @@ Follow the Figma screens 00, 01-03 and 05-11. When unsure, match the closest scr
 - Left: Tools panel (Move, Freehand, Pen, shapes) above Motion Stack.
 - Top centre: undo, redo, Export button, scene picker.
 - Centre: the scene canvas with a "Scene 1" label above it.
-- Right: Path panel (motion objects, spacing), Feel panel (Glide, Bounce, Zip), Motion panel (smoothness, speed, loop, reverse).
+- Right: Path panel (motion objects, spacing), Feel panel (Glide, Bounce, Zip, Steady), Motion panel (smoothness, speed, loop, reverse).
 - Bottom centre: crooked wood bar with web reels, "Create new scene" and play.
 
 ## Halloween touches (keep them functional, not noisy)

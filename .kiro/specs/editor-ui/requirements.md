@@ -5,7 +5,7 @@ Spec 2 builds the editor screen from the Figma designs, on top of the finished m
 
 Figma file `S7xg55ZnXUHVwIZBs4BHq8`. Frames read: 02 Editor, path drawn (18:2127); 03 Editor, image selected (18:3679); 08 Motion feels (88:598); 11 Pen sub-tools, pause point (137:598); Components (33:1164); Motion Path row with eye (153:5153). Screenshots are saved in `docs/figma/`.
 
-Terms: a **path** is a drawn line that objects ride on. A **pause point** is a stop on a path. A **feel** is how an object speeds up and slows down (Glide, Bounce or Zip). The **Motion Stack** is the list of paths on the left. The **document** is the data that undo and redo restore (the scene). **View state** is everything else: selection, active tool, hidden paths, playing or paused.
+Terms: a **path** is a drawn line that objects ride on. A **pause point** is a stop on a path. A **feel** is how an object speeds up and slows down (Glide, Bounce, Zip or Steady). The **Motion Stack** is the list of paths on the left. The **document** is the data that undo and redo restore (the scene). **View state** is everything else: selection, active tool, hidden paths, playing or paused.
 
 ## Out of scope
 Drawing with Freehand, Pen or shapes. The sub-tool bar and its behaviour. The start screen and templates. Several scenes, the Create new scene window and the scene picker menu. The export window (the Export button is shown but does not open anything yet). The Image card (screen 03) and the Scene card (size, colour). Adding or removing motion objects. Autosave. Mobile layout. The temporary dev page stays until Spec 4.
@@ -115,10 +115,11 @@ Property-based tests: for any slider input the stored spacing is within 0-100 an
 **User story:** As a user, I want to pick how my objects speed up and slow down, so that the motion feels right.
 
 Acceptance criteria
-1. WHEN a path is selected and no pause point is selected, THE SYSTEM SHALL show the Feel card with three options: Glide ("Eases in and out"), Bounce ("Overshoots, settles") and Zip ("Fast start, soft stop"), with the look of Figma frame 08. THE SYSTEM SHALL NOT offer Float (removed from the engine on 2026-11-23).
+1. WHEN a path is selected and no pause point is selected, THE SYSTEM SHALL show the Feel card as in Figma frame 08 (node 88:2375): the title "Feel" with no subtitle, then one row of four small tiles, each a small curve above the feel's name (Glide, Bounce, Zip, Steady) with no description text. THE SYSTEM SHALL NOT offer Float (removed from the engine on 2026-11-23).
 2. THE SYSTEM SHALL mark the path's current feel in indigo and set the feel when the user presses an option.
 3. WHEN a pause point is selected, THE SYSTEM SHALL show the Pause point card in place of the Feel card (Figma frame 11 shows no Feel card).
-4. THE SYSTEM SHALL use the words "feel", "path", "speed", "smooth". It SHALL NOT use "easing", "keyframe" or "Bézier".
+4. THE SYSTEM SHALL give each tile an accessible description in plain words (Glide: eases in and out; Bounce: overshoots, settles; Zip: fast start, soft stop; Steady: same speed all the way), read by screen readers and shown as a tooltip, not as text on the tile.
+5. THE SYSTEM SHALL use the words "feel", "path", "speed", "smooth". It SHALL NOT use "easing", "keyframe" or "Bézier".
 
 ### Requirement 10: Pause point card (right panel)
 **User story:** As a user, I want to choose how long each object stops at a pause point, so that I can show one product longer than the others.

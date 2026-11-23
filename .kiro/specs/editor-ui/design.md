@@ -156,7 +156,7 @@ Decorative animation (bats, reel sway) uses CSS and stops under `prefers-reduced
 | 3 | Path line colour | Purple #6b3fd8 | Indigo #6366F1 | **Indigo #6366F1.** |
 | 4 | Removing a pause point | "x" button at the top right of the Pause card header (added on frame 11) | Red Remove link, position text | **The "x" button.** Clicking the selected marker again also removes it. No position text, no Remove link. |
 | 5 | Stop or pass | Rows with chips; no way to switch | Not stated | **One number per object.** 0 seconds passes (chip hidden, row faded). Default is the point's seconds. No toggle or button. |
-| 6 | Feels | Four tiles in frame 08 | Four feels | **Three feels:** Glide, Bounce, Zip. Float removed from the engine, types, tests, dev page and steering. |
+| 6 | Feels | Four tiles in a compact row (88:2375): Glide, Bounce, Zip, Steady | Four feels (Glide, Bounce, Zip, Float) | **Four feels:** Glide, Bounce, Zip, Steady. Float removed (too like Glide); Steady added (constant speed). Both changed in the engine, types, tests, dev page and steering. |
 | 7 | Pause card place | Replaces the Feel card (frame 11 has no Feel card) | "Between Path and Motion" | Same thing: between Path and Motion, in place of Feel. |
 | 8 | Feel card | In frame 08 only | In the right panel list | Included. |
 | 9 | Motion Stack row colours | Screens: white and grey; component set: light grey and blue tint | Not stated | **Screens.** Component set only for the eye icons and the 15% fade. |

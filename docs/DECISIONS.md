@@ -96,3 +96,14 @@
 - Options: guide sizes in scene units (thin and tiny on a scaled-down Reel preview), or in screen pixels (divide by the preview scale).
 - Choice: screen pixels (3px line, 6px start and end marks, 13px pause marker).
 - Why: the path line and markers look the same at any preview size, and match the Figma look. Export draws no guide, so it is unchanged.
+
+## 2026-11-23 Fourth feel: Steady
+- Options: keep three feels (Glide, Bounce, Zip), or add a linear feel.
+- Choice (James): add "Steady", constant speed the whole way, no easing. Feels are now Glide, Bounce, Zip, Steady. Float stays removed.
+- Engine: `steady(q) = q` (clamped to 0-1), so it maps q to q exactly. It runs on each moving stretch like the other feels, so objects still stop exactly at pause points. A property test checks straight-line progress between stops and exact holds.
+- Changed: engine, types, tests, dev page, steering (product, design, tech), both specs.
+
+## 2026-11-23 Feel card: compact design from Figma
+- Source: screen 08, node 88:2375 (saved as docs/figma/08-feel-card-compact.png).
+- Choice (James): title "Feel" only, no subtitle; one row of four small tiles (curve above the name); no description text. 
+- Consequence: the plain-words descriptions move into tooltips and `aria-describedby`, so screen readers still get them. This replaces my earlier 2 x 2 grid with the third tile spanning the row.

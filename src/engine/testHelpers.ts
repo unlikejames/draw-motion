@@ -40,7 +40,7 @@ export const pauseArb: fc.Arbitrary<PausePoint> = fc.record({
   seconds: fc.integer({ min: 1, max: 6 }).map((n) => n / 2),
 })
 
-export const feelArb: fc.Arbitrary<Feel> = fc.constantFrom<Feel>('glide', 'bounce', 'zip')
+export const feelArb: fc.Arbitrary<Feel> = fc.constantFrom<Feel>('glide', 'bounce', 'zip', 'steady')
 
 export const pathArb: fc.Arbitrary<Path> = fc
   .record({

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
-import { ALL_FEELS, applyFeel, bounce, glide, zip } from './feels'
+import { ALL_FEELS, applyFeel, bounce, glide, steady, zip } from './feels'
 import type { Feel } from './types'
 
 const feelArb = fc.constantFrom<Feel>(...ALL_FEELS)
@@ -16,6 +16,11 @@ describe('feels (known values)', () => {
   it('zip is ahead of a straight line early on', () => {
     expect(zip(0.2)).toBeGreaterThan(0.2)
     expect(zip(0.5)).toBeCloseTo(0.9375)
+  })
+
+  it('steady is a straight line: q maps to q exactly', () => {
+    for (const q of [0, 0.1, 0.25, 0.5, 0.75, 0.999, 1]) expect(steady(q)).toBe(q)
+    expect(applyFeel('steady', 0.3)).toBe(0.3)
   })
 
   it('bounce lands, rebounds a little, and settles at 1', () => {
@@ -46,6 +51,10 @@ describe('feels (known values)', () => {
 })
 
 describe('feels (properties)', () => {
+  it('[PBT] steady maps every q in 0-1 to q exactly', () => {
+    fc.assert(fc.property(frac, (q) => applyFeel('steady', q) === q))
+  })
+
   it('[PBT] every feel stays within 0-1', () => {
     fc.assert(fc.property(feelArb, frac, (feel, q) => {
       const v = applyFeel(feel, q)
@@ -57,9 +66,9 @@ describe('feels (properties)', () => {
     fc.assert(fc.property(feelArb, (feel) => applyFeel(feel, 0) === 0 && applyFeel(feel, 1) === 1))
   })
 
-  it('[PBT] glide and zip never go backwards', () => {
+  it('[PBT] glide, zip and steady never go backwards', () => {
     fc.assert(
-      fc.property(fc.constantFrom<Feel>('glide', 'zip'), frac, frac, (feel, a, b) => {
+      fc.property(fc.constantFrom<Feel>('glide', 'zip', 'steady'), frac, frac, (feel, a, b) => {
         const [lo, hi] = a <= b ? [a, b] : [b, a]
         return applyFeel(feel, lo) <= applyFeel(feel, hi) + 1e-12
       }),

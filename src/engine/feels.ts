@@ -40,11 +40,14 @@ export const zip: FeelFn = (q) => {
   return 1 - Math.pow(1 - x, 4)
 }
 
-const FEELS: Record<Feel, FeelFn> = { glide, bounce, zip }
+/** Constant speed the whole way: no easing. Maps q to q exactly. */
+export const steady: FeelFn = (q) => clamp01(q)
+
+const FEELS: Record<Feel, FeelFn> = { glide, bounce, zip, steady }
 
 /** Applies a feel to a 0-1 input. The result is always within 0-1. */
 export function applyFeel(feel: Feel, q: number): number {
   return clamp01(FEELS[feel](q))
 }
 
-export const ALL_FEELS: readonly Feel[] = ['glide', 'bounce', 'zip']
+export const ALL_FEELS: readonly Feel[] = ['glide', 'bounce', 'zip', 'steady']

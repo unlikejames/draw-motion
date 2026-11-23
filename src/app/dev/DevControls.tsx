@@ -9,6 +9,7 @@ const FEELS: { value: Feel; label: string }[] = [
   { value: 'glide', label: 'Glide' },
   { value: 'bounce', label: 'Bounce' },
   { value: 'zip', label: 'Zip' },
+  { value: 'steady', label: 'Steady' },
 ]
 
 const percent = (v: number) => `${Math.round(v)}%`

@@ -19,7 +19,7 @@ src/
   engine/
     types.ts          Point, PausePoint, PauseOverride, Feel, MotionSettings, Path, Pose
     path.ts           preparePath, pointAt, angleAt (arc-length lookup)
-    feels.ts          glide, bounce, zip, applyFeel
+    feels.ts          glide, bounce, zip, steady, applyFeel
     timeline.ts       clampSettings, movingTimeMs, cycleLengthMs, timelineAt (the timing function)
     pose.ts           rawPose (position + angle at time t, no smoothing)
     smooth.ts         smoothedPose (fixed-step filter, pure)
@@ -67,7 +67,7 @@ export interface PauseOverride {
   seconds?: number           // when stops is true: this object's own hold (default: the point's seconds)
 }
 
-export type Feel = 'glide' | 'bounce' | 'zip'
+export type Feel = 'glide' | 'bounce' | 'zip' | 'steady'
 
 export interface MotionSettings {
   speed: number          // 0-100
@@ -204,7 +204,7 @@ Preview: the dev page canvas is `1080×1920` scaled down by CSS and by `scale`. 
 | Area | Unit tests | Property tests (fast-check) |
 |---|---|---|
 | path | segment lookup, 0-1 and degenerate paths | position on path; f=0 start; f=1 end; distance never decreases |
-| feels | known values at 0, 0.5, 1 | all within 0-1; 0 to 0 and 1 to 1; Glide and Zip monotone |
+| feels | known values at 0, 0.5, 1 | all within 0-1; 0 to 0 and 1 to 1; Glide, Zip and Steady monotone; Steady q to q |
 | timeline | each row of the loop/reverse table; head start at t=0; pause hold; merged pauses; clamped inputs; per-object overrides (no stop, own seconds, unknown ids, `constructor` as an id) | total time = M + pauses; fraction never decreases (forward, no loop); position still during pause; no pauses = plain feel; reverse twice = identity; `f(t + lap) = f(t)` with loop; spacing 0 = same position; **no overrides = as before; "does not stop" = motion with no pauses; per-object lap = moving + own pauses** |
 | pose | angle on a straight line; angle on reverse leg; near end | angle matches travel direction on random polylines |
 | smooth | known filter values; wrap at 359° to 1° | **same value at t from 30 fps, 60 fps, uneven steps and a direct jump**; stays between old and new; smoothness 0 = input; `PoseCache` equals pure result |

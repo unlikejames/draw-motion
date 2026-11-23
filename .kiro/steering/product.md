@@ -23,7 +23,7 @@ Demo story: Mary sells sneakers on Instagram. She picks Reel 9:16, opens the Pro
 3. Pen = Bézier: click to add points, drag to bend, click the first point to close. After drawing, edit: drag points and handles, add/remove points, switch corner/smooth.
 4. Objects on paths: images, shapes and text, several per path, with spacing.
 5. Motion engine: speed, spacing, loop, reverse, face direction, smoothness.
-6. Feels (easing presets) in the right panel: Glide, Bounce, Zip.
+6. Feels (easing presets) in the right panel: Glide, Bounce, Zip, Steady.
 7. Scenes: several scenes per project; Create new scene window with the same templates.
 8. Export: MP4 (rendered in the browser) with GIF as the fallback. Settings, progress and done states.
 9. Undo/redo.

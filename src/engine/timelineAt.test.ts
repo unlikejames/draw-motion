@@ -131,8 +131,8 @@ describe('timeline (properties)', () => {
     }))
   })
 
-  it('[PBT] going forward, the fraction never decreases (glide, zip)', () => {
-    fc.assert(fc.property(pathArb, fc.constantFrom<Feel>('glide', 'zip'), time, time, (path, feel, a, b) => {
+  it('[PBT] going forward, the fraction never decreases (glide, zip, steady)', () => {
+    fc.assert(fc.property(pathArb, fc.constantFrom<Feel>('glide', 'zip', 'steady'), time, time, (path, feel, a, b) => {
       const p = makePath({ ...path, feel, motion: path.motion })
       const [lo, hi] = a <= b ? [a, b] : [b, a]
       return fractionAtLapTime(p, lo) <= fractionAtLapTime(p, hi) + slack
@@ -172,5 +172,43 @@ describe('timeline (properties)', () => {
 
   it('[PBT] same time, same answer (no hidden state)', () => {
     fc.assert(fc.property(pathArb, time, (path, t) => timelineAt(path, 1, t).f === timelineAt(path, 1, t).f))
+  })
+})
+
+describe('steady feel with pauses', () => {
+  const M = 5100 // speed 50
+
+  it('moves in a straight line, holds exactly at the pause, then carries on at the same pace', () => {
+    const p = makePath({ feel: 'steady', pauses: [{ at: 0.5, seconds: 2 }] })
+    expect(fractionAtLapTime(p, M * 0.25)).toBeCloseTo(0.25, 9)
+    expect(fractionAtLapTime(p, M * 0.5 + 1000)).toBe(0.5)
+    expect(fractionAtLapTime(p, M * 0.5 + 2000 + M * 0.25)).toBeCloseTo(0.75, 9)
+  })
+
+  /** Where a steady object should be: straight-line progress on each moving stretch, held at each stop. */
+  function expectedFraction(stops: { at: number; ms: number }[], movingMs: number, u: number): number {
+    let held = 0
+    for (const stop of stops) {
+      const start = stop.at * movingMs + held
+      if (u < start) return (u - held) / movingMs
+      if (u < start + stop.ms) return stop.at
+      held += stop.ms
+    }
+    return Math.min(1, (u - held) / movingMs)
+  }
+
+  it('[PBT] at any time the fraction is straight-line progress between stops and exactly the stop while holding', () => {
+    const pauses = fc.uniqueArray(fc.integer({ min: 1, max: 19 }), { maxLength: 4 }).chain((ats) =>
+      fc.tuple(...ats.map((n) => fc.integer({ min: 1, max: 6 }).map((s) => ({ at: n / 20, seconds: s / 2 })))),
+    )
+    fc.assert(
+      fc.property(pauses, fc.integer({ min: 0, max: 100 }), fc.double({ min: 0, max: 1, noNaN: true }), (list, speed, share) => {
+        const path = makePath({ feel: 'steady', pauses: list, motion: { speed } })
+        const movingMs = movingTimeMs(speed)
+        const stops = normalizePauses(list)
+        const u = share * lapLengthMs(path)
+        expect(Math.abs(fractionAtLapTime(path, u) - expectedFraction(stops, movingMs, u))).toBeLessThan(1e-9)
+      }),
+    )
   })
 })

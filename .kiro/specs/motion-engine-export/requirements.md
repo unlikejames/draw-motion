@@ -81,16 +81,16 @@ Acceptance criteria
 Property-based tests: the smoothed value at `t` is the same whatever frame rate is used to reach it (30 fps, 60 fps, uneven steps, or a jump straight to `t`); the filtered value always lies between the old and new values; smoothness 0 returns the input.
 
 ### Requirement 7: Feels
-**User story:** As a user, I want Glide, Bounce and Zip presets, so that motion has a character without any curves to edit.
+**User story:** As a user, I want Glide, Bounce, Zip and Steady presets, so that motion has a character without any curves to edit.
 
 Acceptance criteria
-1. THE SYSTEM SHALL provide three feels, applied before the path lookup: Glide (ease-in-out), Bounce, Zip (fast start, soft stop). (Float was removed on 2026-11-23: too close to Glide.)
+1. THE SYSTEM SHALL provide four feels, applied before the path lookup: Glide (ease-in-out), Bounce, Zip (fast start, soft stop), Steady (constant speed, no easing: maps q to q exactly). (Float was removed on 2026-11-23: too close to Glide.)
 2. THE SYSTEM SHALL make Bounce behave like a ball landing at the end: it arrives, bounces back a little, and settles at 1. It SHALL stay within 0-1, so no clamping is needed.
 3. WHEN the input is 0 or 1, every feel SHALL return 0 or 1 respectively.
 4. THE SYSTEM SHALL keep every feel within 0-1 for every input within 0-1.
 5. THE SYSTEM SHALL apply a feel to the moving parts only, never to pauses. IF a path has pause points, THE SYSTEM SHALL apply the feel separately to each stretch between stops, so the object stops exactly at each `at`.
 
-Property-based tests: every feel stays within 0-1; every feel maps 0 to 0 and 1 to 1; Glide and Zip never decrease as the input rises.
+Property-based tests: every feel stays within 0-1; every feel maps 0 to 0 and 1 to 1; Glide, Zip and Steady never decrease as the input rises.
 
 ### Requirement 8: Pause points
 **User story:** As a user, I want objects to stop at chosen spots for a while, so that a product can pause for a moment.
@@ -166,7 +166,7 @@ Acceptance criteria
 1. THE SYSTEM SHALL show one canvas with one hard-coded path and 3 objects on it (one image, one shape, one text).
 2. THE SYSTEM SHALL start with the 3 objects already spread along the path by the spacing value.
 3. THE SYSTEM SHALL include one pause point on the path.
-4. THE SYSTEM SHALL provide a feel picker (Glide, Bounce, Zip), and controls for speed, spacing, loop, reverse, face direction and smoothness.
+4. THE SYSTEM SHALL provide a feel picker (Glide, Bounce, Zip, Steady), and controls for speed, spacing, loop, reverse, face direction and smoothness.
 5. THE SYSTEM SHALL provide play and pause.
 6. THE SYSTEM SHALL provide an Export MP4 button with fps and loops options, progress and cancel (GIF if MP4 is not available).
 7. THE SYSTEM SHALL mark the page clearly as temporary and keep it apart from `src/editor`, so it is easy to remove.
@@ -182,7 +182,7 @@ Acceptance criteria
 | 3 Spacing | spacing 0 = same position; head start grows with i |
 | 4 Loop | reverse twice = identity; fraction within 0-1; lap repeats |
 | 6 Smoothness | same value at t at any frame rate; result between old and new; smoothness 0 = input |
-| 7 Feels | every feel within 0-1; 0 to 0, 1 to 1; Glide and Zip never decrease |
+| 7 Feels | every feel within 0-1; 0 to 0, 1 to 1; Glide, Zip and Steady never decrease; Steady maps q to q |
 | 8 Pauses | total time = moving + pauses; no movement during pause; no pauses = plain motion; no overrides = as before; "does not stop" = motion with no pauses; per-object lap = moving + own pauses |
 | 10 Export | frame count; even dimensions; even frame spacing; preset sizes |
 
