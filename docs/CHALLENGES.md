@@ -9,3 +9,8 @@
 - Found by: the property test "f is 1 at the end of the lap". Counterexample: Bounce, pauses at 0 (0.5 s) and 0.9 (1 s), speed 69.
 - What I got wrong: the timeline added stretch and pause times one by one, so the running total could end a hair above the lap length. The last moment of the lap then landed inside the last stretch, not past it, and gave a fraction just under 1.
 - Fix: `fractionAtLapTime` now computes the lap length with the same sum as `lapLengthMs` and returns exactly 1 at or after it. Objects now land exactly on the path end.
+
+## 2026-11-23 Task 16: GIF size picked up the MP4 even-size rounding
+- Found by: the property test "never bigger than 480 px". Counterexample: a 2 x 11 scene. The GIF plan took the MP4 plan's even-rounded size (12) and then capped it, so it came out 1 px larger than the scene.
+- What I got wrong: I built the GIF size from the MP4 plan. The even-size rule is an H.264 rule; GIFs do not need it.
+- Fix: the GIF size is now worked out from the scene's own size. The rest of the GIF plan (length, frame count) still uses the shared plan.
