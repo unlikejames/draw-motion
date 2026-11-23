@@ -1,0 +1,19 @@
+/* Design tokens for the editor screen. Values come from steering design.md and the Figma file. */
+:root {
+  --dm-page: #404040;
+  --dm-panel: #1c1917;
+  --dm-panel-text: #ffffff;
+  --dm-panel-muted: #a8a29e;
+  --dm-control: #404040;
+  --dm-accent: #6366f1;
+  --dm-accent-pressed: #4f46e5;
+  --dm-pen: #f97316;
+  --dm-cream: #efe9e1;
+  --dm-white: #ffffff;
+  --dm-radius-small: 12px;
+  --dm-radius-panel: 20px;
+  --dm-radius-window: 24px;
+  --dm-shadow-panel: 0 7px 7px -2px rgb(16 24 40 / 7%), 0 1px 4px rgb(0 0 0 / 5%);
+  --dm-shadow-button: 0 4px 10.8px -2px rgb(16 24 40 / 15%), 0 1px 4px rgb(0 0 0 / 25%);
+  --dm-target: 44px;
+}
