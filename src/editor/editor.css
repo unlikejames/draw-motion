@@ -129,12 +129,28 @@
   top: 20px;
   left: 50%;
   transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 68px;
+  padding: 0 11px;
+  box-sizing: border-box;
+  border-radius: var(--dm-radius-panel);
+  background: var(--dm-panel);
+  box-shadow: var(--dm-shadow-panel);
 }
 .dm-bottombar {
   position: absolute;
   bottom: 14px;
   left: 50%;
   transform: translateX(-50%);
+  width: 476px;
+  height: 100px;
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: 50px;
+  background: var(--dm-panel);
+  box-shadow: var(--dm-shadow-panel);
 }
 .dm-editor__stage {
   position: absolute;
@@ -145,4 +161,134 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Focus ring for every control in the editor */
+.dm-editor :focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--dm-accent);
+}
+
+/* Top bar */
+.dm-round-button {
+  display: grid;
+  place-items: center;
+  width: var(--dm-target);
+  height: var(--dm-target);
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--dm-radius-small);
+  background: var(--dm-cream);
+  color: var(--dm-panel);
+  cursor: pointer;
+}
+.dm-round-button:active {
+  border-color: var(--dm-accent-pressed);
+}
+.dm-round-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.dm-topbar__divider {
+  width: 1px;
+  height: 28px;
+  margin: 0 4px;
+  background: #57534e;
+}
+.dm-topbar__group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--dm-control);
+}
+.dm-export,
+.dm-scene-picker,
+.dm-new-scene {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--dm-target);
+  padding: 0 12px;
+  border: 2px solid transparent;
+  border-radius: var(--dm-radius-small);
+  font: 600 16px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-export {
+  background: var(--dm-accent);
+  color: var(--dm-white);
+}
+.dm-scene-picker {
+  background: transparent;
+  color: var(--dm-white);
+  font-weight: 500;
+}
+.dm-export[aria-disabled='true'],
+.dm-scene-picker[aria-disabled='true'],
+.dm-new-scene[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+.dm-export[aria-disabled='true'] {
+  opacity: 0.7;
+}
+.dm-scene-picker[aria-disabled='true'] {
+  opacity: 0.8;
+}
+
+/* Wooden bottom bar */
+.dm-bottombar__wood {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border-radius: 44px;
+  background: #5b3a22 url('./assets/wood-2.png') center / cover;
+  box-shadow: inset 0 0 14px rgb(0 0 0 / 55%);
+}
+.dm-reel {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #1c1917 url('./assets/wood-1.png') center / 160% no-repeat;
+  box-shadow: inset 0 0 0 4px rgb(60 34 18 / 90%), 0 1px 3px rgb(0 0 0 / 50%);
+}
+.dm-reel img {
+  width: 36px;
+  height: 36px;
+}
+.dm-new-scene {
+  background: var(--dm-cream);
+  color: var(--dm-panel);
+  box-shadow: 0 3px 0 #c9b9a6, var(--dm-shadow-button);
+}
+.dm-new-scene svg {
+  color: var(--dm-accent);
+}
+.dm-new-scene[aria-disabled='true'] {
+  opacity: 0.85;
+}
+.dm-play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--dm-target);
+  height: var(--dm-target);
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--dm-accent);
+  color: var(--dm-white);
+  box-shadow: 0 3px 0 var(--dm-accent-pressed), var(--dm-shadow-button);
+  cursor: pointer;
+}
+.dm-play:active {
+  border-color: var(--dm-accent-pressed);
 }

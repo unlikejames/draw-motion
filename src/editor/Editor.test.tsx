@@ -35,7 +35,7 @@ describe('Editor shell', () => {
     expect(screen.getByRole('main', { name: 'Scene' })).toBeTruthy()
     expect(screen.getByLabelText('Settings for the selected path')).toBeTruthy()
     expect(screen.getByRole('contentinfo', { name: 'Playback' })).toBeTruthy()
-    expect(screen.getByText('Scene 1')).toBeTruthy()
+    expect(screen.getAllByText('Scene 1')).toHaveLength(2) // the label above the scene and the picker
   })
 
   it('shows the graveyard as decoration only', () => {

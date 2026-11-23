@@ -107,3 +107,8 @@
 - Source: screen 08, node 88:2375 (saved as docs/figma/08-feel-card-compact.png).
 - Choice (James): title "Feel" only, no subtitle; one row of four small tiles (curve above the name); no description text. 
 - Consequence: the plain-words descriptions move into tooltips and `aria-describedby`, so screen readers still get them. This replaces my earlier 2 x 2 grid with the third tile spanning the row.
+
+## 2026-11-23 Spec 2 Task 9: Space key and disabled buttons
+- Space plays or pauses only when no button, switch, slider or text field has focus (those use Space themselves). Options: grab Space everywhere (double action on a focused button), or leave it to controls. Chose the second.
+- Export, the scene picker and Create new scene use `aria-disabled` with a "Coming soon" tooltip instead of `disabled`, so keyboard users can still reach them and hear why.
+- Buttons are 44px, the Figma buttons are 40px: the design rules ask for a 44px target.
