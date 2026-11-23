@@ -1,0 +1,141 @@
+// @vitest-environment jsdom
+import { act, cleanup, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createFakeCtx } from '../render/testCtx'
+import { EditorStoreProvider } from '../store/StoreContext'
+import { createEditorStore } from '../store/editorStore'
+import { Editor } from './Editor'
+import css from './editor.css?raw'
+import { makeSampleScene } from './sampleScene'
+import { bannedWordsIn } from './words'
+
+beforeEach(() => {
+  const { ctx } = createFakeCtx()
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as unknown as CanvasRenderingContext2D)
+})
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+function setup() {
+  const store = createEditorStore(makeSampleScene())
+  const view = render(
+    <EditorStoreProvider store={store}>
+      <Editor loadImages={() => Promise.resolve()} />
+    </EditorStoreProvider>,
+  )
+  return { store, view }
+}
+
+/** The name a screen reader would speak: aria-label, then aria-labelledby, then the text inside, then the title. */
+function nameOf(el: Element): string {
+  const label = el.getAttribute('aria-label')
+  if (label) return label.trim()
+  const by = el.getAttribute('aria-labelledby')
+  if (by) {
+    const text = by
+      .split(' ')
+      .map((id) => document.getElementById(id)?.textContent ?? '')
+      .join(' ')
+      .trim()
+    if (text) return text
+  }
+  if (el.tagName === 'INPUT') {
+    const id = el.getAttribute('id')
+    const forLabel = id ? document.querySelector(`label[for="${id}"]`)?.textContent : ''
+    if (forLabel?.trim()) return forLabel.trim()
+  }
+  return (el.textContent ?? '').trim() || (el.getAttribute('title') ?? '').trim()
+}
+
+const CONTROLS = 'button, input, [role="button"], [role="radio"], [role="switch"], [role="slider"]'
+
+describe('every control has a name and works from the keyboard', () => {
+  it('every button, switch, radio, slider and marker has a spoken name', () => {
+    const { view } = setup()
+    const controls = Array.from(view.container.querySelectorAll(CONTROLS))
+    expect(controls.length).toBeGreaterThan(30)
+    for (const el of controls) expect(nameOf(el), `${el.tagName} ${el.className}`).not.toBe('')
+  })
+
+  it('every control can be reached by Tab: a real button or input, or a role with a tab stop', () => {
+    const { view } = setup()
+    for (const el of Array.from(view.container.querySelectorAll(CONTROLS))) {
+      const native = ['BUTTON', 'INPUT'].includes(el.tagName)
+      const tabindex = el.getAttribute('tabindex')
+      expect(native || tabindex !== null, `${el.tagName} ${el.className}`).toBe(true)
+      // a radio group has one tab stop and arrow keys; the other radios are tabindex -1 on purpose
+      if (!native && el.getAttribute('role') !== 'radio') expect(tabindex).not.toBe('-1')
+    }
+  })
+
+  it('the regions come in the order a keyboard user expects: left panel, top bar, scene, right column, bottom bar', () => {
+    const { view } = setup()
+    const order = ['.dm-left', '.dm-topbar', '.dm-main', '.dm-right', '.dm-bottombar'].map((s) => view.container.querySelector(s) as Element)
+    for (let k = 0; k < order.length - 1; k++) {
+      expect(order[k]?.compareDocumentPosition(order[k + 1] as Element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    }
+  })
+
+  it('also with a pause point selected', () => {
+    const { store, view } = setup()
+    act(() => store.getState().selectPause({ pathId: 'dev-path', index: 0 }))
+    for (const el of Array.from(view.container.querySelectorAll(CONTROLS))) expect(nameOf(el), `${el.tagName} ${el.className}`).not.toBe('')
+    expect(screen.getByRole('button', { name: 'Remove pause point' })).toBeTruthy()
+  })
+
+  it('uses plain words everywhere, in the markup and in the spoken names', () => {
+    const { view } = setup()
+    const spoken = Array.from(view.container.querySelectorAll(CONTROLS))
+      .map(nameOf)
+      .join(' ')
+    expect(bannedWordsIn(`${view.container.textContent ?? ''} ${spoken}`)).toEqual([])
+  })
+})
+
+describe('focus ring, click targets and reduced motion in the stylesheet', () => {
+  it('shows a ring on keyboard focus only', () => {
+    expect(css).toMatch(/\.dm-editor :focus-visible\s*{[^}]*outline:\s*2px solid/)
+    expect(css).not.toMatch(/\.dm-editor :focus[^-]/)
+  })
+
+  /** The click area is the picture plus whatever the ::after grows it by. Each pair is [picture, growth on both sides]. */
+  const hit = (picture: number, inset: number) => picture + Math.abs(inset) * 2
+
+  it('every small control has a click area of at least 44px', () => {
+    const rows: [string, number, number][] = [
+      ['undo and redo (40, -2)', 40, -2],
+      ['Export (42, -2)', 42, -2],
+      ['scene picker (40, -2)', 40, -2],
+      ['tool row (36, -4)', 36, -4],
+      ['shape button (40, -2)', 40, -2],
+      ['row handle width (12, -16)', 12, -16],
+      ['row handle height (32, -6)', 32, -6],
+      ['eye width (20, -12)', 20, -12],
+      ['eye height (28, -8)', 28, -8],
+      ['pause row (40, -2)', 40, -2],
+      ['pause close (16, -14)', 16, -14],
+      ['stepper button (36, -4)', 36, -4],
+      ['switch width (39, -3)', 39, -3],
+      ['switch height (24, -10)', 24, -10],
+      ['Fit button (36, -4)', 36, -4],
+      ['tile remove (16, -14)', 16, -14],
+    ]
+    for (const [name, picture, inset] of rows) expect(hit(picture, inset), name).toBeGreaterThanOrEqual(44)
+    // and the stylesheet really has those growths
+    expect(css).toMatch(/\.dm-handle::after\s*{[^}]*inset:\s*-6px -16px/)
+    expect(css).toMatch(/\.dm-eye::after\s*{[^}]*inset:\s*-8px -12px/)
+    expect(css).toMatch(/\.dm-switch::after\s*{[^}]*inset:\s*-10px -3px/)
+    expect(css).toMatch(/\.dm-zoom__fit::after\s*{[^}]*inset:\s*-4px/)
+    expect(css).toMatch(/\.dm-stepper__button::after\s*{[^}]*inset:\s*-4px/)
+    expect(css).toMatch(/\.dm-pause__close::after\s*{[^}]*inset:\s*-14px/)
+  })
+
+  it('decorative motion stops for reduced motion, and the user\'s own preview does not', () => {
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-reel__spin\s*{[^}]*transform:\s*none !important/)
+    expect(css).not.toMatch(/transition:/) // nothing else animates
+    expect(css).not.toMatch(/@keyframes/)
+    expect(css).not.toMatch(/prefers-reduced-motion[^{]*{[^}]*\.dm-workspace/) // the scene preview keeps moving
+  })
+})

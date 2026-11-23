@@ -32,11 +32,11 @@ export function Editor({ loadImages }: { loadImages?: LoadImages }) {
     <div className="dm-editor">
       <div className="dm-grid" ref={gridRef} aria-hidden="true" />
       <img className="dm-graveyard" src={graveyard} alt="" aria-hidden="true" />
+      <LeftPanel />
+      <TopBar />
       <main className="dm-main" aria-label="Scene">
         <PreviewCanvas loadImages={loadImages} onViewChange={onViewChange} />
       </main>
-      <LeftPanel />
-      <TopBar />
       <RightPanel />
       <BottomBar />
     </div>

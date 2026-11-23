@@ -715,6 +715,7 @@
   text-align: right;
 }
 .dm-zoom__fit {
+  position: relative;
   min-width: var(--dm-target);
   height: 36px;
   padding: 0 12px;
@@ -728,7 +729,7 @@
 .dm-zoom__fit::after {
   content: '';
   position: absolute;
-  inset: auto;
+  inset: -4px;
 }
 .dm-zoom__fit:disabled {
   opacity: 0.45;
@@ -1197,7 +1198,7 @@
 .dm-switch::after {
   content: '';
   position: absolute;
-  inset: -10px -2px;
+  inset: -10px -3px;
 }
 .dm-switch img {
   display: block;
