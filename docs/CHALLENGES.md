@@ -28,3 +28,8 @@
 ## 2026-11-23 CLI hooks and Figma MCP: two things only a person can do here
 - Hooks: the agent and its two hooks validate (`kirocrew agent validate`: 0 problems) and the scripts work when fed the same JSON a hook receives. I could not watch them fire in a Crew session: the project agent cannot be started as a subagent from this folder (allowed roots), and project agent hooks run only after the owner presses "Turn on" for the folder.
 - Figma: the write to `.kiro/settings/mcp.json` was refused by a permission rule. Figma also admits only allow-listed OAuth clients, so the sign-in may be refused too.
+
+## 2026-11-23 Crew runs agent hooks and MCP only from user-level agents
+- What happened: hooks and MCP servers put in a project agent (`.kiro/agents`) are ignored by Crew. Only an agent in `~/.kiro/agents` runs them (James checked Crew's docs). The agent itself may not write to `~/.kiro/agents`: the write was refused as a protected config path, and I did not look for another way.
+- Result: the project copy is the source and what the repo shows. The user-level copy is what runs during the build. Both must be kept in sync.
+- What I did: added `scripts/kiro-hooks/install-user-agent.mjs`. James runs it; it builds the user-level copy from the project copy (absolute hook paths, Figma listed in the agent) and refuses any MCP server with a literal secret. `--check` says whether the two copies match. The transform has 9 tests.

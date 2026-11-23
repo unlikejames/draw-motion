@@ -70,3 +70,8 @@
 - Plan: remote server `figma` at https://mcp.figma.com/mcp in the project's `.kiro/settings/mcp.json` (no tokens).
 - What happened: writing that file was refused by a permission rule (kiro-scope: MCP settings are not writable by the agent). I did not look for another way to write it.
 - Next step for James: create the file himself with the content in BUILD_LOG, then sign in when asked.
+
+## 2026-11-23 User-level agent copy: made by a script James runs
+- Options: (A) the agent writes `~/.kiro/agents/draw-motion-dev.json` (refused: protected config path). (B) James copies the file by hand and edits the paths. (C) a script in the project builds the user-level copy from the project copy, and James runs it.
+- Choice: C.
+- Why: no hand-editing of absolute paths, the copy can be rebuilt whenever the project copy changes, `--check` shows drift, and the script refuses literal secrets. The user-level copy is generated, so the project copy stays the only source.

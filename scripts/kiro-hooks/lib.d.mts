@@ -12,3 +12,4 @@ export function missingBuildLogLines(
   commitFor: (taskNumber: number) => string | null,
 ): string[]
 export function logLine(isoTime: string, event: string, detail: string): string
+export function toUserLevelAgent(project: unknown, root: string, mcpServers: Record<string, unknown>): Record<string, unknown>

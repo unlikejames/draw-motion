@@ -9,6 +9,7 @@ import {
   suiteFor,
   summarizeVitest,
   toProjectPath,
+  toUserLevelAgent,
 } from './lib.mjs'
 
 const ROOT = '/Users/hi/Documents/Kiroween draw motion'
@@ -176,5 +177,90 @@ describe('logLine', () => {
   it('ends with a newline and joins the parts', () => {
     expect(logLine('2026-11-23T10:00:00Z', 'stop', 'nothing to add')).toBe('2026-11-23T10:00:00Z stop nothing to add\n')
     expect(logLine('t', 'postToolUse', '')).toBe('t postToolUse\n')
+  })
+})
+
+describe('toUserLevelAgent', () => {
+  const project = {
+    name: 'draw-motion-dev',
+    description: 'Build agent.',
+    prompt: 'Prompt.',
+    tools: ['*'],
+    includeMcpJson: true,
+    hooks: {
+      postToolUse: [{ matcher: '*', command: 'node scripts/kiro-hooks/on-write.mjs', timeout_ms: 180000 }],
+      stop: [{ command: 'node scripts/kiro-hooks/on-stop.mjs' }],
+    },
+  }
+  const figma = { figma: { url: 'https://mcp.figma.com/mcp' } }
+
+  it('makes hook commands absolute (quoted, because the path has spaces) and cd into the project', () => {
+    const out = toUserLevelAgent(project, ROOT, figma) as { hooks: Record<string, { command: string; matcher?: string; timeout_ms?: number }[]> }
+    expect(out.hooks.postToolUse[0]).toEqual({
+      matcher: '*',
+      command: `cd "${ROOT}" && node "${ROOT}/scripts/kiro-hooks/on-write.mjs"`,
+      timeout_ms: 180000,
+    })
+    expect(out.hooks.stop[0].command).toBe(`cd "${ROOT}" && node "${ROOT}/scripts/kiro-hooks/on-stop.mjs"`)
+  })
+
+  it('lists the Figma server in the agent and drops includeMcpJson', () => {
+    const out = toUserLevelAgent(project, ROOT, figma)
+    expect(out.mcpServers).toEqual(figma)
+    expect('includeMcpJson' in out).toBe(false)
+  })
+
+  it('keeps everything else as it is, so the two copies stay in step', () => {
+    const out = toUserLevelAgent(project, ROOT, figma)
+    expect(out.name).toBe('draw-motion-dev')
+    expect(out.prompt).toBe(project.prompt)
+    expect(out.tools).toEqual(project.tools)
+    expect(String(out.description)).toContain(project.description)
+    expect(String(out.description)).toContain('install-user-agent.mjs')
+  })
+
+  it('does not change the project copy it was given', () => {
+    const before = JSON.stringify(project)
+    toUserLevelAgent(project, ROOT, figma)
+    expect(JSON.stringify(project)).toBe(before)
+  })
+
+  it('accepts an MCP server whose secrets are ${VAR} references', () => {
+    const ok = { render: { url: 'https://x.test/mcp', headers: { Authorization: 'Bearer ${RENDER_API_KEY}' }, env: { KEY: '${env:KEY}' } } }
+    expect(() => toUserLevelAgent(project, ROOT, ok)).not.toThrow()
+  })
+
+  it('refuses a literal secret in headers or env', () => {
+    expect(() => toUserLevelAgent(project, ROOT, { a: { url: 'https://x.test', headers: { Authorization: 'Bearer abc123' } } })).toThrow(/literal value in headers\.Authorization/)
+    expect(() => toUserLevelAgent(project, ROOT, { a: { command: 'x', env: { TOKEN: 'sk-live-1' } } })).toThrow(/literal value in env\.TOKEN/)
+  })
+
+  it('refuses a hook it cannot make absolute, and a relative root', () => {
+    const odd = { ...project, hooks: { stop: [{ command: 'bash run.sh' }] } }
+    expect(() => toUserLevelAgent(odd, ROOT, figma)).toThrow(/cannot make it absolute/)
+    expect(() => toUserLevelAgent(project, 'relative/dir', figma)).toThrow(/absolute/)
+    expect(() => toUserLevelAgent({}, ROOT, figma)).toThrow(/no name/)
+  })
+
+  it('works on the real project agent file', async () => {
+    const real = JSON.parse((await import('../../.kiro/agents/draw-motion-dev.json?raw')).default)
+    const out = toUserLevelAgent(real, ROOT, figma) as { hooks: Record<string, { command: string }[]> }
+    for (const entries of Object.values(out.hooks)) {
+      for (const entry of entries) expect(entry.command).toMatch(new RegExp(`^cd "${ROOT}" && node "${ROOT}/scripts/kiro-hooks/[a-z-]+\\.mjs"$`))
+    }
+    expect(Object.keys(out.hooks).sort()).toEqual(Object.keys(real.hooks).sort())
+  })
+
+  it('[PBT] any absolute project folder gives commands that start with cd into it and never contain a relative script path', () => {
+    const segment = fc.stringMatching(/^[A-Za-z0-9 _-]{1,10}$/)
+    fc.assert(
+      fc.property(fc.array(segment, { minLength: 1, maxLength: 4 }), (parts) => {
+        const root = `/${parts.join('/')}`
+        const out = toUserLevelAgent(project, root, figma) as { hooks: Record<string, { command: string }[]> }
+        return Object.values(out.hooks).every((entries) =>
+          entries.every((e) => e.command.startsWith(`cd "${root}" && node "${root}/scripts/`) && !/node scripts\//.test(e.command)),
+        )
+      }),
+    )
   })
 })

@@ -116,3 +116,57 @@ export function missingBuildLogLines(tasksMarkdown, buildLog, date, commitFor) {
 export function logLine(isoTime, event, detail) {
   return `${isoTime} ${event} ${detail}`.trimEnd() + '\n'
 }
+
+/**
+ * True when a string looks like a literal secret, not a ${VAR} reference.
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isLiteralSecret(value) {
+  return typeof value === 'string' && value.length > 0 && !/^\$\{[^}]+\}$/.test(value) && !/^Bearer \$\{[^}]+\}$/.test(value)
+}
+
+/**
+ * Turns the project copy of the agent into the user-level copy (the one Crew actually runs):
+ * hook commands get absolute paths (and cd into the project), and the MCP servers are listed
+ * in the agent itself. Throws on anything it cannot make safe, so a bad copy is never written.
+ * @param {any} project  the parsed .kiro/agents/draw-motion-dev.json
+ * @param {string} root  absolute path of the project
+ * @param {Record<string, any>} mcpServers  servers from the project's .kiro/settings/mcp.json
+ * @returns {any}
+ */
+export function toUserLevelAgent(project, root, mcpServers) {
+  if (!project || typeof project !== 'object' || typeof project.name !== 'string') throw new Error('project agent has no name')
+  if (!root.startsWith('/') && !/^[A-Za-z]:[\\/]/.test(root)) throw new Error('root must be an absolute path')
+  const base = root.replace(/[\\/]+$/, '')
+
+  const servers = { ...(project.mcpServers ?? {}), ...mcpServers }
+  for (const [name, server] of Object.entries(servers)) {
+    const s = /** @type {any} */ (server)
+    if (!s || typeof s !== 'object') throw new Error(`MCP server "${name}" is not an object`)
+    for (const group of ['headers', 'env']) {
+      for (const [key, value] of Object.entries(s[group] ?? {})) {
+        if (isLiteralSecret(value)) throw new Error(`MCP server "${name}" has a literal value in ${group}.${key}; use a \${VAR} reference`)
+      }
+    }
+  }
+
+  /** @type {Record<string, any[]>} */
+  const hooks = {}
+  for (const [event, entries] of Object.entries(project.hooks ?? {})) {
+    hooks[event] = /** @type {any[]} */ (entries).map((entry) => {
+      const m = /^node (scripts\/\S+)$/.exec(entry.command ?? '')
+      if (!m) throw new Error(`hook command "${entry.command}" is not "node scripts/..."; cannot make it absolute`)
+      return { ...entry, command: `cd "${base}" && node "${base}/${m[1]}"` }
+    })
+  }
+
+  const { includeMcpJson: _unused, ...rest } = project
+  void _unused
+  return {
+    ...rest,
+    description: `${project.description} (User-level copy of ${base}/.kiro/agents/${project.name}.json, made by scripts/kiro-hooks/install-user-agent.mjs. Edit the project copy, then run that script again.)`,
+    mcpServers: servers,
+    hooks,
+  }
+}
