@@ -21,7 +21,7 @@ Format: date, a short title, **good** / **bad** / **mixed**, what happened, what
 - Changed both plans to multiply first and divide last. Lesson: random tests find what fixed examples miss. (Task 17.)
 
 ## 2026-11-23 Spacing: Kiro's first reading was "delay" (mixed)
-- Kiro could read "spacing" two ways: objects leave one by one from the start (delay), or already spread out like a train (head start). Kiro laid out both and asked.
+- Kiro could read "spacing" two ways: objects leave one by one from the start (delay), or already spread out like a train (head start). Both readings are written up in DECISIONS. [check: who raised the question first?]
 - We chose head start. It keeps the train look from frame one and lets each object have its own clock for pause points. Written into tech.md and DECISIONS.
 
 ## 2026-11-23 Crew ignored the project's hooks and MCP (bad)
