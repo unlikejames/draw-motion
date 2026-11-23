@@ -68,32 +68,33 @@ Acceptance criteria
 6. THE SYSTEM SHALL start with the first path selected.
 7. THE SYSTEM SHALL keep the selection out of the undo history.
 
-### Requirement 6: Path visibility (eye toggle)
-**User story:** As a user, I want to hide a path line, so that I can see the objects without the guide lines in the way.
+### Requirement 6: Layer visibility (eye toggle)
+**User story:** As a user, I want to hide a layer, so that I can look at the others without it.
 
 Acceptance criteria
-1. THE SYSTEM SHALL show an eye button on every Motion Stack row. A visible path shows an eye icon. A hidden path shows an outline eye-closed icon, not an eye with a slash.
-2. WHEN the user presses the eye button, THE SYSTEM SHALL switch that path between Visible and Hidden and change nothing else.
-3. WHILE a path is Hidden, THE SYSTEM SHALL draw its line in the row's small drawing at 15% opacity.
-4. WHILE a path is Hidden, THE SYSTEM SHALL NOT draw its line, its start and end marks or its pause markers on the canvas.
-5. WHILE a path is Hidden, THE SYSTEM SHALL keep moving its objects exactly as before, and keep their poses identical to when the path is Visible.
-6. THE SYSTEM SHALL NOT draw any path line in an exported video, whether the path is Visible or Hidden. (The export render already sets `showPaths` to false. This SHALL still hold.)
-7. THE SYSTEM SHALL give the eye button an accessible name ("Hide path" or "Show path"), a pressed state with a #4F46E5 border, a visible focus ring and a 44px target.
+1. THE SYSTEM SHALL show an eye button on every Motion Stack row. A visible layer shows an eye icon. A hidden layer shows an outline eye-closed icon, not an eye with a slash.
+2. WHEN the user presses the eye button, THE SYSTEM SHALL switch that layer between Visible and Hidden and change nothing else.
+3. WHILE a layer is Hidden, THE SYSTEM SHALL draw the little path drawing in its row at 15% opacity. The row keeps its normal colour, and THE SYSTEM SHALL NOT add any outline or border to the row or its buttons because of it.
+4. WHILE a layer is Hidden, THE SYSTEM SHALL draw nothing of it on the canvas: not its path line, its start and end marks or its pause markers, and not the objects on that path.
+5. THE SYSTEM SHALL keep a layer hidden until the user shows it again.
+6. THE SYSTEM SHALL leave hidden layers out of the exported video (the export draws the scene without them, through the same `withoutHidden` function as the preview). THE SYSTEM SHALL NOT draw any path line in an exported video.
+7. THE SYSTEM SHALL give the eye button an accessible name ("Hide path" or "Show path"), a pressed state in the markup (`aria-pressed`), a 44px click area and a visible keyboard focus ring that appears for keyboard use only (`:focus-visible`), never on a mouse click.
 8. THE SYSTEM SHALL keep visibility out of the undo history (it is view state) and SHALL NOT change the engine's path data.
+9. THE SYSTEM SHALL show no outline or border on a Motion Stack row or its buttons except the 2px indigo (#6366F1) border on the selected row.
 
-Property-based tests: for any scene and any set of hidden paths, (a) no line is drawn for a hidden path, (b) the draw calls for objects are the same as when nothing is hidden, (c) the export render output does not depend on the hidden set, (d) pressing the eye twice gives back the same hidden set, (e) pressing the eye on one path never changes another path's state.
+Property-based tests: for any scene and any set of hidden layers, (a) a hidden layer draws nothing at all, so the picture equals the picture of the scene without those layers, (b) the export picture leaves the same layers out, (c) hiding every layer leaves only the background, (d) showing a layer again brings back the same picture, (e) pressing the eye twice gives back the same hidden set, (f) pressing the eye on one layer never changes another layer's state.
 
 ### Requirement 7: Canvas preview
 **User story:** As a user, I want to see my scene moving in the middle of the screen, so that I know what the video will look like.
 
 Acceptance criteria
 1. THE SYSTEM SHALL draw the scene on one HTML canvas with the existing `renderScene` function, at the scene's own proportions, scaled to fit the centre area.
-2. THE SYSTEM SHALL show path lines and pause markers on the canvas (`showPaths` true) except for hidden paths. Path lines and pause markers SHALL be indigo (#6366F1). THE SYSTEM SHALL NOT draw any text label on the canvas for a pause point.
+2. THE SYSTEM SHALL show path lines and pause markers on the canvas (`showPaths` true) except for hidden layers. Path lines and pause markers SHALL be indigo (#6366F1). THE SYSTEM SHALL NOT draw any text label on the canvas for a pause point.
 3. WHEN playing, THE SYSTEM SHALL advance time frame by frame with one `PoseCache`, and SHALL restart the cache when a setting changes, so smoothing gives the same result as in export.
 4. WHEN a setting changes while paused, THE SYSTEM SHALL redraw the current moment at once.
 5. THE SYSTEM SHALL show an SVG layer above the canvas only for editing marks: one clickable circle per pause point of every visible path, plus a ring on the selected one.
 6. WHEN the user clicks a pause point on the canvas that is not selected, THE SYSTEM SHALL select that path and that pause point. WHEN the user clicks the selected pause point again, THE SYSTEM SHALL remove it (one undo step). WHEN the user clicks an empty part of the canvas, THE SYSTEM SHALL clear the selected pause point and keep the selected path.
-7. THE SYSTEM SHALL show a small "Feel: <name>" badge at the top right of the scene for the selected path, as in Figma frame 08.
+7. THE SYSTEM SHALL NOT show a "Feel: <name>" badge or any other label on the scene. The Feel card shows the feel. (The badge in Figma frame 08 was removed by James on 2026-11-23.)
 8. IF a picture is missing, THEN THE SYSTEM SHALL show the existing placeholder and SHALL NOT throw.
 9. THE SYSTEM SHALL keep the preview's moving time out of the Zustand store (it changes every frame).
 

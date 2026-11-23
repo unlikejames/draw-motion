@@ -38,6 +38,16 @@ describe('Editor shell', () => {
     expect(screen.getAllByText('Scene 1')).toHaveLength(2) // the label above the scene and the picker
   })
 
+  it('has the dot grid behind everything, outside the scene and the canvas', () => {
+    const { container } = renderEditor()
+    const grid = container.querySelector('.dm-grid')
+    expect(grid).not.toBeNull()
+    expect(grid?.getAttribute('aria-hidden')).toBe('true')
+    expect(grid?.nextElementSibling?.className).toBe('dm-graveyard')
+    expect(grid?.closest('.dm-stage')).toBeNull()
+    expect(container.querySelector('canvas')?.closest('.dm-grid')).toBeNull()
+  })
+
   it('shows the graveyard as decoration only', () => {
     const { container } = renderEditor()
     const img = container.querySelector('img.dm-graveyard')

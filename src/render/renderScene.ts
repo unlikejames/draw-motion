@@ -3,6 +3,7 @@ import type { Path, Pose, PoseCache, PreparedPath } from '../engine'
 import { drawObject } from './drawObject'
 import type { Ctx2D } from './drawObject'
 import type { ImageStore } from './imageStore'
+import { withoutHidden } from './scene'
 import type { Scene } from './scene'
 
 export interface RenderOptions {
@@ -13,7 +14,7 @@ export interface RenderOptions {
   images: ImageStore
   /** Preview pixels per scene pixel for sizing the guide, when it differs from `scale` (a sharp canvas on a dense screen). Default: `scale`. */
   guideScale?: number
-  /** Paths whose guide (line, marks and pause markers) is not drawn. Their objects still move. Ignored when `showPaths` is false. */
+  /** Hidden layers: these paths draw nothing at all (no line, no pause markers, no objects), in the preview and in the export. */
   hiddenPathIds?: ReadonlySet<string>
   /** Optional. Pass one for playback or export so smoothing only runs the new steps. */
   cache?: PoseCache
@@ -71,8 +72,10 @@ function drawPathGuide(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: num
  * Draws one moment (`t` in ms) of the scene. Used by playback and by export, so both look the same.
  * Never throws: a missing image becomes a placeholder.
  */
-export function renderScene(ctx: Ctx2D, scene: Scene, t: number, options: RenderOptions): void {
+export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: RenderOptions): void {
   const { scale, showPaths, images, cache, hiddenPathIds, guideScale } = options
+  // A hidden layer is left out completely: its line, its pause markers and its objects.
+  const scene = withoutHidden(fullScene, hiddenPathIds)
   const guide = guideScale ?? scale
   ctx.setTransform(scale, 0, 0, scale, 0, 0)
   ctx.fillStyle = scene.background
@@ -88,7 +91,7 @@ export function renderScene(ctx: Ctx2D, scene: Scene, t: number, options: Render
   if (showPaths) {
     for (const path of scene.paths) {
       const p = prepared.get(path.id)
-      if (p && !hiddenPathIds?.has(path.id)) drawPathGuide(ctx, path, p, guide > 0 ? 1 / guide : 1)
+      if (p) drawPathGuide(ctx, path, p, guide > 0 ? 1 / guide : 1)
     }
   }
 

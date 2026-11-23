@@ -13,6 +13,14 @@ function rule(selector: string): string {
 }
 
 describe('values copied from Figma', () => {
+  it('dot grid 85:599: 2px round #5E5E5E dots every 32px, the first 12px from the top left, behind everything', () => {
+    const r = rule('.dm-grid')
+    expect(r).toMatch(/#5e5e5e 0 1px/i)
+    expect(r).toMatch(/background-size:\s*calc\(32px \* var\(--dm-grid-z\)\)/)
+    expect(r).toMatch(/radial-gradient\(circle at calc\(13px \* var\(--dm-grid-z\)\)/) // the dot's centre: 12px + 1px
+    expect(css.indexOf('.dm-grid {')).toBeLessThan(css.indexOf('.dm-graveyard {'))
+  })
+
   it('left panel 60:5820: 225 wide, 10 from the corner, 12 padding, 24 between sections', () => {
     const r = rule('.dm-left')
     expect(r).toMatch(/top:\s*10px/)
@@ -52,7 +60,6 @@ describe('values copied from Figma', () => {
     expect(r).toMatch(/border-radius:\s*10px/)
     expect(rule('.dm-row--selected')).toMatch(/background:\s*var\(--dm-white\)/)
     expect(rule('.dm-row--selected')).toMatch(/border:\s*2px solid var\(--dm-accent\)/)
-    expect(rule('.dm-row--hidden')).toMatch(/background:\s*#a8a29e/i)
     expect(rule('.dm-path-icon')).toMatch(/height:\s*32px/)
     expect(rule('.dm-stack__list')).toMatch(/gap:\s*4px/)
     expect(rule('.dm-path-icon--faded')).toMatch(/opacity:\s*0\.15/)
@@ -67,6 +74,9 @@ describe('values copied from Figma', () => {
     expect(b).toMatch(/width:\s*40px/)
     expect(b).toMatch(/height:\s*40px/)
     expect(b).toMatch(/background:\s*var\(--dm-cream\)/)
+    // Figma 182:17929: default #EFE9E1, hover #A7A19D, pressed #857F7B
+    expect(rule('.dm-round-button:hover:not(:disabled)')).toMatch(/background:\s*#a7a19d/i)
+    expect(rule('.dm-round-button:active:not(:disabled)')).toMatch(/background:\s*#857f7b/i)
     expect(rule('.dm-round-button:disabled')).not.toMatch(/background|opacity/)
     expect(rule('.dm-round-button:disabled img')).toMatch(/opacity:\s*0\.35/)
   })

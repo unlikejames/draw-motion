@@ -32,13 +32,13 @@ afterEach(() => {
 const marker = () => screen.queryByRole('button', { name: /Pause point 1 of 1 on Path 1/ })
 
 describe('PreviewCanvas', () => {
-  it('shows the scene label, the canvas and a Feel badge for the selected path', () => {
+  it('shows the scene label and the canvas, and no Feel badge (the Feel card shows the feel)', () => {
     const store = setup()
     expect(screen.getByText('Scene 1')).toBeTruthy()
     expect(screen.getByRole('img', { name: 'Your scene' })).toBeTruthy()
-    expect(screen.getByText('Feel: Glide')).toBeTruthy()
+    expect(screen.queryByText(/^Feel:/)).toBeNull()
     act(() => store.getState().selectPath('sample-wave'))
-    expect(screen.getByText('Feel: Bounce')).toBeTruthy()
+    expect(screen.queryByText(/^Feel:/)).toBeNull()
   })
 
   it('shows one marker per pause point of a visible path, and none for a hidden path', () => {

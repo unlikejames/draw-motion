@@ -2,7 +2,6 @@ import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { PoseCache } from '../../engine'
 import { ImageStore } from '../../render/imageStore'
-import { renderScene } from '../../render/renderScene'
 import { callsNamed, createFakeCtx } from '../../render/testCtx'
 import { makeSampleScene } from '../sampleScene'
 import { paintPreview } from './paintPreview'
@@ -22,24 +21,30 @@ describe('paintPreview', () => {
     expect(callsNamed(calls, 'fillText').filter((c) => typeof c[1] === 'string' && c[1].startsWith('Pause'))).toHaveLength(0)
   })
 
-  it('a hidden path draws no line, but its objects still move', () => {
+  it('a hidden layer draws nothing: with every path hidden only the background is left', () => {
     const allIds = scene.paths.map((p) => p.id)
-    const hiddenCalls = paint(1500, allIds)
-    // with every path hidden the picture is exactly what export draws: objects only
-    const plain = createFakeCtx()
-    renderScene(plain.ctx, scene, 1500, { scale: 0.56, showPaths: false, images: new ImageStore(), cache: new PoseCache() })
-    expect(hiddenCalls).toEqual(plain.calls)
-    const later = paint(2500, allIds)
-    // the objects were drawn at both moments, and at different places
-    expect(callsNamed(hiddenCalls, 'translate').length).toBe(scene.objects.length)
-    expect(callsNamed(later, 'translate')).not.toEqual(callsNamed(hiddenCalls, 'translate'))
+    expect(paint(1500, allIds).map((c) => c[0])).toEqual(['setTransform', 'set:fillStyle', 'fillRect'])
   })
 
-  it('[PBT] hiding paths never changes where the objects are drawn', () => {
+  it('the objects of a hidden path are not drawn, the others still move', () => {
+    const first = scene.paths[0]?.id as string
+    const hiddenCalls = paint(1500, [first])
+    const onFirst = scene.objects.filter((o) => o.pathId === first).length
+    expect(callsNamed(hiddenCalls, 'translate')).toHaveLength(scene.objects.length - onFirst)
+    expect(callsNamed(paint(2500, [first]), 'translate')).not.toEqual(callsNamed(hiddenCalls, 'translate'))
+  })
+
+  it('[PBT] hiding paths removes exactly their objects and leaves the others where they were', () => {
     const ids = scene.paths.map((p) => p.id)
     fc.assert(
       fc.property(fc.subarray(ids), fc.integer({ min: 0, max: 20000 }), (hidden, t) => {
-        expect(callsNamed(paint(t, hidden), 'translate')).toEqual(callsNamed(paint(t), 'translate'))
+        const kept = scene.objects.filter((o) => !hidden.includes(o.pathId)).length
+        expect(callsNamed(paint(t, hidden), 'translate')).toHaveLength(kept)
+        // what is drawn equals the picture of the scene without those layers
+        const { ctx, calls } = createFakeCtx()
+        const rest = { ...scene, paths: scene.paths.filter((p) => !hidden.includes(p.id)), objects: scene.objects.filter((o) => !hidden.includes(o.pathId)) }
+        paintPreview(ctx, { scene: rest, t, hiddenPathIds: new Set(), scale: 0.28, pixelRatio: 2, images: new ImageStore(), cache: new PoseCache() })
+        expect(paint(t, hidden)).toEqual(calls)
       }),
     )
   })

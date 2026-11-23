@@ -15,6 +15,7 @@ export function Editor({ loadImages }: { loadImages?: LoadImages }) {
   useKeyboard()
   return (
     <div className="dm-editor">
+      <div className="dm-grid" aria-hidden="true" />
       <img className="dm-graveyard" src={graveyard} alt="" aria-hidden="true" />
       <LeftPanel />
       <TopBar />

@@ -75,6 +75,9 @@ describe('eye toggle', () => {
     expect(hiddenEye.getAttribute('aria-pressed')).toBe('true')
     expect(drawing().getAttribute('class')).toContain('dm-path-icon--faded')
     expect(editorCss).toMatch(/\.dm-path-icon--faded\s*{[^}]*opacity:\s*0\.15/)
+    // the row keeps its normal colour: only the drawing and the eye change
+    expect(rowOf(1).className).toBe('dm-row dm-row--selected')
+    expect(editorCss).not.toMatch(/\.dm-row--hidden/)
   })
 
   it('swaps the open eye for the outline eye-closed picture', async () => {
@@ -86,13 +89,24 @@ describe('eye toggle', () => {
     expect(src()).toContain('eye-closed')
   })
 
-  it('has the pressed border, a 44px click area and a focus ring in the stylesheet', () => {
+  it('has no outline or border on the rows or their buttons except the 2px indigo border on the selected row', () => {
+    const rowRules = ['.dm-row', '.dm-row__select', '.dm-eye', '.dm-handle']
+    for (const sel of rowRules) {
+      const body = new RegExp(`\\n${sel.replace('.', '\\.')}\\s*{([^}]*)}`).exec(editorCss)?.[1] ?? ''
+      expect(body).not.toMatch(/outline|box-shadow/)
+      expect(body).not.toMatch(/border:\s*[1-9]/)
+    }
+    expect(editorCss).not.toMatch(/\.dm-eye\[aria-pressed/)
+    expect(editorCss).toMatch(/\.dm-row--selected\s*{[^}]*border:\s*2px solid var\(--dm-accent\)/)
+  })
+
+  it('has a 44px click area and keyboard focus only (no ring on a mouse click) in the stylesheet', () => {
     // the eye is drawn 20 x 28 as in Figma, and its click area grows to 44 x 44
     expect(editorCss).toMatch(/\.dm-eye\s*{[^}]*width:\s*20px[^}]*height:\s*28px/)
     expect(editorCss).toMatch(/\.dm-eye::after\s*{[^}]*inset:\s*-8px -12px/)
-    expect(editorCss).toMatch(/\.dm-eye\[aria-pressed='true'\]\s*{[^}]*outline:\s*2px solid var\(--dm-accent-pressed\)/)
     expect(editorCss).toMatch(/--dm-accent-pressed:\s*#4f46e5/i)
     expect(editorCss).toMatch(/\.dm-editor :focus-visible/)
+    expect(editorCss).not.toMatch(/\.dm-editor :focus[^-]/)
   })
 
   it('does not select the row or change the history', async () => {
@@ -119,10 +133,10 @@ describe('eye toggle', () => {
   })
 })
 
-describe('hiding a path in the editor', () => {
+describe('hiding a layer in the editor', () => {
   const lastFrame = (calls: Call[]) => calls.slice(calls.map((c) => c[0]).lastIndexOf('setTransform'))
 
-  it('stops drawing that path\'s line on the canvas, and its objects keep moving', async () => {
+  it('hides the whole layer on the canvas: its line, its markers and its objects; the others stay', async () => {
     const store = createEditorStore(makeSampleScene())
     render(
       <EditorStoreProvider store={store}>
@@ -130,12 +144,17 @@ describe('hiding a path in the editor', () => {
       </EditorStoreProvider>,
     )
     const before = lastFrame(fake.calls)
-    const drawn = (frame: Call[]) => callsNamed(frame, 'translate').length
+    const objectsDrawn = (frame: Call[]) => callsNamed(frame, 'translate').length
+    const onFirst = store.getState().document.objects.filter((o) => o.pathId === 'dev-path').length
     await userEvent.click(within(rowOf(1)).getByRole('button', { name: 'Hide path' }))
     const after = lastFrame(fake.calls)
     expect(callsNamed(after, 'lineTo').length).toBeLessThan(callsNamed(before, 'lineTo').length)
-    expect(drawn(after)).toBe(drawn(before))
+    expect(objectsDrawn(after)).toBe(objectsDrawn(before) - onFirst)
+    expect(screen.queryByRole('button', { name: /Pause point 1 of 1 on Path 1/ })).toBeNull()
     expect(store.getState().hiddenPathIds.has('dev-path')).toBe(true)
+    // showing it again brings everything back
+    await userEvent.click(within(rowOf(1)).getByRole('button', { name: 'Show path' }))
+    expect(objectsDrawn(lastFrame(fake.calls))).toBe(objectsDrawn(before))
   })
 })
 

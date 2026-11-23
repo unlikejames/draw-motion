@@ -27,7 +27,7 @@ Figma file `S7xg55ZnXUHVwIZBs4BHq8` decides how the UI looks. This section outra
 
 ## Layout (editor, desktop 1440 wide)
 - Left: Tools panel (Move, Freehand, Pen, shapes) above Motion Stack.
-- Top centre: undo, redo, Export button, scene picker.
+- Top centre: undo, redo (default #EFE9E1, hover #A7A19D, pressed #857F7B, black icons), Export button, scene picker.
 - Centre: the scene canvas with a "Scene 1" label above it.
 - Right: Path panel (motion objects, spacing), Feel panel (Glide, Bounce, Zip, Steady), Motion panel (smoothness, speed, loop, reverse).
 - Bottom centre: crooked wood bar with web reels, "Create new scene" and play.
@@ -41,7 +41,7 @@ Figma file `S7xg55ZnXUHVwIZBs4BHq8` decides how the UI looks. This section outra
 - Clicking a template card opens it; hovering plays its motion.
 - Pen: hint bar under the canvas with shortcuts; floating edit toolbar when editing a path (Corner, Smooth, Add point, Remove point, Close path, Done). This is separate from the sub-tool bar below. "Remove point" is the one label used everywhere.
 - A new path is selected as soon as it is drawn, and the right panels show it straight away.
-- Motion Stack row: each row has an eye toggle for the path line (Path = Visible / Hidden). Visible shows an eye icon. Hidden shows an outline "eye-closed" icon (not an eye-slash), and the hidden path's line fades to 15% opacity in the row preview. The toggle has a pressed state (pressed border #4F46E5), a visible focus ring, a 44px target, and an accessible name ("Hide path" / "Show path"). It hides the line on the canvas only; objects keep moving.
+- Motion Stack row: each row has an eye toggle for the layer (Layer = Visible / Hidden). Visible shows an eye icon. Hidden shows an outline "eye-closed" icon (not an eye-slash), and only the little path drawing in the row goes to 15% opacity; the row keeps its normal colour. Hiding hides the whole layer on the canvas (path line, pause markers and the objects on that path) and leaves it out of the export, until it is shown again. The toggle has an accessible name ("Hide path" / "Show path") and a 44px click area. The only outline on a Motion Stack row is the 2px indigo (#6366F1) border on the selected row; keyboard focus shows a ring with `:focus-visible` only, never on a mouse click.
 - Sub-tool bar: a small dark pill (#1C1917, 14px corners, panel shadow) floating just above the wooden bottom bar, showing the active tool's sub-tools as icon buttons with tooltips. Pen: Add point, Remove point, Pause point (screen 11). The active sub-tool is orange #F97316, with a tooltip and shortcut above it.
 - Pause points (screen 11): an indigo (#6366F1) marker with pause bars on the path. No text label on the canvas; the details live in the card. Selecting one shows a "Pause point" card in the right panel between Path and Motion, in place of the Feel card. It lists each object on the path with its own seconds (chip hides and the row fades at 0, which means the object passes through), a −/+ seconds stepper (0 to 10, shown as a number with "sec"). There are no quick-pick buttons. An "x" button at the top right of the card header removes the pause point. Clicking the selected marker again also removes it. No position text, no Remove link, no stop/pass toggle.
 - Danger (from Figma, Image card "Remove from path"): button #FCA5A5 with text #7F1D1D. Not used yet.

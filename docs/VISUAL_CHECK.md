@@ -35,10 +35,19 @@ All pictures are in `src/editor/assets/figma/` and listed in `src/editor/figma.t
 | 7 | Edge distance | James moved every edge element in Figma to exactly 10px from the window edge (frames 02, 08, 11). Left panel (10,10), right column (x 1110, 10px from the right), top bar (y 10), wooden bar (y 914, 10px from the bottom). The app now uses 10px at every window size |
 | 8 | Font | Inter was not loaded, so text was a little narrower than Figma. Inter now ships with the project (`@fontsource-variable/inter`, no network) |
 | 9 | Selected row | Frame 11 (137:2041): white row with a 2px #6366F1 border (the row grows 48 to 52px, as in Figma) |
-| 10 | Hidden row | Frame 11: the hidden row is a lighter #A8A29E with the drawing at 15% and the outline eye-closed icon |
+| 10 | Hidden row | Changed again by James: a hidden row keeps its normal colour; only the drawing goes to 15% and the eye-closed icon shows (Figma frame 11 had a lighter row; James's later instruction wins). Hiding now hides the whole layer on the canvas and in the export |
 | 11 | Scene position | The scene block is centred on the page and sits at 391,311 (label at 391,288) at 1440 x 1024, like Figma; at 1430 x 757 it keeps 72px under the top bar and 100px above the wooden bar |
 | 12 | Wooden bar: only the web turns | Each reel is two layers. The wood (hollow, ring, twig) never moves; the web and the small web inside it turn (Figma assets). Test: `reelSpin.test.tsx` |
 | 13 | Wooden bar: ease in and out | Pause: the webs coast to a stop in about a second (speed eases with a 0.2 s time constant). Play: they ease back up. With reduced motion on, nothing turns (code and stylesheet). Tests: `reelSpin.test.tsx` (ease, frame-rate independence, coast then stop, restart, reduced motion) |
+
+## Fixed in the third round (James's later notes)
+| # | What | Fix |
+|---|---|---|
+| 14 | Undo and Redo colours | Figma 182:17929: default #EFE9E1, hover #A7A19D, pressed #857F7B, black icons |
+| 15 | Eye ring | No pressed ring on the eye and no other outline or border on Motion Stack rows or their buttons. Only the 2px indigo border on the selected row. Keyboard focus uses `:focus-visible` only |
+| 16 | Hide a layer | Hides line, pause markers and objects; left out of the export (see DECISIONS) |
+| 17 | Feel badge | Removed from the canvas; the Feel card shows the feel. The Figma chip 88:2523 is not built |
+| 18 | Dot grid | Figma "Dot grid" (85:599): 2px round #5E5E5E dots every 32px, first one 12px from the top left, behind everything, not in the scene or the export. Screenshot: `docs/figma/build-1440x1024.png` |
 
 ## Intentional differences (the rule asks for each to be listed)
 | Where | Figma | Build | Why |
@@ -52,6 +61,7 @@ All pictures are in `src/editor/assets/figma/` and listed in `src/editor/figma.t
 | Pen colour | design.md said #F97316 | Figma's #F26B1D with #B45309 border (design.md updated) | Figma wins |
 | Sample scene | Figma shows a sneaker photo, a bat and pumpkins | The dev scene's picture, star and the word SALE | Dev data was the agreed starting point |
 | Motion Stack drawings | One fixed squiggle for every row | The real path of each row, stretched to the same 116 x 32 box | The row should show its own path |
+| Feel chip on the scene (frame 08) | A "Feel: Bounce" chip | Not shown | James removed it (the Feel card shows the feel) |
 | Ghost trail behind moving objects | Faded copies | Not built | Agreed earlier (changes the shared render and export) |
 | Right column when a Pause card is open | Fits in 1024 | Scrolls inside the column if the window is too short (757) | No room otherwise |
 

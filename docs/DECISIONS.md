@@ -117,3 +117,20 @@
 - Options: keep the quick picks (0.5s to 3s) from the earlier design and the first brief, or follow the updated Figma node 137:2578 (stepper only, shown as a number with "sec").
 - Choice: follow the updated Figma. The stepper steps by 0.5 from 0 to 10, so every value is still reachable. Quick picks are cheap to add back if you want them.
 - Also: the stepper has no "for <name>" text on screen; the selected row shows who it edits, and screen readers hear "Seconds for <name>". Steering design.md and the spec were updated.
+
+## 2026-11-23 Spec 2: hiding a layer hides the whole layer
+- Before: hiding only removed the path line; the objects kept moving. Now (James): a hidden layer is hidden completely on the canvas (path line, start and end marks, pause markers and the objects on that path) and is left out of the exported video, until it is shown again.
+- Where the rule lives: `withoutHidden(scene, hiddenPathIds)` in `src/render/scene.ts`; `renderScene` uses it, and the export (Specs 3 and 4) must call it with the editor's hidden set. Hidden stays view state (not in undo).
+- Motion Stack row: a hidden row keeps its normal colour; only the little drawing goes to 15% and the eye-closed icon shows. This replaces the lighter hidden-row colour I took from Figma frame 11.
+- The property test now says: a hidden layer draws nothing at all (the picture equals the picture of the scene without it).
+- Open: lap time. A hidden path that is the longest one still counts toward the export length in `planExport` until Spec 3 calls `withoutHidden` first. Noted for Spec 3.
+
+## 2026-11-23 Spec 2: no outlines on Motion Stack rows
+- Before: a pressed eye had an indigo ring. Now (James): remove it and every other outline or border on rows and their buttons. The only outline is the 2px indigo border on the selected row. Keyboard focus is still visible, with `:focus-visible` (no ring on a mouse click).
+
+## 2026-11-23 Spec 2: Undo and Redo button colours from Figma 182:17929
+- Default #EFE9E1, hover #A7A19D, pressed #857F7B, black icons, 12px corners, 40 x 40. A disabled button keeps the default colour; only its icon fades to 35%, and it has no hover or pressed colour.
+
+## 2026-11-23 Spec 2: the "Feel: ..." badge is removed from the canvas
+- Options: keep the small badge from Figma frame 08, or remove it.
+- Choice (James): remove it. The Feel card already shows the feel, and the canvas stays clean. Requirement 7.7 now says no badge. The Figma chip (88:2523) is not built. `src/editor/canvas/FeelBadge.tsx` is no longer used; it is left in place until James agrees to delete it.

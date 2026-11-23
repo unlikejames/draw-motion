@@ -53,6 +53,20 @@
   outline-offset: 2px;
   box-shadow: 0 0 0 5px var(--dm-accent);
 }
+.dm-grid {
+  /* Figma "Dot grid" (85:599): 2px round dots, #5E5E5E, every 32px, the first one 12px from the top left.
+     The zoom and pan task moves and scales the spacing through these three values; the dot itself stays 2px. */
+  --dm-grid-z: 1;
+  --dm-grid-px: 0px;
+  --dm-grid-py: 0px;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: transparent;
+  background-image: radial-gradient(circle at calc(13px * var(--dm-grid-z)) calc(13px * var(--dm-grid-z)), #5e5e5e 0 1px, transparent 1.2px);
+  background-size: calc(32px * var(--dm-grid-z)) calc(32px * var(--dm-grid-z));
+  background-position: var(--dm-grid-px) var(--dm-grid-py);
+}
 .dm-graveyard {
   position: absolute;
   left: 0;
@@ -220,10 +234,6 @@
   background: #857f7b;
   --dm-handle: var(--dm-stone-700);
 }
-.dm-row--hidden {
-  background: #a8a29e;
-  --dm-handle: var(--dm-stone-500);
-}
 .dm-row--selected {
   border: 2px solid var(--dm-accent);
   background: var(--dm-white);
@@ -294,10 +304,6 @@
   width: 20px;
   height: 20px;
 }
-.dm-eye[aria-pressed='true'] {
-  outline: 2px solid var(--dm-accent-pressed);
-  outline-offset: 2px;
-}
 .dm-empty {
   padding: 14px;
   border-radius: 14px;
@@ -346,6 +352,12 @@
   display: block;
   width: 24px;
   height: 24px;
+}
+.dm-round-button:hover:not(:disabled) {
+  background: #a7a19d;
+}
+.dm-round-button:active:not(:disabled) {
+  background: #857f7b;
 }
 .dm-round-button:disabled {
   cursor: default;
@@ -661,17 +673,6 @@
   opacity: 1;
   stroke: var(--dm-pen);
   stroke-width: 3px;
-}
-.dm-feel-badge {
-  position: absolute;
-  top: -22px;
-  right: 0;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: var(--dm-accent);
-  color: var(--dm-white);
-  font: 600 12px/normal Inter, system-ui, sans-serif;
-  white-space: nowrap;
 }
 
 /* ---------- Right column (Figma: x 1104, 320 wide, 12 between cards) ---------- */

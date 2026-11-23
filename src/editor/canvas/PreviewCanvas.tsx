@@ -8,7 +8,6 @@ import { removePause } from '../../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import type { PauseSelection } from '../../store/editorStore'
 import { figma } from '../figma'
-import { FeelBadge } from './FeelBadge'
 import { PauseMarkers } from './PauseMarkers'
 import { DEFAULT_BOX, REFERENCE_SCALE, fitScale } from './fitScale'
 import type { Size } from './fitScale'
@@ -49,7 +48,6 @@ export function PreviewCanvas({ loadImages = loadSampleImages }: { loadImages?: 
   const playing = useEditor((s) => s.playing)
   const selectedPause = useEditor((s) => s.selectedPause)
   const selectedPathId = useEditor((s) => s.selectedPathId)
-  const selectedFeel = useEditor((s) => s.document.paths.find((p) => p.id === s.selectedPathId)?.feel ?? null)
 
   const [boxRef, box] = useBox()
   const scale = fitScale(scene, box, REFERENCE_SCALE)
@@ -142,7 +140,6 @@ export function PreviewCanvas({ loadImages = loadSampleImages }: { loadImages?: 
         >
           <canvas ref={canvasRef} className="dm-stage__canvas" style={{ width: scene.width * scale, height: scene.height * scale }} aria-label="Your scene" role="img" />
           <PauseMarkers scene={scene} hiddenPathIds={hidden} scale={scale} selected={selectedPause} onActivate={onActivate} />
-          {selectedFeel ? <FeelBadge feel={selectedFeel} /> : null}
         </div>
       </div>
     </div>

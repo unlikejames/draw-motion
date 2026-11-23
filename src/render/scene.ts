@@ -36,3 +36,16 @@ export const FORMAT_SIZES: Record<FormatId, { width: number; height: number }> =
 export function objectsOnPath(scene: Scene, pathId: string): MotionObject[] {
   return scene.objects.filter((o) => o.pathId === pathId)
 }
+
+/**
+ * The scene without its hidden layers: the hidden paths and every object on them are left out.
+ * The preview and the export both draw this, so a hidden layer shows up in neither. Everything else keeps its order.
+ */
+export function withoutHidden(scene: Scene, hiddenPathIds: ReadonlySet<string> | undefined): Scene {
+  if (!hiddenPathIds || hiddenPathIds.size === 0) return scene
+  return {
+    ...scene,
+    paths: scene.paths.filter((p) => !hiddenPathIds.has(p.id)),
+    objects: scene.objects.filter((o) => !hiddenPathIds.has(o.pathId)),
+  }
+}

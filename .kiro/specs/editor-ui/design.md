@@ -42,7 +42,6 @@ src/
       PreviewCanvas.tsx canvas + rAF loop + SVG layer
       useFitScale.ts    fit-to-box maths (pure function fitScale + hook)
       PauseMarkers.tsx  SVG circles and ring
-      FeelBadge.tsx
     panels/
       RightPanel.tsx    chooses which cards to show
       PathCard.tsx
@@ -105,7 +104,7 @@ The engine rule from `tech.md` is unchanged: no override means stop for `pause.s
 There is no separate stop or pass switch. The card reads rows through `holdFor`, and a test compares it with the engine's own timeline (`timelineAt`, `cycleLengthMs`), so the card can never disagree with what plays.
 
 ## 4. Render change
-`RenderOptions` gets `hiddenPathIds?: ReadonlySet<string>`. In `renderScene`, for each path the guide (`drawPathGuide`: line and pause markers) is drawn only when `showPaths` is true and the id is not hidden. The pause marker becomes indigo `#6366F1` (a circle with white pause bars and a white rim) and the "Pause 1.5s" text label is removed: the canvas shows no pause text at all. The object loop is not touched, so poses and draw calls for objects are identical. The guide also gets the Figma start ring (hollow) and end dot (filled) in the path colour. Export calls with `showPaths: false` and no hidden set, so its output does not change (existing tests cover this and one more is added).
+`RenderOptions` gets `hiddenPathIds?: ReadonlySet<string>`. `renderScene` first takes `withoutHidden(scene, hiddenPathIds)` (in `render/scene.ts`), which drops the hidden paths and every object on them, then draws that scene. A hidden layer therefore draws nothing: no line, no pause markers, no objects, in the preview and in the export. The export code (Specs 3 and 4) calls the same function with the editor's hidden set. The pause marker becomes indigo `#6366F1` (a circle with white pause bars and a white rim) and the "Pause 1.5s" text label is removed: the canvas shows no pause text at all. The object loop is not touched, so poses and draw calls for objects are identical. The guide also gets the Figma start ring (hollow) and end dot (filled) in the path colour. Export calls with `showPaths: false` and no hidden set, so its output does not change (existing tests cover this and one more is added).
 
 The selected pause point gets its ring in the SVG layer, not in the canvas, because it is an editing mark (`tech.md`).
 
@@ -140,8 +139,8 @@ No path selected: a short card "Pick a path to change how it moves."
 ## 7. Left panel
 `ToolsPanel`: title, three tool rows (icon + name), a divider, four shape buttons in `#EFE9E1` squares. Tool rows are `role="radio"` in a radiogroup (arrow keys, one tab stop).
 `MotionStack`: title and rows. `MotionRow` is a `div` with two controls: the row button (select the path, label "Path 1, selected") and the eye button. Drag dots are decoration only (`aria-hidden`).
-Row colours: selected white, others grey (`#8B8681`-like from Figma 02, read exactly in task 11). Hidden: the drawing at 15% opacity and the outline eye-closed icon.
-The eye button is 44 x 44 inside a 48px row, `aria-pressed` true when hidden, name "Hide path" when visible and "Show path" when hidden, pressed border `#4F46E5`.
+Row colours from Figma: selected white with a 2px indigo border, others `#857F7B`. Hidden: only the drawing goes to 15% opacity, plus the outline eye-closed icon; the row colour does not change. No other outline or border on a row or its buttons.
+The eye is drawn 20 x 28 as in Figma with a 44 x 44 click area, `aria-pressed` true when hidden, name "Hide path" when visible and "Show path" when hidden. No pressed ring.
 
 ## 8. Bars
 `TopBar`: a dark pill (`#1C1917`) with two cream round buttons (Undo, Redo), a divider, then an inner pill with Export (indigo, rocket icon) and the scene picker ("Scene 1" with a chevron). The last two are disabled with "Coming soon".
