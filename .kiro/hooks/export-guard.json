@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "export-guard",
+      "description": "On save in src/render or src/export: run those tests, including the export determinism test.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)src/(render|export)/.+\\.tsx?$",
+      "action": {
+        "type": "agent",
+        "prompt": "A render or export file was saved. Run `npx vitest run src/render src/export`. Confirm the test \"same scene exported twice gives identical frame times and poses\" ran and passed. If everything passes, reply in one line with the test count. If a test fails, name it and say why in two sentences (preview and export must use one render function at t = n / fps). Do not edit files."
+      }
+    }
+  ]
+}

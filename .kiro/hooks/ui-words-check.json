@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "ui-words-check",
+      "description": "On save in the UI folders: flag jargon in user-facing text and colours that are not in design.md. Test files are left out by the matcher.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)src/(app|editor|ui|templates)/([^/]+/)*[^/.]+\\.(ts|tsx|css)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A UI file was saved. In its user-facing text (JSX text, labels, messages, aria-labels) flag any word from product.md's banned list: \"Bézier\", \"keyframe\", \"timeline\", \"easing\", and similar editing jargon (layer, track, interpolation). Suggest the plain word (feel, path, speed, corner point, smooth point). Also flag every hard-coded colour that is not in design.md's palette. Report file:line and the fix. If clean, reply \"UI words and colours clean\". Do not edit files."
+      }
+    }
+  ]
+}

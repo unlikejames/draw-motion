@@ -52,3 +52,9 @@
 - Options: (A) eye-slash icon with a faded row preview. (B) outline "eye-closed" icon, and the hidden path's line fades to 15% opacity in the row preview.
 - Choice: B.
 - Why: James's updated design. `design.md` and `product.md` item 13 now say so. `tech.md` also now mentions pause overrides, which were missing since task 24.
+
+## 2026-11-23 Kiro hooks: format and kind of action
+- Options: (A) the old `.kiro.hook` files (when/then). (B) the Kiro IDE 1.0 and CLI v3 schema: `.kiro/hooks/*.json`, `version: "v1"`, triggers `PostFileSave`, `PostFileCreate`, `PostFileDelete`. For manual workflows: (C) a legacy userTriggered hook, or (D) a manual steering file run as a slash command.
+- Choice: B for the six file-event hooks, D for the two manual ones (release-check, end-of-day).
+- Why: Kiro's docs say the v1 schema has no manual trigger and recommend a manual steering file for on-demand work. Kiro-run hooks use agent prompts, because every job needs judgement (explain which property broke, write a log line). They stay short and the matchers are tight, so each fires on a handful of files.
+- Matchers avoid regex look-ahead so they work in any regex engine. Test files are left out of the two UI hooks by requiring a file name with no second dot.

@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "engine-guard",
+      "description": "On save in src/engine: run the engine tests, including the property tests, and explain which property broke.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)src/engine/.+\\.tsx?$",
+      "action": {
+        "type": "agent",
+        "prompt": "An engine file was saved. Run `npx vitest run src/engine`. If everything passes, reply in one line with the test count. If a test fails, name the property that broke (test name and the counterexample fast-check printed, with its seed), say in two sentences why it breaks, and say whether the code or the test is wrong. Do not edit files."
+      }
+    }
+  ]
+}

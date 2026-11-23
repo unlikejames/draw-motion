@@ -19,3 +19,8 @@
 - Found by: the Task 13 property test "frame count = duration x fps", which failed on one run out of many (random inputs differ each run). The code divided by 1000 and then multiplied by fps; the test multiplied first. At an exact half frame the two orders round differently.
 - What I got wrong: I divided first, which adds a rounding step for no reason.
 - Fix: both the MP4 plan and the GIF plan now multiply first and divide last (`duration x fps / 1000`). Whole-number inputs stay exact. 25 repeat runs of the plan and GIF tests passed.
+
+## 2026-11-23 Hooks: could not see them fire from the Kiro Crew chat
+- What happened: after writing the hook files I saved matching files (for example `src/engine/index.ts`) and watched for the hook prompts. None appeared. Kiro loads hooks when a session starts, and the Kiro Crew dashboard does not fire file-save events (its docs say these triggers never fire there).
+- What I did instead: checked that every file is valid v1 JSON, checked each matcher against all 92 project files (they match 1 to 20 files each), and ran each hook's job by hand.
+- To confirm for real: open the project in Kiro, start a new session, save a matching file, and look for the hook's prompt.

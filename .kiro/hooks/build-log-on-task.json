@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "build-log-on-task",
+      "description": "When a task is newly ticked in a spec's tasks.md, add a dated line to docs/BUILD_LOG.md with the task and its commit.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)\\.kiro/specs/.+/tasks\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "tasks.md was saved. Run `git diff HEAD -- <that file>` to find tasks newly ticked `[x]`. For each one, add a line to docs/BUILD_LOG.md: `- YYYY-MM-DD: Task N done (task name), commit <hash>`. Use the hash from `git log --oneline` if a commit named for that task exists, otherwise write `commit pending`. Skip tasks that already have a line today. If nothing is newly ticked, do nothing."
+      }
+    }
+  ]
+}

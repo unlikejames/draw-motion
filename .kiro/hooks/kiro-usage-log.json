@@ -1,0 +1,35 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "kiro-usage-log (saved)",
+      "description": "When anything in .kiro changes, keep the counts and rows in docs/KIRO_USAGE.md right.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)\\.kiro/.+",
+      "action": {
+        "type": "agent",
+        "prompt": "Something in .kiro changed. Recount for docs/KIRO_USAGE.md: steering files (.kiro/steering/*.md, manual ones included), specs (folders in .kiro/specs), hooks (.kiro/hooks/*.json), MCP servers (servers in .kiro/settings/mcp.json, 0 if none). Fix the Counts line, and add or update the row for what changed (name, type, what it does, why it mattered, one line each). Add one line saying what changed. If the counts and rows are already right, do nothing."
+      }
+    },
+    {
+      "name": "kiro-usage-log (created)",
+      "description": "Same job when a new file appears in .kiro (a new hook, spec or steering file).",
+      "trigger": "PostFileCreate",
+      "matcher": "(^|/)\\.kiro/.+",
+      "action": {
+        "type": "agent",
+        "prompt": "A file was created in .kiro. Recount for docs/KIRO_USAGE.md: steering files (.kiro/steering/*.md, manual ones included), specs (folders in .kiro/specs), hooks (.kiro/hooks/*.json), MCP servers (servers in .kiro/settings/mcp.json, 0 if none). Fix the Counts line, add a row for the new item (name, type, what it does, why it mattered, one line each), and add one line saying what changed. If already right, do nothing."
+      }
+    },
+    {
+      "name": "kiro-usage-log (deleted)",
+      "description": "Same job when a file is removed from .kiro.",
+      "trigger": "PostFileDelete",
+      "matcher": "(^|/)\\.kiro/.+",
+      "action": {
+        "type": "agent",
+        "prompt": "A file was deleted from .kiro. Recount for docs/KIRO_USAGE.md: steering files, specs, hooks, MCP servers. Fix the Counts line, keep the old row but mark it \"removed\" with the date (never delete earlier entries), and add one line saying what changed."
+      }
+    }
+  ]
+}

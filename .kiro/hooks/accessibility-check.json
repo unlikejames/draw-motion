@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "accessibility-check",
+      "description": "On save in src/ui or src/editor: check controls have a label, a visible focus ring and a 44 px target.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)src/(ui|editor)/([^/]+/)*[^/.]+\\.(tsx|css)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A UI file was saved. For each control in it (button, input, select, slider, switch, link, icon button) check three things: it has a visible text label or an aria-label / label-for; it has a visible focus ring (a :focus-visible style, and no outline removed without a replacement); its target is at least 44 x 44 px (min-height, min-width or padding). Report file:line and the fix for each miss. If all pass, reply \"Accessibility check clean\". Do not edit files."
+      }
+    }
+  ]
+}
