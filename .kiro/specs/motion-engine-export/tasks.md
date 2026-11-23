@@ -18,7 +18,7 @@ After every task (steering rule `documentation.md`): run `npm run test` and `npm
   - Covers: R7.1-R7.4.
 - [x] 4. Settings and timing basics. `engine/timeline.ts` part 1: `clampSettings`, sort and merge pauses, `movingTimeMs`, `cycleLengthMs` (L and 2L). **[PBT]** moving time falls as speed rises; clamped values stay in range; merged pauses keep the same total seconds.
   - Covers: R3.1, R3.2, R8.1, R8.2, R8.7, R8.8.
-- [ ] 5. Timeline: head start, loop, reverse. `timelineAt` without pauses: object clock with head start, the loop/reverse table (off/off, off/on, on/off, ping-pong), direction. **[PBT]** spacing 0 gives one shared position; head start grows with `i` and spacing; reverse twice = identity; looped `f` within 0-1; `f(t + lap) = f(t)` with loop; same `t` gives same result.
+- [x] 5. Timeline: head start, loop, reverse. `timelineAt` without pauses: object clock with head start, the loop/reverse table (off/off, off/on, on/off, ping-pong), direction. **[PBT]** spacing 0 gives one shared position; head start grows with `i` and spacing; reverse twice = identity; looped `f` within 0-1; `f(t + lap) = f(t)` with loop; same `t` gives same result.
   - Covers: R3.3-R3.5, R4.1-R4.5.
 - [ ] 6. Timeline: pauses and feel per stretch. Extend `timelineAt`: split into stretches, hold at each `at`, feel per stretch, pauses on backward legs at the same places, repeat each lap, wait at the end without loop. **[PBT]** total time = moving + pauses; fraction never decreases (forward, no loop); position still during a pause; no pauses = plain feel; object stops exactly at each `at`.
   - Covers: R7.5, R8.1-R8.9.

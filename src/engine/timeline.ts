@@ -59,3 +59,49 @@ export function cycleLengthMs(path: Path): number {
   const lap = lapLengthMs(path)
   return m.loop && m.reverse ? lap * 2 : lap
 }
+
+/** How far object `i` runs ahead of object 0, in ms: i x (spacing / 100) x moving time. */
+export function headStartMs(path: Path, i: number): number {
+  const m = clampSettings(path.motion)
+  return Math.max(0, i) * (m.spacing / 100) * movingTimeMs(m.speed)
+}
+
+export interface LapState {
+  /** Object clock: scene time plus head start, in ms. */
+  tau: number
+  /** Time on the one-lap timeline, 0 to lapMs. */
+  u: number
+  /** True while the object travels from the end towards the start. */
+  backward: boolean
+  /** Number of whole cycles finished (a cycle is a lap, or two laps for ping-pong). */
+  cycle: number
+  lapMs: number
+}
+
+/**
+ * Turns scene time into a time on the one-lap timeline.
+ * Applies the head start, then loop and reverse:
+ *   loop off, reverse off: u = min(tau, L)         forward
+ *   loop off, reverse on:  u = L - min(tau, L)     backward
+ *   loop on,  reverse off: u = tau mod L           forward
+ *   loop on,  reverse on:  ping-pong over 2L       forward then backward
+ * Backward legs run the same timeline in reverse, so pauses keep their places.
+ */
+export function lapState(path: Path, i: number, t: number): LapState {
+  const m = clampSettings(path.motion)
+  const lapMs = lapLengthMs(path)
+  const tau = (Number.isFinite(t) && t > 0 ? t : 0) + headStartMs(path, i)
+  if (!m.loop) {
+    const c = Math.min(tau, lapMs)
+    return { tau, u: m.reverse ? lapMs - c : c, backward: m.reverse, cycle: 0, lapMs }
+  }
+  if (!m.reverse) {
+    const cycle = Math.floor(tau / lapMs)
+    return { tau, u: tau - cycle * lapMs, backward: false, cycle, lapMs }
+  }
+  const cycleMs = lapMs * 2
+  const cycle = Math.floor(tau / cycleMs)
+  const w = tau - cycle * cycleMs
+  if (w < lapMs) return { tau, u: w, backward: false, cycle, lapMs }
+  return { tau, u: cycleMs - w, backward: true, cycle, lapMs }
+}
