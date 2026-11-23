@@ -108,13 +108,14 @@ There is no separate stop or pass switch. The card reads rows through `holdFor`,
 
 The selected pause point gets its ring in the SVG layer, not in the canvas, because it is an editing mark (`tech.md`).
 
-## 5. Canvas
-- `fitScale(scene, box)` returns `min(box.w / scene.width, box.h / scene.height)`, never above 1. The canvas gets `scene * scale` CSS pixels and the same times `devicePixelRatio` real pixels.
-- The loop: on each animation frame, `t = advanceTime(t, dt, playing)` (existing helper in `app/dev/playback.ts`, which moves to `src/render/playback.ts` in task 6 so the dev page and the editor share it), then `renderScene`. Paused redraws only when something changed (scene, selection, hidden set, size). The `PoseCache` is recreated when the scene object changes.
-- Press Play on a finished no-loop scene: `timeOnPlay` (existing helper).
-- SVG layer: same size as the canvas, `viewBox` = scene size. One `<circle>` per pause point of each visible path, radius 24 scene units (bigger invisible hit circle so the on-screen target is at least 44px), `role="button"`, `tabIndex=0`, label "Pause point 1 of 2 on Path 1". Click, Enter or Space selects it; the same action on the selected marker removes it. The selected one gets a ring in indigo.
-- Click on the empty canvas clears `selectedPause`.
-- Preview box: the centre area between the side panels, at most 760 x 540. The Figma wide scene (658 x 370) fits at scale 1; the Reel dev scene is scaled down to about 0.28.
+## 5. Canvas, zoom and pan
+- **Workspace.** `.dm-workspace` fills the whole window behind the panels (the grid and the graveyard are behind it). It holds one canvas the size of the window, the "Scene 1" label, the pause marker layer and the zoom readout. The panels and bars sit above it with a higher z-index.
+- **View** (`canvas/view.ts`, pure): `{ scale, x, y }`. A scene point p is drawn at `(p.x * scale + x, p.y * scale + y)`. `fitView(scene, region)` centres the scene and its label (23px) in the free area between the bars and never draws it bigger than Figma (658 / 1920 = 34.3%). `zoomAt(view, factor, anchor)` keeps the point under the anchor fixed and clamps the scale to 10%-800%. `panBy`, `screenToScene`, `sceneToScreen`, `wheelFactor`, `gridValues`. The store keeps `view: View | null`; null means fit, which follows the window size. View state: not in undo, not in the export.
+- **Input.** Cmd or Ctrl + wheel (a trackpad pinch arrives as Ctrl + wheel) zooms around the pointer; a plain wheel or scroll pans; Cmd or Ctrl + plus, minus step by 1.25 around the centre of the free area; Cmd or Ctrl + 0 fits. Hold Space for the hand tool and drag to pan (the middle button works too); a tap on Space (no drag) plays or pauses.
+- **What never scales.** The canvas draws the scene with the view. The guide (line, start ring, end dot, pause marker) is sized in screen pixels (`guideScale`), the pause marker layer is an SVG in screen pixels (22px click radius at every zoom), and the dot grid keeps its 2px dots; only the grid's spacing and position follow the view (`gridValues`: at fit they are 1, 0 and 0).
+- **Drawing.** `paintPreview` clears the whole canvas, then `renderScene` with `origin` (where the scene's corner is) and `scale`. The preview time is in a ref; `PoseCache` as before.
+- **Readout.** A small "47% Fit" pill at the bottom left (not in Figma): the level, and a Fit button that is on only when the view is not fit.
+- **Pause markers.** Click selects, click again removes; Enter and Space on a focused marker do the same.
 
 ## 6. Panels
 All panels are `#1C1917` with 20px corners and the Figma shadow, 320px wide at the right and 225px wide at the left.

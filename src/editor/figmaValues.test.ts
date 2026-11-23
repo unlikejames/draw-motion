@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import css from './editor.css?raw'
+import { LABEL_SPACE } from './canvas/view'
+import { makeSampleScene } from './sampleScene'
 
 /**
  * Spot checks that the stylesheet still carries the numbers read from Figma (get_design_context).
@@ -111,12 +113,12 @@ describe('values copied from Figma', () => {
     expect(rule('.dm-reel')).toMatch(/width:\s*72px/)
   })
 
-  it('scene label 18:3610: 12px medium #a8a29e, 14px film icon, 6px gap; scene 8px below it, white', () => {
+  it('scene label 18:3610: 12px medium #a8a29e, 14px film icon, 6px gap; 8px between the label and the scene; the scene is white', () => {
     const l = rule('.dm-stage__label')
     expect(l).toMatch(/font:\s*500 12px/)
     expect(l).toMatch(/gap:\s*6px/)
-    expect(rule('.dm-stage__block')).toMatch(/gap:\s*8px/)
-    expect(rule('.dm-stage__scene')).toMatch(/background:\s*var\(--dm-white\)/)
+    expect(LABEL_SPACE).toBe(15 + 8)
+    expect(makeSampleScene().background.toUpperCase()).toBe('#FFFFFF')
   })
 
   it('right column: 320 wide, 10 from the corner, 12 between cards; cards pad 12 with 20px corners', () => {

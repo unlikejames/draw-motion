@@ -3,6 +3,7 @@ import type { StoreApi } from 'zustand/vanilla'
 import type { Path } from '../engine'
 import { objectsOnPath } from '../render/scene'
 import type { MotionObject, Scene } from '../render/scene'
+import type { View } from '../editor/canvas/view'
 import { pushHistory, redoHistory, undoHistory } from './history'
 
 export type ToolId = 'move' | 'freehand' | 'pen'
@@ -22,6 +23,8 @@ export interface ViewState {
   tool: ToolId
   hiddenPathIds: ReadonlySet<string>
   playing: boolean
+  /** Zoom and pan of the workspace. Null means "fit" (follows the window size). View state: not in undo, not in the export. */
+  view: View | null
 }
 
 export interface EditorState extends ViewState {
@@ -47,6 +50,7 @@ export interface EditorActions {
   setTool(tool: ToolId): void
   toggleHidden(pathId: string): void
   setPlaying(playing: boolean): void
+  setView(view: View | null): void
   /** A finished path becomes the selected path in the same action. */
   addFinishedPath(path: Path, objects?: readonly MotionObject[]): void
 }
@@ -100,6 +104,7 @@ export function createEditorStore(initial: Scene): EditorStoreApi {
       tool: 'move',
       hiddenPathIds: new Set<string>(),
       playing: true,
+      view: null,
 
       edit: (change) => {
         const { document, gestureStart, undoStack, redoStack } = get()
@@ -168,6 +173,7 @@ export function createEditorStore(initial: Scene): EditorStoreApi {
       },
 
       setPlaying: (playing) => set({ playing }),
+      setView: (view) => set({ view }),
 
       addFinishedPath: (path, objects = []) => {
         settle()

@@ -12,6 +12,8 @@ export interface RenderOptions {
   /** True on the dev page preview, false in export. */
   showPaths: boolean
   images: ImageStore
+  /** Where the scene's top-left corner sits on the canvas, in canvas pixels. Default 0, 0 (export and the old preview). Used by zoom and pan. */
+  origin?: { x: number; y: number }
   /** Preview pixels per scene pixel for sizing the guide, when it differs from `scale` (a sharp canvas on a dense screen). Default: `scale`. */
   guideScale?: number
   /** Hidden layers: these paths draw nothing at all (no line, no pause markers, no objects), in the preview and in the export. */
@@ -81,11 +83,11 @@ function drawPathGuide(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: num
  * Never throws: a missing image becomes a placeholder.
  */
 export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: RenderOptions): void {
-  const { scale, showPaths, images, cache, hiddenPathIds, guideScale, focusPathId } = options
+  const { scale, showPaths, images, cache, hiddenPathIds, guideScale, focusPathId, origin } = options
   // A hidden layer is left out completely: its line, its pause markers and its objects.
   const scene = withoutHidden(fullScene, hiddenPathIds)
   const guide = guideScale ?? scale
-  ctx.setTransform(scale, 0, 0, scale, 0, 0)
+  ctx.setTransform(scale, 0, 0, scale, origin?.x ?? 0, origin?.y ?? 0)
   ctx.fillStyle = scene.background
   ctx.fillRect(0, 0, scene.width, scene.height)
 

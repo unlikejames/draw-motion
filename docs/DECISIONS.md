@@ -146,3 +146,10 @@
 
 ## 2026-11-23 Spec 2: top bar divider
 - The divider takes no width (as in Figma), so the bar's 22px gap is the same on both sides of it. Measured in the browser at 1440 x 1024: Undo and Redo end at 99, the divider is at 121 and the Export group starts at 143 (relative to the bar's left edge), and the divider is vertically centred.
+
+## 2026-11-23 Spec 2 task 20: zoom and pan
+- Scale is the real size of the scene: 100% is one scene pixel per screen pixel, so "fit" reads about 34% for a 1920 x 1080 scene. The range is 10% to 800% (James). Options: show the zoom relative to fit (fit = 100%), or the real size. Chose the real size, like Figma and Canva.
+- The workspace fills the window and the scene goes under the panels when zoomed (panels stay on top). The view (scale and position) is view state: not in undo and never in the export.
+- Space: hold for the hand tool and drag to pan; a tap (no drag) still plays or pauses, so the earlier Space shortcut keeps working.
+- The 1.25 step for Cmd + plus and minus, and the wheel speed, are my defaults. Easy to change in `view.ts`.
+- Dot grid: only the spacing and the positions zoom and move; the dot stays 2px.

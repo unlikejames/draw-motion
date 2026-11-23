@@ -112,14 +112,8 @@ describe('keyboard shortcuts', () => {
   const target = (tagName: string, extra: Partial<KeyInfo['target']> = {}): KeyInfo['target'] => ({ tagName, ...extra })
   const press = (key: string, mods: Partial<KeyInfo> = {}, t = target('BODY')): KeyInfo => ({ key, metaKey: false, ctrlKey: false, shiftKey: false, target: t, ...mods })
 
-  it('Space plays or pauses when nothing else uses the key', () => {
-    expect(keyAction(press(' '))).toBe('play')
-  })
-
-  it('Space is left alone on a button, a switch and a slider', () => {
-    expect(keyAction(press(' ', {}, target('BUTTON')))).toBeNull()
-    expect(keyAction(press(' ', {}, target('DIV', { getAttribute: () => 'switch' })))).toBeNull()
-    expect(keyAction(press(' ', {}, target('INPUT', { type: 'range' })))).toBeNull()
+  it('Space is not a key action here: the workspace handles it (hold = hand tool, tap = play or pause)', () => {
+    expect(keyAction(press(' '))).toBeNull()
   })
 
   it('Cmd or Ctrl + Z undoes, with Shift it redoes', () => {
@@ -131,7 +125,7 @@ describe('keyboard shortcuts', () => {
 
   it('[PBT] no shortcut fires while the user is typing', () => {
     fc.assert(
-      fc.property(fc.constantFrom(' ', 'z', 'Z', 'y'), fc.boolean(), fc.boolean(), fc.boolean(), (key, meta, ctrl, shift) => {
+      fc.property(fc.constantFrom('z', 'Z', 'y'), fc.boolean(), fc.boolean(), fc.boolean(), (key, meta, ctrl, shift) => {
         for (const t of [target('INPUT', { type: 'text' }), target('INPUT', { type: 'number' }), target('TEXTAREA'), target('DIV', { isContentEditable: true })]) {
           expect(keyAction({ key, metaKey: meta, ctrlKey: ctrl, shiftKey: shift, target: t })).toBeNull()
         }
@@ -142,7 +136,8 @@ describe('keyboard shortcuts', () => {
   it('works in the editor: Space and Cmd+Z act on the store', () => {
     const store = renderEditor()
     fireEvent.keyDown(document.body, { key: ' ' })
-    expect(store.getState().playing).toBe(false)
+    fireEvent.keyUp(document.body, { key: ' ' })
+    expect(store.getState().playing).toBe(false) // a tap on Space plays or pauses
     act(() => store.getState().edit(withBackground('#111111')))
     fireEvent.keyDown(document.body, { key: 'z', metaKey: true })
     expect(store.getState().undoStack).toHaveLength(0)

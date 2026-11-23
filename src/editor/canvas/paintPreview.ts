@@ -6,6 +6,10 @@ import type { Scene } from '../../render/scene'
 
 export interface PreviewPaint {
   scene: Scene
+  /** The size of the whole workspace canvas, in canvas pixels. It is cleared first so a pan leaves no trails. */
+  viewport?: { width: number; height: number }
+  /** Where the scene's top-left corner is, in CSS pixels of the workspace. Default 0, 0. */
+  origin?: { x: number; y: number }
   /** Moving time of the preview, in ms. */
   t: number
   hiddenPathIds: ReadonlySet<string>
@@ -21,9 +25,14 @@ export interface PreviewPaint {
 
 /** Draws one moment of the preview: the same render function as export, with path lines on except for hidden paths. */
 export function paintPreview(ctx: Ctx2D, p: PreviewPaint): void {
+  if (p.viewport) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(0, 0, p.viewport.width, p.viewport.height)
+  }
   renderScene(ctx, p.scene, p.t, {
     scale: p.scale * p.pixelRatio,
     guideScale: p.scale,
+    origin: p.origin ? { x: p.origin.x * p.pixelRatio, y: p.origin.y * p.pixelRatio } : undefined,
     showPaths: true,
     hiddenPathIds: p.hiddenPathIds,
     images: p.images,

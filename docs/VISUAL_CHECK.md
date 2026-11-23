@@ -56,10 +56,16 @@ All pictures are in `src/editor/assets/figma/` and listed in `src/editor/figma.t
 | 20 | Path card (36:1627) | Header "Path" with "Show line" and its switch on the right; the Image and Shape tiles come first, then the objects in train order |
 | 21 | Motion Stack drag handle | The four dots are a button: drag to reorder (drop line), or Alt/Option + Up/Down. Layer order: the top row draws on top |
 
+## Fixed in the fifth round
+| # | What | Fix |
+|---|---|---|
+| 22 | Zoom and pan (task 20) | The workspace fills the window behind the panels. At fit the scene is exactly where Figma has it (391, 311, 658 x 370 at 1440 x 1024). Zoom 10% to 800% around the pointer; panels, bars, dots, line widths, markers and click targets keep their size. Screenshot at 47%: `docs/figma/build-zoomed-47.png` |
+
 ## Intentional differences (the rule asks for each to be listed)
 | Where | Figma | Build | Why |
 |---|---|---|---|
 | Hidden and selected together | Not designed | White row with the indigo border (selected wins), the drawing faded | Pick one; tell me if Figma should have a state for it |
+| Zoom level and Fit button (bottom left) | Not designed | A small dark pill with the level and a Fit button | Needed to show and reset the zoom. **Ask James** whether Figma should get it |
 | Every small control | Drawn 16 to 40px | Drawn at the Figma size, with an invisible click area of at least 44 x 44 around it | Design rule: 44px minimum target. The picture does not change |
 | Pause button on the round Play button | Only the Play triangle exists | A white Pause symbol drawn by me (`icons.tsx`) | Nothing to export. **Ask James** whether Figma should get a Pause variant |
 | Focus ring | Not designed | White 2px ring with an indigo halo on every control | Design rule: visible focus ring |

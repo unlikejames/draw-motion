@@ -114,6 +114,7 @@
 
 /* ---------- Left panel (Figma 60:5820): 225 wide, 12 padding, 24 between sections ---------- */
 .dm-left {
+  z-index: 3;
   position: absolute;
   top: 10px;
   left: 10px;
@@ -353,6 +354,7 @@
 
 /* ---------- Top bar (Figma 26:1194) ---------- */
 .dm-topbar {
+  z-index: 3;
   position: absolute;
   top: 10px;
   left: 50%;
@@ -469,6 +471,7 @@
 
 /* ---------- Bottom bar (Figma 50:1793): 476 x 100 ---------- */
 .dm-bottombar {
+  z-index: 3;
   position: absolute;
   bottom: 10px;
   left: 50%;
@@ -642,47 +645,94 @@
   }
 }
 
-/* ---------- Scene (Figma 18:3610 and 18:3613) ---------- */
-.dm-editor__stage {
+/* ---------- Workspace and scene (Figma 18:3610 and 18:3613) ---------- */
+/* The workspace fills the whole window behind the panels. Only the scene drawn on its canvas, the label above it and the
+   positions of the grid dots zoom and move; panels, bars, dots, line widths, markers and outlines keep their screen size. */
+.dm-main {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.dm-workspace {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: auto;
+}
+.dm-workspace--hand {
+  cursor: grab;
+}
+.dm-workspace--panning {
+  cursor: grabbing;
+}
+/* Where "fit" puts the scene: the free area between the bars (Figma: 391, 311 at 1440 x 1024). Not drawn. */
+.dm-fit-region {
   position: absolute;
   top: 86px;
-  bottom: 120px;
+  bottom: 141px;
   left: 352px;
   right: 352px;
-  display: flex;
-  padding-bottom: 21px;
+  pointer-events: none;
 }
-.dm-stage {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  align-items: center;
-  justify-content: center;
-}
-.dm-stage__block {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.dm-workspace__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
 }
 .dm-stage__label {
+  position: absolute;
   display: flex;
   align-items: center;
   gap: 6px;
   color: var(--dm-panel-muted);
   font: 500 12px/normal Inter, system-ui, sans-serif;
+  pointer-events: none;
+  white-space: nowrap;
 }
 .dm-stage__label img {
   display: block;
   width: 14px;
   height: 14px;
 }
-.dm-stage__scene {
-  position: relative;
-  background: var(--dm-white);
+/* The zoom level and the Fit button: new, not in Figma (listed in VISUAL_CHECK.md) */
+.dm-zoom {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 12px;
+  border-radius: 14px;
+  background: var(--dm-panel);
+  box-shadow: var(--dm-shadow-panel);
+  color: var(--dm-white);
+  font: 600 14px/20px Inter, system-ui, sans-serif;
 }
-.dm-stage__canvas {
-  display: block;
+.dm-zoom__level {
+  min-width: 40px;
+  text-align: right;
+}
+.dm-zoom__fit {
+  min-width: var(--dm-target);
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--dm-control);
+  color: var(--dm-white);
+  font: 600 14px/20px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-zoom__fit::after {
+  content: '';
+  position: absolute;
+  inset: auto;
+}
+.dm-zoom__fit:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 .dm-markers {
   position: absolute;
@@ -716,6 +766,7 @@
 
 /* ---------- Right column (Figma: x 1104, 320 wide, 12 between cards) ---------- */
 .dm-right {
+  z-index: 3;
   position: absolute;
   top: 10px;
   right: 10px;

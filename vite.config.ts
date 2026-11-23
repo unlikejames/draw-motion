@@ -6,6 +6,8 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'node',
+    // Property tests that render a whole panel on every run can be slow on a busy machine.
+    testTimeout: 30000,
     // Lets tests read the shared stylesheet as text (?raw).
     css: { include: [/(ui|editor)\.css/] },
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.ts'],

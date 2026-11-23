@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { RefObject } from 'react'
+import type { MouseEvent as ReactMouseEvent } from 'react'
 import { PoseCache } from '../../engine'
 import { ImageStore } from '../../render/imageStore'
 import { advanceTime, timeOnPlay } from '../../render/playback'
@@ -7,11 +7,14 @@ import { SAMPLE_IMAGE_ID, loadSampleImage } from '../../app/dev/devScene'
 import { removePause } from '../../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import type { PauseSelection } from '../../store/editorStore'
+import { isTyping } from '../useKeyboard'
 import { figma } from '../figma'
 import { PauseMarkers } from './PauseMarkers'
-import { DEFAULT_BOX, REFERENCE_SCALE, fitScale } from './fitScale'
-import type { Size } from './fitScale'
 import { paintPreview } from './paintPreview'
+import { LABEL_SPACE, ZOOM_STEP, fitView, gridValues, panBy, zoomAt, wheelFactor } from './view'
+import type { Box, View } from './view'
+
+export { LABEL_SPACE }
 
 /** Puts the sample picture into the store. Swapped out in tests (jsdom cannot decode pictures). */
 export type LoadImages = (images: ImageStore) => Promise<void>
@@ -20,42 +23,67 @@ export const loadSampleImages: LoadImages = async (images) => {
   images.set(SAMPLE_IMAGE_ID, await loadSampleImage())
 }
 
-/** The scene label (15px) and the 8px gap under it. */
-export const LABEL_SPACE = 23
-
-/** The space the preview may use. It follows the centre area when the browser can measure it. */
-function useBox(): [RefObject<HTMLDivElement>, Size] {
-  const ref = useRef<HTMLDivElement>(null)
-  const [box, setBox] = useState<Size>(DEFAULT_BOX)
-  useEffect(() => {
-    const el = ref.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(() => {
-      const { width, height } = el.getBoundingClientRect()
-      // the label above the scene takes 15px and an 8px gap
-      if (width > 0 && height > 0) setBox({ width, height: height - LABEL_SPACE })
-    })
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-  return [ref, box]
+/** What the workspace tells the screen about the view, so the dot grid can follow it. */
+export interface ViewReport {
+  view: View
+  fit: View
+  zoomPercent: number
+  /** True when the view is "fit". */
+  atFit: boolean
 }
 
-export function PreviewCanvas({ loadImages = loadSampleImages }: { loadImages?: LoadImages }) {
+/** The free area between the bars when the browser cannot measure it (jsdom): the 1440 x 1024 layout of Figma frame 02. */
+const FALLBACK_REGION: Box = { left: 352, top: 86, width: 736, height: 797 }
+const FALLBACK_WORKSPACE = { width: 1440, height: 1024 }
+
+/** Measures an element's box relative to the workspace. */
+function useBoxes(workspaceRef: React.RefObject<HTMLElement>, regionRef: React.RefObject<HTMLElement>) {
+  const [region, setRegion] = useState<Box>(FALLBACK_REGION)
+  const [size, setSize] = useState(FALLBACK_WORKSPACE)
+  useEffect(() => {
+    const ws = workspaceRef.current
+    const rg = regionRef.current
+    if (!ws || !rg || typeof ResizeObserver === 'undefined') return
+    const measure = () => {
+      const w = ws.getBoundingClientRect()
+      const r = rg.getBoundingClientRect()
+      if (w.width > 0 && w.height > 0) {
+        setSize({ width: w.width, height: w.height })
+        setRegion({ left: r.left - w.left, top: r.top - w.top, width: r.width, height: r.height })
+      }
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(ws)
+    observer.observe(rg)
+    return () => observer.disconnect()
+  }, [workspaceRef, regionRef])
+  return { region, size }
+}
+
+export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: { loadImages?: LoadImages; onViewChange?: (report: ViewReport) => void }) {
   const storeApi = useEditorStoreApi()
   const scene = useEditor((s) => s.document)
   const hidden = useEditor((s) => s.hiddenPathIds)
   const playing = useEditor((s) => s.playing)
   const selectedPause = useEditor((s) => s.selectedPause)
-  const selectedPathId = useEditor((s) => s.selectedPathId)
+  const storedView = useEditor((s) => s.view)
 
-  const [boxRef, box] = useBox()
-  const scale = fitScale(scene, box, REFERENCE_SCALE)
+  const workspaceRef = useRef<HTMLDivElement>(null)
+  const regionRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const timeRef = useRef(0)
+  const { region, size } = useBoxes(workspaceRef, regionRef)
+  const fit = useMemo(() => fitView(scene, region), [scene, region])
+  const view: View = storedView ?? fit
+  const viewRef = useRef(view)
+  viewRef.current = view
+
   const images = useMemo(() => new ImageStore(), [])
   const cache = useMemo(() => new PoseCache(), [scene])
   const [imageVersion, setImageVersion] = useState(0)
+  const [spaceDown, setSpaceDown] = useState(false)
+  const [panning, setPanning] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -67,32 +95,41 @@ export function PreviewCanvas({ loadImages = loadSampleImages }: { loadImages?: 
     }
   }, [images, loadImages])
 
+  // Tell the screen where the view is (the dot grid follows it).
+  useEffect(() => {
+    onViewChange?.({ view, fit, zoomPercent: Math.round(view.scale * 100), atFit: storedView === null })
+  }, [view, fit, storedView, onViewChange])
+
   const draw = useCallback(() => {
     const canvas = canvasRef.current
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
+    const ratio = window.devicePixelRatio || 1
     const { document, hiddenPathIds } = storeApi.getState()
+    const v = viewRef.current
     paintPreview(ctx, {
       scene: document,
       t: timeRef.current,
       hiddenPathIds,
-      scale,
-      pixelRatio: window.devicePixelRatio || 1,
+      scale: v.scale,
+      origin: { x: v.x, y: v.y },
+      viewport: { width: canvas.width, height: canvas.height },
+      pixelRatio: ratio,
       images,
       cache,
     })
-  }, [storeApi, scale, images, cache])
+  }, [storeApi, images, cache])
 
-  // Size the canvas, then draw again whenever something the picture depends on changes.
+  // Size the canvas to the workspace, then draw again whenever something the picture depends on changes.
   useEffect(() => {
     const canvas = canvasRef.current
     if (canvas) {
       const ratio = window.devicePixelRatio || 1
-      canvas.width = Math.round(scene.width * scale * ratio)
-      canvas.height = Math.round(scene.height * scale * ratio)
+      canvas.width = Math.round(size.width * ratio)
+      canvas.height = Math.round(size.height * ratio)
     }
     draw()
-  }, [draw, scene.width, scene.height, scale, scene, hidden, imageVersion])
+  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion])
 
   // Pressing Play on a finished scene starts it again.
   useEffect(() => {
@@ -114,6 +151,94 @@ export function PreviewCanvas({ loadImages = loadSampleImages }: { loadImages?: 
     return () => cancelAnimationFrame(frame)
   }, [playing, draw])
 
+  const setView = useCallback((next: View | null) => storeApi.getState().setView(next), [storeApi])
+
+  // Wheel and pinch: Cmd or Ctrl zooms around the pointer (a pinch on a trackpad arrives as Ctrl + wheel); a plain scroll pans.
+  useEffect(() => {
+    const el = workspaceRef.current
+    if (!el) return
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      const rect = el.getBoundingClientRect()
+      if (e.ctrlKey || e.metaKey) {
+        setView(zoomAt(viewRef.current, wheelFactor(e.deltaY), { x: e.clientX - rect.left, y: e.clientY - rect.top }))
+      } else {
+        setView(panBy(viewRef.current, -e.deltaX, -e.deltaY))
+      }
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [setView])
+
+  // Keyboard: Cmd or Ctrl + plus, minus and 0. Space held is the hand tool; tapping Space (no drag) plays or pauses.
+  useEffect(() => {
+    let dragged = false
+    const centre = () => ({ x: region.left + region.width / 2, y: region.top + region.height / 2 })
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target instanceof Element ? e.target : document.body
+      if (isTyping(target as never)) return
+      if (e.metaKey || e.ctrlKey) {
+        if (e.key === '+' || e.key === '=') {
+          e.preventDefault()
+          setView(zoomAt(viewRef.current, ZOOM_STEP, centre()))
+        } else if (e.key === '-' || e.key === '_') {
+          e.preventDefault()
+          setView(zoomAt(viewRef.current, 1 / ZOOM_STEP, centre()))
+        } else if (e.key === '0') {
+          e.preventDefault()
+          setView(null)
+        }
+        return
+      }
+      if (e.key === ' ' && !e.repeat && !isSpaceUser(target)) {
+        e.preventDefault()
+        dragged = false
+        setSpaceDown(true)
+      }
+    }
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key !== ' ') return
+      setSpaceDown((was) => {
+        if (was && !dragged) {
+          const state = storeApi.getState()
+          state.setPlaying(!state.playing)
+        }
+        return false
+      })
+    }
+    const onDragged = () => {
+      dragged = true
+    }
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('keyup', onKeyUp)
+    window.addEventListener('dm-workspace-panned', onDragged)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keyup', onKeyUp)
+      window.removeEventListener('dm-workspace-panned', onDragged)
+    }
+  }, [region.left, region.top, region.width, region.height, setView, storeApi])
+
+  // Space + drag (or the middle button) pans.
+  const onMouseDown = (e: ReactMouseEvent) => {
+    if (!(spaceDown && e.button === 0) && e.button !== 1) return
+    e.preventDefault()
+    setPanning(true)
+    let last = { x: e.clientX, y: e.clientY }
+    const onMove = (m: MouseEvent) => {
+      setView(panBy(viewRef.current, m.clientX - last.x, m.clientY - last.y))
+      last = { x: m.clientX, y: m.clientY }
+      window.dispatchEvent(new Event('dm-workspace-panned'))
+    }
+    const onUp = () => {
+      setPanning(false)
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('mouseup', onUp)
+    }
+    window.addEventListener('mousemove', onMove)
+    window.addEventListener('mouseup', onUp)
+  }
+
   const onActivate = (selection: PauseSelection) => {
     const state = storeApi.getState()
     const isSelected = state.selectedPause?.pathId === selection.pathId && state.selectedPause.index === selection.index
@@ -125,23 +250,36 @@ export function PreviewCanvas({ loadImages = loadSampleImages }: { loadImages?: 
     }
   }
 
+  const className = ['dm-workspace', spaceDown ? 'dm-workspace--hand' : '', panning ? 'dm-workspace--panning' : ''].filter(Boolean).join(' ')
+
   return (
-    <div className="dm-stage" ref={boxRef}>
-      <div className="dm-stage__block">
-        <div className="dm-stage__label">
-          <img src={figma.sceneFilm} alt="" width={14} height={14} />
-          Scene 1
-        </div>
-        <div
-          className="dm-stage__scene"
-          style={{ width: scene.width * scale, height: scene.height * scale }}
-          onClick={() => storeApi.getState().selectPause(null)}
-          data-path={selectedPathId ?? ''}
-        >
-          <canvas ref={canvasRef} className="dm-stage__canvas" style={{ width: scene.width * scale, height: scene.height * scale }} aria-label="Your scene" role="img" />
-          <PauseMarkers scene={scene} hiddenPathIds={hidden} scale={scale} selected={selectedPause} onActivate={onActivate} />
-        </div>
+    <div className={className} ref={workspaceRef} onMouseDown={onMouseDown} onClick={() => !spaceDown && storeApi.getState().selectPause(null)}>
+      {/* Where "fit" puts the scene: the free area between the bars. It has no size of its own on screen. */}
+      <div className="dm-fit-region" ref={regionRef} aria-hidden="true" />
+      <canvas ref={canvasRef} className="dm-workspace__canvas" style={{ width: size.width, height: size.height }} aria-label="Your scene" role="img" />
+      <div className="dm-stage__label" style={{ left: view.x, top: view.y - LABEL_SPACE }}>
+        <img src={figma.sceneFilm} alt="" width={14} height={14} />
+        Scene 1
+      </div>
+      <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} />
+      <div className="dm-zoom" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
+        <output className="dm-zoom__level" aria-label="Zoom level">
+          {Math.round(view.scale * 100)}%
+        </output>
+        <button type="button" className="dm-zoom__fit" aria-label="Fit the scene in the window" disabled={storedView === null} onClick={() => setView(null)}>
+          Fit
+        </button>
       </div>
     </div>
   )
 }
+
+/** A focused button, link, list or slider handles Space by itself. */
+function isSpaceUser(target: Element): boolean {
+  const tag = target.tagName.toUpperCase()
+  const role = target.getAttribute('role') ?? ''
+  const type = ((target as HTMLInputElement).type ?? '').toLowerCase()
+  return ['BUTTON', 'A', 'SELECT', 'SUMMARY'].includes(tag) || ['button', 'switch', 'radio', 'checkbox', 'slider', 'tab', 'menuitem'].includes(role) || (tag === 'INPUT' && type !== '')
+}
+
+export { gridValues }
