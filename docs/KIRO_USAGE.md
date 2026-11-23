@@ -1,0 +1,11 @@
+# Kiro usage
+
+Counts: steering 4, specs 1, hooks 0, MCP 0, custom agents 0
+
+| Name | Type | What it does | Why it mattered |
+|---|---|---|---|
+| product.md | steering (always) | Product goals, MVP list, rules | Keeps every task on the same product |
+| tech.md | steering (always) | Stack, motion maths, export rules (updated for the approved design) | Keeps the engine pure and testable |
+| design.md | steering (fileMatch src/{app,editor,ui,templates}) | Look and layout from Figma | Matches the UI to the designs |
+| documentation.md | steering (always) | Asks for docs updates after each task | Fills the Kiroween write-up as we go |
+| motion-engine-export | spec (requirements, design and tasks written) | Engine, render and export proven on a dev page | Proves the riskiest part first |

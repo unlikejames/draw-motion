@@ -1,0 +1,31 @@
+# Decisions
+
+## 2026-11-23 Spacing: head start, not delay
+- Options: (A) delay: objects start bunched at the path start and leave one by one. (B) head start: each object has its own clock and runs ahead of object 0 by i x (spacing / 100) x moving time.
+- Choice: B.
+- Why: with B the objects are spread out like a train from the first frame, which is the look the Spacing slider must keep. Own clocks also let each object stop at pause points when it reaches them. With loop this repeats each lap; without loop, objects wait at the end.
+
+## 2026-11-23 Smoothness: fixed internal steps
+- Options: (A) filter per frame with the frame dt. (B) filter in fixed 1/120 s steps from the lap start.
+- Choice: B.
+- Why: the smoothed value at time t is the same in preview (variable frame rate) and export (fixed step).
+
+## 2026-11-23 Bounce stays within 0-1; feel runs per stretch
+- Options: (A) Bounce overshoots and the path lookup clamps. (B) Bounce is a landing ball within 0-1. For feels with pauses: (C) one feel over the whole trip. (D) one feel per stretch between stops.
+- Choice: B and D.
+- Why: clamping removes the bounce at the end. A whole-trip feel would not stop exactly at each pause point.
+
+## 2026-11-23 Export at real pixel size
+- Options: (A) export the preview size. (B) render each frame at the format's real size (1080x1920, 1080x1080, 1920x1080).
+- Choice: B.
+- Why: sharp video; the preview is only scaled down.
+
+## 2026-11-23 Export uses PoseCache
+- Options: (A) uncached smoothing per frame. (B) one PoseCache advancing frame by frame.
+- Choice: B.
+- Why: A costs frames x steps and is slow for long 60 fps ping-pong exports on older Macs. B gives the same values faster.
+
+## 2026-11-23 Explicit-any check via ESLint
+- Options: (A) grep for "any" in a test. (B) ESLint rule no-explicit-any with typescript-eslint.
+- Choice: B (`npm run lint`).
+- Why: it understands code, so it does not trip on the word "any" in comments or text.

@@ -1,0 +1,39 @@
+---
+inclusion: fileMatch
+fileMatchPattern: "src/{app,editor,ui,templates}/**"
+---
+
+# Design rules (from the Figma file "Kiroween", page "Draw Motion -- Light (haunted)")
+
+Follow the Figma screens 00, 01-03 and 05-11. When unsure, match the closest screen rather than inventing.
+
+## Look
+- Font: Inter only (400, 500, 600, 700, 800). No serif fonts.
+- App background: #404040 with the dark graveyard silhouette along the bottom.
+- Panels: #1C1917, 20px corners, soft panel shadow. Controls inside panels: #404040.
+- Text on dark: #FFFFFF for headings, #A8A29E for secondary text.
+- Accent: indigo #6366F1 (selected states, primary buttons, paths). Pressed border #4F46E5.
+- Pen tool active colour: orange #F97316.
+- Light surfaces where used (canvas, cards): #FFFFFF and #EFE9E1.
+- Corners: 12px small controls, 18-20px panels and cards, 24px windows.
+
+## Layout (editor, desktop 1440 wide)
+- Left: Tools panel (Move, Freehand, Pen, shapes) above Motion Stack.
+- Top centre: undo, redo, Export button, scene picker.
+- Centre: the scene canvas with a "Scene 1" label above it.
+- Right: Path panel (motion objects, spacing), Feel panel (Glide, Bounce, Zip, Float), Motion panel (smoothness, speed, loop, reverse).
+- Bottom centre: crooked wood bar with web reels, "Create new scene" and play.
+
+## Halloween touches (keep them functional, not noisy)
+- Spider webs in the start screen's top corners.
+- Graveyard silhouette at the bottom of every screen.
+- Export rendering shows a bubbling green cauldron while frames render.
+
+## Interaction
+- Clicking a template card opens it; hovering plays its motion.
+- Pen: hint bar under the canvas with shortcuts; floating edit toolbar when editing a path (Corner, Smooth, Add point, Remove point, Close path, Done). This is separate from the sub-tool bar below. "Remove point" is the one label used everywhere.
+- A new path is selected as soon as it is drawn, and the right panels show it straight away.
+- Sub-tool bar: a small dark pill (#1C1917, 14px corners, panel shadow) floating just above the wooden bottom bar, showing the active tool's sub-tools as icon buttons with tooltips. Pen: Add point, Remove point, Pause point (screen 11). The active sub-tool is orange #F97316, with a tooltip and shortcut above it.
+- Pause points (screen 11): an orange marker with pause bars on the path and a "Pause 1.5s" label. Selecting one shows a "Pause point" card in the right panel between Path and Motion: a −/+ seconds stepper, quick picks 0.5s, 1s, 1.5s, 2s, 3s, where it is on the path, and a red Remove link.
+- Every control has a visible focus ring and a 44px minimum target.
+- Respect prefers-reduced-motion for decorative animation (not for the user's own motion preview).
