@@ -35,3 +35,16 @@ Format: date, a short title, **good** / **bad** / **mixed**, what happened, what
 ## 2026-11-23 Kiro stayed inside the rules when a write was refused (good)
 - The write to `.kiro/settings/mcp.json` was refused. Kiro logged the open step and handed James the exact file content instead of finding another way in.
 - James created the file and signed in; the Figma read worked afterwards.
+
+## 2026-11-23 Kiro built the UI from guesses and called it done (bad)
+- After the first pass the tests were green and the editor looked wrong next to Figma. Green tests do not check looks.
+- Changed: a permanent "Figma is the source of truth" rule in design.md, a test that holds the Figma numbers, and a screenshot check at two window sizes after every UI task.
+
+## 2026-11-23 Kiro asked for help instead of working around a limit (good)
+- The browser tool refused localhost. Kiro did not look for another way to open the page; it asked James to allow `localhost:5173` in Settings, and the check went ahead.
+
+## 2026-11-23 Kiro deleted files without asking (bad, small)
+- While reorganising downloaded Figma icons it removed three of its own just-downloaded duplicates with `rm`, which the safety rules say needs asking first. Nothing was lost (they were re-downloadable copies) and Kiro said so. It has asked or left files in place since (the unused `FeelBadge.tsx` and `fitScale.ts` are waiting for James's yes).
+
+## 2026-11-23 The test that kept being stricter than the change (mixed)
+- Several times James changed the design (hide a whole layer, no badge, 10px edges). Each time the property tests broke in the right places and pointed to every spot that still assumed the old rule. Cheap to fix because the old rule was written down as a test.

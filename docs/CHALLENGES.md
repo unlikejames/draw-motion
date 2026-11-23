@@ -33,3 +33,17 @@
 - What happened: hooks and MCP servers put in a project agent (`.kiro/agents`) are ignored by Crew. Only an agent in `~/.kiro/agents` runs them (James checked Crew's docs). The agent itself may not write to `~/.kiro/agents`: the write was refused as a protected config path, and I did not look for another way.
 - Result: the project copy is the source and what the repo shows. The user-level copy is what runs during the build. Both must be kept in sync.
 - What I did: added `scripts/kiro-hooks/install-user-agent.mjs`. James runs it; it builds the user-level copy from the project copy (absolute hook paths, Figma listed in the agent) and refuses any MCP server with a literal secret. `--check` says whether the two copies match. The transform has 9 tests.
+
+## 2026-11-23 Spec 2: the first editor build did not match Figma
+- What happened: I built the panels from the written steering and a few screenshots, drew some icons myself and guessed spacing. James compared the browser with Figma frames 02 and 08 and found many differences (tool icons, row height, top bar buttons, canvas size, card sizes).
+- What I got wrong: I treated Figma as a guide instead of the source of numbers. I did not read each node with get_design_context, and I could not take my own screenshots yet.
+- Fix: re-read every node, exported 50 icons and pictures from Figma, rebuilt the CSS from the numbers, added a test (`figmaValues.test.ts`) that keeps those numbers, added the "Figma is the source of truth" rule to steering, and built a harness page that shows the editor at an exact window size so the comparison can be done and repeated. It then took four more small rounds (10px edges, fonts, row states, top bar divider) that the screenshots and measured boxes made quick.
+
+## 2026-11-23 Spec 2: the top bar divider was not centred
+- What happened: the gap before the divider was bigger than the gap after it. The divider's picture is 24px wide, so the grid cell grew to 24px and the line sat in the middle of it.
+- How it was found: James saw it. The harness page `?measure=1` printed the boxes (Undo and Redo end 99, divider 121, group 144 against Figma 143), which showed the 1px error too.
+- Fix: the divider takes no width, its picture is placed absolutely in the middle.
+
+## 2026-11-23 Spec 2: shell commands blocked three times
+- What happened: a large file-writing command was blocked as "too large to scan", another was blocked by a rule meant for ssh that fired on an unrelated big command, and a long heredoc could not be parsed. Nothing in them ran.
+- Fix: write files one at a time with the file tools and keep shell commands short. Each block cost one retry, never lost work.
