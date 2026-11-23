@@ -21,7 +21,7 @@ Follow the Figma screens 00, 01-03 and 05-11. When unsure, match the closest scr
 - Left: Tools panel (Move, Freehand, Pen, shapes) above Motion Stack.
 - Top centre: undo, redo, Export button, scene picker.
 - Centre: the scene canvas with a "Scene 1" label above it.
-- Right: Path panel (motion objects, spacing), Feel panel (Glide, Bounce, Zip, Float), Motion panel (smoothness, speed, loop, reverse).
+- Right: Path panel (motion objects, spacing), Feel panel (Glide, Bounce, Zip), Motion panel (smoothness, speed, loop, reverse).
 - Bottom centre: crooked wood bar with web reels, "Create new scene" and play.
 
 ## Halloween touches (keep them functional, not noisy)
@@ -35,6 +35,7 @@ Follow the Figma screens 00, 01-03 and 05-11. When unsure, match the closest scr
 - A new path is selected as soon as it is drawn, and the right panels show it straight away.
 - Motion Stack row: each row has an eye toggle for the path line (Path = Visible / Hidden). Visible shows an eye icon. Hidden shows an outline "eye-closed" icon (not an eye-slash), and the hidden path's line fades to 15% opacity in the row preview. The toggle has a pressed state (pressed border #4F46E5), a visible focus ring, a 44px target, and an accessible name ("Hide path" / "Show path"). It hides the line on the canvas only; objects keep moving.
 - Sub-tool bar: a small dark pill (#1C1917, 14px corners, panel shadow) floating just above the wooden bottom bar, showing the active tool's sub-tools as icon buttons with tooltips. Pen: Add point, Remove point, Pause point (screen 11). The active sub-tool is orange #F97316, with a tooltip and shortcut above it.
-- Pause points (screen 11): an orange marker with pause bars on the path and a "Pause 1.5s" label. Selecting one shows a "Pause point" card in the right panel between Path and Motion: a −/+ seconds stepper, quick picks 0.5s, 1s, 1.5s, 2s, 3s, where it is on the path, and a red Remove link.
+- Pause points (screen 11): an indigo (#6366F1) marker with pause bars on the path. No text label on the canvas; the details live in the card. Selecting one shows a "Pause point" card in the right panel between Path and Motion, in place of the Feel card. It lists each object on the path with its own seconds (chip hides and the row fades at 0, which means the object passes through), a −/+ seconds stepper (0 to 10) and quick picks 0.5s, 1s, 1.5s, 2s, 3s. An "x" button at the top right of the card header removes the pause point. Clicking the selected marker again also removes it. No position text, no Remove link, no stop/pass toggle.
+- Path lines are indigo (#6366F1), the same as the pause markers.
 - Every control has a visible focus ring and a 44px minimum target.
 - Respect prefers-reduced-motion for decorative animation (not for the user's own motion preview).

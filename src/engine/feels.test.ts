@@ -57,9 +57,9 @@ describe('feels (properties)', () => {
     fc.assert(fc.property(feelArb, (feel) => applyFeel(feel, 0) === 0 && applyFeel(feel, 1) === 1))
   })
 
-  it('[PBT] glide, zip and float never go backwards', () => {
+  it('[PBT] glide and zip never go backwards', () => {
     fc.assert(
-      fc.property(fc.constantFrom<Feel>('glide', 'zip', 'float'), frac, frac, (feel, a, b) => {
+      fc.property(fc.constantFrom<Feel>('glide', 'zip'), frac, frac, (feel, a, b) => {
         const [lo, hi] = a <= b ? [a, b] : [b, a]
         return applyFeel(feel, lo) <= applyFeel(feel, hi) + 1e-12
       }),

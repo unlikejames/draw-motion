@@ -48,7 +48,7 @@ describe('ControlPanel', () => {
   const html = renderToStaticMarkup(<ControlPanel state={INITIAL_DEV_STATE} actions={actions} />)
 
   it('has the feel picker with all four feels', () => {
-    for (const feel of ['Glide', 'Bounce', 'Zip', 'Float']) expect(html).toContain(`>${feel}<`)
+    for (const feel of ['Glide', 'Bounce', 'Zip']) expect(html).toContain(`>${feel}<`)
   })
 
   it('has three sliders and four switches', () => {

@@ -92,16 +92,20 @@ Rules:
 - `hiddenPathIds` is a `ReadonlySet`. Toggling makes a new Set.
 
 ### Pure edit functions (`documentEdits.ts`)
-`setSpeed(pathId, v)`, `setSpacing`, `setSmoothness`, `setLoop`, `setReverse`, `setFeel`, `setPauseSeconds(pathId, index, objectId, seconds)`, `setObjectPass(pathId, index, objectId, passes)`, `removePause(pathId, index)`. Each clamps its input (speed and spacing 0-100, smoothness 0-0.99, seconds 0.5-10 in steps of 0.5), ignores unknown ids, and returns the same scene object when nothing changes.
+`setSpeed(pathId, v)`, `setSpacing`, `setSmoothness`, `setLoop`, `setReverse`, `setFeel`, `setPauseSeconds(pathId, index, objectId, seconds)`, `removePause(pathId, index)`. Each clamps its input (speed and spacing 0-100, smoothness 0-0.99, seconds 0-10 in steps of 0.5), ignores unknown ids, and returns the same scene object when nothing changes.
 
 ### Pause holds (`pauseHolds.ts`)
 ```ts
-holdFor(pause: PausePoint, objectId: string): { stops: boolean; seconds: number }
+holdFor(pause: PausePoint, objectId: string): number   // seconds, 0 = passes
+setHold(pause: PausePoint, objectId: string, seconds: number): PausePoint
 ```
-Follows the rule in `tech.md`: no override means stop for `pause.seconds`; `{stops:false}` means pass; `{stops:true, seconds}` means own hold. `normalise(pause)` drops overrides that equal the default (`stops:true` with no seconds or the same seconds). The card reads rows through `holdFor`, and a test compares it with the engine's own timeline (`timelineAt`, `cycleLengthMs`) so the card can never disagree with what plays.
+The engine rule from `tech.md` is unchanged: no override means stop for `pause.seconds`; `{ stops: false }` means pass; `{ stops: true, seconds }` means own hold. The card has one number per object and maps it like this:
+- `holdFor`: no override gives `pause.seconds`; `stops: false` gives 0; `stops: true` gives `seconds ?? pause.seconds`.
+- `setHold`: clamp to 0-10 and round to 0.5; 0 writes `{ stops: false }`; a value equal to `pause.seconds` removes the object's override; anything else writes `{ stops: true, seconds }`. Empty `overrides` is dropped.
+There is no separate stop or pass switch. The card reads rows through `holdFor`, and a test compares it with the engine's own timeline (`timelineAt`, `cycleLengthMs`), so the card can never disagree with what plays.
 
 ## 4. Render change
-`RenderOptions` gets `hiddenPathIds?: ReadonlySet<string>`. In `renderScene`, for each path the guide (`drawPathGuide`: line, pause markers and labels) is drawn only when `showPaths` is true and the id is not hidden. The object loop is not touched, so poses and draw calls for objects are identical. The guide also gets the Figma start ring (hollow) and end dot (filled) in the path colour. Export calls with `showPaths: false` and no hidden set, so its output does not change (existing tests cover this and one more is added).
+`RenderOptions` gets `hiddenPathIds?: ReadonlySet<string>`. In `renderScene`, for each path the guide (`drawPathGuide`: line and pause markers) is drawn only when `showPaths` is true and the id is not hidden. The pause marker becomes indigo `#6366F1` (a circle with white pause bars and a white rim) and the "Pause 1.5s" text label is removed: the canvas shows no pause text at all. The object loop is not touched, so poses and draw calls for objects are identical. The guide also gets the Figma start ring (hollow) and end dot (filled) in the path colour. Export calls with `showPaths: false` and no hidden set, so its output does not change (existing tests cover this and one more is added).
 
 The selected pause point gets its ring in the SVG layer, not in the canvas, because it is an editing mark (`tech.md`).
 
@@ -109,7 +113,7 @@ The selected pause point gets its ring in the SVG layer, not in the canvas, beca
 - `fitScale(scene, box)` returns `min(box.w / scene.width, box.h / scene.height)`, never above 1. The canvas gets `scene * scale` CSS pixels and the same times `devicePixelRatio` real pixels.
 - The loop: on each animation frame, `t = advanceTime(t, dt, playing)` (existing helper in `app/dev/playback.ts`, which moves to `src/render/playback.ts` in task 6 so the dev page and the editor share it), then `renderScene`. Paused redraws only when something changed (scene, selection, hidden set, size). The `PoseCache` is recreated when the scene object changes.
 - Press Play on a finished no-loop scene: `timeOnPlay` (existing helper).
-- SVG layer: same size as the canvas, `viewBox` = scene size. One `<circle>` per pause point of each visible path, radius 24 scene units (bigger invisible hit circle so the on-screen target is at least 44px), `role="button"`, `tabIndex=0`, label "Pause point 1 of 2 on Path 1". Enter or Space selects it. The selected one gets a ring in indigo.
+- SVG layer: same size as the canvas, `viewBox` = scene size. One `<circle>` per pause point of each visible path, radius 24 scene units (bigger invisible hit circle so the on-screen target is at least 44px), `role="button"`, `tabIndex=0`, label "Pause point 1 of 2 on Path 1". Click, Enter or Space selects it; the same action on the selected marker removes it. The selected one gets a ring in indigo.
 - Click on the empty canvas clears `selectedPause`.
 - Preview box: the centre area between the side panels, at most 760 x 540. The Figma wide scene (658 x 370) fits at scale 1; the Reel dev scene is scaled down to about 0.28.
 
@@ -125,9 +129,9 @@ No path selected: a short card "Pick a path to change how it moves."
 
 **PathCard**: title, "Add Motion Object" label, a grey tray with object tiles (picture, or a drawn shape, or the text) and two dashed add tiles ("Image", "Shape", disabled), then "Spacing" and the slider. Object tiles show the Figma remove mark, disabled.
 
-**FeelCard**: 2 x 2 grid of options, each with a small curve drawing, a name and a line of text. The picked one is indigo. `role="radiogroup"` with arrow keys.
+**FeelCard**: three options, each with a small curve drawing, a name and a line of text: Glide and Bounce side by side, Zip across the full width below (Figma 08 has a 2 x 2 grid for four; the third tile fills the second row). The picked one is indigo. `role="radiogroup"` with arrow keys.
 
-**PauseCard**: header icon (indigo circle with bars) and "Pause point". A list of rows (picture, name, chip). Selected row has a 2px indigo outline. Under the list: stepper, five quick picks, then a text button "Let <name> pass" or "Make <name> stop", and a red "Remove pause point" button. When the selected object passes, the stepper and picks are disabled and read "<name> passes here".
+**PauseCard**: header with an indigo icon, "Pause point" and a close button ("x") at the top right (Figma 11, node 137:598; its exact look is read in task 14). A list of rows (picture, name, chip). The chip shows the object's hold ("1.5s"). At 0 seconds the chip is hidden and the row fades (opacity about 0.5). Selected row has a 2px indigo outline. Under the list: the stepper ("3 seconds for SALE", minus and plus, 0 to 10 in steps of 0.5) and five quick picks (0.5s, 1s, 1.5s, 2s, 3s). Nothing else: no stop or pass button, no position text, no footer link. The first object is selected when the card opens.
 
 **MotionPanel**: icon and title, Smoothness and Speed sliders, then a lighter drawer below with Loop and Reverse switches (Figma shape).
 
@@ -144,21 +148,23 @@ The eye button is 44 x 44 inside a 48px row, `aria-pressed` true when hidden, na
 `BottomBar`: the crooked wood image with two web reels, "Create new scene" (cream, disabled) and the round indigo Play button (Pause icon while playing). The wood and reels come from Figma assets (task 9). The graveyard is a separate full-width SVG behind everything.
 Decorative animation (bats, reel sway) uses CSS and stops under `prefers-reduced-motion`.
 
-## 9. Figma vs steering `design.md`: conflicts and choices
-| # | Topic | Figma | design.md | Choice in this spec |
+## 9. Figma vs steering `design.md`: conflicts and decisions (James, 2026-11-23)
+| # | Topic | Figma | design.md | Decision |
 |---|---|---|---|---|
-| 1 | Pause marker colour | Indigo circle with pause bars, ringed when selected (11) | Orange marker | Keep the existing orange canvas marker (design.md). Selection ring is indigo (Figma). **Ask James.** |
-| 2 | Pause label | "Pause · 2 stop" (count of objects that stop) | "Pause 1.5s" | Keep the existing "Pause 1.5s" for now. **Ask James.** |
-| 3 | Path line colour | Purple `#6b3fd8` ("accent/wisp") | Indigo `#6366F1` | design.md (explicit). **Ask James.** |
-| 4 | Pause card contents | Rows, stepper, five picks. No position text, no Remove link | Adds "where it is on the path" and a red Remove link | Keep Remove (no other way to delete a stop in this spec). Leave out the position text. |
-| 5 | Pause card place | Replaces the Feel card (11 has no Feel card) | "Between Path and Motion" | Same thing: shown between Path and Motion, in place of Feel. |
-| 6 | Feel card | Present in 08, absent in 02, 03, 11 | In the right panel list | Include. In your scope list it was not named, but it is MVP item 6 and Figma 08 shows it. |
-| 7 | Motion Stack row colours | Screens 02/03/08/11: selected white, others grey. Component set: light grey, and a blue tint | Not stated | Follow the screens. Use the component set only for the eye icons and the 15% fade. **Ask James.** |
-| 8 | Face Direction | Yes/No in the Image card (03), not in the Motion panel | Not stated | Not in this spec. Value stays as is. |
-| 9 | Danger red | Pink button `#FCA5A5`-like with dark red text (03, Remove from path) | No danger colour; the off-palette reds are open since Task 23 | Read the exact values from Figma in task 15 and add them to steering `design.md` as the danger colours. **Ask James.** |
-| 10 | Top bar | Light and dark variants in Components | Not stated | Dark, as in the screens. |
-| 11 | Ghost trail | Faded copies of objects behind the moving one (02, 03, 08) | Not stated | Not built. It would change the shared render and the export. **Ask James.** |
-| 12 | Hit target | Eye icon about 20px | 44px target | 44px target around the icon. |
+| 1 | Pause marker colour | Indigo circle with pause bars, ringed when selected | Orange | **Indigo #6366F1.** Update steering `design.md` in task 6. |
+| 2 | Pause label on the canvas | "Pause · 2 stop" | "Pause 1.5s" | **No label on the canvas.** The marker alone; details live in the Pause card. |
+| 3 | Path line colour | Purple #6b3fd8 | Indigo #6366F1 | **Indigo #6366F1.** |
+| 4 | Removing a pause point | "x" button at the top right of the Pause card header (added on frame 11) | Red Remove link, position text | **The "x" button.** Clicking the selected marker again also removes it. No position text, no Remove link. |
+| 5 | Stop or pass | Rows with chips; no way to switch | Not stated | **One number per object.** 0 seconds passes (chip hidden, row faded). Default is the point's seconds. No toggle or button. |
+| 6 | Feels | Four tiles in frame 08 | Four feels | **Three feels:** Glide, Bounce, Zip. Float removed from the engine, types, tests, dev page and steering. |
+| 7 | Pause card place | Replaces the Feel card (frame 11 has no Feel card) | "Between Path and Motion" | Same thing: between Path and Motion, in place of Feel. |
+| 8 | Feel card | In frame 08 only | In the right panel list | Included. |
+| 9 | Motion Stack row colours | Screens: white and grey; component set: light grey and blue tint | Not stated | **Screens.** Component set only for the eye icons and the 15% fade. |
+| 10 | Face Direction | Yes/No in the Image card (03) | Not stated | Not in this spec. Value stays as is. |
+| 11 | Danger red | Pink button, dark red text (03) | None decided | **From Figma.** Read in task 14 and 15, then added to steering `design.md`. |
+| 12 | Top bar | Light and dark variants | Not stated | Dark, as in the screens. |
+| 13 | Ghost trail | Faded copies behind objects | Not stated | **Not built.** |
+| 14 | Hit target | Eye icon about 20px | 44px target | 44px target around the icon. |
 
 ## 10. Tests
 Test files sit next to the code. Component tests use `jsdom` and `@testing-library/react` (added as local dev dependencies in task 1; each test file opts in with a `// @vitest-environment jsdom` comment, so the existing tests are unaffected).
@@ -170,10 +176,10 @@ Property tests (fast-check) and what they guard:
 | Eye twice = same set; eye on one path leaves the others alone; selecting, tool and eye never change the history | `store/editorStore.test.ts` |
 | Any list of edits: undo all = first document, redo all = last; stack at most 50; no-change edits add no step; a drag adds exactly one step | `store/history.test.ts`, `editorStore.test.ts` |
 | Spacing, speed, smoothness, seconds stay in range; slider to value round trip; engine receives the stored value | `store/documentEdits.test.ts`, `smoothMap.test.ts` |
-| Pause card rows equal the engine's stop or pass answer; no override equals the default; total time = moving + holds | `store/pauseHolds.test.ts` |
+| Pause card hold per object equals the engine's answer; 0 never holds; no override equals the default; total time = moving + holds | `store/pauseHolds.test.ts` |
 | Fit scale keeps proportions and stays in the box; click maps back to scene position | `editor/canvas/useFitScale.test.ts` |
 
-Component tests: top bar buttons enabled or disabled by history; tool choice; row click selects; eye button name, pressed state and 15% class; Path card slider updates the store; Feel choice; Pause card rows, stepper limits, picks, pass and stop, remove; Motion panel switches; right panel shows Path, Feel, Motion (pause: Path, Pause, Motion); play and Space; narrow-window note; no banned words in the editor's text.
+Component tests: top bar buttons enabled or disabled by history; tool choice; row click selects; eye button name, pressed state and 15% class; Path card slider updates the store; Feel choice; Pause card rows, chip hidden and row faded at 0, stepper limits (0 to 10), picks, close button, marker clicked twice removes; Motion panel switches; right panel shows Path, Feel, Motion (pause: Path, Pause, Motion); play and Space; narrow-window note; no banned words in the editor's text.
 
 Selection test required by `tech.md` ("finishing a path selects it"): the store has `addFinishedPath(path)` already in the first task as a small action used later by drawing specs. It adds the path and selects it in the same call; one test covers it. (No drawing UI here.)
 

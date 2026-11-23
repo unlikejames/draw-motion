@@ -20,7 +20,7 @@ export interface PausePoint {
   overrides?: Record<string, PauseOverride>
 }
 
-export type Feel = 'glide' | 'bounce' | 'zip' | 'float'
+export type Feel = 'glide' | 'bounce' | 'zip'
 
 export interface MotionSettings {
   /** 0-100 */

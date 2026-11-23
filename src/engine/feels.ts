@@ -40,17 +40,11 @@ export const zip: FeelFn = (q) => {
   return 1 - Math.pow(1 - x, 4)
 }
 
-/** Gentle sine drift around a straight line. Amplitude 0.08 keeps it within 0-1 and never backwards. */
-export const float: FeelFn = (q) => {
-  const x = clamp01(q)
-  return clamp01(x + 0.08 * Math.sin(2 * Math.PI * x))
-}
-
-const FEELS: Record<Feel, FeelFn> = { glide, bounce, zip, float }
+const FEELS: Record<Feel, FeelFn> = { glide, bounce, zip }
 
 /** Applies a feel to a 0-1 input. The result is always within 0-1. */
 export function applyFeel(feel: Feel, q: number): number {
   return clamp01(FEELS[feel](q))
 }
 
-export const ALL_FEELS: readonly Feel[] = ['glide', 'bounce', 'zip', 'float']
+export const ALL_FEELS: readonly Feel[] = ['glide', 'bounce', 'zip']

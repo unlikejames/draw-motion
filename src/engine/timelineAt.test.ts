@@ -131,8 +131,8 @@ describe('timeline (properties)', () => {
     }))
   })
 
-  it('[PBT] going forward, the fraction never decreases (glide, zip, float)', () => {
-    fc.assert(fc.property(pathArb, fc.constantFrom<Feel>('glide', 'zip', 'float'), time, time, (path, feel, a, b) => {
+  it('[PBT] going forward, the fraction never decreases (glide, zip)', () => {
+    fc.assert(fc.property(pathArb, fc.constantFrom<Feel>('glide', 'zip'), time, time, (path, feel, a, b) => {
       const p = makePath({ ...path, feel, motion: path.motion })
       const [lo, hi] = a <= b ? [a, b] : [b, a]
       return fractionAtLapTime(p, lo) <= fractionAtLapTime(p, hi) + slack

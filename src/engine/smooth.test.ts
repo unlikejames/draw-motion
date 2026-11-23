@@ -119,7 +119,7 @@ describe('smoothedPose', () => {
   // curved feel it can sit a hair ahead of the raw curve. It never passes the next step's raw value.
   it('[PBT] only lags: never ahead of the raw position one step later, never behind the start (forward, no loop)', () => {
     fc.assert(
-      fc.property(fc.constantFrom<Feel>('glide', 'zip', 'float'), unit, time, (feel, smoothness, t) => {
+      fc.property(fc.constantFrom<Feel>('glide', 'zip'), unit, time, (feel, smoothness, t) => {
         const path = makePath({ points: line, feel, motion: { smoothness, speed: 50 } })
         const prepared = preparePath(line)
         const s = smoothedPose(path, prepared, 0, t)

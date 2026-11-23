@@ -247,7 +247,7 @@ describe('exportMp4', () => {
       smoothness: fc.double({ min: 0, max: 0.95, noNaN: true }),
     })
     const pauseArb = fc.array(fc.record({ at: fc.integer({ min: 0, max: 10 }).map((n) => n / 10), seconds: fc.constantFrom(0.5, 1) }), { maxLength: 1 })
-    const feelArb = fc.constantFrom<Feel>('glide', 'bounce', 'zip', 'float')
+    const feelArb = fc.constantFrom<Feel>('glide', 'bounce', 'zip')
     await fc.assert(
       fc.asyncProperty(motionArb, pauseArb, feelArb, fc.constantFrom<Fps>(30, 60), fc.integer({ min: 1, max: 2 }), async (motion, pauses, feel, fps, loops) => {
         const scene = makeScene({ motion, pauses, feel })

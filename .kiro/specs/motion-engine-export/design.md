@@ -19,7 +19,7 @@ src/
   engine/
     types.ts          Point, PausePoint, PauseOverride, Feel, MotionSettings, Path, Pose
     path.ts           preparePath, pointAt, angleAt (arc-length lookup)
-    feels.ts          glide, bounce, zip, float, applyFeel
+    feels.ts          glide, bounce, zip, applyFeel
     timeline.ts       clampSettings, movingTimeMs, cycleLengthMs, timelineAt (the timing function)
     pose.ts           rawPose (position + angle at time t, no smoothing)
     smooth.ts         smoothedPose (fixed-step filter, pure)
@@ -67,7 +67,7 @@ export interface PauseOverride {
   seconds?: number           // when stops is true: this object's own hold (default: the point's seconds)
 }
 
-export type Feel = 'glide' | 'bounce' | 'zip' | 'float'
+export type Feel = 'glide' | 'bounce' | 'zip'
 
 export interface MotionSettings {
   speed: number          // 0-100

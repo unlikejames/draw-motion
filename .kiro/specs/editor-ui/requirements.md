@@ -5,7 +5,7 @@ Spec 2 builds the editor screen from the Figma designs, on top of the finished m
 
 Figma file `S7xg55ZnXUHVwIZBs4BHq8`. Frames read: 02 Editor, path drawn (18:2127); 03 Editor, image selected (18:3679); 08 Motion feels (88:598); 11 Pen sub-tools, pause point (137:598); Components (33:1164); Motion Path row with eye (153:5153). Screenshots are saved in `docs/figma/`.
 
-Terms: a **path** is a drawn line that objects ride on. A **pause point** is a stop on a path. A **feel** is how an object speeds up and slows down. The **Motion Stack** is the list of paths on the left. The **document** is the data that undo and redo restore (the scene). **View state** is everything else: selection, active tool, hidden paths, playing or paused.
+Terms: a **path** is a drawn line that objects ride on. A **pause point** is a stop on a path. A **feel** is how an object speeds up and slows down (Glide, Bounce or Zip). The **Motion Stack** is the list of paths on the left. The **document** is the data that undo and redo restore (the scene). **View state** is everything else: selection, active tool, hidden paths, playing or paused.
 
 ## Out of scope
 Drawing with Freehand, Pen or shapes. The sub-tool bar and its behaviour. The start screen and templates. Several scenes, the Create new scene window and the scene picker menu. The export window (the Export button is shown but does not open anything yet). The Image card (screen 03) and the Scene card (size, colour). Adding or removing motion objects. Autosave. Mobile layout. The temporary dev page stays until Spec 4.
@@ -88,11 +88,11 @@ Property-based tests: for any scene and any set of hidden paths, (a) no line is 
 
 Acceptance criteria
 1. THE SYSTEM SHALL draw the scene on one HTML canvas with the existing `renderScene` function, at the scene's own proportions, scaled to fit the centre area.
-2. THE SYSTEM SHALL show path lines and pause markers on the canvas (`showPaths` true) except for hidden paths.
+2. THE SYSTEM SHALL show path lines and pause markers on the canvas (`showPaths` true) except for hidden paths. Path lines and pause markers SHALL be indigo (#6366F1). THE SYSTEM SHALL NOT draw any text label on the canvas for a pause point.
 3. WHEN playing, THE SYSTEM SHALL advance time frame by frame with one `PoseCache`, and SHALL restart the cache when a setting changes, so smoothing gives the same result as in export.
 4. WHEN a setting changes while paused, THE SYSTEM SHALL redraw the current moment at once.
 5. THE SYSTEM SHALL show an SVG layer above the canvas only for editing marks: one clickable circle per pause point of every visible path, plus a ring on the selected one.
-6. WHEN the user clicks a pause point on the canvas, THE SYSTEM SHALL select that path and that pause point. WHEN the user clicks an empty part of the canvas, THE SYSTEM SHALL clear the selected pause point and keep the selected path.
+6. WHEN the user clicks a pause point on the canvas that is not selected, THE SYSTEM SHALL select that path and that pause point. WHEN the user clicks the selected pause point again, THE SYSTEM SHALL remove it (one undo step). WHEN the user clicks an empty part of the canvas, THE SYSTEM SHALL clear the selected pause point and keep the selected path.
 7. THE SYSTEM SHALL show a small "Feel: <name>" badge at the top right of the scene for the selected path, as in Figma frame 08.
 8. IF a picture is missing, THEN THE SYSTEM SHALL show the existing placeholder and SHALL NOT throw.
 9. THE SYSTEM SHALL keep the preview's moving time out of the Zustand store (it changes every frame).
@@ -115,26 +115,28 @@ Property-based tests: for any slider input the stored spacing is within 0-100 an
 **User story:** As a user, I want to pick how my objects speed up and slow down, so that the motion feels right.
 
 Acceptance criteria
-1. WHEN a path is selected and no pause point is selected, THE SYSTEM SHALL show the Feel card with four options: Glide ("Eases in and out"), Bounce ("Overshoots, settles"), Zip ("Fast start, soft stop"), Float ("Drifts, gentle sway"), as in Figma frame 08.
+1. WHEN a path is selected and no pause point is selected, THE SYSTEM SHALL show the Feel card with three options: Glide ("Eases in and out"), Bounce ("Overshoots, settles") and Zip ("Fast start, soft stop"), with the look of Figma frame 08. THE SYSTEM SHALL NOT offer Float (removed from the engine on 2026-11-23).
 2. THE SYSTEM SHALL mark the path's current feel in indigo and set the feel when the user presses an option.
 3. WHEN a pause point is selected, THE SYSTEM SHALL show the Pause point card in place of the Feel card (Figma frame 11 shows no Feel card).
 4. THE SYSTEM SHALL use the words "feel", "path", "speed", "smooth". It SHALL NOT use "easing", "keyframe" or "Bézier".
 
 ### Requirement 10: Pause point card (right panel)
-**User story:** As a user, I want to choose who stops at a pause point and for how long, so that I can show one product longer than the others.
+**User story:** As a user, I want to choose how long each object stops at a pause point, so that I can show one product longer than the others.
 
 Acceptance criteria
 1. WHEN a pause point is selected, THE SYSTEM SHALL show the Pause point card between the Path card and the Motion panel, as in Figma frame 11.
-2. THE SYSTEM SHALL list every object on the path, in train order, with its picture, its name and a chip showing its hold ("1.5s") if it stops there. An object that passes SHALL show no chip. THE SYSTEM SHALL NOT show a "Passes" chip.
-3. WHEN the user presses an object row, THE SYSTEM SHALL select that row (indigo outline) and the stepper SHALL edit that object.
-4. THE SYSTEM SHALL show a seconds stepper reading "<n> seconds for <name>" with a minus and a plus button (step 0.5, from 0.5 to 10), and quick picks 0.5s, 1s, 1.5s, 2s, 3s. The pick matching the current hold SHALL be indigo.
-5. WHEN the user changes the seconds for an object, THE SYSTEM SHALL store them as that object's own hold. IF the new hold equals the point's default, THEN THE SYSTEM SHALL remove the object's override.
-6. WHEN the user presses "Let <name> pass" on an object that stops, THE SYSTEM SHALL set that object's override to `stops: false`. WHEN the user presses "Make <name> stop" on an object that passes, THE SYSTEM SHALL remove its override (it stops for the default time).
-7. THE SYSTEM SHALL show a red "Remove pause point" button that removes the selected pause point and clears the pause selection.
-8. THE SYSTEM SHALL make every change here part of the undo history, one step per change.
-9. THE SYSTEM SHALL make the changes show in the preview at once, with the objects holding exactly as the engine says.
+2. THE SYSTEM SHALL show a close button ("x") at the top right of the card header, as in Figma frame 11 (node 137:598). WHEN the user presses it, THE SYSTEM SHALL remove the selected pause point and clear the pause selection (one undo step). THE SYSTEM SHALL NOT show a position text or a Remove link at the bottom of the card.
+3. THE SYSTEM SHALL list every object on the path, in train order, with its picture, its name and a chip showing its hold ("1.5s"). THE SYSTEM SHALL NOT show a "Passes" chip.
+4. WHEN an object's hold is 0 seconds, THE SYSTEM SHALL hide its chip and fade its row. An object with 0 seconds passes through the pause point without stopping.
+5. THE SYSTEM SHALL give every object the pause point's own seconds as its hold until the user changes it.
+6. WHEN the user presses an object row, THE SYSTEM SHALL select that row (indigo outline) and the stepper SHALL edit that object. THE SYSTEM SHALL select the first object when the card opens.
+7. THE SYSTEM SHALL show a seconds stepper reading "<n> seconds for <name>" with a minus and a plus button (step 0.5, from 0 to 10), and quick picks 0.5s, 1s, 1.5s, 2s, 3s. The pick matching the current hold SHALL be indigo. No pick SHALL be indigo at 0.
+8. WHEN the user changes the seconds for an object, THE SYSTEM SHALL store them as that object's own hold: 0 as `{ stops: false }`, any other value as `{ stops: true, seconds }`. IF the new hold equals the point's own seconds, THEN THE SYSTEM SHALL remove the object's override.
+9. THE SYSTEM SHALL NOT show a separate stop or pass switch or button.
+10. THE SYSTEM SHALL make every change here part of the undo history, one step per change.
+11. THE SYSTEM SHALL make the changes show in the preview at once, with the objects holding exactly as the engine says.
 
-Property-based tests: after any sequence of stepper, pick, pass and stop actions, every hold is within 0.5-10, no stored override equals the default, and the rows' stop or pass state equals the engine's own answer for that object; the total trip time equals moving time plus the sum of holds (engine rule).
+Property-based tests: after any sequence of stepper, pick and remove actions, every hold is 0 or within 0.5-10, no stored override equals the default, and the rows' hold (and whether the chip shows) equals the engine's own answer for that object; an object with 0 seconds never holds in the engine's timeline; the total trip time equals moving time plus the sum of holds (engine rule).
 
 ### Requirement 11: Motion panel (right panel)
 **User story:** As a user, I want a few simple controls for how the motion runs, so that I do not need a timeline.

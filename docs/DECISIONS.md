@@ -83,3 +83,11 @@
 - Test tooling: jsdom and Testing Library added as local dev dependencies for component tests (options: more string-render tests only, or a real DOM; chose the DOM because clicks and focus need it).
 - Sample data: the dev scene plus two small sample paths, so the Motion Stack and eye toggle can be seen. Pause card gets a "Let <name> pass / Make <name> stop" button because Figma shows no way to switch an object between stop and pass.
 - Open for James: pause marker colour and label, path colour, row colours, danger red, ghost trail (design.md section 9).
+
+## 2026-11-23 Spec 2 (editor-ui): decisions by James
+- Pause marker and path line: primary indigo #6366F1 (options: Figma's purple, orange, indigo; chose indigo so markers and lines match the primary colour).
+- Canvas: no pause text label at all. Marker alone; details in the Pause card.
+- Removing a pause point: "x" button at the top right of the Pause card header (Figma frame 11, node 137:598), and clicking the selected marker again. No position text, no footer Remove link.
+- Stop vs pass: no toggle. Each object has its own seconds; 0 means it passes (chip hidden, row faded); default is the point's seconds. Stored as `{stops:false}` for 0, so the engine rule is unchanged.
+- Feels: Float removed (too close to Glide). Three feels: Glide, Bounce, Zip. Changed in engine, types, tests, dev page, steering (product, design, tech) and both specs.
+- Accepted defaults: row colours from the screens, danger red from Figma, no ghost trail, Feel card included, per-path hidden option in render, jsdom + Testing Library as local dev deps, Export / scene picker / Create new scene disabled.
