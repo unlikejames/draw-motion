@@ -73,7 +73,7 @@ After every task (steering rule `documentation.md`): run `npm run test` and `npm
     8. GIF fallback: no Firefox on hand, so `window.VideoEncoder` was hidden in the page. The page showed "MP4 needs Chrome, Edge or Safari. You can export a GIF instead". Export GIF saved `draw-motion-270x480-15fps.gif`.
   - Not done: a real Firefox run. It moves to final testing on the real export window.
   - Known, left as is (dev page is temporary): the time counter keeps counting after a loop-off run ends; after a GIF export the button goes back to "Export MP4".
-- [ ] 23. Final pass. `npm run test` and `npm run build` clean; confirm `docs/` files are up to date and counts in `KIRO_USAGE.md` are right; mark this spec done.
+- [x] 23. Final pass. `npm run test` and `npm run build` clean; confirm `docs/` files are up to date and counts in `KIRO_USAGE.md` are right; mark this spec done.
   - Covers: R1.5.
 
 ## Added after the first manual check
