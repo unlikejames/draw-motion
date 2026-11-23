@@ -34,7 +34,7 @@ After every task (steering rule `documentation.md`): run `npm run test` and `npm
 ## Phase 3: Render
 - [x] 11. Scene types and image store. `render/scene.ts` (`Scene`, `MotionObject`), `render/imageStore.ts` (id to loaded image, safe when missing).
   - Covers: R9.2, R9.6.
-- [ ] 12. Render function. `render/renderScene.ts` and `render/drawObject.ts`: `renderScene(ctx, scene, t, options)` with `scale`, `showPaths`, optional `PoseCache`. Draws image, shape (circle, square, star) and text at the engine pose and angle. Paths and pause markers only when `showPaths` is true. Placeholder for a missing image. Tests with a fake context that records calls: paths hidden when off, scale applied, placeholder drawn, nothing thrown.
+- [x] 12. Render function. `render/renderScene.ts` and `render/drawObject.ts`: `renderScene(ctx, scene, t, options)` with `scale`, `showPaths`, optional `PoseCache`. Draws image, shape (circle, square, star) and text at the engine pose and angle. Paths and pause markers only when `showPaths` is true. Placeholder for a missing image. Tests with a fake context that records calls: paths hidden when off, scale applied, placeholder drawn, nothing thrown.
   - Covers: R9.1-R9.7.
 
 ## Phase 4: Export

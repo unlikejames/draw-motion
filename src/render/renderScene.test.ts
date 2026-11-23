@@ -1,0 +1,162 @@
+import { describe, expect, it } from 'vitest'
+import fc from 'fast-check'
+import { PoseCache, preparePath, rawPose } from '../engine'
+import { makePath } from '../engine/testHelpers'
+import { ImageStore } from './imageStore'
+import { renderScene } from './renderScene'
+import type { Scene } from './scene'
+import { callsNamed, createFakeCtx } from './testCtx'
+
+const line = [{ x: 0, y: 0 }, { x: 800, y: 0 }]
+
+function sceneWith(objects: Scene['objects'], pathOverrides: Parameters<typeof makePath>[0] = {}): Scene {
+  return {
+    width: 1080,
+    height: 1920,
+    background: '#EFE9E1',
+    paths: [makePath({ id: 'p', points: line, pauses: [{ at: 0.5, seconds: 1.5 }], ...pathOverrides })],
+    objects,
+  }
+}
+
+const circle: Scene['objects'][number] = { id: 'c', pathId: 'p', kind: 'shape', shape: 'circle', size: 80, fill: '#6366F1' }
+const options = { scale: 1, showPaths: false, images: new ImageStore() }
+
+describe('renderScene', () => {
+  it('sets the scale first and fills the background', () => {
+    const { ctx, calls } = createFakeCtx()
+    renderScene(ctx, sceneWith([]), 0, { ...options, scale: 0.25 })
+    expect(calls[0]).toEqual(['setTransform', 0.25, 0, 0, 0.25, 0, 0])
+    expect(calls[1]).toEqual(['set:fillStyle', '#EFE9E1'])
+    expect(calls[2]).toEqual(['fillRect', 0, 0, 1080, 1920])
+  })
+
+  it('draws no path line or pause marker in export mode', () => {
+    const { ctx, calls } = createFakeCtx()
+    renderScene(ctx, sceneWith([circle]), 100, { ...options, showPaths: false })
+    expect(callsNamed(calls, 'stroke')).toHaveLength(0)
+    expect(callsNamed(calls, 'lineTo')).toHaveLength(0)
+    expect(callsNamed(calls, 'fillText')).toHaveLength(0)
+  })
+
+  it('shows the path line and the pause marker when asked', () => {
+    const { ctx, calls } = createFakeCtx()
+    renderScene(ctx, sceneWith([circle]), 100, { ...options, showPaths: true })
+    expect(callsNamed(calls, 'stroke')).toHaveLength(1)
+    expect(callsNamed(calls, 'lineTo')).toHaveLength(1)
+    expect(callsNamed(calls, 'fillText')[0][1]).toBe('Pause 1.5s')
+  })
+
+  it('moves each object to the engine position and angle', () => {
+    const scene = sceneWith([circle], { motion: { faceDirection: true, speed: 50 } })
+    const { ctx, calls } = createFakeCtx()
+    renderScene(ctx, scene, 1500, options)
+    const want = rawPose(scene.paths[0], preparePath(line), 0, 1500)
+    expect(callsNamed(calls, 'translate')[0]).toEqual(['translate', want.x, want.y])
+    expect(callsNamed(calls, 'rotate')[0]).toEqual(['rotate', want.angle])
+    expect(callsNamed(calls, 'arc')).toHaveLength(1)
+  })
+
+  it('gives each object on a path its own slot (train order)', () => {
+    const second = { ...circle, id: 'c2' }
+    const scene = sceneWith([circle, second], { motion: { speed: 50, spacing: 10 } })
+    const { ctx, calls } = createFakeCtx()
+    renderScene(ctx, scene, 0, options)
+    const [a, b] = callsNamed(calls, 'translate')
+    expect(a[1]).toBe(0)
+    expect(b[1] as number).toBeGreaterThan(0)
+  })
+
+  it('draws text, squares and stars', () => {
+    const { ctx, calls } = createFakeCtx()
+    renderScene(
+      ctx,
+      sceneWith([
+        { id: 't', pathId: 'p', kind: 'text', text: 'SALE', fontSize: 64, fontWeight: 800, fill: '#000' },
+        { id: 's', pathId: 'p', kind: 'shape', shape: 'square', size: 50, fill: '#000' },
+        { id: 'r', pathId: 'p', kind: 'shape', shape: 'star', size: 90, fill: '#000' },
+      ]),
+      0,
+      options,
+    )
+    expect(callsNamed(calls, 'fillText')[0][1]).toBe('SALE')
+    expect(callsNamed(calls, 'set:font')[0][1]).toBe('800 64px Inter, sans-serif')
+    expect(callsNamed(calls, 'closePath')).toHaveLength(1)
+    expect(callsNamed(calls, 'lineTo')).toHaveLength(9) // star: 10 points, first is a moveTo
+    expect(callsNamed(calls, 'save')).toHaveLength(3)
+    expect(callsNamed(calls, 'restore')).toHaveLength(3)
+  })
+
+  it('draws an image when it is loaded', () => {
+    const images = new ImageStore()
+    const source = {} as CanvasImageSource
+    images.set('shoe', { source, width: 200, height: 100 })
+    const { ctx, calls } = createFakeCtx()
+    renderScene(ctx, sceneWith([{ id: 'i', pathId: 'p', kind: 'image', imageId: 'shoe', width: 200, height: 100 }]), 0, { ...options, images })
+    expect(callsNamed(calls, 'drawImage')[0]).toEqual(['drawImage', source, -100, -50, 200, 100])
+  })
+
+  it('draws a placeholder when the image is missing, and does not throw', () => {
+    const { ctx, calls } = createFakeCtx()
+    const scene = sceneWith([{ id: 'i', pathId: 'p', kind: 'image', imageId: 'nope', width: 200, height: 100 }])
+    expect(() => renderScene(ctx, scene, 0, options)).not.toThrow()
+    expect(callsNamed(calls, 'drawImage')).toHaveLength(0)
+    expect(callsNamed(calls, 'strokeRect')).toHaveLength(1)
+  })
+
+  it('draws a placeholder when drawing the image fails', () => {
+    const images = new ImageStore()
+    images.set('bad', { source: {} as CanvasImageSource, width: 10, height: 10 })
+    const fake = createFakeCtx()
+    fake.failOn('drawImage')
+    const scene = sceneWith([{ id: 'i', pathId: 'p', kind: 'image', imageId: 'bad', width: 200, height: 100 }])
+    expect(() => renderScene(fake.ctx, scene, 0, { ...options, images })).not.toThrow()
+    expect(callsNamed(fake.calls, 'strokeRect')).toHaveLength(1)
+  })
+
+  it('keeps going if one object fails to draw', () => {
+    const fake = createFakeCtx()
+    fake.failOn('arc')
+    const scene = sceneWith([circle, { id: 't', pathId: 'p', kind: 'text', text: 'ok', fontSize: 20, fontWeight: 400, fill: '#000' }])
+    expect(() => renderScene(fake.ctx, scene, 0, options)).not.toThrow()
+    expect(callsNamed(fake.calls, 'fillText')[0][1]).toBe('ok')
+    expect(callsNamed(fake.calls, 'save')).toHaveLength(callsNamed(fake.calls, 'restore').length)
+  })
+
+  it('skips objects whose path does not exist', () => {
+    const { ctx, calls } = createFakeCtx()
+    renderScene(ctx, sceneWith([{ ...circle, pathId: 'ghost' }]), 0, options)
+    expect(callsNamed(calls, 'translate')).toHaveLength(0)
+  })
+
+  it('does not throw for an empty scene or an empty path', () => {
+    const { ctx } = createFakeCtx()
+    expect(() => renderScene(ctx, { ...sceneWith([]), paths: [], objects: [] }, 0, { ...options, showPaths: true })).not.toThrow()
+    expect(() => renderScene(ctx, sceneWith([circle], { points: [] }), 0, { ...options, showPaths: true })).not.toThrow()
+  })
+
+  it('uses a PoseCache when given one, with identical drawing', () => {
+    const scene = sceneWith([circle], { motion: { smoothness: 0.6, speed: 50 } })
+    const cache = new PoseCache()
+    const a = createFakeCtx()
+    const b = createFakeCtx()
+    renderScene(a.ctx, scene, 2000, { ...options, cache })
+    renderScene(b.ctx, scene, 2000, options)
+    expect(cache.stats.stepsRun).toBeGreaterThan(0)
+    expect(a.calls).toEqual(b.calls)
+  })
+
+  it('[PBT] drawing the same time twice gives the same calls (preview and export match)', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 20000 }), fc.double({ min: 0, max: 0.95, noNaN: true }), (t, smoothness) => {
+        const scene = sceneWith([circle, { ...circle, id: 'c2' }], { motion: { smoothness, spacing: 15, loop: true } })
+        const a = createFakeCtx()
+        const b = createFakeCtx()
+        renderScene(a.ctx, scene, t, { ...options, cache: new PoseCache() })
+        renderScene(b.ctx, scene, t, options)
+        return JSON.stringify(a.calls) === JSON.stringify(b.calls)
+      }),
+      { numRuns: 25 },
+    )
+  })
+})
