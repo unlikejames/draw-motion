@@ -7,3 +7,4 @@
 - 2026-11-23: Task 1 (spec motion-engine-export): project setup done. Vite, React 18, strict TypeScript, Zustand, Vitest, fast-check, mp4-muxer, gifenc, ESLint no-explicit-any. Tests and build pass.
 - 2026-11-23: Added safety.md steering (5 rules).
 - 2026-11-23: Task 2 (path lookup and face angle, engine/types.ts, engine/path.ts) done. One property test caught a face-direction bug on backward legs (see CHALLENGES.md).
+- 2026-11-23: Task 3 (feels: glide, bounce as landing ball, zip, float) done. 25 tests pass.
