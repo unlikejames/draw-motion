@@ -39,3 +39,4 @@
 - 2026-11-23: Float feel removed (engine, types, tests, dev page, steering, both specs). Spec 2 updated for James's decisions: indigo marker and line, no canvas label, x button to remove a pause, seconds per object (0 passes). npm run check clean.
 - 2026-11-23: Spec 2 Task 1 (test tooling and tokens) done: jsdom + Testing Library as local dev deps, editor.css tokens, Slider hideValue, 2 component tests. 303 tests pass.
 - 2026-11-23: Spec 2 Task 2 (history and editor store) done: history.ts, editorStore.ts (document, 50-step undo, drag gestures, selection, eye, addFinishedPath), StoreContext. 22 new tests, 6 property tests. 325 tests pass.
+- 2026-11-23: Spec 2 Task 3 (document edits) done: documentEdits.ts (speed, spacing, smoothness, loop, reverse, feel, removePause) and smoothMap.ts. 4 property tests. 335 tests pass. setPauseSeconds moved to task 4.
