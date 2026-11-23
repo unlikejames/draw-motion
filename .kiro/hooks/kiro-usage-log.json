@@ -8,7 +8,7 @@
       "matcher": "(^|/)\\.kiro/.+",
       "action": {
         "type": "agent",
-        "prompt": "Something in .kiro changed. Recount for docs/KIRO_USAGE.md: steering files (.kiro/steering/*.md, manual ones included), specs (folders in .kiro/specs), hooks (.kiro/hooks/*.json), MCP servers (servers in .kiro/settings/mcp.json, 0 if none). Fix the Counts line, and add or update the row for what changed (name, type, what it does, why it mattered, one line each). Add one line saying what changed. If the counts and rows are already right, do nothing."
+        "prompt": "Something in .kiro changed. Recount for docs/KIRO_USAGE.md: steering files (.kiro/steering/*.md, manual ones included), specs (folders in .kiro/specs), hooks (.kiro/hooks/*.json), custom agents (.kiro/agents/*.json), MCP servers (servers in .kiro/settings/mcp.json, 0 if none). Fix the Counts line, and add or update the row for what changed (name, type, what it does, why it mattered, one line each). Add one line saying what changed. If the counts and rows are already right, do nothing."
       }
     },
     {
@@ -18,7 +18,7 @@
       "matcher": "(^|/)\\.kiro/.+",
       "action": {
         "type": "agent",
-        "prompt": "A file was created in .kiro. Recount for docs/KIRO_USAGE.md: steering files (.kiro/steering/*.md, manual ones included), specs (folders in .kiro/specs), hooks (.kiro/hooks/*.json), MCP servers (servers in .kiro/settings/mcp.json, 0 if none). Fix the Counts line, add a row for the new item (name, type, what it does, why it mattered, one line each), and add one line saying what changed. If already right, do nothing."
+        "prompt": "A file was created in .kiro. Recount for docs/KIRO_USAGE.md: steering files (.kiro/steering/*.md, manual ones included), specs (folders in .kiro/specs), hooks (.kiro/hooks/*.json), custom agents (.kiro/agents/*.json), MCP servers (servers in .kiro/settings/mcp.json, 0 if none). Fix the Counts line, add a row for the new item (name, type, what it does, why it mattered, one line each), and add one line saying what changed. If already right, do nothing."
       }
     },
     {
@@ -28,7 +28,7 @@
       "matcher": "(^|/)\\.kiro/.+",
       "action": {
         "type": "agent",
-        "prompt": "A file was deleted from .kiro. Recount for docs/KIRO_USAGE.md: steering files, specs, hooks, MCP servers. Fix the Counts line, keep the old row but mark it \"removed\" with the date (never delete earlier entries), and add one line saying what changed."
+        "prompt": "A file was deleted from .kiro. Recount for docs/KIRO_USAGE.md: steering files, specs, hooks, custom agents, MCP servers. Fix the Counts line, keep the old row but mark it \"removed\" with the date (never delete earlier entries), and add one line saying what changed."
       }
     }
   ]

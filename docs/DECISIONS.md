@@ -58,3 +58,15 @@
 - Choice: B for the six file-event hooks, D for the two manual ones (release-check, end-of-day).
 - Why: Kiro's docs say the v1 schema has no manual trigger and recommend a manual steering file for on-demand work. Kiro-run hooks use agent prompts, because every job needs judgement (explain which property broke, write a log line). They stay short and the matchers are tight, so each fires on a handful of files.
 - Matchers avoid regex look-ahead so they work in any regex engine. Test files are left out of the two UI hooks by requiring a file name with no second dot.
+
+## 2026-11-23 CLI agent hooks: scripts, not prompts
+- Options: (A) agent-prompt hooks in the custom agent. (B) command hooks that run small scripts. Kiro CLI agent hooks run shell commands, and an `agent` action has no slot there.
+- Choice: B. The scripts live in `scripts/kiro-hooks/`, the logic is in a tested `lib.mjs`, and the agent file only points at them.
+- Why: zero tokens per firing, the same answer every time, and the logic is covered by tests (20 new). postToolUse uses matcher `*` and the script ignores everything except write tools on src/engine, src/render and src/export, so it works whatever the tool is called in kiro-cli or Crew. Each firing appends a line to `kiro-hook-runs.log` (git-ignored), so firing can be proved.
+- Kept: the 6 IDE hooks for people who open the repo in the Kiro IDE.
+- Limit found: a project agent's hooks only run in Crew after the owner presses "Turn on" for the folder, and a project agent cannot be spawned as a subagent from this folder (allowed roots are ~/workspace and similar). So firing has to be confirmed in a chat the owner switches to the agent.
+
+## 2026-11-23 Figma MCP: project file blocked
+- Plan: remote server `figma` at https://mcp.figma.com/mcp in the project's `.kiro/settings/mcp.json` (no tokens).
+- What happened: writing that file was refused by a permission rule (kiro-scope: MCP settings are not writable by the agent). I did not look for another way to write it.
+- Next step for James: create the file himself with the content in BUILD_LOG, then sign in when asked.

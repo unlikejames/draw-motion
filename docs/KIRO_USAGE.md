@@ -1,6 +1,6 @@
 # Kiro usage
 
-Counts: steering 7 (2 are manual /commands), specs 1, hooks 6, MCP 0, custom agents 0
+Counts: steering 7 (2 are manual /commands), specs 1, hooks 6 (IDE hook files; the custom agent also carries 2 CLI hooks), MCP 0 (figma pending, see its row), custom agents 1
 
 | Name | Type | What it does | Why it mattered |
 |---|---|---|---|
@@ -18,3 +18,5 @@ Counts: steering 7 (2 are manual /commands), specs 1, hooks 6, MCP 0, custom age
 | accessibility-check | hook (PostFileSave, src/ui and src/editor) | Checks controls have a label, a focus ring and a 44 px target | The design rule "every control, 44px, visible focus" is checked, not hoped for |
 | release-check | manual steering (type /release-check) | Runs npm run check, confirms .kiro is not ignored, LICENSE and README run steps exist | One command shows what is missing before submitting |
 | end-of-day | manual steering (type /end-of-day) | Reads today's commits and docs and drafts BUILD_LOG, CHALLENGES and KIRO_USAGE entries | Turns the day into write-up text for James to edit |
+| draw-motion-dev | custom agent (.kiro/agents/draw-motion-dev.json) with 2 CLI hooks | The build agent. postToolUse: after a write to src/engine, src/render or src/export it runs the matching vitest suite (scripts/kiro-hooks/on-write.mjs). stop: adds any missing task line to docs/BUILD_LOG.md (scripts/kiro-hooks/on-stop.mjs). Both log each run to kiro-hook-runs.log (git-ignored). | These hooks run in Kiro CLI sessions (and so in Crew), where the 6 IDE hooks cannot. Plain scripts, so they cost no tokens, and their logic has unit tests. Status: checked (spec validates, scripts run, 20 new tests); firing inside a Crew session is NOT yet confirmed, because project agent hooks need the owner's "Turn on" in Crew |
+| figma (MCP, remote https://mcp.figma.com/mcp) | MCP server, planned for .kiro/settings/mcp.json | Lets the agent read Figma screens (frames, colours) | NOT ACTIVE YET: this session's write to .kiro/settings/mcp.json was refused by a permission rule, so James must create the file (content in BUILD_LOG) and sign in. Figma may refuse the sign-in (it admits only allow-listed clients) |

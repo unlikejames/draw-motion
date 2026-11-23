@@ -7,7 +7,7 @@
     "dev": "vite",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
-    "lint": "eslint src",
+    "lint": "eslint src scripts",
     "check": "npm run lint && npm run test && npm run build"
   },
   "dependencies": {

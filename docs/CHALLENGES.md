@@ -24,3 +24,7 @@
 - What happened: after writing the hook files I saved matching files (for example `src/engine/index.ts`) and watched for the hook prompts. None appeared. Kiro loads hooks when a session starts, and the Kiro Crew dashboard does not fire file-save events (its docs say these triggers never fire there).
 - What I did instead: checked that every file is valid v1 JSON, checked each matcher against all 92 project files (they match 1 to 20 files each), and ran each hook's job by hand.
 - To confirm for real: open the project in Kiro, start a new session, save a matching file, and look for the hook's prompt.
+
+## 2026-11-23 CLI hooks and Figma MCP: two things only a person can do here
+- Hooks: the agent and its two hooks validate (`kirocrew agent validate`: 0 problems) and the scripts work when fed the same JSON a hook receives. I could not watch them fire in a Crew session: the project agent cannot be started as a subagent from this folder (allowed roots), and project agent hooks run only after the owner presses "Turn on" for the folder.
+- Figma: the write to `.kiro/settings/mcp.json` was refused by a permission rule. Figma also admits only allow-listed OAuth clients, so the sign-in may be refused too.

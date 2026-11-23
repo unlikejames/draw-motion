@@ -8,6 +8,6 @@ export default defineConfig({
     environment: 'node',
     // Lets tests read the shared stylesheet as text (?raw).
     css: { include: [/ui\.css/] },
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.ts'],
   },
 })
