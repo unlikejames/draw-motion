@@ -1,6 +1,7 @@
 import { MAX_SMOOTHNESS } from '../engine'
 import type { Feel, MotionSettings, Path } from '../engine'
 import type { Scene } from '../render/scene'
+import { setHold } from './pauseHolds'
 
 /** A change to the document: a pure function. It returns the same scene when nothing changes. */
 export type SceneEdit = (scene: Scene) => Scene
@@ -49,6 +50,17 @@ export function setReverse(pathId: string, reverse: boolean): SceneEdit {
 
 export function setFeel(pathId: string, feel: Feel): SceneEdit {
   return (scene) => updatePath(scene, pathId, (path) => (path.feel === feel ? path : { ...path, feel }))
+}
+
+/** Sets one object's hold at one pause point, in seconds. 0 makes the object pass through. */
+export function setPauseSeconds(pathId: string, index: number, objectId: string, seconds: number): SceneEdit {
+  return (scene) =>
+    updatePath(scene, pathId, (path) => {
+      const pause = path.pauses[index]
+      if (!pause) return path
+      const next = setHold(pause, objectId, seconds)
+      return next === pause ? path : { ...path, pauses: path.pauses.map((p, k) => (k === index ? next : p)) }
+    })
 }
 
 /** Removes one pause point (by its place in the path's list). */

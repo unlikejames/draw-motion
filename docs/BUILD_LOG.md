@@ -40,3 +40,4 @@
 - 2026-11-23: Spec 2 Task 1 (test tooling and tokens) done: jsdom + Testing Library as local dev deps, editor.css tokens, Slider hideValue, 2 component tests. 303 tests pass.
 - 2026-11-23: Spec 2 Task 2 (history and editor store) done: history.ts, editorStore.ts (document, 50-step undo, drag gestures, selection, eye, addFinishedPath), StoreContext. 22 new tests, 6 property tests. 325 tests pass.
 - 2026-11-23: Spec 2 Task 3 (document edits) done: documentEdits.ts (speed, spacing, smoothness, loop, reverse, feel, removePause) and smoothMap.ts. 4 property tests. 335 tests pass. setPauseSeconds moved to task 4.
+- 2026-11-23: Spec 2 Task 4 (pause holds) done: pauseHolds.ts (holdFor, setHold, roundHold) and setPauseSeconds. Card hold equals the engine's answer in property tests (6 property tests). 348 tests pass.
