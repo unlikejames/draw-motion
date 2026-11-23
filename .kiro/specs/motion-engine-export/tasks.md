@@ -24,7 +24,7 @@ After every task (steering rule `documentation.md`): run `npm run test` and `npm
   - Covers: R7.5, R8.1-R8.9.
 - [x] 7. Pose: position and face direction. `engine/pose.ts` `rawPose(path, i, t)` returns `{x, y, angle}`. Angle follows the leg's travel direction; end segment used near the ends; 0 when face direction is off. **[PBT]** on random polylines the angle matches the travel direction; position equals the lookup of the timeline fraction.
   - Covers: R5.1-R5.4.
-- [ ] 8. Smoothing (pure). `engine/smooth.ts` `smoothedPose`: fixed 1/120 s steps from the run start (t=0, or each jump back in a plain loop), blend for the remainder, shortest-way angle, smoothness 0 returns the raw value. **[PBT]** same value at `t` from 30 fps, 60 fps, uneven steps and a direct jump; result between old and new; smoothness 0 = input.
+- [x] 8. Smoothing (pure). `engine/smooth.ts` `smoothedPose`: fixed 1/120 s steps from the run start (t=0, or each jump back in a plain loop), blend for the remainder, shortest-way angle, smoothness 0 returns the raw value. **[PBT]** same value at `t` from 30 fps, 60 fps, uneven steps and a direct jump; result between old and new; smoothness 0 = input.
   - Covers: R6.1-R6.6.
 - [ ] 9. PoseCache. `engine/smoothCache.ts`: keeps filter state per object, continues when `t` moves forward in the same run, restarts on backward `t`, setting change or new run. **[PBT]** cached result equals the pure `smoothedPose` exactly for random forward, backward and jumping call orders. Add a speed test: a long ping-pong run at 60 fps stays linear in frames.
   - Covers: R6.4, R10.14.

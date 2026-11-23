@@ -29,3 +29,8 @@
 - Options: (A) grep for "any" in a test. (B) ESLint rule no-explicit-any with typescript-eslint.
 - Choice: B (`npm run lint`).
 - Why: it understands code, so it does not trip on the word "any" in comments or text.
+
+## 2026-11-23 Smoothness 1 is capped inside the filter
+- Options: (A) use smoothness as given, so 1 gives alpha 0 and the object never moves. (B) treat 1 as 0.99 inside the filter.
+- Choice: B. The slider still runs 0-1.
+- Why: a frozen object is never wanted. At 0.99 the object trails by about 1.6 s.
