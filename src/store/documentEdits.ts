@@ -48,6 +48,20 @@ export function setReverse(pathId: string, reverse: boolean): SceneEdit {
   return setMotion(pathId, 'reverse', reverse)
 }
 
+/** Shows or hides one path's line and pause markers on the canvas. Absent means shown; showing it again removes the field. */
+export function setShowLine(pathId: string, show: boolean): SceneEdit {
+  return (scene) =>
+    updatePath(scene, pathId, (path) => {
+      if ((path.showLine !== false) === show) return path
+      if (show) {
+        const { showLine: _gone, ...rest } = path
+        void _gone
+        return rest
+      }
+      return { ...path, showLine: false }
+    })
+}
+
 export function setFeel(pathId: string, feel: Feel): SceneEdit {
   return (scene) => updatePath(scene, pathId, (path) => (path.feel === feel ? path : { ...path, feel }))
 }

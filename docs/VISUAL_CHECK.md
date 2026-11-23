@@ -9,7 +9,7 @@ Rule (steering design.md, "Figma is the source of truth"): every UI value comes 
 | Part | Figma node |
 |---|---|
 | Left panel, Tools, Motion Stack rows | 60:5820, 25:1186, 153:5153 |
-| Top bar | 26:1194 |
+| Top bar | 26:1194 (and instance 137:2042) |
 | Bottom bar and web reels | 50:1793 |
 | Scene label and scene | 18:3610, 18:3613 (658 x 370 = a 1920 x 1080 scene at 0.3427) |
 | Path card | 33:1802 |
@@ -49,6 +49,13 @@ All pictures are in `src/editor/assets/figma/` and listed in `src/editor/figma.t
 | 17 | Feel badge | Removed from the canvas; the Feel card shows the feel. The Figma chip 88:2523 is not built |
 | 18 | Dot grid | Figma "Dot grid" (85:599): 2px round #5E5E5E dots every 32px, first one 12px from the top left, behind everything, not in the scene or the export. Screenshot: `docs/figma/build-1440x1024.png` |
 
+## Fixed in the fourth round
+| # | What | Fix |
+|---|---|---|
+| 19 | Top bar spacing (Top Bar instance 137:2042) | The divider took 24px of width by accident, so the gap before it was bigger than the gap after it. It now takes no width, as in Figma. Measured with `/visual-check.html?w=1440&h=1024&measure=1`: Undo and Redo group ends at 99, divider at 121, Export group at 143 (22px each side), divider centre y = 44 = the bar's centre |
+| 20 | Path card (36:1627) | Header "Path" with "Show line" and its switch on the right; the Image and Shape tiles come first, then the objects in train order |
+| 21 | Motion Stack drag handle | The four dots are a button: drag to reorder (drop line), or Alt/Option + Up/Down. Layer order: the top row draws on top |
+
 ## Intentional differences (the rule asks for each to be listed)
 | Where | Figma | Build | Why |
 |---|---|---|---|
@@ -67,3 +74,6 @@ All pictures are in `src/editor/assets/figma/` and listed in `src/editor/figma.t
 
 ## Still open
 - Reordering by the drag handle (task 19) is added after this check.
+
+## Known small difference
+- Top bar width: 414.2px in the build against 416px in Figma at 1440 x 1024. The 1.8px comes from the width of the words "Export" and "Scene 1" (Figma's text boxes are a little wider than the browser draws Inter). Positions of the divider and the groups match.

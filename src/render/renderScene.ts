@@ -16,10 +16,17 @@ export interface RenderOptions {
   guideScale?: number
   /** Hidden layers: these paths draw nothing at all (no line, no pause markers, no objects), in the preview and in the export. */
   hiddenPathIds?: ReadonlySet<string>
+  /**
+   * The path being drawn (set by the drawing tools in Spec 3, not wired yet). While set, the lines and pause markers of every other
+   * path are drawn at 20% opacity so the new line stands out. Objects are never faded.
+   */
+  focusPathId?: string
   /** Optional. Pass one for playback or export so smoothing only runs the new steps. */
   cache?: PoseCache
 }
 
+/** While a new path is drawn, the other lines drop to this opacity. */
+export const GUIDE_FADE = 0.2
 const GUIDE_COLOR = '#6366F1'
 const GUIDE_RIM = '#FFFFFF'
 
@@ -27,11 +34,12 @@ const GUIDE_RIM = '#FFFFFF'
  * Draws one path's guide: the line, a hollow ring at the start, a dot at the end, and a marker for each
  * pause point. No text. Sizes are in screen pixels (`unit` = 1 / scale), so the guide looks the same at any preview size.
  */
-function drawPathGuide(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: number): void {
+function drawPathGuide(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: number, alpha = 1): void {
   if (path.points.length < 2) return
   const first = path.points[0]
   const last = path.points[path.points.length - 1]
   ctx.save()
+  if (alpha !== 1) ctx.globalAlpha = alpha
   ctx.strokeStyle = GUIDE_COLOR
   ctx.lineWidth = 3 * unit
   ctx.lineJoin = 'round'
@@ -73,7 +81,7 @@ function drawPathGuide(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: num
  * Never throws: a missing image becomes a placeholder.
  */
 export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: RenderOptions): void {
-  const { scale, showPaths, images, cache, hiddenPathIds, guideScale } = options
+  const { scale, showPaths, images, cache, hiddenPathIds, guideScale, focusPathId } = options
   // A hidden layer is left out completely: its line, its pause markers and its objects.
   const scene = withoutHidden(fullScene, hiddenPathIds)
   const guide = guideScale ?? scale
@@ -86,7 +94,8 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
   const unit = guide > 0 ? 1 / guide : 1
   for (const path of [...scene.paths].reverse()) {
     const prepared = preparePath(path.points)
-    if (showPaths) drawPathGuide(ctx, path, prepared, unit)
+    // "Show line" off hides just this path's line and pause markers; the objects below still move.
+    if (showPaths && path.showLine !== false) drawPathGuide(ctx, path, prepared, unit, focusPathId === undefined || focusPathId === path.id ? 1 : GUIDE_FADE)
     objectsOnPath(scene, path.id).forEach((object, slot) => {
       const pose: Pose = cache ? cache.smoothedPose(path, prepared, slot, t, object.id) : smoothedPose(path, prepared, slot, t, object.id)
       drawObject(ctx, object, pose, images)

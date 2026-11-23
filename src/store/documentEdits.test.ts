@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { MAX_SMOOTHNESS, movingTimeMs } from '../engine'
 import { makePath } from '../engine/testHelpers'
 import type { Scene } from '../render/scene'
-import { gapForPointer, movePath, removePause, setFeel, setLoop, setReverse, setSmoothness, setSpacing, setSpeed, targetIndexForGap } from './documentEdits'
+import { gapForPointer, movePath, removePause, setFeel, setLoop, setReverse, setShowLine, setSmoothness, setSpacing, setSpeed, targetIndexForGap } from './documentEdits'
 import { MAX_HISTORY } from './history'
 import { sliderToSmoothness, smoothnessToSlider } from './smoothMap'
 import { makeTestScene } from './testScene'
@@ -187,6 +187,41 @@ describe('movePath (layer order)', () => {
         expect(gap >= 0 && gap <= 4).toBe(true)
         if (gap > 0) expect(y).toBeGreaterThanOrEqual((rows[gap - 1] as { top: number; height: number }).top + 24)
         if (gap < 4) expect(y).toBeLessThan((rows[gap] as { top: number; height: number }).top + 24)
+      }),
+    )
+  })
+})
+
+describe('setShowLine', () => {
+  it('turns a path\'s line off, and removes the field again when it is turned on', () => {
+    const scene = makeTestScene()
+    const off = setShowLine('p2', false)(scene)
+    expect(off.paths.find((p) => p.id === 'p2')?.showLine).toBe(false)
+    expect(off.paths.find((p) => p.id === 'p1')).toBe(scene.paths[0])
+    const on = setShowLine('p2', true)(off)
+    expect('showLine' in (on.paths.find((p) => p.id === 'p2') ?? {})).toBe(false)
+  })
+
+  it('does nothing when it is already so, or for an unknown path', () => {
+    const scene = makeTestScene()
+    expect(setShowLine('p1', true)(scene)).toBe(scene)
+    expect(setShowLine('zz', false)(scene)).toBe(scene)
+    const off = setShowLine('p1', false)(scene)
+    expect(setShowLine('p1', false)(off)).toBe(off)
+  })
+
+  it('[PBT] it never changes the engine settings of any path', () => {
+    fc.assert(
+      fc.property(fc.constantFrom('p1', 'p2', 'p3'), fc.boolean(), (id, show) => {
+        const scene = makeTestScene()
+        const next = setShowLine(id, show)(scene)
+        for (const p of next.paths) {
+          const before = scene.paths.find((x) => x.id === p.id)
+          expect(p.motion).toBe(before?.motion)
+          expect(p.points).toBe(before?.points)
+          expect(p.pauses).toBe(before?.pauses)
+          expect(p.feel).toBe(before?.feel)
+        }
       }),
     )
   })

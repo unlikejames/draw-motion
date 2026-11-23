@@ -104,7 +104,7 @@ Property-based tests: the fit-to-box scale keeps the scene's proportions and nev
 **User story:** As a user, I want to see what rides on my path and set the gap between objects, so that they look like a train.
 
 Acceptance criteria
-1. WHEN a path is selected, THE SYSTEM SHALL show the Path card with a title, the objects on that path as small tiles, "Image" and "Shape" add tiles, and a Spacing slider, as in Figma.
+1. WHEN a path is selected, THE SYSTEM SHALL show the Path card as in Figma node 36:1627: a header with the title "Path" and, on the right, the "Show line" switch (Requirement 17); then the tray with the "Image" and "Shape" add tiles first, in that order, followed by the objects on the path in train order; then the Spacing slider.
 2. THE SYSTEM SHALL show the "Image" and "Shape" add tiles and the small remove marks on the object tiles as not yet available (disabled, tooltip "Coming soon").
 3. WHEN the user moves the Spacing slider, THE SYSTEM SHALL set the path's spacing (0 to 100) and the scene SHALL move with the new spacing.
 4. THE SYSTEM SHALL show an accessible name and a value text on the slider ("Spacing, 12 percent") without a visible number.

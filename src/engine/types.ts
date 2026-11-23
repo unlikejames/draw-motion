@@ -42,6 +42,11 @@ export interface Path {
   pauses: PausePoint[]
   feel: Feel
   motion: MotionSettings
+  /**
+   * Editor only: false hides this path's line and pause markers on the canvas while editing. Absent means shown.
+   * The engine ignores it, and an exported video never shows a path line anyway.
+   */
+  showLine?: boolean
 }
 
 /** Angle in radians. */

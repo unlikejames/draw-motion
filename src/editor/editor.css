@@ -244,7 +244,7 @@
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
   min-width: 0;
   height: 32px;
   padding: 0;
@@ -255,19 +255,54 @@
 .dm-row__select::after {
   content: '';
   position: absolute;
-  inset: -8px -16px;
+  inset: -8px -12px;
 }
+/* The four dots are a drag handle (Figma 153:5153): a 12 x 12 picture with a 44 x 44 click area. */
 .dm-handle {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 4px 4px;
   gap: 4px;
   flex: none;
+  align-content: center;
+  width: 12px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+}
+.dm-handle::after {
+  content: '';
+  position: absolute;
+  inset: -6px -16px;
 }
 .dm-handle i {
   width: 4px;
   height: 4px;
   border-radius: 200px;
   background: var(--dm-handle);
+}
+.dm-eye {
+  z-index: 1;
+}
+.dm-row--dragging {
+  opacity: 0.7;
+}
+.dm-stack__list {
+  position: relative;
+}
+/* The drop indicator while a row is dragged: a line where the row will land. It is not an outline on a row. */
+.dm-drop-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  margin-top: -1px;
+  border-radius: 2px;
+  background: var(--dm-accent);
+  pointer-events: none;
 }
 .dm-path-icon {
   display: block;
@@ -366,16 +401,20 @@
   opacity: 0.35;
 }
 .dm-topbar__divider {
-  display: grid;
-  place-items: center;
-  width: 1px;
+  /* Figma: a 0-wide, 24px high line with exactly 22px (the bar's gap) on each side, centred in the bar. */
+  position: relative;
+  flex: none;
+  width: 0;
   height: 24px;
 }
 .dm-topbar__divider img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
   width: 24px;
   height: 1px;
   max-width: none;
-  transform: rotate(-90deg);
+  transform: translate(-50%, -50%) rotate(-90deg);
 }
 .dm-topbar__group {
   display: flex;
@@ -1113,4 +1152,18 @@
   display: block;
   width: 39px;
   height: 24px;
+}
+
+/* Path card header (Figma 36:1627): the title on the left, "Show line" and its switch on the right */
+.dm-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.dm-card__title {
+  flex: none;
+}
+.dm-card__header .dm-switch-row {
+  gap: 8px;
 }

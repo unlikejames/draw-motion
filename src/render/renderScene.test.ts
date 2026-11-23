@@ -176,3 +176,39 @@ describe('renderScene', () => {
     )
   })
 })
+
+describe('layer order', () => {
+  const two: Scene = {
+    width: 1080,
+    height: 1920,
+    background: '#EFE9E1',
+    paths: [makePath({ id: 'top', points: line }), makePath({ id: 'bottom', points: line })],
+    objects: [
+      { id: 'a', pathId: 'top', kind: 'shape', shape: 'circle', size: 80, fill: '#111111' },
+      { id: 'b', pathId: 'bottom', kind: 'shape', shape: 'circle', size: 80, fill: '#222222' },
+    ],
+  }
+
+  it('the first path is the top row, so it is drawn last, on top of the rows below', () => {
+    const { ctx, calls } = createFakeCtx()
+    renderScene(ctx, two, 0, options)
+    const fills = callsNamed(calls, 'set:fillStyle').map((c) => c[1])
+    expect(fills.indexOf('#222222')).toBeLessThan(fills.indexOf('#111111'))
+  })
+
+  it('[PBT] for any number of paths, the draw order is the reverse of the row order', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 6 }), (n) => {
+        const paths = Array.from({ length: n }, (_, k) => makePath({ id: `p${k}`, points: line }))
+        const fillOf = (k: number) => `#0000${k}0`
+        const objects: Scene['objects'] = paths.map((p, k) => ({ id: `o${k}`, pathId: p.id, kind: 'shape', shape: 'circle', size: 80, fill: fillOf(k) }))
+        const { ctx, calls } = createFakeCtx()
+        renderScene(ctx, { ...two, paths, objects }, 0, options)
+        const fills = callsNamed(calls, 'set:fillStyle')
+          .map((c) => String(c[1]))
+          .filter((f) => /^#0000\d0$/.test(f))
+        expect(fills).toEqual(objects.map((_, k) => fillOf(k)).reverse())
+      }),
+    )
+  })
+})

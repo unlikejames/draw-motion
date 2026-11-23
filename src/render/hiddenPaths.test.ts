@@ -139,3 +139,135 @@ describe('withoutHidden', () => {
     )
   })
 })
+
+/** What one path (its line, markers and objects) draws on its own, without the set-up calls every render starts with. */
+function layerCalls(scene: Scene, pathId: string, t: number, focusPathId?: string): Call[] {
+  const only: Scene = { ...scene, paths: scene.paths.filter((p) => p.id === pathId), objects: scene.objects.filter((o) => o.pathId === pathId) }
+  const { ctx, calls } = createFakeCtx()
+  renderScene(ctx, only, t, { scale: 1, showPaths: true, images, focusPathId })
+  return calls.slice(3)
+}
+
+const SETUP_CALLS = 3
+
+describe('Show line (one path)', () => {
+  const withLineOff = (scene: Scene, id: string): Scene => ({ ...scene, paths: scene.paths.map((p) => (p.id === id ? { ...p, showLine: false } : p)) })
+
+  it('hides only that path\'s line and pause markers; its objects are still drawn', () => {
+    const scene: Scene = {
+      width: 1080,
+      height: 1920,
+      background: '#EFE9E1',
+      paths: [makePath({ id: 'p0', pauses: [{ at: 0.5, seconds: 1 }] })],
+      objects: [{ id: 'o0', pathId: 'p0', kind: 'shape', shape: 'circle', size: 80, fill: '#6366F1' }],
+    }
+    const off = callsOf(withLineOff(scene, 'p0'), 300, true)
+    expect(callsNamed(off, 'lineTo')).toHaveLength(0)
+    expect(callsNamed(off, 'translate')).toHaveLength(1)
+    expect(callsNamed(callsOf(scene, 300, true), 'lineTo').length).toBeGreaterThan(0)
+  })
+
+  it('[PBT] turning Show line off on one path never changes what is drawn for the other paths, or any object pose', () => {
+    fc.assert(
+      fc.property(sceneArb, fc.integer({ min: 0, max: 3 }), timeArb, (scene, which, t) => {
+        const target = scene.paths[which % scene.paths.length]?.id as string
+        const off = withLineOff(scene, target)
+        // the whole picture is the layers drawn bottom row first, each one on its own
+        const expected = [...off.paths].reverse().flatMap((p) => layerCalls(off, p.id, t))
+        const calls = callsOf(off, t, true)
+        expect(calls.slice(SETUP_CALLS)).toEqual(expected)
+        // every other layer is exactly what it was with the line on
+        for (const p of scene.paths.filter((x) => x.id !== target)) expect(layerCalls(off, p.id, t)).toEqual(layerCalls(scene, p.id, t))
+        // object poses: the same translate and rotate calls with the line on or off
+        const poses = (c: Call[]) => c.filter((x) => x[0] === 'translate' || x[0] === 'rotate')
+        expect(poses(calls)).toEqual(poses(callsOf(scene, t, true)))
+      }),
+    )
+  })
+
+  it('[PBT] the exported picture never has a line, whatever Show line says', () => {
+    fc.assert(
+      fc.property(sceneArb, timeArb, (scene, t) => {
+        const allOff: Scene = { ...scene, paths: scene.paths.map((p) => ({ ...p, showLine: false })) }
+        expect(callsOf(allOff, t, false)).toEqual(callsOf(scene, t, false))
+      }),
+    )
+  })
+
+  it('[PBT] Show line off wins over the drawing fade: nothing is drawn for that path\'s line', () => {
+    fc.assert(
+      fc.property(sceneArb, timeArb, (scene, t) => {
+        const target = scene.paths[0]?.id as string
+        const off = withLineOff(scene, target)
+        const { ctx, calls } = createFakeCtx()
+        renderScene(ctx, off, t, { scale: 1, showPaths: true, images, focusPathId: target })
+        expect(calls.slice(SETUP_CALLS)).toEqual([...off.paths].reverse().flatMap((p) => layerCalls(off, p.id, t, target)))
+      }),
+    )
+  })
+})
+
+/** The opacity in force at each call, following save and restore like a real canvas. */
+function alphaAtEachCall(calls: Call[]): number[] {
+  const stack: number[] = []
+  let alpha = 1
+  return calls.map((c) => {
+    if (c[0] === 'save') stack.push(alpha)
+    if (c[0] === 'restore') alpha = stack.pop() ?? 1
+    if (c[0] === 'set:globalAlpha') alpha = Number(c[1])
+    return alpha
+  })
+}
+
+describe('drawing fade (focus path)', () => {
+  const threePaths = (): Scene => ({
+    width: 1080,
+    height: 1920,
+    background: '#EFE9E1',
+    paths: ['p0', 'p1', 'p2'].map((id) => makePath({ id, points: [{ x: 0, y: 0 }, { x: 800, y: 0 }], pauses: [{ at: 0.5, seconds: 1 }] })),
+    objects: ['p0', 'p1', 'p2'].map((id) => ({ id: `o-${id}`, pathId: id, kind: 'shape' as const, shape: 'circle' as const, size: 80, fill: '#6366F1' })),
+  })
+
+  it('draws the other lines and markers at 20% and the focused path at 100%', () => {
+    const { ctx, calls } = createFakeCtx()
+    renderScene(ctx, threePaths(), 0, { scale: 1, showPaths: true, images, focusPathId: 'p1' })
+    const alphas = alphaAtEachCall(calls)
+    const strokesWithAlpha = calls.map((c, k) => ({ c, a: alphas[k] })).filter((x) => x.c[0] === 'stroke')
+    // 3 paths x (the line, the start ring, the marker rim) = 9 strokes; 3 belong to the focused path
+    expect(strokesWithAlpha).toHaveLength(9)
+    expect(strokesWithAlpha.filter((x) => x.a === 0.2)).toHaveLength(6)
+    expect(strokesWithAlpha.filter((x) => x.a === 1)).toHaveLength(3)
+  })
+
+  it('never fades objects', () => {
+    const { ctx, calls } = createFakeCtx()
+    renderScene(ctx, threePaths(), 0, { scale: 1, showPaths: true, images, focusPathId: 'p1' })
+    const alphas = alphaAtEachCall(calls)
+    calls.forEach((c, k) => {
+      if (c[0] === 'translate') expect(alphas[k]).toBe(1)
+    })
+  })
+
+  it('[PBT] with a focus path the object calls are identical to the unfaded picture, and with none set nothing changes', () => {
+    fc.assert(
+      fc.property(sceneArb, fc.integer({ min: 0, max: 3 }), timeArb, (scene, which, t) => {
+        const focus = scene.paths[which % scene.paths.length]?.id as string
+        const objectCalls = (c: Call[]) => c.filter((x) => ['translate', 'rotate', 'scale', 'drawImage', 'fillText'].includes(x[0]))
+        expect(objectCalls(callsOf(scene, t, true))).toEqual(objectCalls((() => {
+          const { ctx, calls } = createFakeCtx()
+          renderScene(ctx, scene, t, { scale: 1, showPaths: true, images, focusPathId: focus })
+          return calls
+        })()))
+        const { ctx, calls } = createFakeCtx()
+        renderScene(ctx, scene, t, { scale: 1, showPaths: true, images, focusPathId: undefined })
+        expect(calls).toEqual(callsOf(scene, t, true))
+      }),
+    )
+  })
+
+  it('the export never draws a line, faded or not', () => {
+    const { ctx, calls } = createFakeCtx()
+    renderScene(ctx, threePaths(), 0, { scale: 1, showPaths: false, images, focusPathId: 'p1' })
+    expect(calls).toEqual(callsOf(threePaths(), 0, false))
+  })
+})

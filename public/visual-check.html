@@ -18,6 +18,26 @@
       f.height = q.get('h') || '1024'
       f.src = q.get('path') || '/'
       document.body.appendChild(f)
+      // ?measure=1 prints the boxes of a few elements as text, so the numbers can be compared with Figma without guessing.
+      if (q.get('measure')) {
+        const out = document.createElement('pre')
+        out.id = 'measure'
+        out.style.cssText = 'color:#ddd;font:12px monospace;margin:8px'
+        document.body.appendChild(out)
+        f.addEventListener('load', () => {
+          setTimeout(() => {
+            const d = f.contentDocument
+            const box = (label, sel) => {
+              const el = d.querySelector(sel)
+              if (!el) return label + ': missing'
+              const r = el.getBoundingClientRect()
+              return label + ': x=' + r.left.toFixed(1) + ' y=' + r.top.toFixed(1) + ' w=' + r.width.toFixed(1) + ' h=' + r.height.toFixed(1) + ' right=' + r.right.toFixed(1)
+            }
+            const list = [['topbar', '.dm-topbar'], ['actions', '.dm-topbar__actions'], ['undo', '.dm-round-button'], ['divider', '.dm-topbar__divider'], ['exportGroup', '.dm-topbar__group'], ['export', '.dm-export'], ['scenePicker', '.dm-scene-picker'], ['leftPanel', '.dm-left'], ['rightColumn', '.dm-right'], ['scene', '.dm-stage__scene'], ['bottomBar', '.dm-bottombar']]
+            out.textContent = list.map((p) => box(p[0], p[1])).join('\n')
+          }, 800)
+        })
+      }
     </script>
   </body>
 </html>

@@ -140,3 +140,9 @@
 - Zoom and pan (task 20): only the scene and the grid positions scale; panels, dots, line widths, marks, markers, click targets and outlines keep their screen size. Zoom 10% to 800%, starting at fit. View state, not in undo.
 - Show line (task 21a): per path switch in the Path card header, on by default, stored with the path (`showLine`, the engine ignores it). It hides only the line, marks and pause markers on the canvas; objects keep moving. It is not the Motion Stack eye, which hides the whole layer and leaves it out of the export. Options considered: store it as view state like the eye (not saved with the path), or with the path. James asked for "stored with the path", so it is in the document and undoable.
 - Drawing fade (task 21b): other paths' guides drop to 20% while a new path is drawn. Built now as a render option `focusPathId`, not wired to any button. Spec 3 sets and clears it (note in docs/SPEC3_NOTES.md).
+
+## 2026-11-23 Spec 2: Path card order from Figma 36:1627
+- The "Image" and "Shape" add tiles come first in the tray (top left, in that order), then the objects in train order. The header is "Path" with "Show line" and its switch on the right. Tests changed to match.
+
+## 2026-11-23 Spec 2: top bar divider
+- The divider takes no width (as in Figma), so the bar's 22px gap is the same on both sides of it. Measured in the browser at 1440 x 1024: Undo and Redo end at 99, the divider is at 121 and the Export group starts at 143 (relative to the bar's left edge), and the divider is vertically centred.

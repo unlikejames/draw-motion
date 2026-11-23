@@ -24,7 +24,7 @@ export interface PauseMarkersProps {
 export function PauseMarkers({ scene, hiddenPathIds, scale, selected, onActivate }: PauseMarkersProps) {
   const unit = 1 / scale
   const marks = scene.paths.flatMap((path, pathNumber) => {
-    if (hiddenPathIds.has(path.id) || path.points.length < 2) return []
+    if (hiddenPathIds.has(path.id) || path.showLine === false || path.points.length < 2) return []
     const prepared = preparePath(path.points)
     return path.pauses.map((pause, index) => {
       const { x, y } = pointAt(prepared, pause.at)

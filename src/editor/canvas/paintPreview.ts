@@ -15,6 +15,8 @@ export interface PreviewPaint {
   pixelRatio: number
   images: ImageStore
   cache: PoseCache
+  /** The path being drawn: the other lines fade to 20% (Spec 3 sets it). */
+  focusPathId?: string
 }
 
 /** Draws one moment of the preview: the same render function as export, with path lines on except for hidden paths. */
@@ -26,5 +28,6 @@ export function paintPreview(ctx: Ctx2D, p: PreviewPaint): void {
     hiddenPathIds: p.hiddenPathIds,
     images: p.images,
     cache: p.cache,
+    focusPathId: p.focusPathId,
   })
 }

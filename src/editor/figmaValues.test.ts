@@ -77,6 +77,9 @@ describe('values copied from Figma', () => {
     // Figma 182:17929: default #EFE9E1, hover #A7A19D, pressed #857F7B
     expect(rule('.dm-round-button:hover:not(:disabled)')).toMatch(/background:\s*#a7a19d/i)
     expect(rule('.dm-round-button:active:not(:disabled)')).toMatch(/background:\s*#857f7b/i)
+    // the divider takes no width of its own, so the bar's 22px gap is the same on both sides of it
+    expect(rule('.dm-topbar__divider')).toMatch(/width:\s*0;/)
+    expect(rule('.dm-topbar__divider img')).toMatch(/transform:\s*translate\(-50%, -50%\) rotate\(-90deg\)/)
     expect(rule('.dm-round-button:disabled')).not.toMatch(/background|opacity/)
     expect(rule('.dm-round-button:disabled img')).toMatch(/opacity:\s*0\.35/)
   })
