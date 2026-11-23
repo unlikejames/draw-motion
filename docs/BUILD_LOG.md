@@ -19,3 +19,4 @@
 - 2026-11-23: Task 12 (renderScene, drawObject, fake canvas for tests) done. 129 tests pass.
 - 2026-11-23: Task 13 (export plan: even sizes, preset sizes, frame count, frame times) done. 141 tests pass.
 - 2026-11-23: Task 14 (export support detection: VideoEncoder and H.264 check, GIF message) done. 149 tests pass.
+- 2026-11-23: Task 15 (MP4 export with injected browser parts; one PoseCache for the whole export) done. 164 tests pass, including the export-twice determinism test.
