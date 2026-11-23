@@ -27,3 +27,4 @@
 - 2026-11-23: Task 20 (dev page preview: canvas, play/pause, feel picker, motion controls, temporary banner) done. 221 tests pass.
 - 2026-11-23: Task 21 (dev page export: MP4 and GIF, frame rate and length, progress, cancel, download, GIF offer when MP4 is missing) done. 240 tests pass. Phase 5 finished.
 - 2026-11-23: Task 24 (per-object pauses: overrides on pause points, per-object lap, export uses the longest object lap, dev page switch for the star) done. 272 tests pass. Requirement 8, design and tasks updated first. Task 22 (manual check) is still in progress.
+- 2026-11-23: Added the Motion Stack path eye toggle (Path = Visible / Hidden) to product.md (MVP item 13) and design.md for the editor UI spec (Spec 2). No code.

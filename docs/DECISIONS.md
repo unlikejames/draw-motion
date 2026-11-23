@@ -41,3 +41,9 @@
 - Why: objects share one path and still need their own pause (for example the star flies past while the photo holds). Overrides keep one pause list, one marker on the path and one card in the panel. Objects that hold at the same point may stack; nothing moves them apart.
 - Not covered: a different speed or feel per object. The tool for that is a duplicated path.
 - Effect: lap time is worked out per object (moving time plus its own pauses). Export length uses the longest object lap.
+
+## 2026-11-23 Path visibility eye toggle in the Motion Stack (Spec 2)
+- Options: (A) no way to hide a path line. (B) an eye toggle on each Motion Stack row: Path = Visible or Hidden. Hidden = eye-slash icon, faded row preview.
+- Choice: B, from the Figma design. It is built in the editor UI spec (Spec 2), not in the motion engine spec.
+- Why: with several paths the lines crowd the canvas. Hiding a line must not change the motion or the exported video, which never draws path lines.
+- Assumed (not in the note, change if wrong): the toggle is a view setting only and is not part of the motion; "Pressed" is the toggle's pressed state and uses the accent pressed border #4F46E5; the toggle is per path.

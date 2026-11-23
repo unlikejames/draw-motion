@@ -30,6 +30,7 @@ Demo story: Mary sells sneakers on Instagram. She picks Reel 9:16, opens the Pro
 10. A newly drawn path (Freehand, Pen or shape) is selected automatically the moment it is finished, so its right-hand panels (Path, Feel, Motion) appear straight away. The user never has to find it in the Motion Stack first.
 11. Sub-tools: some tools open a small floating sub-tool bar above the wooden bottom bar (like Figma's bottom toolbar). Pen's sub-tools: Add point, Remove point, and Pause point. Designed in Figma (screen 11); build the bar so tools can register their own sub-tools.
 12. Pause points: the user can mark a point on a path where objects stop for a set time (e.g. 0.5-3 s) before carrying on. When a pause point is selected, the right panel shows a Pause point card to set its length. Designed in Figma (screen 11).
+13. Path visibility: each row in the Motion Stack has an eye toggle (Path = Visible or Hidden). Hidden shows an eye-slash icon and a faded row preview, and the path line is not drawn on the canvas. It only hides the line: the objects keep moving, and the exported video never shows path lines either way. Built in the editor UI spec (Spec 2).
 
 ## Should have
 Convert to editable path (smooth a freehand line into a few Bézier points), autosave to the browser, keyboard shortcuts, delete/duplicate path, layer order, a starter sample image.
