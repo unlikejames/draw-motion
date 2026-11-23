@@ -4,3 +4,8 @@
 - Found by: the property test "on a straight line the angle is the line angle (either direction)". Counterexample: path (0,0) to (0,-1), f = 0.01, backward.
 - What I got wrong: for a backward leg I looked at the point 1% behind, then negated the angle a second time. The first step already gave the travel direction, so the object faced backward.
 - Fix: the look-ahead case uses the angle as measured; only the segment-based fallbacks (past an end, repeated points) flip the direction. Both the property test and the unit tests pass.
+
+## 2026-11-23 Task 6: end of the lap was 0.9999999999 instead of exactly 1
+- Found by: the property test "f is 1 at the end of the lap". Counterexample: Bounce, pauses at 0 (0.5 s) and 0.9 (1 s), speed 69.
+- What I got wrong: the timeline added stretch and pause times one by one, so the running total could end a hair above the lap length. The last moment of the lap then landed inside the last stretch, not past it, and gave a fraction just under 1.
+- Fix: `fractionAtLapTime` now computes the lap length with the same sum as `lapLengthMs` and returns exactly 1 at or after it. Objects now land exactly on the path end.

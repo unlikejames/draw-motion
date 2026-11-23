@@ -10,3 +10,4 @@
 - 2026-11-23: Task 3 (feels: glide, bounce as landing ball, zip, float) done. 25 tests pass.
 - 2026-11-23: Task 4 (settings clamp, pause merge, moving time, lap and cycle length) done. 38 tests pass.
 - 2026-11-23: Task 5 (head start, loop, reverse, ping-pong via lapState) done. 50 tests pass.
+- 2026-11-23: Task 6 (pauses and feel per stretch, timelineAt) done. 71 tests pass. One property test caught a rounding bug at the lap end (see CHALLENGES.md).

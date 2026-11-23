@@ -1,3 +1,4 @@
+import { applyFeel } from './feels'
 import type { MotionSettings, Path, PausePoint } from './types'
 
 /** A pause after clamping, sorting and merging. `at` is 0-1, `ms` is the hold time. */
@@ -104,4 +105,51 @@ export function lapState(path: Path, i: number, t: number): LapState {
   const w = tau - cycle * cycleMs
   if (w < lapMs) return { tau, u: w, backward: false, cycle, lapMs }
   return { tau, u: cycleMs - w, backward: true, cycle, lapMs }
+}
+
+/**
+ * Path fraction (0-1) at time `u` on the one-lap timeline.
+ * Pauses split the trip into moving stretches (path start, each pause, path end).
+ * A stretch from a(k) to a(k+1) lasts (a(k+1) - a(k)) x moving time. The feel runs
+ * on each stretch on its own, never on a pause, so the object stops exactly at each `at`.
+ */
+export function fractionAtLapTime(path: Path, u: number): number {
+  const m = clampSettings(path.motion)
+  const moving = movingTimeMs(m.speed)
+  const stops = normalizePauses(path.pauses)
+  const now = u > 0 ? u : 0
+  // Same sum as lapLengthMs, so the very end of the lap is exactly 1 (no rounding crumbs).
+  const lap = stops.reduce((sum, s) => sum + s.ms, moving)
+  if (now >= lap) return 1
+  let time = 0
+  let prev = 0
+  for (const s of stops) {
+    const d = (s.at - prev) * moving
+    if (now < time + d) return prev + (s.at - prev) * applyFeel(path.feel, (now - time) / d)
+    time += d
+    if (now < time + s.ms) return s.at
+    time += s.ms
+    prev = s.at
+  }
+  const d = (1 - prev) * moving
+  if (now < time + d) return prev + (1 - prev) * applyFeel(path.feel, (now - time) / d)
+  return 1
+}
+
+export interface TimelinePoint {
+  /** Path fraction 0-1. */
+  f: number
+  /** True while the object travels from the end towards the start. */
+  backward: boolean
+  state: LapState
+}
+
+/**
+ * The timing function. For object `i` at scene time `t` (ms), in this order:
+ * clamp settings, moving time, lap length, head start, loop and reverse,
+ * pauses (hold or moving stretch), feel on the stretch.
+ */
+export function timelineAt(path: Path, i: number, t: number): TimelinePoint {
+  const state = lapState(path, i, t)
+  return { f: fractionAtLapTime(path, state.u), backward: state.backward, state }
 }

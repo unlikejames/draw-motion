@@ -20,7 +20,7 @@ After every task (steering rule `documentation.md`): run `npm run test` and `npm
   - Covers: R3.1, R3.2, R8.1, R8.2, R8.7, R8.8.
 - [x] 5. Timeline: head start, loop, reverse. `timelineAt` without pauses: object clock with head start, the loop/reverse table (off/off, off/on, on/off, ping-pong), direction. **[PBT]** spacing 0 gives one shared position; head start grows with `i` and spacing; reverse twice = identity; looped `f` within 0-1; `f(t + lap) = f(t)` with loop; same `t` gives same result.
   - Covers: R3.3-R3.5, R4.1-R4.5.
-- [ ] 6. Timeline: pauses and feel per stretch. Extend `timelineAt`: split into stretches, hold at each `at`, feel per stretch, pauses on backward legs at the same places, repeat each lap, wait at the end without loop. **[PBT]** total time = moving + pauses; fraction never decreases (forward, no loop); position still during a pause; no pauses = plain feel; object stops exactly at each `at`.
+- [x] 6. Timeline: pauses and feel per stretch. Extend `timelineAt`: split into stretches, hold at each `at`, feel per stretch, pauses on backward legs at the same places, repeat each lap, wait at the end without loop. **[PBT]** total time = moving + pauses; fraction never decreases (forward, no loop); position still during a pause; no pauses = plain feel; object stops exactly at each `at`.
   - Covers: R7.5, R8.1-R8.9.
 - [ ] 7. Pose: position and face direction. `engine/pose.ts` `rawPose(path, i, t)` returns `{x, y, angle}`. Angle follows the leg's travel direction; end segment used near the ends; 0 when face direction is off. **[PBT]** on random polylines the angle matches the travel direction; position equals the lookup of the timeline fraction.
   - Covers: R5.1-R5.4.
