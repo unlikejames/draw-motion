@@ -16,7 +16,7 @@ After every task (steering rule `documentation.md`): run `npm run test` and `npm
   - Covers: R2.1-R2.6.
 - [x] 3. Feels. `engine/feels.ts`: glide, bounce (landing ball), zip, float, `applyFeel`. **[PBT]** every feel within 0-1; 0 to 0 and 1 to 1; glide and zip never decrease.
   - Covers: R7.1-R7.4.
-- [ ] 4. Settings and timing basics. `engine/timeline.ts` part 1: `clampSettings`, sort and merge pauses, `movingTimeMs`, `cycleLengthMs` (L and 2L). **[PBT]** moving time falls as speed rises; clamped values stay in range; merged pauses keep the same total seconds.
+- [x] 4. Settings and timing basics. `engine/timeline.ts` part 1: `clampSettings`, sort and merge pauses, `movingTimeMs`, `cycleLengthMs` (L and 2L). **[PBT]** moving time falls as speed rises; clamped values stay in range; merged pauses keep the same total seconds.
   - Covers: R3.1, R3.2, R8.1, R8.2, R8.7, R8.8.
 - [ ] 5. Timeline: head start, loop, reverse. `timelineAt` without pauses: object clock with head start, the loop/reverse table (off/off, off/on, on/off, ping-pong), direction. **[PBT]** spacing 0 gives one shared position; head start grows with `i` and spacing; reverse twice = identity; looped `f` within 0-1; `f(t + lap) = f(t)` with loop; same `t` gives same result.
   - Covers: R3.3-R3.5, R4.1-R4.5.
