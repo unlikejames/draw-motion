@@ -1,12 +1,26 @@
-import { useEditor } from '../store/StoreContext'
+import graveyard from './assets/graveyard.svg'
+import { BottomBar } from './BottomBar'
+import { LeftPanel } from './LeftPanel'
+import { TopBar } from './TopBar'
+import { PreviewCanvas } from './canvas/PreviewCanvas'
+import type { LoadImages } from './canvas/PreviewCanvas'
+import { RightPanel } from './panels/RightPanel'
 
-/** The editor screen. The layout comes in task 8; this is the stand-in until then. */
-export function Editor() {
-  const pathCount = useEditor((s) => s.document.paths.length)
+/**
+ * The editor screen, laid out as in Figma frame 02 (1440 x 1024): Tools and Motion Stack at the left,
+ * the top bar at the top centre, the scene in the middle, the panels at the right, the wooden bar at the bottom.
+ */
+export function Editor({ loadImages }: { loadImages?: LoadImages }) {
   return (
-    <main className="dm-editor">
-      <h1>Draw Motion</h1>
-      <p>{pathCount} paths</p>
-    </main>
+    <div className="dm-editor">
+      <img className="dm-graveyard" src={graveyard} alt="" aria-hidden="true" />
+      <LeftPanel />
+      <TopBar />
+      <main className="dm-editor__stage" aria-label="Scene">
+        <PreviewCanvas loadImages={loadImages} />
+      </main>
+      <RightPanel />
+      <BottomBar />
+    </div>
   )
 }

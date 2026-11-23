@@ -27,7 +27,7 @@ Decisions from James (2026-11-23) are in `design.md` section 9 and `docs/DECISIO
   - Covers: R7.1-R7.9.
 
 ## Phase 3: Shell
-- [ ] 8. Shell layout and look. `editor/Editor.tsx` and styles: #404040 page, graveyard SVG along the bottom, left column, centre area, right column at the Figma positions. Export the graveyard, web reels and wood from Figma (frames 02 and Components) with the Figma tools into `src/editor/assets/`. Test: the shell renders all regions; no text outside the plain-words list.
+- [x] 8. Shell layout and look. `editor/Editor.tsx` and styles: #404040 page, graveyard SVG along the bottom, left column, centre area, right column at the Figma positions. Export the graveyard, web reels and wood from Figma (frames 02 and Components) with the Figma tools into `src/editor/assets/`. Test: the shell renders all regions; no text outside the plain-words list.
   - Covers: R1.2, R1.3, R13.3, R13.4.
 - [ ] 9. Top bar and bottom bar. `TopBar.tsx` (Undo, Redo from the store, Export and Scene 1 picker disabled with tooltip), `BottomBar.tsx` (wood bar, "Create new scene" disabled, Play and Pause button), `useKeyboard.ts` (Space, Cmd or Ctrl + Z and Shift + Z, ignored while a text field has focus). Tests: buttons disabled when stacks are empty; Undo and Redo change the document; Play toggles `playing` and the icon; Space and keyboard shortcuts; a finished no-loop scene restarts on Play.
   - Covers: R2.1-R2.4, R3.1-R3.6, R12.8.

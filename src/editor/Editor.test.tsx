@@ -1,0 +1,76 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createFakeCtx } from '../render/testCtx'
+import { EditorStoreProvider } from '../store/StoreContext'
+import { createEditorStore } from '../store/editorStore'
+import { Editor } from './Editor'
+import { makeSampleScene } from './sampleScene'
+import editorCss from './editor.css?raw'
+import { bannedWordsIn } from './words'
+
+beforeEach(() => {
+  const { ctx } = createFakeCtx()
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as unknown as CanvasRenderingContext2D)
+})
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+function renderEditor() {
+  const store = createEditorStore(makeSampleScene())
+  return render(
+    <EditorStoreProvider store={store}>
+      <Editor loadImages={() => Promise.resolve()} />
+    </EditorStoreProvider>,
+  )
+}
+
+describe('Editor shell', () => {
+  it('has every region of Figma frame 02', () => {
+    renderEditor()
+    expect(screen.getByLabelText('Tools and paths')).toBeTruthy()
+    expect(screen.getByRole('banner', { name: 'Top bar' })).toBeTruthy()
+    expect(screen.getByRole('main', { name: 'Scene' })).toBeTruthy()
+    expect(screen.getByLabelText('Settings for the selected path')).toBeTruthy()
+    expect(screen.getByRole('contentinfo', { name: 'Playback' })).toBeTruthy()
+    expect(screen.getByText('Scene 1')).toBeTruthy()
+  })
+
+  it('shows the graveyard as decoration only', () => {
+    const { container } = renderEditor()
+    const img = container.querySelector('img.dm-graveyard')
+    expect(img).not.toBeNull()
+    expect(img?.getAttribute('alt')).toBe('')
+    expect(img?.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('uses plain words only', () => {
+    const { container } = renderEditor()
+    expect(bannedWordsIn(container.textContent ?? '')).toEqual([])
+  })
+
+  it('banned-word check really finds jargon', () => {
+    expect(bannedWordsIn('Set a keyframe, then ease the Bézier curve on a layer')).toEqual(['keyframe', 'Bézier', 'layer'])
+  })
+})
+
+describe('Editor stylesheet', () => {
+  it('uses the page and panel colours from the design rules', () => {
+    expect(editorCss).toMatch(/--dm-page:\s*#404040/i)
+    expect(editorCss).toMatch(/--dm-panel:\s*#1c1917/i)
+    expect(editorCss).toMatch(/\.dm-editor\s*{[^}]*background:\s*var\(--dm-page\)/)
+  })
+
+  it('puts the panels at the Figma positions (16px from the edges, 225 and 320 wide)', () => {
+    expect(editorCss).toMatch(/\.dm-left\s*{[^}]*left:\s*16px[^}]*width:\s*225px/)
+    expect(editorCss).toMatch(/\.dm-right\s*{[^}]*right:\s*16px[^}]*width:\s*320px/)
+  })
+
+  it('only uses Inter', () => {
+    const fonts = editorCss.match(/font-family:[^;]+;/g) ?? []
+    for (const f of fonts) expect(f).toMatch(/Inter/)
+    expect(editorCss).not.toMatch(/serif(?!\s*;)\s*[^;]*Georgia|Times|Playfair/i)
+  })
+})

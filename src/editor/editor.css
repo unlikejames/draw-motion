@@ -82,3 +82,67 @@
   font-size: 11px;
   font-weight: 600;
 }
+
+/* Editor shell: the Figma frame is 1440 x 1024 */
+.dm-editor {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--dm-page);
+  color: var(--dm-panel-text);
+  font-family: Inter, system-ui, sans-serif;
+}
+.dm-graveyard {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+.dm-panel {
+  background: var(--dm-panel);
+  border-radius: var(--dm-radius-panel);
+  box-shadow: var(--dm-shadow-panel);
+  box-sizing: border-box;
+}
+.dm-left {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 225px;
+  padding: 13px;
+}
+.dm-right {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dm-topbar {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.dm-bottombar {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.dm-editor__stage {
+  position: absolute;
+  top: 96px;
+  bottom: 124px;
+  left: 257px;
+  right: 352px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
