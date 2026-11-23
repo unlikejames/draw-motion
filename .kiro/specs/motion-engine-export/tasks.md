@@ -12,7 +12,7 @@ After every task (steering rule `documentation.md`): run `npm run test` and `npm
   - Covers: R1.1-R1.6.
 
 ## Phase 2: Engine (pure, no React or DOM)
-- [ ] 2. Engine types and path lookup. `engine/types.ts`, `engine/path.ts`: `preparePath`, `pointAt`, `angleAt`. Cumulative length built once, binary search, clamped `f`, safe on short or zero-length paths. **[PBT]** position on the path; f=0 start; f=1 end; distance never decreases.
+- [x] 2. Engine types and path lookup. `engine/types.ts`, `engine/path.ts`: `preparePath`, `pointAt`, `angleAt`. Cumulative length built once, binary search, clamped `f`, safe on short or zero-length paths. **[PBT]** position on the path; f=0 start; f=1 end; distance never decreases.
   - Covers: R2.1-R2.6.
 - [ ] 3. Feels. `engine/feels.ts`: glide, bounce (landing ball), zip, float, `applyFeel`. **[PBT]** every feel within 0-1; 0 to 0 and 1 to 1; glide and zip never decrease.
   - Covers: R7.1-R7.4.
