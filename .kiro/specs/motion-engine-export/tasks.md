@@ -38,7 +38,7 @@ After every task (steering rule `documentation.md`): run `npm run test` and `npm
   - Covers: R9.1-R9.7.
 
 ## Phase 4: Export
-- [ ] 13. Export plan. `export/types.ts`, `export/plan.ts`: `planExport(scene, { fps, loops })` returns even width and height, fps, duration, frame count, and frame times. Preset sizes Reel 1080x1920, Post 1080x1080, Wide 1920x1080. **[PBT]** frame count = duration x fps; sizes always even; frame times evenly spaced by 1/fps; preset sizes exact.
+- [x] 13. Export plan. `export/types.ts`, `export/plan.ts`: `planExport(scene, { fps, loops })` returns even width and height, fps, duration, frame count, and frame times. Preset sizes Reel 1080x1920, Post 1080x1080, Wide 1920x1080. **[PBT]** frame count = duration x fps; sizes always even; frame times evenly spaced by 1/fps; preset sizes exact.
   - Covers: R10.1-R10.3, R10.5, R10.10-R10.12.
 - [ ] 14. Export support detection. `export/support.ts`: feature-detect `VideoEncoder`, try the H.264 codec strings with `isConfigSupported`, return `mp4` or `gif-only` with the message "MP4 needs Chrome, Edge or Safari". Tests with fake globals.
   - Covers: R11.1-R11.3.

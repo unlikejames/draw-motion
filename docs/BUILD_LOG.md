@@ -17,3 +17,4 @@
 - 2026-11-23: Task 10 (engine index and purity test) done. Phase 2 finished: 111 tests pass.
 - 2026-11-23: Task 11 (scene types, preset sizes, ImageStore) done. 115 tests pass.
 - 2026-11-23: Task 12 (renderScene, drawObject, fake canvas for tests) done. 129 tests pass.
+- 2026-11-23: Task 13 (export plan: even sizes, preset sizes, frame count, frame times) done. 141 tests pass.
