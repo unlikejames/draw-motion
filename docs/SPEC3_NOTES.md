@@ -14,7 +14,7 @@ Things Spec 2 prepared or promised, so Spec 3 does not forget them.
 
 ## What Spec 3 left for later (2026-11-24)
 - **The Pause point card on a path with no objects** shows "0 sec" with no rows: a new drawn path has no objects yet, so there is no object to set a hold for. It works once objects can be added (Spec 4).
-- **Pen icon files** (`tool-pen-*.svg`, `tool-freehand-when-pen.svg`) and the old `night-sky.svg` (now only the source of `scripts/split-night-sky.mjs`) are still in `src/editor/assets/`. Not deleted without asking James.
+- **Pen icon files** and the old `night-sky.svg`: deleted 2026-11-24 with James's approval. `scripts/split-night-sky.mjs` now takes a fresh Figma export of 200:624 as its argument.
 - **Point click area** is 16 px (listed in VISUAL_CHECK); every point can also be reached with Tab.
 
 ## Spec 4 list

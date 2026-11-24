@@ -1,11 +1,13 @@
-// Splits the Figma night sky (src/editor/assets/night-sky.svg, Figma 200:624) into
+// Splits a fresh Figma export of the night sky (Figma 200:624, "Night sky (haunted)") into
 //  - night-sky-clouds.svg: the three cloud layers, which may stretch sideways to the window width, and
 //  - src/editor/sky/skyPieces.ts: the moon, stars, sparkles and bats as data, drawn at their exact Figma size.
 // Boxes come from the Figma metadata of 200:624 (copied below), the shapes from the exported file.
-// Run: node scripts/split-night-sky.mjs
+// The full export is not kept in the project (it stretched the moon); export it again from Figma when the sky changes.
+// Run: node scripts/split-night-sky.mjs path/to/night-sky-export.svg
 import { readFileSync, writeFileSync } from 'node:fs'
 
-const src = 'src/editor/assets/night-sky.svg'
+const src = process.argv[2]
+if (!src) throw new Error('Give the Figma export of 200:624: node scripts/split-night-sky.mjs path/to/night-sky-export.svg')
 const svg = readFileSync(src, 'utf8')
 
 const paths = [...svg.matchAll(/<path id="([^"]+)" d="([^"]+)" fill="([^"]+)"(?: fill-opacity="([^"]+)")?\/>/g)].map((m) => ({
@@ -55,7 +57,7 @@ const data = pieces.map((p) => {
   const [x, y, w, h] = boxes[p.id]
   return { id: p.id, kind: kind(p.id), x, y, w, h, d: p.d, fill: p.fill, opacity: p.opacity }
 })
-const ts = `// Made by scripts/split-night-sky.mjs from src/editor/assets/night-sky.svg (Figma "Night sky (haunted)" 200:624). Do not edit by hand.
+const ts = `// Made by scripts/split-night-sky.mjs from the Figma export of 200:624 (Figma "Night sky (haunted)" 200:624). Do not edit by hand.
 
 export interface SkyPiece {
   id: string

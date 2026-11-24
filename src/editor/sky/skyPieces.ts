@@ -1,4 +1,4 @@
-// Made by scripts/split-night-sky.mjs from src/editor/assets/night-sky.svg (Figma "Night sky (haunted)" 200:624). Do not edit by hand.
+// Made by scripts/split-night-sky.mjs from the Figma export of 200:624 (Figma "Night sky (haunted)" 200:624). Do not edit by hand.
 
 export interface SkyPiece {
   id: string
