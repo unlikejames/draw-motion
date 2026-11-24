@@ -49,7 +49,7 @@ Acceptance criteria
 **User story:** As a user, I want to click points and drag to bend, so that I get a smooth curve with few points.
 
 Acceptance criteria
-1. WHEN Pen is active and the user clicks inside the scene, THE SYSTEM SHALL add a **corner point** there. A click and drag adds a **smooth point**: the drag pulls out its handle, and the opposite handle mirrors it. While dragging, a small tooltip "Drag to bend the curve" shows (Figma 06).
+1. WHEN Pen is active and the user clicks inside the scene, THE SYSTEM SHALL add a **corner point** there. A click and drag adds a **smooth point**: the drag pulls out its handle, and the opposite handle mirrors it. While dragging, the curve up to the new point and both handles are shown, and a small tooltip "Drag to bend the curve" shows (Figma 06).
 2. WHILE drawing, THE SYSTEM SHALL show a dashed line from the last point to the pointer, the points as small squares in indigo, and the hint bar of Figma 06: "Pen · Click to add a point · Drag to bend · Click the first point to close · Enter to finish".
 3. WHEN the user clicks the first point (with at least 3 points), THE SYSTEM SHALL close the path and finish it.
 4. WHEN the user presses Enter or Escape with at least 2 points, THE SYSTEM SHALL finish the path as an open path. With fewer than 2 points they cancel the draft and add nothing.
@@ -66,11 +66,11 @@ Acceptance criteria
 1. WHILE Pen is active and a path with anchors is selected, THE SYSTEM SHALL show its anchors as squares (the selected one filled) and, for the selected anchor, its handles as small circles joined to it by a line (Figma 07).
 2. WHEN the user clicks a path line (in the Motion Stack's selected path or on the canvas) with the Pen, THE SYSTEM SHALL select that path and show its anchors. Clicking empty scene starts a new path.
 3. WHEN the user drags an anchor, THE SYSTEM SHALL move it together with its handles; WHEN the user drags a handle, THE SYSTEM SHALL bend the curve. On a smooth point the opposite handle turns to stay in line and keeps its own length; on a corner point each handle moves alone.
-4. WHEN the user Alt-clicks an anchor (or, once the floating toolbar is built, presses Corner or Smooth in it), THE SYSTEM SHALL switch it between corner and smooth. Making a point smooth gives it handles in line with its neighbours; making it a corner removes its handles' link (the handles stay where they are).
+4. WHEN the user Alt-clicks an anchor, THE SYSTEM SHALL switch it between corner and smooth. Making a point smooth gives it handles in line with its neighbours; making it a corner removes its handles' link (the handles stay where they are).
 5. WHEN the user presses Delete or Backspace with an anchor selected, THE SYSTEM SHALL remove it (same as the Remove point sub-tool). A path never goes below 2 points (open) or 3 points (closed).
-6. **ON HOLD until James confirms** (Task 17). THE floating toolbar of Figma 07 SHALL show Corner, Smooth, Close path (Open path when closed) and Done. See Requirement 10 for what happened to Add point and Delete point.
-7. WHEN the user presses Done or Escape, THE SYSTEM SHALL leave edit mode and keep the path selected. The hint bar of Figma 07 shows: "Drag points and handles · Alt-click a point to switch corner/smooth · Delete removes a point · Esc when done".
-8. **ON HOLD with the floating toolbar.** WHEN the path is open, "Close path" SHALL join the last point to the first with a straight or curved segment; WHEN closed, "Open path" SHALL take that segment away again. Each is one undo step.
+6. WHEN the user holds Alt and drags a handle, THE SYSTEM SHALL move that handle alone and make the point a corner point (the pair is broken). A plain drag of a handle on a smooth point keeps the pair in line.
+7. WHEN the user presses Escape or Enter, THE SYSTEM SHALL leave edit mode and keep the path selected. The hint bar of Figma 07 shows, as it is: "Drag points and handles · Alt-click a point to switch corner/smooth · Delete removes a point · Esc when done". THERE SHALL be no floating toolbar and no extra buttons: the Pen works like a typical Pen tool (James, 2026-11-24; hidden in Figma 07).
+8. AN open path can only be closed while it is being drawn (click the first point). A finished open path stays open.
 9. A drag (anchor or handle) SHALL be one undo step. Every other edit here SHALL be one undo step.
 10. WHILE a path is edited, THE SYSTEM SHALL keep each pause point at the same fraction of the path (`at` does not change), and objects keep moving along the new shape.
 
@@ -130,12 +130,12 @@ Acceptance criteria
 6. THE converted path SHALL keep its id, pause points (same fractions), objects and motion settings.
 7. AFTER converting, the bar SHALL not offer "Convert" again for that path (it is no longer a freehand path).
 
-### Requirement 10: Floating toolbar and the sub-tool bar
-**User story:** As a user, I do not want two places to add and remove points.
+### Requirement 10: No floating toolbar
+**User story:** As a user, I want the Pen to work like the pen tool I know, with no extra buttons.
 
 Acceptance criteria
-1. THE sub-tool bar is the one place for Add point and Remove point (Requirement 8). **James is still deciding whether the floating toolbar is built at all; Task 17 waits for his answer.** IF it is built, THE floating toolbar of Figma 07 SHALL therefore show only Corner, Smooth, Close path (Open path) and Done. Its "Add point" and "Delete point" buttons are left out.
-2. THE difference from Figma 07 SHALL be listed in `docs/VISUAL_CHECK.md` and `docs/DECISIONS.md`. James decides at the end of the spec whether the floating toolbar stays at all.
+1. THE SYSTEM SHALL NOT show the floating toolbar of Figma 07 (Corner, Smooth, Add point, Delete point, Close path, Done). James hid it in Figma; the difference from older frame exports is not a bug.
+2. THE jobs of that toolbar SHALL be done by: Alt-click (corner or smooth), clicking the first point (close), Escape or Enter (done), the sub-tool bar (Add point, Remove point) and the Delete key.
 3. THE label "Remove point" SHALL be the only name used for removing (steering `design.md`); the word "Delete" appears only as a key name.
 
 ### Requirement 11: Keyboard, undo and access
@@ -143,7 +143,7 @@ Acceptance criteria
 
 Acceptance criteria
 1. THERE SHALL be no key that chooses a tool or a sub-tool in this spec (James, 2026-11-24). Keys that act inside a drawing are ignored while the user types in a field.
-2. Enter finishes a Pen draft; Escape finishes a Pen draft, ends edit mode, ends a sub-tool, or closes a toast, whichever applies first; Delete and Backspace remove the selected anchor.
+2. Enter finishes a Pen draft; Escape finishes a Pen draft, ends edit mode, ends a sub-tool, or closes a toast, whichever applies first; Delete and Backspace remove the selected anchor; Enter ends edit mode.
 3. Every action in this spec SHALL be one undo step, and undo and redo SHALL restore the document exactly (same data). Selection, tool, sub-tool, draft and toasts are not part of undo.
 4. EVERY new control SHALL have a visible focus ring (shown only for keyboard focus), an accessible name and a 44px minimum target.
 5. THE canvas SHALL not be the only way to do things: a path's anchors can be reached and moved with keyboard (Tab to an anchor, arrow keys move it by 1 unit, 10 with Shift).
