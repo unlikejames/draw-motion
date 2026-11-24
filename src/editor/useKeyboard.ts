@@ -39,9 +39,15 @@ export function keyAction(e: KeyInfo): KeyAction {
   return null
 }
 
+/** True while something is being dragged: a canvas drag (a gesture) or a Motion Stack row. Escape then belongs to the drag. */
+export function somethingDragged(store: EditorStoreApi): boolean {
+  return store.getState().gestureStart !== null || (typeof document !== 'undefined' && document.querySelector('.dm-stack__list--dragging') !== null)
+}
+
 /**
  * Runs a key action. Escape does the first that applies: drop the line being drawn, clear the selected point, turn off the
- * sub-tool, close the toast. Returns false when the key had nothing to do (so the browser keeps it).
+ * sub-tool, close the toast, unselect the path (not while something is dragged). Returns false when the key had nothing to
+ * do (so the browser keeps it).
  */
 export function runKeyAction(action: KeyAction, store: EditorStoreApi): boolean {
   const state = store.getState()
@@ -52,6 +58,7 @@ export function runKeyAction(action: KeyAction, store: EditorStoreApi): boolean 
     else if (state.selectedPoint) state.selectPoint(null)
     else if (state.subTool) state.setSubTool(null)
     else if (state.toast) state.dismissToast(state.toast.id)
+    else if (state.selectedPathId !== null && !somethingDragged(store)) state.selectPath(null)
     else return false
   } else if (action === 'removePoint') {
     const point = state.selectedPoint

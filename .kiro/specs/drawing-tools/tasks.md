@@ -41,6 +41,9 @@ Changed 2026-11-24 (James): no Pen tool, no Convert step, points are edited with
 
 - [x] 12b. Lift-and-move reordering in the Motion Stack (added by James, 2026-11-24, from his prototype). A lifted copy of the row follows the pointer on the top layer (position fixed), scaled 1.04 and tilted -2 degrees with a deep shadow; the row's own place becomes an empty slot and the other rows slide (150 ms) to open the slot where it will land; on release the order changes at once (canvas order too, one undo step) and the copy settles into the slot in 180 ms ease-out. Reduced motion: no tilt, scale, slide or settle. Keyboard reordering unchanged. Tests: drop order (DOM and a property test of the slides), lift, settle, reduced motion. Screenshot `docs/figma/build-stack-lift-mid-drag.png`.
 
+- [x] 12c. Clicking away unselects (added by James, 2026-11-24). With Move, a click on empty scene or empty workspace unselects the path (row outline, box, points, handles and sub-tool bar go); a click on a moving object selects its path; panels and bars never unselect; Escape unselects when nothing is dragged; not an undo step. Tests in `Unselect.test.tsx`; older tests that expected "keeps the path" updated.
+  - Covers: R4.2, R4.4.
+
 ## Phase 4: Finish
 - [x] 13. Whole-flow tests and export proof. One test that draws freehand, adds a shape, edits points, adds a point, removes a point, adds a pause, moves and resizes, then undoes every step back to the first document and redoes to the last (exact). A scene with `source` data and the same scene without it give identical frames in the preview and in MP4 and GIF export. The Spec 2 accessibility tests cover the new controls. **[PBT]** random sequences of actions: undo all equals the first document.
   - Covers: R9.2, R9.3, R10.2.

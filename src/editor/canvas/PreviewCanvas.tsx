@@ -176,6 +176,9 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     return () => cancelAnimationFrame(frame)
   }, [playing, draw])
 
+  /** The preview's current moment, so a click can find the object under the pointer. */
+  const getTime = useCallback(() => timeRef.current, [])
+
   const setView = useCallback((next: View | null) => storeApi.getState().setView(next), [storeApi])
 
   // Wheel and pinch: Cmd or Ctrl zooms around the pointer (a pinch on a trackpad arrives as Ctrl + wheel); a plain scroll pans.
@@ -288,7 +291,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
         <img src={figma.sceneFilm} alt="" width={14} height={14} />
         Scene 1
       </div>
-      <DrawLayer view={view} spaceDown={spaceDown} />
+      <DrawLayer view={view} spaceDown={spaceDown} getTime={getTime} />
       <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} />
       <div className="dm-zoom" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
         <output className="dm-zoom__level" aria-label="Zoom level" data-scale={view.scale}>
