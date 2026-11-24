@@ -1,5 +1,6 @@
 export function isWriteTool(name: unknown): boolean
 export function pathFromToolInput(input: unknown): string | null
+export function pathFromToolResponse(input: unknown): string | null
 export function toProjectPath(file: string, root: string): string | null
 export const SUITES: { name: string; pattern: RegExp; args: string[] }[]
 export function suiteFor(relativePath: string | null): { name: string; args: string[] } | null
