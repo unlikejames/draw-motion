@@ -79,3 +79,9 @@
 - Honest count of log lines: lines at 12:01:00 and 12:42:32 on 24 Nov are my hand runs of the script; the 4 older lines are hand runs too. Lines whose tool is `Write File` and that appear at the moment of a save are Crew's.
 - Not yet seen: the Stop hook's first run with the fixed command (it runs when a turn ends, so it can only be read in the next turn).
 
+## 2026-11-24 The new UI hooks found two real problems on their first run
+- What happened: running `on-write-ui-words.mjs` over every current file in `src/ui` and `src/editor` flagged two things the tests never caught: the tooltip "Drag to change the layer order" in `MotionStack.tsx` (the word "layer" is on the banned list), and the colour `#b91c1c` in `ui.css` (the old danger red, not in the palette; Figma's danger colours are #FCA5A5 and #7F1D1D).
+- Not fixed: both are your wording and colour decisions. A write to either file will make the hook exit 1 until one of them is changed. Suggested words: "Drag to change which path is on top".
+- Lines in `kiro-hook-runs.log` at 13:06:40 UTC (a11y PASS, ui-words FAIL) are my hand runs under a short PATH. The two new hooks have not been added on the Hooks page yet, so no real Crew run of them exists.
+- The Stop hook: its first run after the fix is real: `stop nothing to add to BUILD_LOG` at 12:47:58 UTC, page status ok.
+

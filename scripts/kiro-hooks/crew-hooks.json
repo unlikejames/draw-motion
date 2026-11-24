@@ -1,5 +1,5 @@
 {
-  "_about": "The two hooks as they are set on Kiro Crew's Hooks page (Hooks, New hook). Crew keeps them in its own app data, not in this repo, so this file is the copy a reader can see. See README.md next to it. Change the two absolute paths if the project lives somewhere else.",
+  "_about": "The four hooks as they are (or should be) set on Kiro Crew's Hooks page (Hooks, New hook). Crew keeps them in its own app data, not in this repo, so this file is the copy a reader can see. See README.md next to it. Change the absolute paths if the project lives somewhere else.",
   "hooks": [
     {
       "name": "Draw Motion: tests after a write",
@@ -18,6 +18,24 @@
       "timeout": 60,
       "enabled": true,
       "command": "cd \"/Users/hi/Documents/Kiroween draw motion\" && /usr/local/bin/node \"/Users/hi/Documents/Kiroween draw motion/scripts/kiro-hooks/on-stop.mjs\""
+    },
+    {
+      "name": "Draw Motion: UI words and colours after a UI write",
+      "event": "PostToolUse",
+      "matcher": "",
+      "matcher_mode": "glob",
+      "timeout": 30,
+      "enabled": true,
+      "command": "cd \"/Users/hi/Documents/Kiroween draw motion\" && /usr/local/bin/node \"/Users/hi/Documents/Kiroween draw motion/scripts/kiro-hooks/on-write-ui-words.mjs\""
+    },
+    {
+      "name": "Draw Motion: accessibility tests after a UI write",
+      "event": "PostToolUse",
+      "matcher": "",
+      "matcher_mode": "glob",
+      "timeout": 150,
+      "enabled": true,
+      "command": "cd \"/Users/hi/Documents/Kiroween draw motion\" && /usr/local/bin/node \"/Users/hi/Documents/Kiroween draw motion/scripts/kiro-hooks/on-write-a11y.mjs\""
     }
   ]
 }
