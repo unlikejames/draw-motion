@@ -136,3 +136,10 @@ Screenshots: `build-ui-scale-1280x720.png`, `build-ui-scale-1440x900.png`, `buil
 Click areas: `&targets=1` lists every control's click area on screen. At 1440 x 900 with the scale on, all 39 visible controls are at least 44 x 44 (the 40th, the hidden file picker of Replace, is not a click target).
 
 Not changed: the canvas is not scaled (it draws at the device pixel ratio, so it stays sharp), the pause markers and the drawing layer are not scaled (clicks land where the pointer is), and the export code does not know about the UI scale.
+
+## Spec 3 task 9: shape buttons (2026-11-24)
+| What | Figma | Build | Why |
+|---|---|---|---|
+| Shape buttons | #EFE9E1, 8px padding, 10px corners, 24px icon (85:3865) | Same; now clickable with a tooltip "Add a square path" and so on | — |
+| Hover and pressed | No separate state in Figma | #A7A19D and #857F7B, the undo and redo colours from design.md | A button needs a visible hover |
+| Row drawing of a shape | Figma rows only show wide lines | A shape (ends close together: square, circle, star, spiral) keeps its proportions, centred; a line still fills the box | A stretched star or spiral is hard to recognise. Screenshot `docs/figma/build-shape-rows.png` |

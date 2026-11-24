@@ -246,7 +246,14 @@
   border: 0;
   border-radius: 10px;
   background: var(--dm-cream);
-  cursor: not-allowed;
+  cursor: pointer;
+}
+/* Same hover and pressed colours as undo and redo (design.md); Figma has no separate states for the shape buttons */
+.dm-shape:hover {
+  background: #a7a19d;
+}
+.dm-shape:active {
+  background: #857f7b;
 }
 .dm-shape img {
   display: block;
