@@ -70,7 +70,7 @@ All pictures are in `src/editor/assets/figma/` and listed in `src/editor/figma.t
 | # | What | Fix |
 |---|---|---|
 | 24 | Night sky (haunted), 200:624 | The exported picture is pinned to the top, full width, 280px high, between the dot grid and the graveyard in the page, so it is behind every panel, the top bar and the scene. Decoration only (`aria-hidden`), never in an export. Build next to Figma frame 02: `docs/figma/build-sky-1440x1024.png` and `docs/figma/02-editor-with-sky.png` (clouds, moon, stars and bats match) |
-| 25 | Shooting star, 202:598 and note 202:940 | Flies right to left, 20 degrees down, 0.8 s, eases out; the tail grows in over the first third, the whole star fades out over the last third. First star at once, then starts 7 s, 5 s, 7 s, 5 s apart. Start point changes each time and is picked so the whole flight stays in open sky (not over a panel, the top bar or the scene). Off for reduced motion; waits while the tab is hidden |
+| 25 | Shooting star, 202:598 and note 202:940 | Starts on the top edge and flies left and down at 35 degrees (240px), 0.8 s, eases out; the tail grows in over the first third, the whole star fades out over the last third. First star at once, then starts 7 s, 5 s, 7 s, 5 s apart. Start point changes each time along the top edge and is picked from the open gaps so the whole flight stays in open sky (not over a panel, the top bar or the scene). Off for reduced motion; waits while the tab is hidden |
 
 ## Intentional differences (the rule asks for each to be listed)
 | Where | Figma | Build | Why |
@@ -97,3 +97,5 @@ All pictures are in `src/editor/assets/figma/` and listed in `src/editor/figma.t
 
 ## Known small difference
 - Top bar width: 414.2px in the build against 416px in Figma at 1440 x 1024. The 1.8px comes from the width of the words "Export" and "Scene 1" (Figma's text boxes are a little wider than the browser draws Inter). Positions of the divider and the groups match.
+
+Shooting star, 35 degrees (note 202:940, preview frame 202:937 saved as `docs/figma/shooting-star-figma-202-937.png`): a single star lasts 0.8 s, so a still of the running page rarely catches it. `docs/figma/shooting-star-35deg-1440x1024.svg` draws 14 sample flights from the real code over the 1440 layout (panels, top bar, scene); every flight stays in the open sky. `docs/figma/build-sky-1440x1024.png` is the sky between stars.
