@@ -1461,3 +1461,27 @@
   stroke: var(--dm-accent);
   stroke-width: 1.5px;
 }
+/* Points and handles of the selected path (Figma 07: Anchor 85:4126, Anchor (selected) 85:4127, Handles 85:4122) */
+.dm-point {
+  fill: var(--dm-white);
+  stroke: var(--dm-accent);
+  stroke-width: 1.5px;
+  pointer-events: none;
+  outline: none;
+}
+.dm-point--selected {
+  fill: var(--dm-accent);
+}
+.dm-point:focus-visible {
+  stroke: var(--dm-pen);
+  stroke-width: 3px;
+}
+.dm-handle-line {
+  stroke: var(--dm-accent);
+  stroke-width: 1px;
+}
+.dm-handle-dot {
+  fill: var(--dm-white);
+  stroke: var(--dm-accent);
+  stroke-width: 1.5px;
+}

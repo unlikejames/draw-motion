@@ -5,6 +5,7 @@ import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { hitTest, paddedBox } from '../draw/hitTest'
 import type { Hit } from '../draw/hitTest'
 import { movePathFrom, resizePathFrom } from '../draw/transformPath'
+import { moveAnchor, moveHandle, setSmooth } from '../draw/anchorEdits'
 import { sceneToScreen, screenToScene } from './view'
 import type { View } from './view'
 
@@ -12,8 +13,16 @@ import type { View } from './view'
 export const DRAG_START_PX = 3
 /** The resize handle at the box's bottom-right corner, in screen pixels (like the points of Figma 07). */
 export const CORNER_PX = 10
+/** A point of the selected path (Figma 07 "Anchor" 85:4126): a 10 px square, white with a 1.5 px indigo border; filled when selected. */
+export const POINT_PX = 10
+/** A handle (Figma 07 "Handles" 85:4122): a circle of radius 4, white with a 1.5 px indigo border, on a 1 px indigo line. */
+export const HANDLE_R = 4
 
-type Drag = { kind: 'move' | 'resize'; original: Path; start: Point; startScreen: Point; started: boolean }
+type Drag =
+  | { kind: 'move'; original: Path; start: Point; startScreen: Point; started: boolean }
+  | { kind: 'resize'; original: Path; start: Point; startScreen: Point; started: boolean }
+  | { kind: 'point'; pathId: string; index: number; from: Point; start: Point; startScreen: Point; started: boolean }
+  | { kind: 'handle'; pathId: string; index: number; which: 'in' | 'out'; from: Point; breakPair: boolean; start: Point; startScreen: Point; started: boolean }
 
 /** The cursor for what is under the pointer. */
 export function cursorFor(hit: Hit): string {
@@ -74,9 +83,25 @@ export function MoveLayer({ view, spaceDown }: { view: View; spaceDown: boolean 
     }
     const path = s.document.paths.find((p) => p.id === s.selectedPathId)
     if (!path) return
-    const kind = hit.kind === 'corner' ? 'resize' : 'move'
+    const start = screenToScene(viewRef.current, screen)
     s.selectPause(null)
-    drag.current = { kind, original: path, start: screenToScene(viewRef.current, screen), startScreen: screen, started: false }
+    if (hit.kind === 'point') {
+      // Alt-click switches the point between corner and smooth (a click, not a drag)
+      if (e.altKey) {
+        const a = path.source?.anchors[hit.index]
+        if (a) s.edit(setSmooth(path.id, hit.index, !a.smooth))
+        s.selectPoint({ pathId: path.id, index: hit.index })
+        return
+      }
+      s.selectPoint({ pathId: path.id, index: hit.index })
+      const from = path.source?.anchors[hit.index]?.p
+      if (from) drag.current = { kind: 'point', pathId: path.id, index: hit.index, from, start, startScreen: screen, started: false }
+    } else if (hit.kind === 'handle') {
+      const from = path.source?.anchors[hit.index]?.[hit.which]
+      if (from) drag.current = { kind: 'handle', pathId: path.id, index: hit.index, which: hit.which, from, breakPair: e.altKey, start, startScreen: screen, started: false }
+    } else {
+      drag.current = hit.kind === 'corner' ? { kind: 'resize', original: path, start, startScreen: screen, started: false } : { kind: 'move', original: path, start, startScreen: screen, started: false }
+    }
     e.currentTarget.setPointerCapture?.(e.pointerId)
   }
 
@@ -94,7 +119,15 @@ export function MoveLayer({ view, spaceDown }: { view: View; spaceDown: boolean 
     }
     const p = screenToScene(viewRef.current, screen)
     const delta = { x: p.x - d.start.x, y: p.y - d.start.y }
-    store.getState().edit(d.kind === 'move' ? movePathFrom(d.original, delta) : resizePathFrom(d.original, delta))
+    const edit =
+      d.kind === 'move'
+        ? movePathFrom(d.original, delta)
+        : d.kind === 'resize'
+          ? resizePathFrom(d.original, delta)
+          : d.kind === 'point'
+            ? moveAnchor(d.pathId, d.index, { x: d.from.x + delta.x, y: d.from.y + delta.y })
+            : moveHandle(d.pathId, d.index, d.which, { x: d.from.x + delta.x, y: d.from.y + delta.y }, d.breakPair)
+    store.getState().edit(edit)
   }
 
   const end = (e: ReactPointerEvent) => {
@@ -115,6 +148,19 @@ export function MoveLayer({ view, spaceDown }: { view: View; spaceDown: boolean 
     store.getState().edit(movePathFrom(selected, d))
   }
 
+  /** Arrow keys on a focused point move it by 1 unit, 10 with Shift; each press is one undo step. */
+  const onPointKey = (e: ReactKeyboardEvent, index: number) => {
+    const step = e.shiftKey ? 10 : 1
+    const d = { ArrowLeft: { x: -step, y: 0 }, ArrowRight: { x: step, y: 0 }, ArrowUp: { x: 0, y: -step }, ArrowDown: { x: 0, y: step } }[e.key]
+    const a = selected?.source?.anchors[index]
+    if (!d || !selected || !a) return
+    e.preventDefault()
+    e.stopPropagation()
+    store.getState().edit(moveAnchor(selected.id, index, { x: a.p.x + d.x, y: a.p.y + d.y }))
+  }
+
+  const anchors = selected?.source?.anchors ?? []
+  const pointIndex = selectedPoint && selectedPoint.pathId === selected?.id ? selectedPoint.index : null
   const pathNumber = selected ? scene.paths.indexOf(selected) + 1 : 0
   const tl = box ? sceneToScreen(view, { x: box.left, y: box.top }) : null
   const br = box ? sceneToScreen(view, { x: box.right, y: box.bottom }) : null
@@ -145,7 +191,40 @@ export function MoveLayer({ view, spaceDown }: { view: View; spaceDown: boolean 
             onKeyDown={onBoxKey}
           />
           <rect className="dm-box__corner" data-testid="resize-handle" x={br.x - CORNER_PX / 2} y={br.y - CORNER_PX / 2} width={CORNER_PX} height={CORNER_PX} />
-          {selectedPoint && <g data-point={selectedPoint.index} />}
+          {anchors.map((a, k) => {
+            const isSelected = pointIndex === k
+            const c = sceneToScreen(view, a.p)
+            return (
+              <g key={k}>
+                {isSelected &&
+                  (['in', 'out'] as const).map((which) => {
+                    const h = a[which]
+                    if (!h) return null
+                    const hc = sceneToScreen(view, { x: a.p.x + h.x, y: a.p.y + h.y })
+                    return (
+                      <g key={which} data-testid={`handle-${which}`}>
+                        <line className="dm-handle-line" x1={c.x} y1={c.y} x2={hc.x} y2={hc.y} />
+                        <circle className="dm-handle-dot" cx={hc.x} cy={hc.y} r={HANDLE_R} />
+                      </g>
+                    )
+                  })}
+                <rect
+                  className={isSelected ? 'dm-point dm-point--selected' : 'dm-point'}
+                  data-testid={`point-${k}`}
+                  x={c.x - POINT_PX / 2}
+                  y={c.y - POINT_PX / 2}
+                  width={POINT_PX}
+                  height={POINT_PX}
+                  tabIndex={0}
+                  role="button"
+                  aria-pressed={isSelected}
+                  aria-label={`Point ${k + 1} of ${anchors.length}, ${a.smooth ? 'smooth' : 'corner'}: arrow keys move it`}
+                  onFocus={() => store.getState().selectPoint({ pathId: selected?.id ?? '', index: k })}
+                  onKeyDown={(e) => onPointKey(e, k)}
+                />
+              </g>
+            )
+          })}
         </svg>
       )}
     </div>
