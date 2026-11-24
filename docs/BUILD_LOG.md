@@ -83,3 +83,5 @@
 - 2026-11-24: PR #2 merged, main pulled (private repo). Two more Crew hook scripts: on-write-ui-words.mjs (jargon in text on screen, colours outside palette.json) and on-write-a11y.mjs (runs the accessibility tests with the running node), with ui-checks.mjs, runtime.mjs, palette.json and 21 new tests. crew-hooks.json now lists four hooks; README has the six-hook table. The Stop hook fired for real (12:47:58 UTC). First run over the current UI found 2 problems (see CHALLENGES).
 
 - 2026-11-24: Added @types/node (local dev dependency, with "node" in tsconfig types) so the hook script tests type-check.
+- 2026-11-24: Night sky (Figma 200:624) and shooting stars (202:598, note 202:940) in the editor: sky pinned to the top behind everything, one star element flown by the browser's own animation on the 0 / 7 / 12 / 19 s rhythm, start points chosen clear of panels, bar and scene, off for reduced motion, paused while the tab is hidden, never in exports. New: `src/editor/sky/` (`shootingStar.ts` pure timing and geometry, `NightSky.tsx`), assets night-sky.svg and shooting-star.svg from Figma. 29 new tests. Screenshot next to Figma frame 02 in docs/figma.
+
