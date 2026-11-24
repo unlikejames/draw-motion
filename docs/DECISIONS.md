@@ -194,3 +194,8 @@
 - Choice: (c). With the 1440 layout, (a) leaves no open start at all, and (b) leaves one narrow gap on the right (about 45px). At 240px there are two gaps (about x 440-504 and 1060-1104). Start points are found by checking every 4px along the top edge and picking one open place at random.
 - Why: the Figma note gives the angle (35) and "open sky only", not the distance. A shorter flight is the only way to give the start point real variety. Easy to change: `TRAVEL_PX` in `shootingStar.ts`.
 - Stars that cannot find an open place are skipped and the 7 s / 5 s rhythm goes on, as before.
+
+## 2026-11-24 Spec 3: no tool shortcuts, plain new paths, no floating toolbar
+- Tool keys (V, F, P): James chose none for now; he hid the P badge in Figma 137:2574. Keys inside a drawing (Enter, Escape, Delete, arrows) stay.
+- New paths start plain, with no object. Objects are added from the Path card later.
+- Floating toolbar of Figma 07: dropped (James hid it in Figma). The Pen works like a typical pen tool: Alt-click switches corner and smooth, Alt-drag on a handle breaks the pair, clicking the first point closes, Esc or Enter finishes, Delete removes a point. Add and Remove point are in the sub-tool bar. Trail is out of scope; Text and Direction are planned for Spec 4.

@@ -19,7 +19,7 @@ src/editor/tools/              the tool registry and one controller per tool (po
   registry.ts                  ToolDefinition { id, key, subTools[] }; the sub-tool bar reads it
   freehandTool.ts  penTool.ts  moveTool.ts
 src/editor/canvas/DrawLayer.tsx   SVG overlay: dashed rubber band, anchors, handles, box, ghost point
-src/editor/SubToolBar.tsx  HintBar.tsx  FloatingToolbar.tsx  ConvertBar.tsx  Toasts.tsx
+src/editor/SubToolBar.tsx  HintBar.tsx  ConvertBar.tsx  Toasts.tsx
 ```
 
 Why `src/editor/draw` and not `src/engine`: `tech.md` says the engine never knows which tool drew a path. The geometry is the tools' business; the engine only gets points.
@@ -78,7 +78,7 @@ Each tool is a pure reducer `(state, event) => { state, effects }`; the React la
 - **Inside-scene rule.** One helper `insideScene(p, scene)` decides everything in Requirement 1; Freehand and Pen both call it.
 - **Freehand:** `down` (inside scene, else toast) → `draft.points = [p]`; `move` → append if the distance from the last point is at least 2 screen px (clamped into the scene; with Shift: `[start, p]`); `up` → finish if the length is at least 4 screen px; smoothing is applied once, at the end (the draft shows the raw line while dragging). The first-use hint toast is raised on the first `down` and remembered in `localStorage` (`dm.hint.shift`); if storage is not available it shows once per page load.
 - **Pen:** `down` on the first anchor (3 or more anchors) → close and finish; `down` elsewhere inside the scene → add a pending corner anchor; `move` with the button down → pull the pending anchor's `out` handle (and mirror `in`, making it smooth); `up` → commit the anchor; `Enter`/`Escape` finish; `Backspace` pops. A `down` on a line of the selected curve path with no draft starts editing instead of a new path (hit radius 8 screen px).
-- **Pen edit:** `down` on a handle or anchor → gesture; `move` → `moveHandle`/`moveAnchor`; `up` → end gesture. Alt-down on an anchor toggles smooth. Selected anchor lives in view state (`editSelection`).
+- **Pen edit:** `down` on a handle or anchor → gesture; `move` → `moveHandle`/`moveAnchor`; `up` → end gesture. Alt-click on an anchor toggles smooth; Alt-drag on a handle moves it alone and makes the point a corner. Selected anchor lives in view state (`editSelection`).
 - **Move:** the box is the bounds of the path's points. `down` inside the box → move gesture; `down` on the corner handle → resize gesture; `down` on a line elsewhere → select that path; `down` on empty scene → nothing changes except the pause selection. Resize keeps the top-left corner fixed and the aspect ratio: `s = max(dx / w, dy / h)` clamped so the shorter side stays at least 24.
 - **Shapes:** the buttons are not a tool. A click makes the path, selects it, sets the tool to Move.
 
@@ -102,9 +102,9 @@ interface ToolDefinition { id: ToolId; subTools: readonly SubToolDefinition[] }
 
 `SubToolBar` shows `registry[activeTool].subTools`, or nothing when the list is empty. It sits where Figma 137:2556 puts it (above the wooden bar, centred). Only Pen registers sub-tools in this spec. `needs` decides the disabled state (Requirement 8.7).
 
-## 8. The floating toolbar and the sub-tool bar
+## 8. No floating toolbar
 
-Figma 07 (older) has Corner, Smooth, Add point, Delete point, Close path, Done. Figma 11 (newer) has Add point, Remove point, Pause point in a sub-tool bar. Recommendation: keep the floating toolbar, but only for what the sub-tool bar does not cover: **Corner, Smooth, Close path, Done**. These act on the selected point or the whole path and have no other home. Add and Remove point are only in the sub-tool bar. This is a difference from Figma 07 and goes in `VISUAL_CHECK.md`. If James prefers to drop the floating toolbar, Corner and Smooth stay on Alt-click, Close path moves to clicking the first point, and Done is Escape; all of those already work, so removing it is a one-file change.
+James dropped the floating toolbar of Figma 07 (hidden in the file). The Pen works like a typical pen tool: Alt-click switches corner and smooth, Alt-drag on a handle breaks the pair, clicking the first point closes, Escape or Enter finishes, Delete removes a point. Add and Remove point live in the sub-tool bar. There is no button to close an already finished open path.
 
 ## 9. Errors and edge cases
 
@@ -141,7 +141,7 @@ Each UI task ends with the side-by-side screenshot check at 1440 × 1024 and abo
 |---|---|---|
 | Where is editable data kept | On the path as `source`, flat points still on the path | The engine rule: it only sees points. One field, same pattern as `showLine` |
 | Remove point | Re-fit the two segments into one | Add then remove returns to the same shape |
-| Floating toolbar | On hold (Task 17). If built: Corner, Smooth, Close, Done only | James is still deciding; Alt-click covers Corner/Smooth until then |
+| Floating toolbar | None | James dropped it (hidden in Figma 07); Alt-click, Alt-drag, first-point click, Esc/Enter and Delete do its jobs |
 | Tool keys | None. No V, F, P | James, 2026-11-24: no shortcuts for now; he hid the P badge in Figma 137:2574 |
 | Shape placement | Middle of the scene, 40% of the shorter side, tool back to Move | Prototype behaviour, no drag needed |
 | Draft drawing | As a temporary path in the normal render | The fade and the look come for free; what you see is what is added |

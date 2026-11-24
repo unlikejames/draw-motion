@@ -34,6 +34,27 @@ export interface MotionSettings {
   smoothness: number
 }
 
+/**
+ * A point on a curve you can drag, with the two handles that bend the curve through it (Spec 3).
+ * Editor-only data: the engine never reads it, it only reads `Path.points`.
+ */
+export interface Anchor {
+  p: Point
+  /** Handle of the segment that arrives here, as an offset from `p`. Absent: no handle. */
+  in?: Point
+  /** Handle of the segment that leaves here, as an offset from `p`. Absent: no handle. */
+  out?: Point
+  /** True: the two handles stay in line (a smooth point). False: a corner point. */
+  smooth: boolean
+}
+
+/** How a path was made, so the editor can edit it again. The engine ignores it. */
+export type PathSource =
+  /** Pen, shapes and converted freehand lines: `Path.points` is always the flattened curve. */
+  | { kind: 'curve'; anchors: Anchor[]; closed: boolean }
+  /** Drawn by hand: only points, offered "Convert to editable path". */
+  | { kind: 'freehand' }
+
 /** Treat a Path as immutable: replace it (or its fields) instead of editing in place. */
 export interface Path {
   id: string
@@ -47,6 +68,8 @@ export interface Path {
    * The engine ignores it, and an exported video never shows a path line anyway.
    */
   showLine?: boolean
+  /** Editor only: how the path was drawn and, for curves, its anchors. Absent means plain points. The engine ignores it. */
+  source?: PathSource
 }
 
 /** Angle in radians. */
