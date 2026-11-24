@@ -11,7 +11,6 @@ import type { PauseSelection } from '../../store/editorStore'
 import { isTyping } from '../useKeyboard'
 import { figma } from '../figma'
 import { UI_SCALE, fitInsets, fitMaxScale } from '../uiScale'
-import { HintBar, hintFor } from '../HintBar'
 import { DrawLayer } from './DrawLayer'
 import { PauseMarkers } from './PauseMarkers'
 import { DRAFT_ID, draftPath } from '../tools/freehandTool'
@@ -21,8 +20,6 @@ import type { Box, View } from './view'
 
 export { LABEL_SPACE }
 
-/** Figma 07: the hint bar sits 18px under the scene (scene ends at y 681, hint at 699). */
-export const HINT_GAP = 18
 
 /** A screen position (workspace pixels) for a part drawn inside the UI scale: CSS zoom multiplies its left and top too. */
 /** Fit as the editor uses it: the label space and the largest size both follow the UI scale. */
@@ -90,7 +87,6 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   const playing = useEditor((s) => s.playing)
   const selectedPause = useEditor((s) => s.selectedPause)
   const storedView = useEditor((s) => s.view)
-  const hint = useEditor(hintFor)
   const draft = useEditor((s) => s.draft)
 
   const workspaceRef = useRef<HTMLDivElement>(null)
@@ -293,7 +289,6 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
         Scene 1
       </div>
       <DrawLayer view={view} spaceDown={spaceDown} />
-      <HintBar text={hint} {...unscaled(view.x + (scene.width * view.scale) / 2, view.y + scene.height * view.scale + HINT_GAP * UI_SCALE)} />
       <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} />
       <div className="dm-zoom" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
         <output className="dm-zoom__level" aria-label="Zoom level" data-scale={view.scale}>

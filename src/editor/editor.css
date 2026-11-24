@@ -1347,21 +1347,6 @@
   gap: 8px;
 }
 
-/* ---------- Spec 3: hint bar under the scene (Figma "Hint bar" 85:4150) ---------- */
-.dm-hintbar {
-  position: absolute;
-  z-index: 2;
-  transform: translateX(-50%);
-  padding: 7px 12px;
-  border-radius: 10px;
-  background: var(--dm-white);
-  box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.05), 0 7px 7px -2px rgba(16, 24, 40, 0.07);
-  color: var(--dm-panel);
-  font: 500 13px/normal Inter, system-ui, sans-serif;
-  white-space: pre;
-  pointer-events: none;
-}
-
 /* ---------- Spec 3: toasts (no Figma frame; Figma danger colours and the hint bar's look) ---------- */
 .dm-toasts {
   position: absolute;
@@ -1426,7 +1411,6 @@
 .dm-topbar,
 .dm-bottombar,
 .dm-zoom,
-.dm-hintbar,
 .dm-toasts,
 .dm-stage__label,
 .dm-subtoolbar,

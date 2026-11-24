@@ -11,7 +11,6 @@ import { addPause, pauseIndexFor } from '../store/documentEdits'
 import { PreviewCanvas } from './canvas/PreviewCanvas'
 import { pathFromCurve } from './draw/newPath'
 import { nearestOnPolyline } from './draw/bezier'
-import { HINT_PAUSE_POINT } from './HintBar'
 import { SubToolBar } from './SubToolBar'
 import { NEEDS_POINTS_TIP, SUB_TOOLS } from './tools/subTools'
 import editorCss from './editor.css?raw'
@@ -136,7 +135,8 @@ describe('sub-tool bar (Figma 11)', () => {
   it('Pause point: a click on the path adds a 1 s pause there, kept in order, selected so the Pause card shows', () => {
     const store = setup()
     fireEvent.click(button('Pause point'))
-    expect(screen.getByRole('note').textContent).toBe(HINT_PAUSE_POINT)
+    expect(screen.queryByRole('note')).toBeNull() // no hint bar (James hid it on Figma 11); the tooltip says what to do
+    expect(screen.getByRole('tooltip').textContent).toBe('Click a point on the path to pause there')
     click(300, 500)
     const pauses = store.getState().document.paths[0].pauses
     expect(pauses.map((p) => [Math.round(p.at * 1000) / 1000, p.seconds])).toEqual([
