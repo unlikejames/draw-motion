@@ -10,9 +10,10 @@ How the tools should *feel* also comes from James's earlier prototype (https://i
 Terms: a **path** is a drawn line that objects ride on. An **anchor** is a point you can drag on a path; a **handle** is the little dot that bends the curve at an anchor. A **corner point** turns sharply; a **smooth point** flows through. The **draft** is the path being drawn and not finished yet. The **document** is the data that undo and redo restore; **view state** (selection, tool, draft) is not in undo.
 
 ## Planned for Spec 4 (wanted, not drawing tools)
-- **Text objects**, **Trail** (ghost copies with a count) and **Direction** (forward or backward), from the prototype. James wants them and will design them in Figma first. Spec 3 does not build them and leaves room for them (a path has no object limits that would block them).
+- **Text objects** and **Direction** (forward or backward), from the prototype. James wants them and will design them in Figma first. Spec 3 does not build them and leaves room for them (a path has no object limits that would block them).
 
 ## Out of scope
+- **Trail** (ghost copies with a count). Dropped by James to keep the app simple; not planned.
 - Adding, removing or changing motion objects (Image, Shape and text tiles stay as they are). A newly drawn path starts with no objects, as before.
 - Rotating a path, drawing several paths at once, copy and paste, group move.
 - The Image card, Scene card, start screen, templates, scenes list, export window, autosave, mobile layout.
