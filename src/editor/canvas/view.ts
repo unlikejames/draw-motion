@@ -38,9 +38,9 @@ export function clampScale(scale: number): number {
 }
 
 /** The "fit" view: the scene (with its label above it) centred in the free area between the bars, never bigger than Figma's size. */
-export function fitView(scene: { width: number; height: number }, region: Box, labelSpace = LABEL_SPACE): View {
+export function fitView(scene: { width: number; height: number }, region: Box, labelSpace = LABEL_SPACE, maxScale = FIT_MAX_SCALE): View {
   const room = { w: Math.max(1, region.width), h: Math.max(1, region.height - labelSpace) }
-  const scale = clampScale(Math.min(FIT_MAX_SCALE, room.w / Math.max(1, scene.width), room.h / Math.max(1, scene.height)))
+  const scale = clampScale(Math.min(maxScale, room.w / Math.max(1, scene.width), room.h / Math.max(1, scene.height)))
   const blockHeight = labelSpace + scene.height * scale
   return {
     scale,

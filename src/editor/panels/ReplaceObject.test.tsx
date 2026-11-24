@@ -62,7 +62,7 @@ describe('the replace overlay (Figma 193:18316)', () => {
   })
 
   it('the 16px button has a click area of at least 44px', () => {
-    expect(css).toMatch(/\.dm-tile__replace::after\s*{[^}]*inset:\s*-14px -3px/)
+    expect(css).toMatch(/\.dm-tile__replace::after\s*{[^}]*inset:\s*calc\(-14px\s*-\s*var\(--dm-hit-extra\)\) calc\(-3px\s*-\s*var\(--dm-hit-extra\)\)/)
     expect(16 + 14 * 2).toBeGreaterThanOrEqual(44)
   })
 

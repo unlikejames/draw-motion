@@ -46,7 +46,7 @@ describe('drag handle', () => {
     setup()
     expect(handle(1).querySelectorAll('i')).toHaveLength(4)
     expect(handle(1).getAttribute('aria-label')).toContain('Alt or Option')
-    expect(editorCss).toMatch(/\.dm-handle::after\s*{[^}]*inset:\s*-6px -16px/)
+    expect(editorCss).toMatch(/\.dm-handle::after\s*{[^}]*inset:\s*calc\(-6px\s*-\s*var\(--dm-hit-extra\)\) calc\(-16px\s*-\s*var\(--dm-hit-extra\)\)/)
   })
 
   it('dragging a row below the last one moves it to the bottom, keeps it selected, and is one undo step', () => {

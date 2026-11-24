@@ -67,8 +67,8 @@ describe('Select', () => {
 describe('shared styles', () => {
   it('give every control a 44px minimum size', () => {
     for (const name of ['.dm-button', '.dm-select', '.dm-toggle', '.dm-slider__input']) expect(css).toContain(name)
-    expect(css).toMatch(/min-height:\s*44px/)
-    expect(css).toMatch(/min-width:\s*44px/)
+    expect(css).toMatch(/min-height:\s*calc\(44px \/ var\(--dm-ui-scale, 1\)\)/)
+    expect(css).toMatch(/min-width:\s*calc\(44px \/ var\(--dm-ui-scale, 1\)\)/)
   })
 
   it('give every control a visible focus ring', () => {

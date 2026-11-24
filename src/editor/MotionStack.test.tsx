@@ -103,7 +103,7 @@ describe('eye toggle', () => {
   it('has a 44px click area and keyboard focus only (no ring on a mouse click) in the stylesheet', () => {
     // the eye is drawn 20 x 28 as in Figma, and its click area grows to 44 x 44
     expect(editorCss).toMatch(/\.dm-eye\s*{[^}]*width:\s*20px[^}]*height:\s*28px/)
-    expect(editorCss).toMatch(/\.dm-eye::after\s*{[^}]*inset:\s*-8px -12px/)
+    expect(editorCss).toMatch(/\.dm-eye::after\s*{[^}]*inset:\s*calc\(-8px\s*-\s*var\(--dm-hit-extra\)\) calc\(-12px\s*-\s*var\(--dm-hit-extra\)\)/)
     expect(editorCss).toMatch(/--dm-accent-pressed:\s*#4f46e5/i)
     expect(editorCss).toMatch(/\.dm-editor :focus-visible/)
     expect(editorCss).not.toMatch(/\.dm-editor :focus[^-]/)
