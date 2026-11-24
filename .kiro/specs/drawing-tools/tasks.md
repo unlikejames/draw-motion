@@ -9,7 +9,7 @@ After every task (steering `documentation.md`): run `npm run check`, tick the ta
 ## Phase 1: Geometry (pure, no React)
 - [x] 1. Path source and Bézier basics. Add `Anchor`, `PathSource` and `Path.source?` to `src/engine/types.ts` (engine ignores it). `src/editor/draw/bezier.ts`: `flatten(anchors, closed)`, `splitSegment` (de Casteljau), `nearestOnPath` (distance, segment, t, fraction `at`), `fractionAt`. **[PBT]** flatten starts and ends at the anchors, closed paths end at the start, every flat point is within the flatness of the true curve, no equal neighbours; split keeps the shape; nearest point is never farther than any sampled point.
   - Covers: R3.8, R12.2, R12.3.
-- [ ] 2. Freehand smoothing. `smoothFreehand.ts`: Ramer-Douglas-Peucker then two rounds of corner cutting; Shift line helper (`[start, end]`). **[PBT]** first and last point exact; result within a bound of the raw line; fewer or equal points than the input before corner cutting; a straight input stays straight; deterministic.
+- [x] 2. Freehand smoothing. `smoothFreehand.ts`: Ramer-Douglas-Peucker then two rounds of corner cutting; Shift line helper (`[start, end]`). **[PBT]** first and last point exact; result within a bound of the raw line; fewer or equal points than the input before corner cutting; a straight input stays straight; deterministic.
   - Covers: R2.2, R2.5, R2.7.
 - [ ] 3. Curve fitting. `fitCurve.ts` (Schneider) and `mergeSegments`. **[PBT]** every input point within the tolerance of the fitted curve; first and last exact; anchors at most the number of input points; a straight line gives 2 anchors; a 121-point wobbly arc gives a handful of anchors (the Figma 10b case); merging two halves of one cubic gives that cubic back.
   - Covers: R9.2, R9.5, R8.5.
