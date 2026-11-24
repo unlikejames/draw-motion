@@ -23,7 +23,7 @@ describe('paintPreview', () => {
 
   it('a hidden layer draws nothing: with every path hidden only the background is left', () => {
     const allIds = scene.paths.map((p) => p.id)
-    expect(paint(1500, allIds).map((c) => c[0])).toEqual(['setTransform', 'set:fillStyle', 'fillRect'])
+    expect(paint(1500, allIds).map((c) => c[0])).toEqual(['setTransform', 'set:fillStyle', 'fillRect', 'save', 'beginPath', 'rect', 'clip', 'restore'])
   })
 
   it('the objects of a hidden path are not drawn, the others still move', () => {

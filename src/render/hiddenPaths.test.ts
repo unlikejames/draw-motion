@@ -9,6 +9,9 @@ import type { Call } from './testCtx'
 import { callsNamed, createFakeCtx } from './testCtx'
 
 const images = new ImageStore()
+/** What every render starts with (transform, background colour, background fill, then the scene clip) and ends with (restore). */
+const START = ['setTransform', 'set:fillStyle', 'fillRect', 'save', 'beginPath', 'rect', 'clip']
+const BACKGROUND_ONLY = [...START, 'restore']
 
 function callsOf(scene: Scene, t: number, showPaths: boolean, hidden?: ReadonlySet<string>, scale = 1): Call[] {
   const { ctx, calls } = createFakeCtx()
@@ -62,7 +65,7 @@ describe('a hidden layer draws nothing at all', () => {
       objects: [{ id: 'o0', pathId: 'p0', kind: 'shape', shape: 'circle', size: 80, fill: '#6366F1' }],
     }
     const calls = callsOf(scene, 100, true, new Set(['p0']))
-    expect(calls.map((c) => c[0])).toEqual(['setTransform', 'set:fillStyle', 'fillRect'])
+    expect(calls.map((c) => c[0])).toEqual(BACKGROUND_ONLY)
   })
 
   it('[PBT] hiding every path draws only the background, at any time and any preview size', () => {
@@ -70,7 +73,7 @@ describe('a hidden layer draws nothing at all', () => {
       fc.property(sceneArb, timeArb, fc.double({ min: 0.1, max: 1, noNaN: true }), fc.boolean(), (scene, t, scale, showPaths) => {
         const all = new Set(scene.paths.map((p) => p.id))
         const calls = callsOf(scene, t, showPaths, all, scale)
-        expect(calls.map((c) => c[0])).toEqual(['setTransform', 'set:fillStyle', 'fillRect'])
+        expect(calls.map((c) => c[0])).toEqual(BACKGROUND_ONLY)
       }),
     )
   })
@@ -145,10 +148,10 @@ function layerCalls(scene: Scene, pathId: string, t: number, focusPathId?: strin
   const only: Scene = { ...scene, paths: scene.paths.filter((p) => p.id === pathId), objects: scene.objects.filter((o) => o.pathId === pathId) }
   const { ctx, calls } = createFakeCtx()
   renderScene(ctx, only, t, { scale: 1, showPaths: true, images, focusPathId })
-  return calls.slice(3)
+  return calls.slice(START.length, -1)
 }
 
-const SETUP_CALLS = 3
+const SETUP_CALLS = START.length
 
 describe('Show line (one path)', () => {
   const withLineOff = (scene: Scene, id: string): Scene => ({ ...scene, paths: scene.paths.map((p) => (p.id === id ? { ...p, showLine: false } : p)) })
@@ -175,7 +178,7 @@ describe('Show line (one path)', () => {
         // the whole picture is the layers drawn bottom row first, each one on its own
         const expected = [...off.paths].reverse().flatMap((p) => layerCalls(off, p.id, t))
         const calls = callsOf(off, t, true)
-        expect(calls.slice(SETUP_CALLS)).toEqual(expected)
+        expect(calls.slice(SETUP_CALLS, -1)).toEqual(expected)
         // every other layer is exactly what it was with the line on
         for (const p of scene.paths.filter((x) => x.id !== target)) expect(layerCalls(off, p.id, t)).toEqual(layerCalls(scene, p.id, t))
         // object poses: the same translate and rotate calls with the line on or off
@@ -201,7 +204,7 @@ describe('Show line (one path)', () => {
         const off = withLineOff(scene, target)
         const { ctx, calls } = createFakeCtx()
         renderScene(ctx, off, t, { scale: 1, showPaths: true, images, focusPathId: target })
-        expect(calls.slice(SETUP_CALLS)).toEqual([...off.paths].reverse().flatMap((p) => layerCalls(off, p.id, t, target)))
+        expect(calls.slice(SETUP_CALLS, -1)).toEqual([...off.paths].reverse().flatMap((p) => layerCalls(off, p.id, t, target)))
       }),
     )
   })
