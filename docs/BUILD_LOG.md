@@ -62,3 +62,15 @@
 - 2026-11-23: Spec 2 Task 16 (accessibility and reduced motion) done: accessibility.test.tsx checks every control has a spoken name and a tab stop, regions in keyboard order (left panel, top bar, scene, right column, bottom bar), plain words in markup and names, keyboard-only focus ring, 44px click area for every small control (switch and Fit button fixed), reduced motion. 561 tests pass.
 - 2026-11-23: Spec 2 Task 18 (final pass) done. All 21 tasks ticked. npm run check clean: 561 tests in 48 files (301 before Spec 2). Docs updated (BUILD_LOG, KIRO_USAGE, DECISIONS, CHALLENGES, KIRO_SURPRISES, VISUAL_CHECK, SPEC3_NOTES). Final screenshots at 1440x1024 and 1430x757 in docs/figma.
 - 2026-11-24: Docs catch-up before Spec 3 (no app code). Added James's own entry to KIRO_SURPRISES (unchanged), the three 2026-11-22 decisions to DECISIONS, and the hook finding. Hooks do not fire in this Crew chat: copies are in sync and the scripts work, but Crew never calls them (tested with a save, a subagent save and a call logger). To get them running James can add them on the Crew Hooks page: PostToolUse, matcher `write`, command `node "/Users/hi/Documents/Kiroween draw motion/scripts/kiro-hooks/on-write.mjs"`; Stop, command `node "/Users/hi/Documents/Kiroween draw motion/scripts/kiro-hooks/on-stop.mjs"`. Not tried by me: it writes to ~/.kiro/crew, which is outside the project.
+
+## 2026-11-23 end-of-day: commit index (58 commits, 13:55 to 23:06)
+- 2026-11-23: Spec motion-engine-export, Tasks 1 to 24: f6ef8ca (1), 47741ec (2), e56cdfc (3), 0d34826 (4), 3787fae (5), 0045840 (6), 6fc5b38 (7), 01c7702 (8), e4010f9 (9), 989b349 (10), ba71276 (11), e893406 (12), fc51673 (13), 5fdbd13 (14), 643c178 (15), c18c66e (16), 580855d (17), 9b3c9d1 (18), b57d27a (19), 10b3ec1 (20), 49c9681 (21), 2d5b570 (24 per-object pauses), 2fcc719 (22 manual check), 3d9eddd (23 final pass). Safety steering c0abda4. Eye-toggle steering 3a3c54b.
+- 2026-11-23: Kiro setup: hooks and manual workflows b00088c, usage count fix 43acfea, custom agent e9e13f5, user-level install script and Figma MCP file 78284ae.
+- 2026-11-23: Spec editor-ui written and approved: 11e412b. Float removed, decisions applied: 77fc8e8. Steady feel and compact Feel card spec: 6fc8e82.
+- 2026-11-23: Spec editor-ui tasks: 1 51a654f, 2 582b71a, 3 269125b, 4 5fcb31c, 5 53da010, 6 cd9c0b2, 7 ff5e910, 8 cd3923d, 9 fa92616, 10 84cca6d, 11 e0cd913, 12 41dfecc, 13 1b85a64, 14 b11f8c3, 15 c086ea2, 16 ad55579, 18 1394f2f, 19 and 21 5683431, 20 7218809.
+- 2026-11-23: Figma-exact rebuild f8bfe07; visual check at two sizes, 10px edges and reels c4c64e7; hidden layer, no row outlines, dot grid dae5023; layer order and new tasks 2be8b06.
+- 2026-11-23: Docs: KIRO_SURPRISES ef657b2 and 08b53e7.
+- Not in git today: nothing pending. Tests: 301 at the start of Spec 2, 561 at the end; 112 property assertions in the suite.
+
+<!-- James: how Monday felt, in your own words -->
+

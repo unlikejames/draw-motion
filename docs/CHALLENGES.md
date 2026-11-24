@@ -53,3 +53,8 @@
 - What I checked: the project agent validates; the user-level copy is in sync; the scripts run correctly with hook-style JSON; `matcher "*"` is valid. A harmless save through the file tool, a save by a spawned draw-motion-dev subagent and a temporary "log every call" line in the script all produced nothing, so the script is never called.
 - Likely cause: Crew's chats run as the built-in `kirocrew` worker (`kirocrew agent list`), and a Crew agent can only start from that template, so the draw-motion-dev spec is not the agent of these chats. Crew's hooks.json (Hooks page) is empty.
 - Not fixed: the project has nothing more to change. What James can do is in the BUILD_LOG line for 2026-11-24.
+
+## 2026-11-23 Spec 2: slow property tests on a busy machine
+- What happened: two property tests that render a whole panel on every run (tools, pause card) timed out at the default 5 seconds once the suite had grown past 500 tests, while passing alone.
+- Fix: a 30 second test timeout in `vite.config.ts`. The tests were not changed. Worth watching: they are slow because each run mounts the panel again.
+
