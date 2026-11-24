@@ -16,7 +16,7 @@ Terms: a **path** is a drawn line that objects ride on. A **point** (in code: an
 - **Pen tool.** Removed from the design (James, 2026-11-24). There is no click-by-click drawing; Freehand and shapes are the only ways to make a path.
 - **Convert to editable path** as a separate step (frames 10 and 10b, parked). Every path is editable from the start.
 - **Trail** (ghost copies with a count). Dropped by James to keep the app simple; not planned.
-- **Tool shortcut keys** (any key that chooses a tool or a sub-tool). Keys that act on a selection (Escape, Delete, Backspace, arrow keys) stay, because Figma's hint bars show them.
+- **Tool shortcut keys** (any key that chooses a tool or a sub-tool). Keys that act on a selection (Escape, Delete, Backspace, arrow keys) stay (they act on the selected point, sub-tool or toast).
 - Closing or opening a path after it is made. Freehand paths are open; shapes are as they are made.
 - Adding, removing or changing motion objects. A new path starts plain, with no object (James, 2026-11-24); people add objects from the Path card in a later spec.
 - Rotating a path, several paths at once, copy and paste.
@@ -77,7 +77,7 @@ Acceptance criteria
 4. WHEN the user Alt-clicks a point, THE SYSTEM SHALL switch it between corner and smooth. Smooth gives it handles in line with its neighbours; corner keeps the handles where they are, no longer linked.
 5. WHEN the user presses Delete or Backspace with a point selected, THE SYSTEM SHALL remove it (same as Remove point). A path never goes below 2 points (open) or 3 points (closed).
 6. WHEN the user presses Escape, THE SYSTEM SHALL clear the point selection (then the sub-tool, then a toast, whichever applies first) and keep the path selected.
-7. THERE SHALL be no hint bar while points are edited (James, 2026-11-24; hidden on Figma 07). There is no floating toolbar and no extra button. The only hint bar is the Pause point one (Requirement 8.6).
+7. THERE SHALL be no hint bar (James, 2026-11-24; hidden on Figma 07 and 11). There is no floating toolbar and no extra button.
 8. EACH drag SHALL be one undo step, and every other edit here SHALL be one undo step.
 9. WHILE a path is edited, each pause point SHALL stay at the same fraction of the path (`at` does not change), and objects keep moving along the new shape.
 10. THE points SHALL be reachable by keyboard: Tab moves between them; arrow keys move the focused point by 1 unit (10 with Shift).
@@ -110,7 +110,7 @@ Acceptance criteria
 3. THE active sub-tool SHALL be orange #F97316 with a tooltip above it (Figma 137:2574, no key badge): "Click a point on the path to pause there" (Pause point), "Click to add a point" (Add point), "Click a point to remove it" (Remove point). Clicking the active sub-tool again turns it off.
 4. **Add point:** WHEN the user clicks on the selected path's line, THE SYSTEM SHALL add a point there without changing the shape. A ghost "+" point (Figma 07, 18px) follows the line under the pointer.
 5. **Remove point:** WHEN the user clicks a point of the selected path, THE SYSTEM SHALL remove it; the curve keeps its shape as closely as it can (exactly, when the point was just added). Not possible below the minimum number of points (Requirement 5.5).
-6. **Pause point:** WHEN the user clicks on the selected path, THE SYSTEM SHALL add a pause point there (1 second for every object), select it, and the existing Pause point card appears. Clicking a selected marker again removes it (as built in Spec 2). The hint bar of Figma 11 shows: "Pause point · Click a point to make objects stop there · Click again to remove · Esc when done".
+6. **Pause point:** WHEN the user clicks on the selected path, THE SYSTEM SHALL add a pause point there (1 second for every object), select it, and the existing Pause point card appears. Clicking a selected marker again removes it (as built in Spec 2). There is no hint bar (James, 2026-11-24; hidden on Figma 11): the tooltip "Click a point on the path to pause there" says what to do.
 7. WHILE a sub-tool is on, dragging points, handles and the box is off, so a click always does the sub-tool's job.
 8. Each use SHALL be one undo step. The active sub-tool is view state (not in undo) and turns off when the selection or the tool changes.
 

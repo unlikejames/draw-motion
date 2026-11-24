@@ -20,7 +20,7 @@ src/editor/tools/              pointer logic as small pure state machines
   subTools.ts                  the sub-tool list the bar reads (Add point, Remove point, Pause point)
   freehandTool.ts  moveTool.ts
 src/editor/canvas/DrawLayer.tsx   SVG overlay: points, handles, ghost point, box and corner handle
-src/editor/SubToolBar.tsx  HintBar.tsx  Toasts.tsx
+src/editor/SubToolBar.tsx  Toasts.tsx   (no hint bar: James removed it, 2026-11-24)
 ```
 
 Why `src/editor/draw` and not `src/engine`: `tech.md` says the engine never knows which tool drew a path. The geometry is the editor's business; the engine only gets points.

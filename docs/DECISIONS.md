@@ -239,3 +239,8 @@
 
 ## 2026-11-24 No hint bar while editing points (James)
 - The Figma 07 hint ("Drag points and handles · Alt-click a point to switch corner/smooth · Delete removes a point · Esc when done") is removed; James hid it on screen 07. Editing works the same. The Pause point hint (Figma 11) stays. Fit still keeps room for it in short windows.
+
+## 2026-11-24 No hint bars at all (James)
+- The Pause point hint ("Pause point · Click a point to make objects stop there · Click again to remove · Esc when done") is removed too; James hid it on screen 11. With both hints gone, `HintBar.tsx` and its styles are deleted (James allowed it).
+- Kept: the Pause point button tooltip "Click a point on the path to pause there", the red "You can only draw inside a scene" toast, and the first-time Shift hint toast.
+- Fit still keeps the scene clear of the sub-tool bar and its tooltip in short windows.

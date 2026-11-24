@@ -8,7 +8,6 @@ import { createEditorStore } from '../store/editorStore'
 import { pathFromCurve } from './draw/newPath'
 import { shapeCurve } from './draw/shapes'
 import { Editor } from './Editor'
-import { HINT_PAUSE_POINT, hintFor } from './HintBar'
 import { makeSampleScene } from './sampleScene'
 import { TOAST_MS, TOAST_OUTSIDE } from './Toasts'
 import { keyAction, runKeyAction } from './useKeyboard'
@@ -50,34 +49,16 @@ describe('no Pen tool', () => {
   })
 })
 
-describe('hint bar', () => {
-  it('shows only the Figma 11 hint for Pause point; editing points has no hint (James, 2026-11-24)', () => {
-    const store = createEditorStore(sceneWithSquare())
-    const s = () => store.getState()
-    expect(hintFor(s())).toBeNull() // a selected path with points, no sub-tool
-    s().setSubTool('pausePoint')
-    expect(hintFor(s())).toBe(HINT_PAUSE_POINT)
-    s().setSubTool('addPoint')
-    expect(hintFor(s())).toBeNull()
-    s().setSubTool(null)
-    s().setTool('freehand')
-    expect(hintFor(s())).toBeNull()
-    s().setTool('move')
-    s().selectPath(s().document.paths[1].id) // a sample path with no editable points
-    expect(hintFor(s())).toBeNull()
-    s().selectPath('sq')
-    s().toggleHidden('sq')
-    expect(hintFor(s())).toBeNull()
-  })
-
-  it('the editor shows no hint while points are edited, and the Pause point hint under the scene in plain words', () => {
+describe('no hint bars (James, 2026-11-24: hidden on Figma 07 and 11)', () => {
+  it('shows no hint under the scene while editing points or with Pause point on; the tooltip stays', () => {
     renderEditor()
     expect(screen.queryByRole('note')).toBeNull()
-    expect(document.body.textContent ?? '').not.toContain('Drag points and handles')
     fireEvent.click(screen.getByRole('button', { name: 'Pause point' }))
-    const bar = screen.getByRole('note')
-    expect(bar.textContent).toBe(HINT_PAUSE_POINT)
-    expect(bannedWordsIn(bar.textContent ?? '')).toEqual([])
+    expect(screen.queryByRole('note')).toBeNull()
+    expect(document.body.textContent ?? '').not.toContain('Click again to remove')
+    const tip = screen.getByRole('tooltip')
+    expect(tip.textContent).toBe('Click a point on the path to pause there')
+    expect(bannedWordsIn(tip.textContent ?? '')).toEqual([])
   })
 })
 

@@ -45,7 +45,7 @@ describe('UI scale', () => {
 
   it('scales the chrome, the art and the grid, and never the workspace, canvas, pause markers or drawing layer', () => {
     const zoomed = zoomedSelectors()
-    for (const part of ['.dm-left', '.dm-right', '.dm-topbar', '.dm-bottombar', '.dm-zoom', '.dm-hintbar', '.dm-toasts', '.dm-stage__label', '.dm-subtoolbar', '.dm-sky', '.dm-graveyard']) {
+    for (const part of ['.dm-left', '.dm-right', '.dm-topbar', '.dm-bottombar', '.dm-zoom', '.dm-toasts', '.dm-stage__label', '.dm-subtoolbar', '.dm-sky', '.dm-graveyard']) {
       expect(zoomed).toContain(part)
     }
     for (const part of ['.dm-workspace', '.dm-workspace__canvas', '.dm-markers', '.dm-drawlayer', '.dm-main', '.dm-editor']) expect(zoomed).not.toContain(part)
@@ -67,8 +67,8 @@ describe('UI scale', () => {
     const insets = fitInsets()
     expect(insets.top).toBeCloseTo((CHROME.edge + CHROME.topBarHeight) * UI_SCALE + FIT_GAP, 9)
     expect(insets.bottom).toBeGreaterThanOrEqual((CHROME.edge + CHROME.bottomBarHeight) * UI_SCALE + FIT_GAP)
-    // the hint bar under the scene never runs into the sub-tool bar's tooltip (found at 1430 x 757)
-    expect(insets.bottom).toBeGreaterThanOrEqual((CHROME.edge + CHROME.bottomBarHeight + CHROME.subToolStack + CHROME.hintStack) * UI_SCALE)
+    // the scene never sits under the sub-tool bar's tooltip in a short window
+    expect(insets.bottom).toBeGreaterThanOrEqual((CHROME.edge + CHROME.bottomBarHeight + CHROME.subToolStack) * UI_SCALE)
     expect(insets.side).toBeCloseTo((CHROME.edge + CHROME.rightColumnWidth) * UI_SCALE + FIT_GAP, 9)
     fc.assert(
       fc.property(fc.integer({ min: 1280, max: 3000 }), fc.integer({ min: 700, max: 2000 }), (w, h) => {
