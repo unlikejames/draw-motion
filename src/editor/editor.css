@@ -221,10 +221,6 @@
   border-color: var(--dm-accent-pressed);
   background: var(--dm-accent);
 }
-.dm-tool--pen.dm-tool--active {
-  border-color: var(--dm-pen-border);
-  background: var(--dm-pen);
-}
 .dm-shapes {
   display: flex;
   align-items: center;
@@ -1302,4 +1298,62 @@
 }
 .dm-card__header .dm-switch-row {
   gap: 8px;
+}
+
+/* ---------- Spec 3: hint bar under the scene (Figma "Hint bar" 85:4150) ---------- */
+.dm-hintbar {
+  position: absolute;
+  z-index: 2;
+  transform: translateX(-50%);
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: var(--dm-white);
+  box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.05), 0 7px 7px -2px rgba(16, 24, 40, 0.07);
+  color: var(--dm-panel);
+  font: 500 13px/normal Inter, system-ui, sans-serif;
+  white-space: pre;
+  pointer-events: none;
+}
+
+/* ---------- Spec 3: toasts (no Figma frame; Figma danger colours and the hint bar's look) ---------- */
+.dm-toasts {
+  position: absolute;
+  z-index: 6;
+  top: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.dm-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px 7px 12px;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.05), 0 7px 7px -2px rgba(16, 24, 40, 0.07);
+  font: 500 13px/normal Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.dm-toast--error {
+  background: #fca5a5;
+  color: #7f1d1d;
+}
+.dm-toast--hint {
+  background: var(--dm-white);
+  color: var(--dm-panel);
+}
+.dm-toast__close {
+  --dm-hit-x: -14px;
+  --dm-hit-y: -14px;
+  display: flex;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+.dm-toast__close:focus-visible {
+  outline: 2px solid var(--dm-accent);
+  outline-offset: 2px;
 }

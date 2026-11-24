@@ -99,3 +99,16 @@ All pictures are in `src/editor/assets/figma/` and listed in `src/editor/figma.t
 - Top bar width: 414.2px in the build against 416px in Figma at 1440 x 1024. The 1.8px comes from the width of the words "Export" and "Scene 1" (Figma's text boxes are a little wider than the browser draws Inter). Positions of the divider and the groups match.
 
 Shooting star, 35 degrees (note 202:940, preview frame 202:937 saved as `docs/figma/shooting-star-figma-202-937.png`): a single star lasts 0.8 s, so a still of the running page rarely catches it. `docs/figma/shooting-star-35deg-1440x1024.svg` draws 14 sample flights from the real code over the 1440 layout (panels, top bar, scene); every flight stays in the open sky. `docs/figma/build-sky-1440x1024.png` is the sky between stars.
+
+## Spec 3 round 1: Tools panel without Pen, hint bar, toasts (2026-11-24)
+| # | Figma | Build |
+|---|---|---|
+| 30 | Left Panel in frame 07 (85:3865): Move, Freehand, the four shapes, divider, Motion Stack; no Pen | Pen removed. Shapes now at y 197 and "Motion Stack" at y 284, as in Figma. Screenshot `docs/figma/build-tools-no-pen.png` |
+| 31 | Hint bar (85:4150): white, 10px corners, 7 x 12 padding, 13px Inter Medium, 18px under the scene | Built as `HintBar`, placed 18px under the scene at any zoom, centred on it. Shows only for a selected path with editable points (07) or the Pause point sub-tool (11). The sample paths have no editable points, so the harness page shows no hint until a path is drawn |
+
+Intentional differences:
+| What | Figma | Build | Why |
+|---|---|---|---|
+| Toasts | No frame | Red (#FCA5A5 on #7F1D1D, Figma's danger colours) or white, hint-bar look, 92px from the top, close x with a 44px target | James asked for the toasts from the prototype; there is no Figma frame yet |
+| Text tile and Direction control | Shown in frames 07 and 11 | Not built | Planned for Spec 4 |
+| Pen icon files | — | `tool-pen-*.svg` and `tool-freehand-when-pen.svg` are no longer used but still in `src/editor/assets/figma/` | Files are not deleted without asking James |

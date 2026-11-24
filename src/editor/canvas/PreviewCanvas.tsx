@@ -10,12 +10,16 @@ import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import type { PauseSelection } from '../../store/editorStore'
 import { isTyping } from '../useKeyboard'
 import { figma } from '../figma'
+import { HintBar, hintFor } from '../HintBar'
 import { PauseMarkers } from './PauseMarkers'
 import { paintPreview } from './paintPreview'
 import { LABEL_SPACE, ZOOM_STEP, fitView, gridValues, panBy, zoomAt, wheelFactor } from './view'
 import type { Box, View } from './view'
 
 export { LABEL_SPACE }
+
+/** Figma 07: the hint bar sits 18px under the scene (scene ends at y 681, hint at 699). */
+export const HINT_GAP = 18
 
 /** Puts the sample picture into the store. Swapped out in tests (jsdom cannot decode pictures). */
 export type LoadImages = (images: ImageStore) => Promise<void>
@@ -69,6 +73,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   const playing = useEditor((s) => s.playing)
   const selectedPause = useEditor((s) => s.selectedPause)
   const storedView = useEditor((s) => s.view)
+  const hint = useEditor(hintFor)
 
   const workspaceRef = useRef<HTMLDivElement>(null)
   const regionRef = useRef<HTMLDivElement>(null)
@@ -264,6 +269,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
         <img src={figma.sceneFilm} alt="" width={14} height={14} />
         Scene 1
       </div>
+      <HintBar text={hint} left={view.x + (scene.width * view.scale) / 2} top={view.y + scene.height * view.scale + HINT_GAP} />
       <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} />
       <div className="dm-zoom" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
         <output className="dm-zoom__level" aria-label="Zoom level">
