@@ -18,7 +18,14 @@ export const CHROME = {
   rightColumnWidth: 320,
   topBarHeight: 68,
   bottomBarHeight: 100,
+  /** Above the wooden bar while a path is selected: 12 gap + 54 sub-tool bar + 8 gap + 27 tooltip (Figma 11). */
+  subToolStack: 12 + 54 + 8 + 27,
+  /** Under the scene: 18 gap + 30 hint bar (Figma 07 and 11). */
+  hintStack: 18 + 30,
 } as const
+
+/** Room between the hint bar and the sub-tool tooltip when the window is short. */
+export const HINT_TO_TOOLS_GAP = 12
 
 /** The biggest the scene is drawn on Fit: Figma's 658 px wide for a 1920 px scene, times the UI scale. */
 export function fitMaxScale(scale = UI_SCALE): number {
@@ -33,7 +40,8 @@ export function fitInsets(scale = UI_SCALE): { top: number; bottom: number; side
   const e = CHROME.edge
   return {
     top: (e + CHROME.topBarHeight) * scale + FIT_GAP,
-    bottom: (e + CHROME.bottomBarHeight) * scale + FIT_GAP,
+    // at least 48 to the wooden bar, and room for the hint bar under the scene above the sub-tool bar and its tooltip
+    bottom: Math.max((e + CHROME.bottomBarHeight) * scale + FIT_GAP, (e + CHROME.bottomBarHeight + CHROME.subToolStack + CHROME.hintStack) * scale + HINT_TO_TOOLS_GAP),
     side: (e + Math.max(CHROME.leftPanelWidth, CHROME.rightColumnWidth)) * scale + FIT_GAP,
   }
 }

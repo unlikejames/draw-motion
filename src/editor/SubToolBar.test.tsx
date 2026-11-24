@@ -145,6 +145,9 @@ describe('sub-tool bar (Figma 11)', () => {
     ])
     expect(store.getState().selectedPause).toEqual({ pathId: 'c', index: 0 })
     expect(store.getState().undoStack).toHaveLength(1)
+    // the click that ends on the new marker (it appears under the pointer) must not clear it again (found in the browser)
+    fireEvent.click(document.querySelector('.dm-workspace') as Element)
+    expect(store.getState().selectedPause).toEqual({ pathId: 'c', index: 0 })
   })
 
   it('while a sub-tool is on, dragging a point, a handle or the box does nothing', () => {

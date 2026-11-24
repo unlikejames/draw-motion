@@ -189,3 +189,16 @@ Intentional differences:
 |---|---|---|---|
 | Sub-tool that is on | No active colour in frame 11 | Orange #F97316, white text | design.md: "The active sub-tool is orange #F97316" |
 | Add and Remove point on a path with no editable points (the sample paths) | — | Dimmed, with the tooltip "This path has no points to edit" | Those paths were not drawn in the editor |
+
+## Spec 3 task 14: final check (2026-11-24)
+| Screen | Build screenshot | Result |
+|---|---|---|
+| 07 Selected path, editing points | `build-07-editing-points-1440x1024.png` | Points, handles, box and the Figma 07 hint match. The sub-tool bar also shows (James: it shows whenever a path is selected; Figma 07 does not draw it) |
+| 11 Selected path, sub-tools, pause point | `build-11-subtools-pause-1440x1024.png`, `build-11-subtools-pause-1430x757.png` | Bar, orange Pause point, tooltip, Figma 11 hint and the Pause point card match |
+| Tools panel (25:1186) | `build-tools-no-pen.png` | Move, Freehand and the four shapes; no Pen |
+
+Found and fixed in this check:
+- At 1430 x 757 the hint bar under the scene ran into the sub-tool tooltip. Fit now keeps room under the scene for the hint bar above the sub-tool bar and its tooltip (`uiScale.ts`, `fitInsets`). At 1440 x 1024 nothing changes.
+- A Pause point added by a click was unselected at once: the click ended on the new marker, and the workspace's old click handler cleared the selection. The handler is gone (the drawing surface already clears the selection on an empty press). Test added.
+
+Not built from these frames (Spec 4): the Text tile, the Direction control, the Image card.

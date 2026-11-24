@@ -96,3 +96,7 @@
 ## 2026-11-24 The UI words hook caught two more things during task 12
 - What happened: I added `scripts/kiro-hooks/scan-ui.mjs` (runs the same check as the on-write-ui-words hook over all 57 UI files). It flagged the test id `draw-layer` (the word "layer") in the drawing code, and three Figma colours of the new night-sky pieces (#F3EFE6, #2A2827, #E6DFD1) that were not in `palette.json`. The 805 tests had passed.
 - Fix: the test id is now `draw-surface`; the three colours were added to the palette with their Figma node ids. The scan now reports 0 problems.
+
+## 2026-11-24 Two bugs only the browser check found (Spec 3 task 14)
+- A new pause point was unselected straight away, so its card never showed. All tests passed, because tests fire pointer events but not the click that follows. In a real browser the click ended on the marker that had just appeared under the pointer, so it went to the workspace, whose old click handler cleared the selection. Fix: removed that handler; a test now fires the click too.
+- At 1430 x 757 the hint bar and the sub-tool tooltip overlapped. Fit only kept 48 px above the wooden bar and did not know about the sub-tool bar. Fix: Fit keeps room for the hint, the sub-tool bar and its tooltip.
