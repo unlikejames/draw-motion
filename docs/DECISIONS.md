@@ -188,3 +188,9 @@
 - Cost: one image element animated by the browser (transform, clip and opacity). No frame loop in the page code, so the canvas is not slowed. It waits while the tab is hidden and does not run at all for reduced motion.
 - Sky width: the picture stretches to the window width (the exported file says so); at 1440 it is exactly the Figma size.
 
+
+## 2026-11-24 Shooting star: 35 degrees from the top edge, shorter flight
+- Options: (a) keep 320px travel and a single bounding box for the clear-sky check; (b) keep 320px but check the star's real diagonal; (c) check the diagonal and shorten travel to 240px.
+- Choice: (c). With the 1440 layout, (a) leaves no open start at all, and (b) leaves one narrow gap on the right (about 45px). At 240px there are two gaps (about x 440-504 and 1060-1104). Start points are found by checking every 4px along the top edge and picking one open place at random.
+- Why: the Figma note gives the angle (35) and "open sky only", not the distance. A shorter flight is the only way to give the start point real variety. Easy to change: `TRAVEL_PX` in `shootingStar.ts`.
+- Stars that cannot find an open place are skipped and the 7 s / 5 s rhythm goes on, as before.

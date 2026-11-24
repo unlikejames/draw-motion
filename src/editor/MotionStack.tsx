@@ -33,7 +33,7 @@ export function MotionRow({ path, number, count, selected, hidden, dragging, onS
         type="button"
         className="dm-handle"
         aria-label={`Move ${name} (place ${number} of ${count}). Hold Alt or Option and press the up or down arrow to move it.`}
-        title="Drag to change the layer order"
+        title="Drag to change the order"
         onMouseDown={onGrab}
         onKeyDown={onHandleKey}
       >
