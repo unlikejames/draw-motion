@@ -179,3 +179,12 @@
 - Options: (A) clip in the canvas drawing code with the scene rectangle. (B) give the scene its own small canvas of exactly the scene size, so the canvas edge clips. (C) draw the grey workspace on top of the spill.
 - Choice: A. One clip rectangle in `renderScene`, set in scene units, so it follows zoom and pan with no extra canvas. B would bring back one canvas per scene and a second drawing step. C would hide the spill but also hide anything grey that belongs in the scene.
 - The export is not touched: its canvas is the scene rectangle at scale 1 from the corner, so the same clip changes nothing there.
+
+## 2026-11-24 Night sky and shooting stars
+- Gaps: "wait 7 s, next star, wait 5 s" is measured from one star's start to the next star's start (0, 7, 12, 19, 24 s...), so the rhythm is exact whatever the flight length. The other reading (wait after the flight ends) adds 0.8 s to each gap.
+- Tail: the exported star is one picture (head and tail together). Instead of drawing a second tail by hand, the tail is revealed from the head backwards over the first third of the flight, then the whole star fades out.
+- Strength: the Figma picture is at 25% opacity as a still. While it moves it is at full strength (the picture's own head 90%, tail 70%).
+- Open sky: before each star the page asks the editor for the boxes of the panels, the top bar, the wooden bar and the scene (with its label, at the current zoom and pan). A start point is picked at random so the whole flight (head, tail and an 8px margin) is clear of all of them and inside the 280px sky. If none fits in 40 tries, that star is skipped and the rhythm goes on.
+- Cost: one image element animated by the browser (transform, clip and opacity). No frame loop in the page code, so the canvas is not slowed. It waits while the tab is hidden and does not run at all for reduced motion.
+- Sky width: the picture stretches to the window width (the exported file says so); at 1440 it is exactly the Figma size.
+
