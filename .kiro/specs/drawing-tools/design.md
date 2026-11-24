@@ -5,145 +5,106 @@ Implements `requirements.md`. Stack and folders follow `tech.md`. Figma values (
 ## 1. Where things live
 
 ```
-src/engine/types.ts            + Anchor, PathSource, Path.source? (editor-only, the engine ignores it)
-src/editor/draw/               pure geometry, no React, no DOM (like src/engine, but it knows about tools)
-  bezier.ts                    flatten, split (de Casteljau), nearest point on a path, arc fraction
-  smoothFreehand.ts            simplify + corner cutting for a freehand line
-  fitCurve.ts                  fit cubic curves through points (Schneider), merge two segments
+src/engine/types.ts            Anchor, PathSource, Path.source? (editor-only, the engine ignores it)
+src/editor/draw/               pure geometry, no React, no DOM (built in tasks 1 to 5)
+  bezier.ts                    flatten, split (de Casteljau), nearest point on a line and on a curve
+  smoothFreehand.ts            simplify, corner cutting, Shift line
+  fitCurve.ts                  fit curves through points (Schneider), mergeSegments (exact after a split)
   anchorEdits.ts               scene edits: moveAnchor, moveHandle, setSmooth, addAnchorAt, addAnchorNear, removeAnchor
   transformPath.ts             move and uniform resize of a whole path
-  shapes.ts                    square, circle, star, spiral as anchors
-  newPath.ts                   makes a Path (id, defaults) from anchors or points
-src/store/                     + draft, subTool, editSelection in view state; toast list
-src/editor/tools/              the tool registry and one controller per tool (pointer logic as pure state machines)
-  registry.ts                  ToolDefinition { id, key, subTools[] }; the sub-tool bar reads it
-  freehandTool.ts  penTool.ts  moveTool.ts
-src/editor/canvas/DrawLayer.tsx   SVG overlay: dashed rubber band, anchors, handles, box, ghost point
-src/editor/SubToolBar.tsx  HintBar.tsx  ConvertBar.tsx  Toasts.tsx
+  shapes.ts                    square, circle, star, spiral as points
+  newPath.ts                   makes a Path (id, defaults) from points with handles
+  hitTest.ts                   which path, point, handle or box part is under the pointer
+src/store/                     draft, subTool, editSelection, toasts in the view state; addDrawnPath
+src/editor/tools/              pointer logic as small pure state machines
+  subTools.ts                  the sub-tool list the bar reads (Add point, Remove point, Pause point)
+  freehandTool.ts  moveTool.ts
+src/editor/canvas/DrawLayer.tsx   SVG overlay: points, handles, ghost point, box and corner handle
+src/editor/SubToolBar.tsx  HintBar.tsx  Toasts.tsx
 ```
 
-Why `src/editor/draw` and not `src/engine`: `tech.md` says the engine never knows which tool drew a path. The geometry is the tools' business; the engine only gets points.
+Why `src/editor/draw` and not `src/engine`: `tech.md` says the engine never knows which tool drew a path. The geometry is the editor's business; the engine only gets points.
 
 ## 2. Data model
 
 ```ts
-interface Anchor {
-  p: Point                 // position, scene units
-  in?: Point               // handle offset from p (absent = no handle)
-  out?: Point
-  smooth: boolean          // true: handles stay in line; false: corner
-}
-type PathSource =
-  | { kind: 'curve'; anchors: Anchor[]; closed: boolean }   // Pen and shapes, and converted freehand
-  | { kind: 'freehand' }                                    // points only, drawn by hand
+interface Anchor { p: Point; in?: Point; out?: Point; smooth: boolean }   // handles are offsets from p
+type PathSource = { kind: 'curve'; anchors: Anchor[]; closed: boolean }
 interface Path { ...existing; source?: PathSource }
 ```
 
-- `Path.points` stays the only thing the engine reads. For `kind: 'curve'`, `points = flatten(anchors, closed)` and is rewritten by every edit, in the same edit function, so the two can never disagree. A property test checks it.
-- Old paths without `source` behave as before (no anchors, not freehand).
-- Handles are stored as **offsets** from the anchor, so moving an anchor needs no handle maths and a move of the whole path is just `p += d`.
-- Smooth means the two handle directions are opposite (collinear). Lengths are independent. Click-drag creates them equal.
-- The draft is view state: `draft: { tool: 'freehand'; points: Point[] } | { tool: 'pen'; anchors: Anchor[]; pending?: Anchor } | null`. It is never in undo. Finishing builds one `Path` and calls `addFinishedPath` once (one undo step, selected in the same action), after the path is placed at index 0 so it draws on top (Spec 2 layer-order rule). `addFinishedPath` gets an `index` option for that.
-- Path ids: `path-<n>`, unique in the scene, the generator is injected for tests.
+- `Path.points` stays the only thing the engine reads. Every edit rewrites `points = flatten(anchors, closed)` in the same edit function (`withCurve`), so the two can never disagree. A property test checks it.
+- Every new path (freehand or shape) has a `source`. Old paths without one (the sample scene) can still be moved, resized and selected, but show no points; the sub-tool bar's Add and Remove point are disabled for them, and Pause point works.
+- Handles are offsets, so moving a point or the whole path needs no handle maths. Zero-length handles are dropped.
+- The draft is view state: `draft: { points: Point[]; straight: boolean } | null`. Never in undo. Finishing builds one `Path` and calls `addDrawnPath` once: added at index 0 (draws on top, Spec 2 layer-order rule), selected, tool set to Move, one undo step.
+- Path ids: `path-<n>`, the first free number in the scene.
 
-## 3. Geometry
+## 3. Freehand to curve
 
-**Flatten.** Each cubic segment is split recursively until its control points are within `FLATNESS = 0.5` scene units of the chord. Output has no two equal neighbours, starts at the first anchor, and ends at the last anchor (or, if closed, ends back at the first). A segment with no handles is a straight line. Deterministic, so preview and export agree.
-
-**Split.** De Casteljau at `t`: shape is unchanged. The new anchor is smooth when the segment had handles, a corner (no handles) when it was a line.
-
-**Nearest point on a path.** Walk the flattened polyline, project the pointer onto each piece, keep the closest, then map back to (segment, t) by the piece's share of that segment's polyline. Returns the distance in scene units, so the tool can compare it with a hit radius in screen pixels divided by the zoom. Also returns the arc-length fraction `at` (0 to 1), used for pause points (`pauses` are already stored as fractions).
-
-**Freehand smoothing** (`smoothFreehand`): Ramer-Douglas-Peucker with a tolerance of 1 screen pixel (in scene units), then two rounds of corner cutting (Chaikin) that keep the first and last point. Moving a point at most `tolerance + a small bound` from the raw line. Shift mode skips all of it: the path is exactly `[start, end]`.
-
-**Curve fitting** (`fitCurve`): Schneider's algorithm (Graphics Gems, "An algorithm for automatically fitting digitized curves"): chord-length parametrise, fit one cubic with end tangents, reparametrise by Newton steps, split at the worst point if the error is above the tolerance, join neighbours as smooth points. Tolerance `max(2, 0.002 × shorter side)`. Corners in the input (angle above 50°) become corner points. A straight line gives 2 anchors. Output anchors keep the first and last input point exactly. Also exports `mergeSegments(a, b)`: re-fits one cubic through the flattened points of two neighbouring segments with the outer tangents, used by Remove point.
-
-**Remove point.** Open path: dropping an end anchor just drops it. Any other anchor: `mergeSegments` of its two segments. Straight segments stay straight. Result: the curve stays close to its old shape, and add then remove gives back the original (exactly for straight segments, within the fit tolerance for curves). This is why the requirement says "re-fitted".
-
-**Whole-path move and resize** (`transformPath`): `p' = origin + (p - origin) × s + d`, applied to points, anchors and handle offsets (handles scale, they do not translate). Uniform scale `s`, so arc-length fractions, and therefore pause points, are unchanged. A pure function on the path; the tool wraps a drag in one gesture (`beginGesture`, many `edit`, `endGesture`).
-
-**Shapes** (`shapes.ts`), all given a centre and a size, returned as anchors, start point as in Requirement 5.3:
-
-| Shape | Anchors | Closed | Start |
-|---|---|---|---|
-| Square | 4 corners | yes | top-left, clockwise |
-| Circle | 4 smooth points, handles 0.5523 × radius | yes | top, clockwise |
-| Star | 10 corners (5 outer, 5 inner at 0.4 × radius) | yes | top point, clockwise |
-| Spiral | Archimedean, 2.5 turns, sampled every 15° and fitted with `fitCurve` | no | outer end, inward |
+On release: `dedupe` → if Shift: two corner points `[start, end]` → otherwise `fitCurve(points, tolerance)` with `tolerance = 1.5 / zoom` scene units (1.5 screen pixels at the zoom it was drawn at). `fitCurve` already keeps the ends exact, turns sharp turns (above 50°) into corner points and never returns more points than it was given. A light `simplify` at the same tolerance runs first only when the line has more than 4000 points. The draft shows the raw line while dragging.
 
 ## 4. Tools as small state machines
 
-Each tool is a pure reducer `(state, event) => { state, effects }`; the React layer only turns pointer events into events (position through `screenToScene`) and applies effects (store calls, toasts). That keeps the logic testable without a browser.
+Each tool is a pure reducer `(state, event) => { state, effects }`; the React layer turns pointer events into events (positions through `screenToScene`) and applies the effects (store calls, toasts). The logic is tested without a browser.
 
-- **Inside-scene rule.** One helper `insideScene(p, scene)` decides everything in Requirement 1; Freehand and Pen both call it.
-- **Freehand:** `down` (inside scene, else toast) → `draft.points = [p]`; `move` → append if the distance from the last point is at least 2 screen px (clamped into the scene; with Shift: `[start, p]`); `up` → finish if the length is at least 4 screen px; smoothing is applied once, at the end (the draft shows the raw line while dragging). The first-use hint toast is raised on the first `down` and remembered in `localStorage` (`dm.hint.shift`); if storage is not available it shows once per page load.
-- **Pen:** `down` on the first anchor (3 or more anchors) → close and finish; `down` elsewhere inside the scene → add a pending corner anchor; `move` with the button down → pull the pending anchor's `out` handle (and mirror `in`, making it smooth); `up` → commit the anchor; `Enter`/`Escape` finish; `Backspace` pops. A `down` on a line of the selected curve path with no draft starts editing instead of a new path (hit radius 8 screen px).
-- **Pen edit:** `down` on a handle or anchor → gesture; `move` → `moveHandle`/`moveAnchor`; `up` → end gesture. Alt-click on an anchor toggles smooth; Alt-drag on a handle moves it alone and makes the point a corner. Selected anchor lives in view state (`editSelection`).
-- **Move:** the box is the bounds of the path's points. `down` inside the box → move gesture; `down` on the corner handle → resize gesture; `down` on a line elsewhere → select that path; `down` on empty scene → nothing changes except the pause selection. Resize keeps the top-left corner fixed and the aspect ratio: `s = max(dx / w, dy / h)` clamped so the shorter side stays at least 24.
-- **Shapes:** the buttons are not a tool. A click makes the path, selects it, sets the tool to Move.
+- **Inside-scene rule.** One helper `insideScene(p, scene)`.
+- **Freehand:** `down` (inside, else the red toast) → `draft = { points: [p] }`; `move` → append when at least 2 screen px from the last point, clamped into the scene; Shift makes the draft `[start, p]`; `up` → finish when the line is at least 4 screen px long, else drop it; `cancel` drops it. The first-use Shift hint is raised on the first `down` and remembered in `localStorage` (`dm.hint.shift`); without storage it shows once per page load.
+- **Move**, with a path selected, hit-tests in this order: handle of the selected point → point → corner handle of the box → another path's line (selects it) → inside the box (move) → empty scene (clears the point and pause selection). Alt on a point = toggle corner/smooth (a click, no drag); Alt on a handle = break the pair for that drag. With no path selected: a line selects its path; empty scene does nothing.
+- **Sub-tool on:** the Move reducer hands every click on the selected path to the sub-tool (Add: `addAnchorNear`; Remove: `removeAnchor` on the point hit; Pause: add a pause at the nearest fraction). Dragging is off.
+- Drags use the store's gesture (`beginGesture`, many `edit`, `endGesture`), so each drag is one undo step. Move and resize rebuild from the path as it was when the drag began (`movePathFrom`, `resizePathFrom`), so there is no build-up of rounding errors.
+- **Shapes** are buttons, not a tool: a click makes the path (`shapeForScene`), adds it with `addDrawnPath` (selected, tool Move).
 
 ## 5. Rendering
 
-- The draft is drawn by `renderScene` as a temporary path (id `DRAFT_ID`) appended at the top of the scene given to `paintPreview`, with `focusPathId = DRAFT_ID`. That uses the 20% fade built in Spec 2 and gives the draft the same start ring and end dot as a final path. The temporary scene is never put in the store.
-- The SVG overlay (`DrawLayer`) draws only the editing marks that the canvas cannot: the dashed rubber band, anchors (squares), handles (circles), the selected-anchor fill, the ghost "+" point, and the Move box and corner handle. It uses the same `view` as the pause markers (`PauseMarkers.tsx`), so marks stay lined up at every zoom. Marks keep their screen size (they are divided by the zoom).
-- The overlay has `pointer-events: none` except on the marks, and a transparent catcher over the scene for the active tool. Wheel, pinch, Space-pan and middle-button pan of Spec 2 are not touched.
-- Export never draws overlay content. The export code already draws with `showPaths: false` and only the scene, so nothing changes there; a test makes sure of it.
+- The draft is drawn by `renderScene` as a temporary path (id `DRAFT_ID`) put at the top of the scene given to `paintPreview`, with `focusPathId = DRAFT_ID`. The 20% fade of Spec 2 does the rest. The temporary scene is never put in the store.
+- `DrawLayer` (SVG, same `view` as `PauseMarkers.tsx`) draws only the editing marks: points (squares), handles (circles and lines), the ghost "+", the dashed box and its corner handle. Marks keep their screen size at every zoom. It also hosts the transparent pointer catcher over the scene. Wheel, pinch and pan from Spec 2 are not touched.
+- The export never draws overlay content: it already draws with `showPaths: false`. A test makes sure a scene with `source` data exports the same frames as without.
 
 ## 6. Store additions (view state only)
 
-`draft`, `subTool: SubToolId | null`, `editSelection: { pathId, anchorIndex } | null`, `editing: boolean` (edit mode on), `toasts: Toast[]`. `setTool` clears `draft` (finishing it first when it has 2 or more points), `subTool` and `editing`. `selectPath` clears `editSelection`. Undo or redo repairs `editSelection` (like `repairSelection` does for pauses). None of these go into undo snapshots, matching `tech.md`.
+`draft`, `subTool: SubToolId | null`, `editSelection: { pathId, index } | null`, `toasts`. `addDrawnPath(path)` adds at the top, selects, sets the tool to Move, clears the sub-tool, one undo step. `setTool` and `selectPath` clear `subTool` and `editSelection`. Undo and redo repair `editSelection` (dropped when the point is gone). None of these go into undo snapshots (`tech.md`).
 
-## 7. Tool registry and sub-tool bar
+## 7. Sub-tool bar
 
 ```ts
-interface SubToolDefinition { id: string; label: string; icon: string; tooltip: string; needs: 'path' | 'curve' }
-interface ToolDefinition { id: ToolId; subTools: readonly SubToolDefinition[] }
+interface SubToolDefinition { id: SubToolId; label: string; icon: string; tooltip: string; needsPoints: boolean }
 ```
 
-`SubToolBar` shows `registry[activeTool].subTools`, or nothing when the list is empty. It sits where Figma 137:2556 puts it (above the wooden bar, centred). Only Pen registers sub-tools in this spec. `needs` decides the disabled state (Requirement 8.7).
+`SubToolBar` shows the list whenever a path is selected and no draft exists. It sits where Figma 137:2556 puts it. `needsPoints` disables Add and Remove point (with a tooltip) for a path with no editable points.
 
-## 8. No floating toolbar
+## 8. Errors and edge cases
 
-James dropped the floating toolbar of Figma 07 (hidden in the file). The Pen works like a typical pen tool: Alt-click switches corner and smooth, Alt-drag on a handle breaks the pair, clicking the first point closes, Escape or Enter finishes, Delete removes a point. Add and Remove point live in the sub-tool bar. There is no button to close an already finished open path.
-
-## 9. Errors and edge cases
-
-- Pointer leaves the window during a drag: pointer capture keeps the drag; `pointercancel` ends it like `up` for Move and Pen edit, and cancels the draft for Freehand.
+- Pointer leaves the window during a drag: pointer capture keeps the drag; `pointercancel` ends a Move drag like `up` and drops a Freehand draft.
 - Browser storage missing or full: the Shift hint shows once per page load.
-- Zero-length segments, duplicate points and `NaN` from a bad event are dropped before they reach the geometry.
-- A draft longer than 5000 points stops adding points (the line still finishes cleanly).
-- A converted path with pause points keeps their fractions; fractions are not recomputed because the shape stays within the fit tolerance.
+- Bad numbers from an event are dropped before they reach the geometry (the edits already return the same scene for them).
+- A draft longer than 5000 points stops adding points.
 
-## 10. Testing
+## 9. Testing
 
-Unit tests for every function in `src/editor/draw`. Property tests (fast-check):
+Unit and property tests for every function in `src/editor/draw` (tasks 1 to 5, done). Further property tests:
 
 | Property | Where |
 |---|---|
-| Fitted curve stays within the tolerance of every freehand point; start and end are exact; anchors never exceed input points | `fitCurve` |
-| Smoothed freehand keeps start and end, and stays within a bound of the raw line | `smoothFreehand` |
-| Flatten starts and ends at the anchors; every flat point lies within the flatness of the true curve; closed paths end where they start | `bezier` |
-| Add point does not change the flattened shape (within 2 × flatness) | `anchorEdits` |
-| Add then remove the same point gives the same anchors and the same shape (within the fit tolerance; exact for lines) | `anchorEdits` |
-| `points` always equals `flatten(source)` after any edit | `anchorEdits` |
-| Move whole path then move back is the identity; resize by `s` then `1/s` is the identity (within 1e-6); pause fractions unchanged | `transformPath` |
-| Any sequence of edits then undo all gives exactly the first document; redo all gives the last | store |
+| A freehand line becomes a curve that keeps every drawn point within the tolerance; ends exact; no more points than drawn | `newPath` / freehand finish |
+| Hit-testing finds a point when the pointer is on it at any zoom | `hitTest` |
+| Any sequence of tool, draft, sub-tool and toast actions leaves the undo stacks unchanged | store |
+| Any sequence of edits, then undo all, gives exactly the first document; redo all gives the last | whole flow |
 | A scene with `source` data renders and exports the same frames as without | render, export |
-| Shapes: closed shapes are closed, fit inside the scene, start at the specified point | `shapes` |
 
-Component tests: finishing a path (Freehand release, Pen close, Enter, Escape, shape click, convert) selects it in the same action; one undo step per action; toasts; keyboard; sub-tool bar shows only for Pen; disabled states; focus rings; 44px targets.
+Component tests: a finished path (Freehand release, shape click) is selected in the same action and the tool is Move; one undo step per action; toasts; keys; the sub-tool bar shows only with a selected path; disabled states; focus rings; 44px targets. Each UI task ends with the side-by-side screenshot check at 1440 x 1024 and about 1430 x 757, and differences go in `docs/VISUAL_CHECK.md`.
 
-Each UI task ends with the side-by-side screenshot check at 1440 × 1024 and about 1430 × 757 (steering), and differences go in `docs/VISUAL_CHECK.md`.
-
-## 11. Decisions made here (also in `docs/DECISIONS.md` when built)
+## 10. Decisions
 
 | Question | Choice | Why |
 |---|---|---|
-| Where is editable data kept | On the path as `source`, flat points still on the path | The engine rule: it only sees points. One field, same pattern as `showLine` |
-| Remove point | Re-fit the two segments into one | Add then remove returns to the same shape |
-| Floating toolbar | None | James dropped it (hidden in Figma 07); Alt-click, Alt-drag, first-point click, Esc/Enter and Delete do its jobs |
-| Tool keys | None. No V, F, P | James, 2026-11-24: no shortcuts for now; he hid the P badge in Figma 137:2574 |
-| Shape placement | Middle of the scene, 40% of the shorter side, tool back to Move | Prototype behaviour, no drag needed |
-| Draft drawing | As a temporary path in the normal render | The fade and the look come for free; what you see is what is added |
-| Move outside the scene | Allowed, the path's centre must stay inside | Keeps it reachable; the render already clips to the scene |
-| New path objects | None, a plain path | James confirmed 2026-11-24; objects are added from the Path card later |
+| Pen tool | None | James, 2026-11-24: simple for non-designers; Figma 25:1186 has no Pen |
+| Convert step | None: a freehand line is fitted on release | Every path is editable from the start; frames 10 and 10b are parked |
+| Where points are edited | Move tool, on the selected path | Figma 07 "Selected path — editing points" |
+| Sub-tool bar | Shows when a path is selected | Figma 11 "Selected path — sub-tools" |
+| Tool after drawing | Move (for Freehand and shapes) | Points can only be edited with Move, so the new path can be edited at once; to confirm with James |
+| Where editable data is kept | On the path as `source`, flat points still on the path | The engine only sees points; same pattern as `showLine` |
+| Remove point | Re-fit the two segments into one; exact when the point was just added | Add then remove returns to the same path |
+| Tool keys | None | James, 2026-11-24 |
+| New path objects | None, a plain path | James, 2026-11-24 |
+| Floating toolbar | None | James, 2026-11-24; Alt-click, Alt-drag, Esc and Delete do its jobs |
+| Fit tolerance | 1.5 screen pixels at the drawing zoom | Close to the hand-drawn line, few points |
