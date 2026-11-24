@@ -282,7 +282,9 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   const className = ['dm-workspace', spaceDown ? 'dm-workspace--hand' : '', panning ? 'dm-workspace--panning' : ''].filter(Boolean).join(' ')
 
   return (
-    <div className={className} ref={workspaceRef} onMouseDown={onMouseDown} onClick={() => !spaceDown && storeApi.getState().selectPause(null)}>
+    // A click on empty space clears the pause selection: the drawing surface (DrawLayer) does that on pointer down. There is no
+    // click handler here, because a click that starts on the canvas can end on a marker that has just appeared under the pointer.
+    <div className={className} ref={workspaceRef} onMouseDown={onMouseDown}>
       {/* Where "fit" puts the scene: the free area between the bars. It has no size of its own on screen. */}
       <div className="dm-fit-region" ref={regionRef} aria-hidden="true" />
       <canvas ref={canvasRef} className="dm-workspace__canvas" style={{ width: size.width, height: size.height }} aria-label="Your scene" role="img" />

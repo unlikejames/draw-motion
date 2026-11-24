@@ -66,7 +66,9 @@ describe('UI scale', () => {
   it('Fit keeps at least 48px between the scene and the panels and bars', () => {
     const insets = fitInsets()
     expect(insets.top).toBeCloseTo((CHROME.edge + CHROME.topBarHeight) * UI_SCALE + FIT_GAP, 9)
-    expect(insets.bottom).toBeCloseTo((CHROME.edge + CHROME.bottomBarHeight) * UI_SCALE + FIT_GAP, 9)
+    expect(insets.bottom).toBeGreaterThanOrEqual((CHROME.edge + CHROME.bottomBarHeight) * UI_SCALE + FIT_GAP)
+    // the hint bar under the scene never runs into the sub-tool bar's tooltip (found at 1430 x 757)
+    expect(insets.bottom).toBeGreaterThanOrEqual((CHROME.edge + CHROME.bottomBarHeight + CHROME.subToolStack + CHROME.hintStack) * UI_SCALE)
     expect(insets.side).toBeCloseTo((CHROME.edge + CHROME.rightColumnWidth) * UI_SCALE + FIT_GAP, 9)
     fc.assert(
       fc.property(fc.integer({ min: 1280, max: 3000 }), fc.integer({ min: 700, max: 2000 }), (w, h) => {
