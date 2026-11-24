@@ -15,7 +15,7 @@ src/editor/draw/               pure geometry, no React, no DOM (built in tasks 1
   shapes.ts                    square, circle, star, spiral as points
   newPath.ts                   makes a Path (id, defaults) from points with handles
   hitTest.ts                   which path, point, handle or box part is under the pointer
-src/store/                     draft, subTool, editSelection, toasts in the view state; addDrawnPath
+src/store/                     draft, subTool, selectedPoint, toast in the view state; addFinishedPath
 src/editor/tools/              pointer logic as small pure state machines
   subTools.ts                  the sub-tool list the bar reads (Add point, Remove point, Pause point)
   freehandTool.ts  moveTool.ts
@@ -36,7 +36,7 @@ interface Path { ...existing; source?: PathSource }
 - `Path.points` stays the only thing the engine reads. Every edit rewrites `points = flatten(anchors, closed)` in the same edit function (`withCurve`), so the two can never disagree. A property test checks it.
 - Every new path (freehand or shape) has a `source`. Old paths without one (the sample scene) can still be moved, resized and selected, but show no points; the sub-tool bar's Add and Remove point are disabled for them, and Pause point works.
 - Handles are offsets, so moving a point or the whole path needs no handle maths. Zero-length handles are dropped.
-- The draft is view state: `draft: { points: Point[]; straight: boolean } | null`. Never in undo. Finishing builds one `Path` and calls `addDrawnPath` once: added at index 0 (draws on top, Spec 2 layer-order rule), selected, tool set to Move, one undo step.
+- The draft is view state: `draft: { points: Point[]; straight: boolean } | null`. Never in undo. Finishing builds one `Path` and calls `addFinishedPath` once: added at index 0 (draws on top, Spec 2 layer-order rule), selected, tool set to Move, one undo step.
 - Path ids: `path-<n>`, the first free number in the scene.
 
 ## 3. Freehand to curve
@@ -52,7 +52,7 @@ Each tool is a pure reducer `(state, event) => { state, effects }`; the React la
 - **Move**, with a path selected, hit-tests in this order: handle of the selected point → point → corner handle of the box → another path's line (selects it) → inside the box (move) → empty scene (clears the point and pause selection). Alt on a point = toggle corner/smooth (a click, no drag); Alt on a handle = break the pair for that drag. With no path selected: a line selects its path; empty scene does nothing.
 - **Sub-tool on:** the Move reducer hands every click on the selected path to the sub-tool (Add: `addAnchorNear`; Remove: `removeAnchor` on the point hit; Pause: add a pause at the nearest fraction). Dragging is off.
 - Drags use the store's gesture (`beginGesture`, many `edit`, `endGesture`), so each drag is one undo step. Move and resize rebuild from the path as it was when the drag began (`movePathFrom`, `resizePathFrom`), so there is no build-up of rounding errors.
-- **Shapes** are buttons, not a tool: a click makes the path (`shapeForScene`), adds it with `addDrawnPath` (selected, tool Move).
+- **Shapes** are buttons, not a tool: a click makes the path (`shapeForScene`), adds it with `addFinishedPath` (selected, tool Move).
 
 ## 5. Rendering
 
@@ -62,7 +62,7 @@ Each tool is a pure reducer `(state, event) => { state, effects }`; the React la
 
 ## 6. Store additions (view state only)
 
-`draft`, `subTool: SubToolId | null`, `editSelection: { pathId, index } | null`, `toasts`. `addDrawnPath(path)` adds at the top, selects, sets the tool to Move, clears the sub-tool, one undo step. `setTool` and `selectPath` clear `subTool` and `editSelection`. Undo and redo repair `editSelection` (dropped when the point is gone). None of these go into undo snapshots (`tech.md`).
+`draft`, `subTool: SubToolId | null`, `selectedPoint: { pathId, index } | null`, `toast` (one at a time). `addFinishedPath(path)` adds at the top, selects, sets the tool to Move, clears the sub-tool, one undo step. `setTool` and `selectPath` clear `subTool` and `selectedPoint`. Undo and redo repair `selectedPoint` (dropped when the point is gone). None of these go into undo snapshots (`tech.md`).
 
 ## 7. Sub-tool bar
 

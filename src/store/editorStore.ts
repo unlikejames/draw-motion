@@ -1,12 +1,33 @@
 import { createStore } from 'zustand/vanilla'
 import type { StoreApi } from 'zustand/vanilla'
-import type { Path } from '../engine'
+import type { Path, Point } from '../engine'
 import { objectsOnPath } from '../render/scene'
 import type { MotionObject, Scene } from '../render/scene'
 import type { View } from '../editor/canvas/view'
 import { pushHistory, redoHistory, undoHistory } from './history'
 
-export type ToolId = 'move' | 'freehand' | 'pen'
+export type ToolId = 'move' | 'freehand'
+
+export type SubToolId = 'addPoint' | 'removePoint' | 'pausePoint'
+
+/** A point (anchor) of a path's curve. `index` is its place in `source.anchors`. */
+export interface PointSelection {
+  pathId: string
+  index: number
+}
+
+/** The line being drawn with Freehand. Never in undo. `straight` while Shift is held. */
+export interface Draft {
+  points: Point[]
+  straight: boolean
+}
+
+/** A short message at the top of the editor. One at a time; a new one replaces the old. */
+export interface Toast {
+  id: number
+  kind: 'error' | 'hint'
+  text: string
+}
 
 /** A pause point on a path. `index` is its place in `path.pauses`. */
 export interface PauseSelection {
@@ -25,6 +46,11 @@ export interface ViewState {
   playing: boolean
   /** Zoom and pan of the workspace. Null means "fit" (follows the window size). View state: not in undo, not in the export. */
   view: View | null
+  draft: Draft | null
+  subTool: SubToolId | null
+  /** The selected point of the selected path (Move tool, editing points). */
+  selectedPoint: PointSelection | null
+  toast: Toast | null
 }
 
 export interface EditorState extends ViewState {
@@ -51,8 +77,19 @@ export interface EditorActions {
   toggleHidden(pathId: string): void
   setPlaying(playing: boolean): void
   setView(view: View | null): void
-  /** A finished path becomes the selected path in the same action. */
+  /**
+   * A finished path (Freehand release, shape button) goes on top of the Motion Stack and becomes the selected path in the same
+   * action; the tool becomes Move so its points can be edited at once. One undo step.
+   */
   addFinishedPath(path: Path, objects?: readonly MotionObject[]): void
+  setDraft(draft: Draft | null): void
+  /** Turns a sub-tool on, or off with null. Choosing the one that is on turns it off. */
+  setSubTool(id: SubToolId | null): void
+  selectPoint(selection: PointSelection | null): void
+  /** Shows a toast in place of any other one. Returns its id. */
+  showToast(kind: Toast['kind'], text: string): number
+  /** Closes the toast with this id (a later toast is left alone). */
+  dismissToast(id: number): void
 }
 
 export type EditorStore = EditorState & EditorActions
@@ -67,7 +104,13 @@ function firstObjectId(scene: Scene, pathId: string): string | null {
   return objectsOnPath(scene, pathId)[0]?.id ?? null
 }
 
-type SelectionFields = Pick<ViewState, 'selectedPathId' | 'selectedPause' | 'selectedPauseObjectId'>
+type SelectionFields = Pick<ViewState, 'selectedPathId' | 'selectedPause' | 'selectedPauseObjectId' | 'selectedPoint'>
+
+function pointStillThere(scene: Scene, point: PointSelection | null, pathId: string | null): PointSelection | null {
+  if (!point || point.pathId !== pathId) return null
+  const path = scene.paths.find((p) => p.id === point.pathId)
+  return path?.source && point.index < path.source.anchors.length ? point : null
+}
 
 /** Keeps the selection true after the document changed under it (undo, redo). */
 function repairSelection(view: ViewState, scene: Scene): SelectionFields {
@@ -76,7 +119,7 @@ function repairSelection(view: ViewState, scene: Scene): SelectionFields {
   const pause = view.selectedPause
   const path = pause ? scene.paths.find((p) => p.id === pause.pathId) : undefined
   if (!pause || !path || pause.index >= path.pauses.length) {
-    return { selectedPathId: pathId, selectedPause: null, selectedPauseObjectId: null }
+    return { selectedPathId: pathId, selectedPause: null, selectedPauseObjectId: null, selectedPoint: pointStillThere(scene, view.selectedPoint, pathId) }
   }
   const objectId = view.selectedPauseObjectId
   const stillThere = objectId !== null && objectsOnPath(scene, pause.pathId).some((o) => o.id === objectId)
@@ -84,10 +127,12 @@ function repairSelection(view: ViewState, scene: Scene): SelectionFields {
     selectedPathId: pause.pathId,
     selectedPause: pause,
     selectedPauseObjectId: stillThere ? objectId : firstObjectId(scene, pause.pathId),
+    selectedPoint: pointStillThere(scene, view.selectedPoint, pause.pathId),
   }
 }
 
 export function createEditorStore(initial: Scene): EditorStoreApi {
+  let toastCount = 0
   return createStore<EditorStore>()((set, get) => {
     /** Ends a drag first, so undo and redo never act in the middle of one. */
     const settle = () => {
@@ -105,6 +150,10 @@ export function createEditorStore(initial: Scene): EditorStoreApi {
       hiddenPathIds: new Set<string>(),
       playing: true,
       view: null,
+      draft: null,
+      subTool: null,
+      selectedPoint: null,
+      toast: null,
 
       edit: (change) => {
         const { document, gestureStart, undoStack, redoStack } = get()
@@ -149,7 +198,13 @@ export function createEditorStore(initial: Scene): EditorStoreApi {
         set({ document: step.value, undoStack: step.history.undo, redoStack: step.history.redo, ...repairSelection(state, step.value) })
       },
 
-      selectPath: (id) => set({ selectedPathId: id, selectedPause: null, selectedPauseObjectId: null }),
+      selectPath: (id) => {
+        if (id === get().selectedPathId) {
+          set({ selectedPause: null, selectedPauseObjectId: null })
+          return
+        }
+        set({ selectedPathId: id, selectedPause: null, selectedPauseObjectId: null, selectedPoint: null, subTool: null })
+      },
 
       selectPause: (selection) => {
         if (selection === null) {
@@ -164,7 +219,9 @@ export function createEditorStore(initial: Scene): EditorStoreApi {
       },
 
       selectPauseObject: (id) => set({ selectedPauseObjectId: id }),
-      setTool: (tool) => set({ tool }),
+      setTool: (tool) => {
+        if (tool !== get().tool) set({ tool, subTool: null, selectedPoint: null, draft: null })
+      },
 
       toggleHidden: (pathId) => {
         const next = new Set(get().hiddenPathIds)
@@ -178,7 +235,7 @@ export function createEditorStore(initial: Scene): EditorStoreApi {
       addFinishedPath: (path, objects = []) => {
         settle()
         const { document, undoStack, redoStack } = get()
-        const next: Scene = { ...document, paths: [...document.paths, path], objects: [...document.objects, ...objects] }
+        const next: Scene = { ...document, paths: [path, ...document.paths], objects: [...document.objects, ...objects] }
         const history = pushHistory({ undo: undoStack, redo: redoStack }, document)
         set({
           document: next,
@@ -187,7 +244,30 @@ export function createEditorStore(initial: Scene): EditorStoreApi {
           selectedPathId: path.id,
           selectedPause: null,
           selectedPauseObjectId: null,
+          selectedPoint: null,
+          subTool: null,
+          draft: null,
+          tool: 'move',
         })
+      },
+
+      setDraft: (draft) => set({ draft }),
+
+      setSubTool: (id) => {
+        const next = id === get().subTool ? null : id
+        set({ subTool: next, selectedPoint: next === null ? get().selectedPoint : null })
+      },
+
+      selectPoint: (selection) => set({ selectedPoint: selection }),
+
+      showToast: (kind, text) => {
+        toastCount += 1
+        set({ toast: { id: toastCount, kind, text } })
+        return toastCount
+      },
+
+      dismissToast: (id) => {
+        if (get().toast?.id === id) set({ toast: null })
       },
     }
   })
