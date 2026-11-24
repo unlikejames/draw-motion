@@ -104,6 +104,22 @@ describe('mergeSegments', () => {
     expect(merged.in?.y).toBeCloseTo(100, 0)
   })
 
+  it('[PBT] split then merge gives back exactly the same handles when the segment had both handles', () => {
+    fc.assert(
+      fc.property(anchorsArb, fc.double({ min: 0.05, max: 0.95, noNaN: true }), (anchors, t) => {
+        const pair = [anchors[0], anchors[1]]
+        fc.pre(!!pair[0].out && !!pair[1].in)
+        const { a, m, b } = splitSegmentAt(pair, false, 0, t)
+        const merged = mergeSegments(a, m, b)
+        expect(merged.out?.x).toBeCloseTo(pair[0].out?.x ?? 0, 6)
+        expect(merged.out?.y).toBeCloseTo(pair[0].out?.y ?? 0, 6)
+        expect(merged.in?.x).toBeCloseTo(pair[1].in?.x ?? 0, 6)
+        expect(merged.in?.y).toBeCloseTo(pair[1].in?.y ?? 0, 6)
+      }),
+      { numRuns: 100 },
+    )
+  })
+
   it('[PBT] split then merge keeps the shape of the segment', () => {
     fc.assert(
       fc.property(anchorsArb, fc.double({ min: 0.2, max: 0.8, noNaN: true }), (anchors, t) => {

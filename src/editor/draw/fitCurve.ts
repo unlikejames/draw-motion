@@ -234,10 +234,38 @@ export function fitCurve(points: readonly Point[], tolerance: number, cornerDegr
 }
 
 /**
+ * When `m` is exactly where a split (de Casteljau at t) of one cubic would put it, gives that cubic's handles back exactly.
+ * Its handles split the pair in the ratio t : 1 - t, so t can be read from them. Null when `m` is not such a point.
+ */
+function undoSplit(a: Anchor, m: Anchor, b: Anchor): { out?: Point; in?: Point } | null {
+  if (!a.out || !b.in || !m.in || !m.out) return null
+  const li = len(m.in)
+  const lo = len(m.out)
+  const t = li / (li + lo)
+  if (!(t > 1e-6 && t < 1 - 1e-6)) return null
+  const out = mul(a.out, 1 / t)
+  const inn = mul(b.in, 1 / (1 - t))
+  const c: Cubic = [a.p, addP(a.p, out), addP(b.p, inn), b.p]
+  const scale = Math.max(1, dist(a.p, b.p))
+  const lerpP = (p: Point, q: Point, s: number) => addP(p, mul(sub(q, p), s))
+  const ab = lerpP(c[0], c[1], t)
+  const bc = lerpP(c[1], c[2], t)
+  const cd = lerpP(c[2], c[3], t)
+  const abc = lerpP(ab, bc, t)
+  const bcd = lerpP(bc, cd, t)
+  const mid = lerpP(abc, bcd, t)
+  const close = (p: Point, q: Point) => dist(p, q) <= 1e-6 * scale
+  if (!close(mid, m.p) || !close(addP(m.p, m.in), abc) || !close(addP(m.p, m.out), bcd)) return null
+  return { out, in: inn }
+}
+
+/**
  * Takes out the middle anchor `m` of `a`, `m`, `b` and returns the handles that `a` and `b` need so one curve keeps the old shape:
  * one cubic fitted through the old two segments with the outer handle directions. Two straight segments stay straight.
  */
 export function mergeSegments(a: Anchor, m: Anchor, b: Anchor): { out?: Point; in?: Point } {
+  const exact = undoSplit(a, m, b)
+  if (exact) return exact
   const left = flatten([a, m], false, 0.02)
   const right = flatten([m, b], false, 0.02)
   const pts = dedupe([...left, ...right.slice(1)])
