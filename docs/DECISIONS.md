@@ -199,3 +199,9 @@
 - Tool keys (V, F, P): James chose none for now; he hid the P badge in Figma 137:2574. Keys inside a drawing (Enter, Escape, Delete, arrows) stay.
 - New paths start plain, with no object. Objects are added from the Path card later.
 - Floating toolbar of Figma 07: dropped (James hid it in Figma). The Pen works like a typical pen tool: Alt-click switches corner and smooth, Alt-drag on a handle breaks the pair, clicking the first point closes, Esc or Enter finishes, Delete removes a point. Add and Remove point are in the sub-tool bar. Trail is out of scope; Text and Direction are planned for Spec 4.
+
+## 2026-11-24 Spec 3 simplified: no Pen, no Convert step
+- Options: keep a Pen tool and a separate Convert step (Figma 06, 10, 10b), or make every path editable from the start and edit with Move.
+- Choice (James): no Pen tool; a freehand line is fitted into a few clean points on release; points are edited with Move on any selected path (Figma 07 "Selected path — editing points"); the sub-tool bar shows whenever a path is selected (Figma 11). Frames 06, 10 and 10b are parked.
+- My choice inside that: after Freehand or a shape, the tool switches to Move so the new path can be edited at once. To confirm with James.
+- Why: Draw Motion must stay simple for people who are not designers. The geometry of tasks 1 to 5 stays as it is.
