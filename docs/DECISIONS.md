@@ -211,3 +211,8 @@
 - Choice: (b). `zoom: var(--dm-ui-scale)` on the left panel, right column, top bar, bottom bar, zoom box, hint bar, toasts, scene label, sub-tool bar, sky and graveyard, with the dot grid spacing multiplied in its own rule. The number lives only in `src/editor/uiScale.ts` (`UI_SCALE`), set on the editor root as CSS variables.
 - Why: `zoom` shrinks layout like browser zoom does (the 10px edges become 9px, the 50% centring still works), and pointer events still report true screen pixels. (a) leaves the layout boxes at full size, so gaps and hit areas would be wrong. (c) is many edits for the same result. (d) would also shrink the canvas and change pointer maths.
 - Kept: 44px click areas on screen (every `::after` grows by `--dm-hit-extra` = 22 x (1/scale - 1) px, and the shared controls' minimum is 44 / scale); Fit leaves at least 48px around the scene; the canvas, pause markers, drawing layer and export are not scaled.
+
+## 2026-11-24 Row drawings of shapes keep their proportions
+- Options: stretch every path to the 116 x 32 row box (as before), or keep proportions for shape-like paths.
+- Choice: a path whose ends are close compared with its size (`looksLikeShape`: end gap under 60% of the box diagonal) keeps its proportions; lines stretch as before.
+- Why: a stretched star or spiral did not look like the shape the user just added.

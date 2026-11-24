@@ -53,17 +53,52 @@ describe('ToolsPanel', () => {
     expect(store.getState().tool).toBe('freehand')
   })
 
-  it('shows four shape buttons that are not available yet', async () => {
+  it('each shape button adds that shape in the middle of the scene, on top, selected, tool Move, one undo step', async () => {
     const store = setup()
-    const before = store.getState().document
+    const { width, height } = store.getState().document
+    const sizes: Record<string, number> = {}
+    for (const name of ['Square', 'Circle', 'Star', 'Spiral']) {
+      store.getState().setTool('freehand')
+      const before = store.getState()
+      await userEvent.click(screen.getByRole('button', { name }))
+      const s = store.getState()
+      const made = s.document.paths[0]
+      expect(s.document.paths.slice(1)).toEqual(before.document.paths)
+      expect(s.document.objects).toEqual(before.document.objects)
+      expect(s.selectedPathId).toBe(made.id)
+      expect(s.tool).toBe('move')
+      expect(s.undoStack).toHaveLength(before.undoStack.length + 1)
+      expect(made.source).toBeTruthy()
+      const xs = made.points.map((p) => p.x)
+      const ys = made.points.map((p) => p.y)
+      const cx = (Math.min(...xs) + Math.max(...xs)) / 2
+      const cy = (Math.min(...ys) + Math.max(...ys)) / 2
+      expect(Math.abs(cx - width / 2)).toBeLessThan(0.05 * Math.min(width, height))
+      expect(Math.abs(cy - height / 2)).toBeLessThan(0.05 * Math.min(width, height))
+      sizes[name] = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))
+    }
+    expect(sizes.Square).toBeCloseTo(0.4 * Math.min(width, height), 6)
+    expect(sizes.Circle).toBeCloseTo(0.4 * Math.min(width, height), 0)
+    expect(new Set(store.getState().document.paths.map((p) => p.id)).size).toBe(store.getState().document.paths.length)
+  })
+
+  it('the shape buttons have a name, a tooltip, no disabled look, and a 44px click area', () => {
+    setup()
     for (const name of ['Square', 'Circle', 'Star', 'Spiral']) {
       const button = screen.getByRole('button', { name })
-      expect(button.getAttribute('aria-disabled')).toBe('true')
-      expect(button.getAttribute('title')).toContain('Coming soon')
-      await userEvent.click(button)
+      expect(button.getAttribute('aria-disabled')).toBeNull()
+      expect(button.getAttribute('title')).toBe(`Add a ${name.toLowerCase()} path`)
+      expect(button.className).toContain('dm-hit')
     }
+  })
+
+  it('undo takes the shape away again and the selection goes back to a path that is there', async () => {
+    const store = setup()
+    const before = store.getState().document
+    await userEvent.click(screen.getByRole('button', { name: 'Star' }))
+    store.getState().undo()
     expect(store.getState().document).toBe(before)
-    expect(checked().map((r) => r.textContent)).toEqual(['Move'])
+    expect(before.paths.some((p) => p.id === store.getState().selectedPathId)).toBe(true)
   })
 
   it('draws nothing: choosing a tool never changes the document or the undo list', async () => {
