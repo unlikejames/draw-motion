@@ -18,8 +18,8 @@ describe('values copied from Figma', () => {
   it('dot grid 85:599: 2px round #5E5E5E dots every 32px, the first 12px from the top left, behind everything', () => {
     const r = rule('.dm-grid')
     expect(r).toMatch(/#5e5e5e 0 1px/i)
-    expect(r).toMatch(/background-size:\s*calc\(32px \* var\(--dm-grid-z\)\)/)
-    expect(r).toMatch(/radial-gradient\(circle at calc\(13px \* var\(--dm-grid-z\)\)/) // the dot's centre: 12px + 1px
+    expect(r).toMatch(/background-size:\s*calc\(32px \* var\(--dm-grid-z\) \* var\(--dm-ui-scale\)\)/)
+    expect(r).toMatch(/radial-gradient\(\s*circle at calc\(13px \* var\(--dm-grid-z\) \* var\(--dm-ui-scale\)\)/) // the dot's centre: 12px + 1px
     expect(css.indexOf('.dm-grid {')).toBeLessThan(css.indexOf('.dm-graveyard {'))
   })
 

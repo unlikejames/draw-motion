@@ -99,3 +99,110 @@ All pictures are in `src/editor/assets/figma/` and listed in `src/editor/figma.t
 - Top bar width: 414.2px in the build against 416px in Figma at 1440 x 1024. The 1.8px comes from the width of the words "Export" and "Scene 1" (Figma's text boxes are a little wider than the browser draws Inter). Positions of the divider and the groups match.
 
 Shooting star, 35 degrees (note 202:940, preview frame 202:937 saved as `docs/figma/shooting-star-figma-202-937.png`): a single star lasts 0.8 s, so a still of the running page rarely catches it. `docs/figma/shooting-star-35deg-1440x1024.svg` draws 14 sample flights from the real code over the 1440 layout (panels, top bar, scene); every flight stays in the open sky. `docs/figma/build-sky-1440x1024.png` is the sky between stars.
+
+## Spec 3 round 1: Tools panel without Pen, hint bar, toasts (2026-11-24)
+| # | Figma | Build |
+|---|---|---|
+| 30 | Left Panel in frame 07 (85:3865): Move, Freehand, the four shapes, divider, Motion Stack; no Pen | Pen removed. Shapes now at y 197 and "Motion Stack" at y 284, as in Figma. Screenshot `docs/figma/build-tools-no-pen.png` |
+| 31 | Hint bar (85:4150): white, 10px corners, 7 x 12 padding, 13px Inter Medium, 18px under the scene | Built as `HintBar`, placed 18px under the scene at any zoom, centred on it. Shows only for a selected path with editable points (07) or the Pause point sub-tool (11). The sample paths have no editable points, so the harness page shows no hint until a path is drawn |
+
+Intentional differences:
+| What | Figma | Build | Why |
+|---|---|---|---|
+| Toasts | No frame | Red (#FCA5A5 on #7F1D1D, Figma's danger colours) or white, hint-bar look, 92px from the top, close x with a 44px target | James asked for the toasts from the prototype; there is no Figma frame yet |
+| Text tile and Direction control | Shown in frames 07 and 11 | Not built | Planned for Spec 4 |
+| Pen icon files | — | `tool-pen-*.svg` and `tool-freehand-when-pen.svg` are no longer used but still in `src/editor/assets/figma/` | Files are not deleted without asking James |
+| Freehand in the browser (1280 x 657 window) | — | A drag in the scene adds a fitted path on top of the Motion Stack, selected, tool back to Move; the Shift hint toast shows the first time; the Figma 07 hint bar shows under the scene. Screenshot `docs/figma/build-freehand-first-line.png` | Checked by hand with the browser tool |
+| Hint bar in a narrow window | 718px wide under a 658px scene at 1440 | At 1280 wide the scene is 576px and the hint bar runs under the right panel | Left as is for now; re-checked at 1440 x 1024 and 1430 x 757 in task 14 |
+
+## UI scale 0.9 (2026-11-24): 100% browser zoom now looks like James's 90% view
+Reference: `docs/figma/reference-browser-zoom-90.png` (James, about 1277 x 728 CSS px at 90%). Measured with `/visual-check.html?w=1440&h=900&measure=1` (`&zoom=0.9` acts like browser zoom; numbers are screen pixels of the 1440 x 900 window).
+
+| Part | 100% before | 90% browser zoom | 100% with UI scale 0.9 |
+|---|---|---|---|
+| Top bar | x 512.9, y 10, 414.2 x 68 | x 533.5, y 9, 373 x 61.5 | x 533.5, y 9, 373 x 61.5 |
+| Undo button | 40 x 40 | 36 x 36 | 36 x 36 |
+| Export button | 106.3 x 42 | 95.8 x 38 | 95.8 x 38 |
+| Left panel | x 10, y 10, 225 x 469 | x 9, y 9, 202.5 x 420.6 | x 9, y 9, 202.5 x 420.6 |
+| Right column | x 1110, y 10, 320 x 662 | x 1143, y 9, 288 x 597 | x 1143, y 9, 288 x 610 (one more pause row in the sample) |
+| Bottom bar | x 482, y 790, 476 x 100 | x 505.8, y 801, 428.4 x 90 | x 505.8, y 801, 428.4 x 90 |
+| Zoom box | x 10, y 846, 104 x 44 | x 9, y 851, 93.6 x 39.6 | x 9, y 851, 98 x 39.6 (the 44px Fit target) |
+| Edge gaps | 10 | 9 | 9 |
+| Scene after Fit | x 391, 652.8 x 367.2 (34%) | x 423.9, 592.2 x 333.1 (34% of a smaller window) | x 423.9, 592.2 x 333.1 (30.84%) |
+| Room around the scene | label 148 px under the top bar | — | 188 px to the top bar, 212 to the left panel, 127 to the right column, 188 to the bottom bar (at least 48 at every size) |
+
+Screenshots: `build-ui-scale-1280x720.png`, `build-ui-scale-1440x900.png`, `build-ui-scale-1920x1080.png`, and `compare-ui-scale-vs-90-reference.png` (James's 90% reference next to the build at 100% in a window of the same shape, 1444 x 823). The panels, bars, art and grid match; only the sample scene differs (the moving objects are at another moment, and the reference shows a pause point on another path).
+
+Click areas: `&targets=1` lists every control's click area on screen. At 1440 x 900 with the scale on, all 39 visible controls are at least 44 x 44 (the 40th, the hidden file picker of Replace, is not a click target).
+
+Not changed: the canvas is not scaled (it draws at the device pixel ratio, so it stays sharp), the pause markers and the drawing layer are not scaled (clicks land where the pointer is), and the export code does not know about the UI scale.
+
+## Spec 3 task 9: shape buttons (2026-11-24)
+| What | Figma | Build | Why |
+|---|---|---|---|
+| Shape buttons | #EFE9E1, 8px padding, 10px corners, 24px icon (85:3865) | Same; now clickable with a tooltip "Add a square path" and so on | — |
+| Hover and pressed | No separate state in Figma | #A7A19D and #857F7B, the undo and redo colours from design.md | A button needs a visible hover |
+| Row drawing of a shape | Figma rows only show wide lines | A shape (ends close together: square, circle, star, spiral) keeps its proportions, centred; a line still fills the box | A stretched star or spiral is hard to recognise. Screenshot `docs/figma/build-shape-rows.png` |
+| Move box (task 10) | Figma 10: thin dashed indigo box about 6px outside the line | Dashed 1px indigo box 8px outside the path, white square corner handle (10px, indigo border) at the bottom-right; cursor "move" inside, resize cursor on the corner. Screenshot `docs/figma/build-move-box.png` (a square moved by dragging) | The 8px gap keeps the corner handle off a square's own corner point |
+
+## Motion Stack: lift and move (James's prototype, 2026-11-24)
+| What | Prototype | Build | Why |
+|---|---|---|---|
+| Lifted copy | Fixed, top layer, scale 1.04, rotate -2deg, shadow 0 14px 28px / 22%, 0 4px 8px / 10% | Same, but shadow 0 14px 28px / 55%, 0 4px 8px / 30% | At the prototype's strength the shadow almost vanished on the #1C1917 panel and the #404040 page |
+| Slot | Rows slide to open a slot | Rows slide 150 ms ease-out; the dragged row's own place becomes the empty slot (the old indigo drop line is gone) | — |
+| Release | Snapped | The copy settles into the slot in 180 ms ease-out (scale and tilt back to normal, shadow fades); the order changes at once | James asked for a short settle |
+| Reduced motion | — | No tilt, scale, slide or settle; the copy just follows the pointer | design.md: respect reduced motion |
+Screenshot mid-drag: `docs/figma/build-stack-lift-mid-drag.png` (the harness page's `&demo=lift` grabs the first row and holds it).
+## Night sky: only the clouds stretch (2026-11-24)
+Before: `night-sky.svg` had `preserveAspectRatio="none"`, so at any width other than 1440 (in sky units) the moon, stars, sparkles and bats were squashed or widened.
+After: the clouds are their own picture (`night-sky-clouds.svg`, may stretch sideways); the moon, 14 stars, 3 sparkles and 2 bats are drawn one by one at their Figma size (`skyPieces.ts`, made by `scripts/split-night-sky.mjs`). The moon keeps its Figma distance from the right edge, so it stays in the open gap left of the right panel; the others keep their share of the width.
+
+| Window | Moon on screen | Gap to the right column |
+|---|---|---|
+| 1280 x 720 | 86.8 x 90.4 | 62 px |
+| 1440 x 900 | 86.8 x 90.4 | 62 px |
+| 1920 x 1080 | 86.8 x 90.4 | 62 px |
+(86.8 x 90.4 = Figma's 96.5 x 100.5 at the 0.9 UI scale.) Screenshots: `build-moon-1280.png`, `build-moon-1440.png`, `build-moon-1920.png`.
+
+## Spec 3 task 11: editing points (Figma 07, 2026-11-24)
+| What | Figma | Build |
+|---|---|---|
+| Point | "Anchor" 85:4126: 10 x 10, white, 1.5px #6366F1 border | Same |
+| Selected point | "Anchor (selected)" 85:4127: filled #6366F1 | Same |
+| Handles | "Handles" 85:4122: 1px #6366F1 line, circles r 4, white, 1.5px #6366F1 | Same, only on the selected point |
+| Hint bar | 85:4150 | Same text, 18px under the scene |
+Screenshot `docs/figma/build-edit-points.png` (a circle path, top point selected).
+
+Intentional difference: a point's click area is 16 px (8 px around its centre), not 44 px. Points can sit a few pixels apart; a 44 px area would make the neighbour unclickable. Every point can also be reached with Tab and moved with the arrow keys.
+
+## Spec 3 task 12: sub-tool bar (Figma 11, 2026-11-24)
+| What | Figma | Build |
+|---|---|---|
+| Bar | 137:2556: #1C1917, 14px corners, 6px padding, 4px gap, panel shadow, 12px above the wooden bar, centred | Same (at the 0.9 UI scale) |
+| Buttons | 12 x 9 padding, 8px gap, 24px icon, 13px Inter Semi Bold, white 85% | Same; icons exported from Figma (`subtool-*.svg`) |
+| Tooltip | 137:2574: white, 8px corners, 6 x 10 padding, 12px Inter Medium, 8px above the bar, no key badge | Same, centred on the button that is on |
+| Ghost "+" | 85:4130: 18px white circle, 1.5px indigo ring and plus | Same picture (`add-point-hover.svg`) |
+Screenshot `docs/figma/build-subtools-pause-1440x1024.png` (Pause point on, the Figma 11 hint under the scene).
+
+Intentional differences:
+| What | Figma | Build | Why |
+|---|---|---|---|
+| Sub-tool that is on | No active colour in frame 11 | Orange #F97316, white text | design.md: "The active sub-tool is orange #F97316" |
+| Add and Remove point on a path with no editable points (the sample paths) | — | Dimmed, with the tooltip "This path has no points to edit" | Those paths were not drawn in the editor |
+
+## Spec 3 task 14: final check (2026-11-24)
+| Screen | Build screenshot | Result |
+|---|---|---|
+| 07 Selected path, editing points | `build-07-editing-points-1440x1024.png` | Points, handles, box and the Figma 07 hint match. The sub-tool bar also shows (James: it shows whenever a path is selected; Figma 07 does not draw it) |
+| 11 Selected path, sub-tools, pause point | `build-11-subtools-pause-1440x1024.png`, `build-11-subtools-pause-1430x757.png` | Bar, orange Pause point, tooltip, Figma 11 hint and the Pause point card match |
+| Tools panel (25:1186) | `build-tools-no-pen.png` | Move, Freehand and the four shapes; no Pen |
+
+Found and fixed in this check:
+- At 1430 x 757 the hint bar under the scene ran into the sub-tool tooltip. Fit now keeps room under the scene for the hint bar above the sub-tool bar and its tooltip (`uiScale.ts`, `fitInsets`). At 1440 x 1024 nothing changes.
+- A Pause point added by a click was unselected at once: the click ended on the new marker, and the workspace's old click handler cleared the selection. The handler is gone (the drawing surface already clears the selection on an empty press). Test added.
+
+Not built from these frames (Spec 4): the Text tile, the Direction control, the Image card.
+
+Update 2026-11-24: the Figma 07 hint bar is gone (James hid it on screen 07). Only the Pause point hint (Figma 11) is left. The screenshots `build-07-editing-points-1440x1024.png` and `build-edit-points.png` were taken before and still show it.
+
+Update 2026-11-24: the Pause point hint (Figma 11) is gone too; there are no hint bars. The Spec 3 screenshots of frames 07 and 11 were taken before and still show them.

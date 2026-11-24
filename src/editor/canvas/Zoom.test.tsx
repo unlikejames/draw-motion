@@ -7,7 +7,8 @@ import { createEditorStore } from '../../store/editorStore'
 import { Editor } from '../Editor'
 import { makeSampleScene } from '../sampleScene'
 import { MARKER_HIT_RADIUS } from './PauseMarkers'
-import { MAX_SCALE, MIN_SCALE, ZOOM_STEP, fitView, screenToScene } from './view'
+import { MAX_SCALE, MIN_SCALE, ZOOM_STEP, screenToScene } from './view'
+import { FALLBACK_REGION, fitEditorView } from './PreviewCanvas'
 
 beforeEach(() => {
   const { ctx } = createFakeCtx()
@@ -30,14 +31,14 @@ function setup() {
   return { store, view, workspace, grid }
 }
 
-const FIT = fitView({ width: 1920, height: 1080 }, { left: 352, top: 86, width: 736, height: 797 })
+const FIT = fitEditorView({ width: 1920, height: 1080 }, FALLBACK_REGION)
 const current = (store: ReturnType<typeof createEditorStore>) => store.getState().view ?? FIT
 
 describe('zoom', () => {
-  it('starts at fit: no stored view, the scene where Figma has it, 34% on the readout', () => {
+  it('starts at fit: no stored view, Figma\'s size times the UI scale (31%) on the readout', () => {
     const { store } = setup()
     expect(store.getState().view).toBeNull()
-    expect(screen.getByLabelText('Zoom level').textContent).toBe('34%')
+    expect(screen.getByLabelText('Zoom level').textContent).toBe('31%')
     expect((screen.getByRole('button', { name: /Fit the scene/ }) as HTMLButtonElement).disabled).toBe(true)
   })
 
@@ -97,7 +98,7 @@ describe('zoom', () => {
     expect(fit.disabled).toBe(false)
     fireEvent.click(fit)
     expect(store.getState().view).toBeNull()
-    expect(screen.getByLabelText('Zoom level').textContent).toBe('34%')
+    expect(screen.getByLabelText('Zoom level').textContent).toBe('31%')
   })
 
   it('zoom and pan are view state: no undo step, and the document is untouched', () => {

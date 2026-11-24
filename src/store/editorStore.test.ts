@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { makePath } from '../engine/testHelpers'
 import type { Scene } from '../render/scene'
 import { createEditorStore } from './editorStore'
-import type { EditorStoreApi, ToolId } from './editorStore'
+import type { EditorStoreApi, SubToolId, ToolId } from './editorStore'
 import { MAX_HISTORY } from './history'
 import { makeTestScene, withBackground } from './testScene'
 
@@ -129,14 +129,19 @@ describe('editor store: drags', () => {
 describe('editor store: view state stays out of history', () => {
   type Op = (s: EditorStoreApi) => void
   const viewOp: fc.Arbitrary<Op> = fc.oneof(
-    fc.constantFrom<ToolId>('move', 'freehand', 'pen').map((t): Op => (s) => s.getState().setTool(t)),
+    fc.constantFrom<ToolId>('move', 'freehand').map((t): Op => (s) => s.getState().setTool(t)),
     fc.constantFrom('p1', 'p2', 'p3').map((id): Op => (s) => s.getState().toggleHidden(id)),
     fc.constantFrom<string | null>('p1', 'p2', 'p3', null).map((id): Op => (s) => s.getState().selectPath(id)),
     fc.boolean().map((b): Op => (s) => s.getState().setPlaying(b)),
     fc.constant<Op>((s) => s.getState().selectPause({ pathId: 'p1', index: 0 })),
+    fc.constantFrom<SubToolId | null>('addPoint', 'removePoint', 'pausePoint', null).map((id): Op => (s) => s.getState().setSubTool(id)),
+    fc.option(fc.nat(5), { nil: null }).map((i): Op => (s) => s.getState().selectPoint(i === null ? null : { pathId: 'p1', index: i })),
+    fc.boolean().map((b): Op => (s) => s.getState().setDraft(b ? { points: [{ x: 1, y: 2 }], straight: false } : null)),
+    fc.constantFrom<'error' | 'hint'>('error', 'hint').map((k): Op => (s) => s.getState().showToast(k, 'Hello')),
+    fc.nat(5).map((id): Op => (s) => s.getState().dismissToast(id)),
   )
 
-  it('[PBT] tools, selection, eye and playing never touch the document or the history', () => {
+  it('[PBT] tools, sub-tools, selection, points, draft, toasts, eye and playing never touch the document or the history', () => {
     fc.assert(
       fc.property(fc.array(viewOp, { maxLength: 40 }), (ops) => {
         const store = createEditorStore(makeTestScene())
@@ -192,8 +197,19 @@ describe('editor store: selection', () => {
     store.subscribe((s) => seen.push(s.selectedPathId))
     store.getState().addFinishedPath(makePath({ id: 'new' }))
     expect(seen).toEqual(['new'])
-    expect(store.getState().document.paths.map((p) => p.id)).toEqual(['p1', 'new'])
+    expect(store.getState().document.paths.map((p) => p.id)).toEqual(['new', 'p1'])
     expect(store.getState().undoStack).toHaveLength(1)
+  })
+
+  it('a finished path goes on top, the tool becomes Move, and the draft and sub-tool are cleared, in one action', () => {
+    const store = createEditorStore(makeTestScene(2))
+    store.getState().setTool('freehand')
+    store.getState().setDraft({ points: [{ x: 1, y: 1 }], straight: false })
+    store.getState().setSubTool('pausePoint')
+    const states: string[] = []
+    store.subscribe((s) => states.push(`${s.selectedPathId}|${s.tool}|${s.draft === null}|${s.subTool}|${s.document.paths[0].id}`))
+    store.getState().addFinishedPath(makePath({ id: 'new' }))
+    expect(states).toEqual(['new|move|true|null|new'])
   })
 
   it('undo of a finished path moves the selection to a path that still exists', () => {
@@ -211,5 +227,57 @@ describe('editor store: selection', () => {
     store.getState().selectPause({ pathId: 'p1', index: 0 })
     store.getState().redo()
     expect(store.getState().selectedPause).toBeNull()
+  })
+})
+
+describe('editor store: sub-tools, points and toasts', () => {
+  it('choosing the sub-tool that is on turns it off; a new path or tool turns it off', () => {
+    const store = createEditorStore(makeTestScene(2))
+    store.getState().setSubTool('addPoint')
+    expect(store.getState().subTool).toBe('addPoint')
+    store.getState().setSubTool('addPoint')
+    expect(store.getState().subTool).toBeNull()
+    store.getState().setSubTool('pausePoint')
+    store.getState().selectPath('p2')
+    expect(store.getState().subTool).toBeNull()
+    store.getState().setSubTool('pausePoint')
+    store.getState().setTool('freehand')
+    expect(store.getState().subTool).toBeNull()
+  })
+
+  it('clicking the already selected path keeps its point selection; another path clears it', () => {
+    const store = createEditorStore(makeTestScene(2))
+    store.getState().selectPath('p1')
+    store.getState().selectPoint({ pathId: 'p1', index: 1 })
+    store.getState().selectPath('p1')
+    expect(store.getState().selectedPoint).toEqual({ pathId: 'p1', index: 1 })
+    store.getState().selectPath('p2')
+    expect(store.getState().selectedPoint).toBeNull()
+  })
+
+  it('undo drops a point selection whose point is gone', () => {
+    const curve = { kind: 'curve' as const, closed: false, anchors: [{ p: { x: 0, y: 0 }, smooth: false }, { p: { x: 5, y: 0 }, smooth: false }, { p: { x: 9, y: 0 }, smooth: false }] }
+    const two = { kind: 'curve' as const, closed: false, anchors: curve.anchors.slice(0, 2) }
+    const base: Scene = { ...makeTestScene(1), paths: [makePath({ id: 'p1', source: two })] }
+    const store = createEditorStore(base)
+    store.getState().edit((s) => ({ ...s, paths: [makePath({ id: 'p1', source: curve })] }))
+    store.getState().selectPoint({ pathId: 'p1', index: 2 })
+    store.getState().undo()
+    expect(store.getState().selectedPoint).toBeNull()
+    store.getState().redo()
+    store.getState().selectPoint({ pathId: 'p1', index: 1 })
+    store.getState().undo()
+    expect(store.getState().selectedPoint).toEqual({ pathId: 'p1', index: 1 })
+  })
+
+  it('a new toast replaces the old one, and closing an old id leaves the new toast alone', () => {
+    const store = createEditorStore(makeTestScene(1))
+    const first = store.getState().showToast('hint', 'one')
+    const second = store.getState().showToast('error', 'two')
+    expect(store.getState().toast).toEqual({ id: second, kind: 'error', text: 'two' })
+    store.getState().dismissToast(first)
+    expect(store.getState().toast?.text).toBe('two')
+    store.getState().dismissToast(second)
+    expect(store.getState().toast).toBeNull()
   })
 })

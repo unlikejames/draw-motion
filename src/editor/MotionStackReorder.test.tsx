@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import fc from 'fast-check'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { EditorStoreProvider } from '../store/StoreContext'
 import { createEditorStore } from '../store/editorStore'
-import { MotionStack } from './MotionStack'
+import { LIFT_SCALE, LIFT_TILT_DEG, MotionStack, SETTLE_MS, slideFor } from './MotionStack'
 import editorCss from './editor.css?raw'
 import { makeSampleScene } from './sampleScene'
 
@@ -46,20 +46,19 @@ describe('drag handle', () => {
     setup()
     expect(handle(1).querySelectorAll('i')).toHaveLength(4)
     expect(handle(1).getAttribute('aria-label')).toContain('Alt or Option')
-    expect(editorCss).toMatch(/\.dm-handle::after\s*{[^}]*inset:\s*-6px -16px/)
+    expect(editorCss).toMatch(/\.dm-handle::after\s*{[^}]*inset:\s*calc\(-6px\s*-\s*var\(--dm-hit-extra\)\) calc\(-16px\s*-\s*var\(--dm-hit-extra\)\)/)
   })
 
   it('dragging a row below the last one moves it to the bottom, keeps it selected, and is one undo step', () => {
     const store = setup()
     fireEvent.mouseDown(handle(1), { button: 0, clientY: 24 })
     fireEvent.mouseMove(window, { clientY: 150 })
-    expect(document.querySelector('.dm-drop-line')).not.toBeNull() // the drop indicator
+    expect(screen.getByTestId('lifted-row')).toBeTruthy() // the lifted copy
     fireEvent.mouseUp(window)
     expect(order(store)).toEqual(['sample-wave', 'sample-diagonal', 'dev-path'])
     expect(rows()).toEqual(order(store))
     expect(store.getState().selectedPathId).toBe('dev-path')
     expect(store.getState().undoStack).toHaveLength(1)
-    expect(document.querySelector('.dm-drop-line')).toBeNull()
     act(() => store.getState().undo())
     expect(order(store)).toEqual(['dev-path', 'sample-wave', 'sample-diagonal'])
   })
@@ -71,13 +70,19 @@ describe('drag handle', () => {
     fireEvent.mouseUp(window)
   })
 
-  it('the dragged row looks lifted while the line shows where it will land', () => {
+  it('the dragged row leaves an empty slot that moves, and the rows in between slide one place to make room', () => {
     setup()
     fireEvent.mouseDown(handle(1), { button: 0, clientY: 24 })
-    fireEvent.mouseMove(window, { clientY: 80 })
-    expect(document.querySelector('li[data-path-id="dev-path"]')?.className).toContain('dm-row--dragging')
-    expect(editorCss).toMatch(/\.dm-drop-line\s*{[^}]*background:\s*var\(--dm-accent\)/)
+    fireEvent.mouseMove(window, { clientY: 150 })
+    const li = (id: string) => document.querySelector(`li[data-path-id="${id}"]`) as HTMLElement
+    expect(li('dev-path').className).toContain('dm-row--dragging')
+    expect(li('dev-path').style.transform).toBe('translateY(104px)') // two rows down
+    expect(li('sample-wave').style.transform).toBe('translateY(-52px)')
+    expect(li('sample-diagonal').style.transform).toBe('translateY(-52px)')
+    expect(editorCss).toMatch(/\.dm-stack__list--dragging \.dm-row\s*{[^}]*transition:\s*transform 150ms ease-out/)
+    expect(editorCss).toMatch(/\.dm-row--dragging\s*{[^}]*visibility:\s*hidden/)
     fireEvent.mouseUp(window)
+    expect(li('sample-wave').style.transform).toBe('')
   })
 
   it('Esc cancels the drag and changes nothing', () => {
@@ -88,7 +93,7 @@ describe('drag handle', () => {
     fireEvent.mouseUp(window)
     expect(order(store)).toEqual(['dev-path', 'sample-wave', 'sample-diagonal'])
     expect(store.getState().undoStack).toHaveLength(0)
-    expect(document.querySelector('.dm-drop-line')).toBeNull()
+    expect(screen.queryByTestId('lifted-row')).toBeNull()
   })
 
   it('dropping a row back where it was adds no undo step', () => {
@@ -104,7 +109,7 @@ describe('drag handle', () => {
     setup()
     fireEvent.mouseDown(handle(1), { button: 2, clientY: 24 })
     fireEvent.mouseMove(window, { clientY: 150 })
-    expect(document.querySelector('.dm-drop-line')).toBeNull()
+    expect(screen.queryByTestId('lifted-row')).toBeNull()
   })
 })
 
@@ -143,6 +148,82 @@ describe('keyboard reordering', () => {
         cleanup()
       }),
       { numRuns: 25 },
+    )
+  })
+})
+
+describe('lifting a row like a card (James, 2026-11-24)', () => {
+  const realMatch = window.matchMedia
+  afterEach(() => {
+    window.matchMedia = realMatch
+    vi.useRealTimers()
+  })
+  const reducedMotion = (on: boolean) => {
+    window.matchMedia = ((q: string) => ({ matches: on && q.includes('reduce'), media: q, addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof window.matchMedia
+  }
+
+  it('the copy follows the pointer above everything, bigger and tilted, with a deep shadow', () => {
+    reducedMotion(false)
+    setup()
+    fireEvent.mouseDown(handle(2), { button: 0, clientX: 30, clientY: 70 })
+    fireEvent.mouseMove(window, { clientX: 40, clientY: 120 })
+    const copy = screen.getByTestId('lifted-row')
+    expect(copy.style.left).toBe('10px') // the grab point stays under the pointer: 40 - 30 + 0
+    expect(copy.style.top).toBe('102px') // 120 - (70 - 52)
+    expect(copy.style.transform).toBe(`scale(${LIFT_SCALE}) rotate(${LIFT_TILT_DEG}deg)`)
+    expect(copy.className).toContain('dm-lifted--up')
+    expect(copy.closest('.dm-stack')).toBeNull() // drawn outside the panel, on the top layer
+    expect(editorCss).toMatch(/\.dm-lifted\s*{[^}]*position:\s*fixed;[^}]*z-index:\s*1000/)
+    expect(editorCss).toMatch(/\.dm-lifted--up\s*{[^}]*box-shadow:\s*0 14px 28px rgba\(0, 0, 0, 0\.55\), 0 4px 8px rgba\(0, 0, 0, 0\.3\)/)
+    fireEvent.mouseUp(window)
+  })
+
+  it('on release the order changes at once, then the copy settles into the slot in about 180 ms and goes away', () => {
+    reducedMotion(false)
+    vi.useFakeTimers()
+    const store = setup()
+    fireEvent.mouseDown(handle(1), { button: 0, clientX: 30, clientY: 24 })
+    fireEvent.mouseMove(window, { clientX: 60, clientY: 90 })
+    fireEvent.mouseUp(window)
+    expect(order(store)).toEqual(['sample-wave', 'dev-path', 'sample-diagonal']) // the canvas order is new right away
+    const copy = screen.getByTestId('lifted-row')
+    expect(copy.className).toContain('dm-lifted--settling')
+    expect(copy.style.transform).toBe('none')
+    expect(copy.style.top).toBe('52px') // the slot of place 2
+    expect(copy.style.left).toBe('0px')
+    expect(editorCss).toMatch(/\.dm-lifted--settling\s*{[^}]*transition:\s*transform 180ms ease-out, box-shadow 180ms ease-out/)
+    expect(SETTLE_MS).toBe(180)
+    act(() => void vi.advanceTimersByTime(SETTLE_MS + 30))
+    expect(screen.queryByTestId('lifted-row')).toBeNull()
+    expect(document.querySelector('li[data-path-id="dev-path"]')?.className).not.toContain('dm-row--dragging')
+    expect(store.getState().undoStack).toHaveLength(1)
+  })
+
+  it('with reduced motion: no tilt, no scale, no settle, just the move', () => {
+    reducedMotion(true)
+    const store = setup()
+    fireEvent.mouseDown(handle(1), { button: 0, clientY: 24 })
+    fireEvent.mouseMove(window, { clientY: 150 })
+    const copy = screen.getByTestId('lifted-row')
+    expect(copy.style.transform).toBe('none')
+    expect(copy.className).not.toContain('dm-lifted--up')
+    fireEvent.mouseUp(window)
+    expect(order(store)).toEqual(['sample-wave', 'sample-diagonal', 'dev-path'])
+    expect(screen.queryByTestId('lifted-row')).toBeNull()
+    expect(editorCss).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-stack__list--dragging \.dm-row,\s*\.dm-lifted--settling\s*{\s*transition:\s*none/)
+  })
+
+  it('[PBT] the drop order: dropping row from into gap gives the same order as moving it there, and the slides open exactly that slot', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 2, max: 8 }), fc.nat(), fc.nat(), (n, f, g) => {
+        const from = f % n
+        const gap = g % (n + 1)
+        const to = gap > from ? gap - 1 : gap
+        // every row that is not dragged lands one place over or stays; together with the dragged row they fill 0..n-1 once
+        const places = Array.from({ length: n }, (_, i) => i + slideFor(i, from, to))
+        expect(places.slice().sort((a, b) => a - b)).toEqual(Array.from({ length: n }, (_, i) => i))
+        expect(places[from]).toBe(to)
+      }),
     )
   })
 })

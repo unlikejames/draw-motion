@@ -98,6 +98,28 @@ export function removePause(pathId: string, index: number): SceneEdit {
     )
 }
 
+/** Where a new pause at `at` lands in a path's (sorted) list of pauses. */
+export function pauseIndexFor(pauses: readonly { at: number }[], at: number): number {
+  const k = pauses.findIndex((p) => p.at > at)
+  return k < 0 ? pauses.length : k
+}
+
+/**
+ * Adds a pause point at fraction `at` (0-1) of the path, `seconds` long for every object, kept in order along the path.
+ * A pause already at the same place (within 0.1% of the path) is not doubled.
+ */
+export function addPause(pathId: string, at: number, seconds = 1): SceneEdit {
+  return (scene) =>
+    updatePath(scene, pathId, (path) => {
+      if (!Number.isFinite(at)) return path
+      const f = clamp(at, 0, 1)
+      if (path.pauses.some((p) => Math.abs(p.at - f) < 0.001)) return path
+      const pauses = [...path.pauses]
+      pauses.splice(pauseIndexFor(pauses, f), 0, { at: f, seconds: clamp(seconds, 0, 10) })
+      return { ...path, pauses }
+    })
+}
+
 /**
  * Moves one path to a new place in the list, which is its layer order: the first path is the top row of the Motion Stack
  * and is drawn on top. `toIndex` is the place it should have afterwards (clamped to the list). Same scene when nothing moves.

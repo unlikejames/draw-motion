@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { UI_SCALE, hitExtra } from './uiScale'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createFakeCtx } from '../render/testCtx'
@@ -123,18 +124,23 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
       ['tile remove (16, -14)', 16, -14],
     ]
     for (const [name, picture, inset] of rows) expect(hit(picture, inset), name).toBeGreaterThanOrEqual(44)
+    // inside the scaled chrome every ::after grows by --dm-hit-extra more, so the area is still 44px on screen
+    for (const [name, picture, inset] of rows) expect((hit(picture, inset) + 2 * hitExtra()) * UI_SCALE, name).toBeGreaterThanOrEqual(44 - 1e-9)
     // and the stylesheet really has those growths
-    expect(css).toMatch(/\.dm-handle::after\s*{[^}]*inset:\s*-6px -16px/)
-    expect(css).toMatch(/\.dm-eye::after\s*{[^}]*inset:\s*-8px -12px/)
-    expect(css).toMatch(/\.dm-switch::after\s*{[^}]*inset:\s*-10px -3px/)
-    expect(css).toMatch(/\.dm-zoom__fit::after\s*{[^}]*inset:\s*-4px/)
-    expect(css).toMatch(/\.dm-stepper__button::after\s*{[^}]*inset:\s*-4px/)
-    expect(css).toMatch(/\.dm-pause__close::after\s*{[^}]*inset:\s*-14px/)
+    expect(css).toMatch(/\.dm-handle::after\s*{[^}]*inset:\s*calc\(-6px\s*-\s*var\(--dm-hit-extra\)\) calc\(-16px\s*-\s*var\(--dm-hit-extra\)\)/)
+    expect(css).toMatch(/\.dm-eye::after\s*{[^}]*inset:\s*calc\(-8px\s*-\s*var\(--dm-hit-extra\)\) calc\(-12px\s*-\s*var\(--dm-hit-extra\)\)/)
+    expect(css).toMatch(/\.dm-switch::after\s*{[^}]*inset:\s*calc\(-10px\s*-\s*var\(--dm-hit-extra\)\) calc\(-3px\s*-\s*var\(--dm-hit-extra\)\)/)
+    expect(css).toMatch(/\.dm-zoom__fit::after\s*{[^}]*inset:\s*calc\(-4px\s*-\s*var\(--dm-hit-extra\)\)/)
+    expect(css).toMatch(/\.dm-stepper__button::after\s*{[^}]*inset:\s*calc\(-4px\s*-\s*var\(--dm-hit-extra\)\)/)
+    expect(css).toMatch(/\.dm-pause__close::after\s*{[^}]*inset:\s*calc\(-14px\s*-\s*var\(--dm-hit-extra\)\)/)
   })
 
   it('decorative motion stops for reduced motion, and the user\'s own preview does not', () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-reel__spin\s*{[^}]*transform:\s*none !important/)
-    expect(css).not.toMatch(/transition:/) // nothing else animates
+    // the only other motion is reordering a Motion Stack row (rows slide, the lifted copy settles), and it stops too
+    const transitions = (css.match(/[^{}]+\{[^}]*transition:[^}]*\}/g) ?? []).map((r) => r.split('{')[0].split('*/').pop()?.trim())
+    expect(transitions).toEqual(['.dm-stack__list--dragging .dm-row', '.dm-stack__list--dragging .dm-row--dragging', '.dm-lifted--settling', '@media (prefers-reduced-motion: reduce)'])
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-stack__list--dragging \.dm-row,\s*\.dm-lifted--settling\s*{\s*transition:\s*none/)
     expect(css).not.toMatch(/@keyframes/)
     expect(css).not.toMatch(/prefers-reduced-motion[^{]*{[^}]*\.dm-workspace/) // the scene preview keeps moving
   })

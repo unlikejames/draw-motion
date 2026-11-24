@@ -194,3 +194,58 @@
 - Choice: (c). With the 1440 layout, (a) leaves no open start at all, and (b) leaves one narrow gap on the right (about 45px). At 240px there are two gaps (about x 440-504 and 1060-1104). Start points are found by checking every 4px along the top edge and picking one open place at random.
 - Why: the Figma note gives the angle (35) and "open sky only", not the distance. A shorter flight is the only way to give the start point real variety. Easy to change: `TRAVEL_PX` in `shootingStar.ts`.
 - Stars that cannot find an open place are skipped and the 7 s / 5 s rhythm goes on, as before.
+
+## 2026-11-24 Spec 3: no tool shortcuts, plain new paths, no floating toolbar
+- Tool keys (V, F, P): James chose none for now; he hid the P badge in Figma 137:2574. Keys inside a drawing (Enter, Escape, Delete, arrows) stay.
+- New paths start plain, with no object. Objects are added from the Path card later.
+- Floating toolbar of Figma 07: dropped (James hid it in Figma). The Pen works like a typical pen tool: Alt-click switches corner and smooth, Alt-drag on a handle breaks the pair, clicking the first point closes, Esc or Enter finishes, Delete removes a point. Add and Remove point are in the sub-tool bar. Trail is out of scope; Text and Direction are planned for Spec 4.
+
+## 2026-11-24 Spec 3 simplified: no Pen, no Convert step
+- Options: keep a Pen tool and a separate Convert step (Figma 06, 10, 10b), or make every path editable from the start and edit with Move.
+- Choice (James): no Pen tool; a freehand line is fitted into a few clean points on release; points are edited with Move on any selected path (Figma 07 "Selected path — editing points"); the sub-tool bar shows whenever a path is selected (Figma 11). Frames 06, 10 and 10b are parked.
+- My choice inside that: after Freehand or a shape, the tool switches to Move so the new path can be edited at once. To confirm with James.
+- Why: Draw Motion must stay simple for people who are not designers. The geometry of tasks 1 to 5 stays as it is.
+
+## 2026-11-24 UI scale 0.9 for the editor chrome
+- Options: (a) CSS `transform: scale` on each part; (b) CSS `zoom` on each part; (c) rewrite every size in the CSS with a multiplier; (d) `zoom` on the whole page.
+- Choice: (b). `zoom: var(--dm-ui-scale)` on the left panel, right column, top bar, bottom bar, zoom box, hint bar, toasts, scene label, sub-tool bar, sky and graveyard, with the dot grid spacing multiplied in its own rule. The number lives only in `src/editor/uiScale.ts` (`UI_SCALE`), set on the editor root as CSS variables.
+- Why: `zoom` shrinks layout like browser zoom does (the 10px edges become 9px, the 50% centring still works), and pointer events still report true screen pixels. (a) leaves the layout boxes at full size, so gaps and hit areas would be wrong. (c) is many edits for the same result. (d) would also shrink the canvas and change pointer maths.
+- Kept: 44px click areas on screen (every `::after` grows by `--dm-hit-extra` = 22 x (1/scale - 1) px, and the shared controls' minimum is 44 / scale); Fit leaves at least 48px around the scene; the canvas, pause markers, drawing layer and export are not scaled.
+
+## 2026-11-24 Row drawings of shapes keep their proportions
+- Options: stretch every path to the 116 x 32 row box (as before), or keep proportions for shape-like paths.
+- Choice: a path whose ends are close compared with its size (`looksLikeShape`: end gap under 60% of the box diagonal) keeps its proportions; lines stretch as before.
+- Why: a stretched star or spiral did not look like the shape the user just added.
+
+## 2026-11-24 The Move box sits 8px outside the path
+- Problem: a square's bottom-right point and the box's resize corner were in the same place, so a drag there moved the point, not the size.
+- Choice: draw the box 8 screen pixels outside the path's bounds (Figma 10 shows about 6px), so the corner handle never covers a point.
+
+## 2026-11-24 Motion Stack lift-and-move: stronger shadow, order changes on release
+- Shadow: the prototype's values (22% and 10%) were almost invisible on the dark panel, so the lifted copy uses 55% and 30% with the same offsets and blur.
+- When the order changes: at the moment of release (one undo step), before the 180 ms settle, so the canvas draws the new order at once; the settle is only the copy easing into the slot over the real, still hidden row.
+- The indigo drop line is replaced by the open slot, as in the prototype.
+## 2026-11-24 Night sky pieces are placed, not stretched
+- Options: keep one picture and use `xMidYMid slice` (crops the sky at the sides), or split it.
+- Choice: split. The clouds stretch; each small piece is its own SVG at its Figma size. The moon is anchored from the right edge (James), the stars, sparkles and bats by their share of the width.
+- Why: nothing but the cloud bank changes shape, and the moon stays next to the right panel at every width. The old `night-sky.svg` stays as the source for the split script.
+
+## 2026-11-24 Spec 4: scenes work like slides (James)
+- Only one scene is ever shown on the canvas; several scenes never sit side by side.
+- A project can have more than one scene. "Create new scene" opens the New scene window (Figma screen 05); "Create scene" makes it and switches the canvas to it.
+- The Scene picker in the top bar ("Scene 1" with the arrow) lists the scenes and switches between them.
+- Export exports the scene currently on the canvas.
+- Not built in Spec 3; recorded for Spec 4.
+
+## 2026-11-24 No hint bar while editing points (James)
+- The Figma 07 hint ("Drag points and handles · Alt-click a point to switch corner/smooth · Delete removes a point · Esc when done") is removed; James hid it on screen 07. Editing works the same. The Pause point hint (Figma 11) stays. Fit still keeps room for it in short windows.
+
+## 2026-11-24 No hint bars at all (James)
+- The Pause point hint ("Pause point · Click a point to make objects stop there · Click again to remove · Esc when done") is removed too; James hid it on screen 11. With both hints gone, `HintBar.tsx` and its styles are deleted (James allowed it).
+- Kept: the Pause point button tooltip "Click a point on the path to pause there", the red "You can only draw inside a scene" toast, and the first-time Shift hint toast.
+- Fit still keeps the scene clear of the sub-tool bar and its tooltip in short windows.
+
+## 2026-11-24 Clicking away unselects (James)
+- With the Move tool, a click on empty scene or the empty workspace unselects the path; Escape does too when nothing is dragged. Clicks in panels and bars never unselect. Not an undo step.
+- My choice inside that: a click on a moving object selects that object's path (it is "on the path", so it should not unselect). Objects are found at the preview's current moment with an unturned box around each.
+- With nothing selected the right panel shows the Spec 2 placeholder "Pick a path to change how it moves." Figma frame 01 shows a Scene card there (Width, Height, px, Color swatches); it is not built yet (listed for Spec 4).

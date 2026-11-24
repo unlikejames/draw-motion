@@ -166,6 +166,6 @@ describe('Pause point card: remove', () => {
   it('the x button is drawn 16px as in Figma with a 44px click area', async () => {
     const css = (await import('../editor.css?raw')).default
     expect(css).toMatch(/\.dm-pause__close\s*{[^}]*width:\s*16px[^}]*height:\s*16px/)
-    expect(css).toMatch(/\.dm-pause__close::after\s*{[^}]*inset:\s*-14px/)
+    expect(css).toMatch(/\.dm-pause__close::after\s*{[^}]*inset:\s*calc\(-14px\s*-\s*var\(--dm-hit-extra\)\)/)
   })
 })
