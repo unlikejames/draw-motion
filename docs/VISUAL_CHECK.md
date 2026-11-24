@@ -163,3 +163,14 @@ After: the clouds are their own picture (`night-sky-clouds.svg`, may stretch sid
 | 1440 x 900 | 86.8 x 90.4 | 62 px |
 | 1920 x 1080 | 86.8 x 90.4 | 62 px |
 (86.8 x 90.4 = Figma's 96.5 x 100.5 at the 0.9 UI scale.) Screenshots: `build-moon-1280.png`, `build-moon-1440.png`, `build-moon-1920.png`.
+
+## Spec 3 task 11: editing points (Figma 07, 2026-11-24)
+| What | Figma | Build |
+|---|---|---|
+| Point | "Anchor" 85:4126: 10 x 10, white, 1.5px #6366F1 border | Same |
+| Selected point | "Anchor (selected)" 85:4127: filled #6366F1 | Same |
+| Handles | "Handles" 85:4122: 1px #6366F1 line, circles r 4, white, 1.5px #6366F1 | Same, only on the selected point |
+| Hint bar | 85:4150 | Same text, 18px under the scene |
+Screenshot `docs/figma/build-edit-points.png` (a circle path, top point selected).
+
+Intentional difference: a point's click area is 16 px (8 px around its centre), not 44 px. Points can sit a few pixels apart; a 44 px area would make the neighbour unclickable. Every point can also be reached with Tab and moved with the arrow keys.
