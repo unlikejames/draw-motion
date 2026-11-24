@@ -2,7 +2,7 @@
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NightSky } from './NightSky'
-import { FLIGHT_MS, flightBox, rectsTouch } from './shootingStar'
+import { FLIGHT_MS, flightTrack, rectsTouch } from './shootingStar'
 import type { Rect } from './shootingStar'
 import skyCss from '../editor.css?raw'
 
@@ -86,7 +86,7 @@ describe('the shooting stars', () => {
     expect(starts.size).toBe(flights.length)
   })
 
-  it('never flies over what getObstacles names: every flight box is clear of it', () => {
+  it('never flies over what getObstacles names: every flight is clear of it', () => {
     const wall: Rect = { left: 500, top: 0, right: 940, bottom: 280 } // a block of the middle of the sky
     let n = 7
     const random = () => ((n = (n * 16807) % 2147483647), n / 2147483647)
@@ -96,7 +96,8 @@ describe('the shooting stars', () => {
     for (const f of flights) {
       const m = /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(f.frames[0]?.transform ?? '')
       const head = { x: Number(m?.[1]) + 130, y: Number(m?.[2]) + 4 }
-      expect(rectsTouch(flightBox(head), wall)).toBe(false)
+      expect(head.y).toBe(0)
+      expect(flightTrack(head).some((box) => rectsTouch(box, wall))).toBe(false)
     }
   })
 

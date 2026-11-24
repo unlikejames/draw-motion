@@ -11,6 +11,7 @@ import {
   STAR_WIDTH,
   TRAVEL,
   flightBox,
+  flightTrack,
   flightFrame,
   flightKeyframes,
   gapAfterMs,
@@ -71,7 +72,7 @@ describe('the timing (Figma note 202:940)', () => {
 })
 
 describe('the flight', () => {
-  it('flies right to left, about 20 degrees downward', () => {
+  it('flies left and down, about 35 degrees below the horizontal', () => {
     expect(TRAVEL.dx).toBeLessThan(0)
     expect(TRAVEL.dy).toBeGreaterThan(0)
     expect((Math.atan2(TRAVEL.dy, -TRAVEL.dx) * 180) / Math.PI).toBeCloseTo(ANGLE_DEG, 6)
@@ -143,11 +144,22 @@ describe('where the star flies: only open sky', () => {
     const start = pickStart(() => ((n = (n * 9301 + 49297) % 233280), n / 233280) || 0.5, 1440, obstacles)
     expect(start).not.toBeNull()
     if (start) {
-      const box = flightBox(start)
-      for (const o of obstacles) expect(rectsTouch(box, o)).toBe(false)
-      expect(box.top).toBeGreaterThanOrEqual(0)
-      expect(box.bottom).toBeLessThanOrEqual(SKY_HEIGHT)
+      expect(start.y).toBe(0)
+      for (const box of flightTrack(start)) for (const o of obstacles) expect(rectsTouch(box, o)).toBe(false)
+      expect(flightBox(start).bottom).toBeLessThanOrEqual(SKY_HEIGHT)
     }
+  })
+
+  it('starts only in the two open gaps of the 1440 layout, never over a panel or the top bar', () => {
+    const xs = new Set<number>()
+    for (let k = 0; k < 200; k++) {
+      const s = pickStart(() => k / 200, 1440, obstacles)
+      if (s) xs.add(s.x)
+    }
+    expect(xs.size).toBeGreaterThan(20)
+    for (const x of xs) expect((x > 243 && x < 512) || (x > 928 && x < 1110)).toBe(true)
+    expect([...xs].some((x) => x < 512)).toBe(true)
+    expect([...xs].some((x) => x > 928)).toBe(true)
   })
 
   it('[PBT] any start it returns keeps the whole flight inside the window and the sky and clear of every obstacle (with a margin)', () => {
@@ -157,18 +169,17 @@ describe('where the star flies: only open sky', () => {
         const random = () => randoms[i++ % randoms.length] as number
         const start = pickStart(random, width, obstacles)
         if (!start) return
-        const box = flightBox(start, 8)
-        for (const o of obstacles) expect(rectsTouch(box, o)).toBe(false)
+        expect(start.y).toBe(0)
+        for (const box of flightTrack(start, 8)) for (const o of obstacles) expect(rectsTouch(box, o)).toBe(false)
         const plain = flightBox(start)
         expect(plain.left).toBeGreaterThanOrEqual(-1e-6)
         expect(plain.right).toBeLessThanOrEqual(width + 1e-6)
-        expect(plain.top).toBeGreaterThanOrEqual(-1e-6)
         expect(plain.bottom).toBeLessThanOrEqual(SKY_HEIGHT + 1e-6)
       }),
     )
   })
 
-  it('[PBT] the start point varies: different random numbers give different starts', () => {
+  it('[PBT] the start point varies: different random numbers give different places along the top edge', () => {
     const starts = new Set<string>()
     for (let k = 1; k <= 20; k++) {
       let n = k * 7919
@@ -176,7 +187,7 @@ describe('where the star flies: only open sky', () => {
       const s = pickStart(random, 1440, obstacles)
       if (s) starts.add(`${Math.round(s.x)},${Math.round(s.y)}`)
     }
-    expect(starts.size).toBeGreaterThan(10)
+    expect(starts.size).toBeGreaterThan(5)
   })
 
   it('gives up (null) when there is no room: a window too narrow, or the sky covered', () => {
