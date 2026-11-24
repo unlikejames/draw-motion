@@ -96,8 +96,8 @@ Each tool is a pure reducer `(state, event) => { state, effects }`; the React la
 ## 7. Tool registry and sub-tool bar
 
 ```ts
-interface SubToolDefinition { id: string; label: string; icon: string; tooltip: string; key?: string; needs: 'path' | 'curve' }
-interface ToolDefinition { id: ToolId; key: string; subTools: readonly SubToolDefinition[] }
+interface SubToolDefinition { id: string; label: string; icon: string; tooltip: string; needs: 'path' | 'curve' }
+interface ToolDefinition { id: ToolId; subTools: readonly SubToolDefinition[] }
 ```
 
 `SubToolBar` shows `registry[activeTool].subTools`, or nothing when the list is empty. It sits where Figma 137:2556 puts it (above the wooden bar, centred). Only Pen registers sub-tools in this spec. `needs` decides the disabled state (Requirement 8.7).
@@ -141,9 +141,9 @@ Each UI task ends with the side-by-side screenshot check at 1440 × 1024 and abo
 |---|---|---|
 | Where is editable data kept | On the path as `source`, flat points still on the path | The engine rule: it only sees points. One field, same pattern as `showLine` |
 | Remove point | Re-fit the two segments into one | Add then remove returns to the same shape |
-| Floating toolbar | Keep, with Corner, Smooth, Close, Done only | Removes the overlap with the sub-tool bar; nothing else does these |
-| P key | P chooses Pen; while Pen is active, P toggles Pause point | James wants P = Pen; Figma's tooltip shows P for Pause point |
+| Floating toolbar | On hold (Task 17). If built: Corner, Smooth, Close, Done only | James is still deciding; Alt-click covers Corner/Smooth until then |
+| Tool keys | None. No V, F, P | James, 2026-11-24: no shortcuts for now; he hid the P badge in Figma 137:2574 |
 | Shape placement | Middle of the scene, 40% of the shorter side, tool back to Move | Prototype behaviour, no drag needed |
 | Draft drawing | As a temporary path in the normal render | The fade and the look come for free; what you see is what is added |
 | Move outside the scene | Allowed, the path's centre must stay inside | Keeps it reachable; the render already clips to the scene |
-| New path objects | None (as before) | Adding objects is out of scope; to confirm with James |
+| New path objects | None, a plain path | James confirmed 2026-11-24; objects are added from the Path card later |
