@@ -67,6 +67,40 @@
   background-size: calc(32px * var(--dm-grid-z)) calc(32px * var(--dm-grid-z));
   background-position: var(--dm-grid-px) var(--dm-grid-py);
 }
+/* Night sky (Figma 200:624): 1440 x 280, pinned to the top, full width. Above the dot grid, below every panel, the top bar
+   and the scene (it comes before them in the page and has no z-index). The shooting star flies inside it. */
+.dm-sky {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 280px;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.dm-sky__picture {
+  display: block;
+  width: 100%;
+  height: 280px;
+}
+/* The shooting star (Figma 202:598): 140 x 8. It starts invisible; the animation moves, reveals and fades it. */
+.dm-sky__star {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 140px;
+  height: 8px;
+  max-width: none;
+  opacity: 0;
+  transform-origin: 130px 4px;
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-sky__star {
+    display: none;
+  }
+}
 .dm-graveyard {
   position: absolute;
   left: 0;
