@@ -10,7 +10,7 @@ src/editor/draw/               pure geometry, no React, no DOM (like src/engine,
   bezier.ts                    flatten, split (de Casteljau), nearest point on a path, arc fraction
   smoothFreehand.ts            simplify + corner cutting for a freehand line
   fitCurve.ts                  fit cubic curves through points (Schneider), merge two segments
-  anchorEdits.ts               scene edits: moveAnchor, moveHandle, setSmooth, addAnchor, removeAnchor, setClosed
+  anchorEdits.ts               scene edits: moveAnchor, moveHandle, setSmooth, addAnchorAt, addAnchorNear, removeAnchor
   transformPath.ts             move and uniform resize of a whole path
   shapes.ts                    square, circle, star, spiral as anchors
   newPath.ts                   makes a Path (id, defaults) from anchors or points
