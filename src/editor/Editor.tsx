@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef } from 'react'
 import graveyard from './assets/graveyard.svg'
 import { BottomBar } from './BottomBar'
 import { LeftPanel } from './LeftPanel'
+import { Toasts } from './Toasts'
 import { TopBar } from './TopBar'
 import { PreviewCanvas } from './canvas/PreviewCanvas'
 import type { LoadImages, ViewReport } from './canvas/PreviewCanvas'
@@ -65,6 +66,7 @@ export function Editor({ loadImages, library: given }: { loadImages?: LoadImages
         </main>
         <RightPanel />
         <BottomBar />
+        <Toasts />
       </div>
     </ImageLibraryProvider>
   )

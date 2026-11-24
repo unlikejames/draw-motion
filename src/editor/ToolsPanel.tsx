@@ -26,7 +26,7 @@ export function toolIcon(tool: ToolId, active: ToolId): string {
 
 /**
  * The Tools list. Choosing a tool only marks it: nothing is drawn yet.
- * One tool is always active. Move is white, Freehand indigo, Pen orange.
+ * One tool is always active. Move is white, Freehand indigo. There is no Pen tool (Figma 25:1186).
  */
 export function ToolsPanel() {
   const store = useEditorStoreApi()
