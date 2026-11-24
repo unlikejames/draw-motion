@@ -58,3 +58,9 @@
 - What happened: two property tests that render a whole panel on every run (tools, pause card) timed out at the default 5 seconds once the suite had grown past 500 tests, while passing alone.
 - Fix: a 30 second test timeout in `vite.config.ts`. The tests were not changed. Worth watching: they are slow because each run mounts the panel again.
 
+## 2026-11-24 Hooks via Crew's own Hooks page: a file edit does not stick
+- What I tried: Crew keeps its Hooks-page hooks in `~/.kiro/crew/hooks.json` (event, matcher, command). I wrote the two hooks there (PostToolUse with matcher write, replace or append, running `scripts/kiro-hooks/on-write.mjs`; Stop running `on-stop.mjs`), using the same scripts as before.
+- What happened: the file tool said "Created", but a moment later the file was `{"hooks": []}` again with a new timestamp. The running Crew app holds its hook list in memory and saves it back, so a hand edit is overwritten. I did not use the dashboard token to call its API: that would be using the app's own credential on your behalf, which you have not approved.
+- Result: no hook fires; `kiro-hook-runs.log` is unchanged (4 lines). I did not add a line by hand.
+- What James can do: add the two hooks on the Crew Hooks page (steps in the BUILD_LOG line for 2026-11-24). If the page is missing or the hook shows "blocked", Crew's `capabilities.script_hooks` policy may be switched off for this install.
+

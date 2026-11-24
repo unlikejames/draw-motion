@@ -72,7 +72,8 @@
 - 2026-11-23: Docs: KIRO_SURPRISES ef657b2 and 08b53e7.
 - Not in git today: nothing pending. Tests: 301 at the start of Spec 2, 561 at the end; 112 property assertions in the suite.
 
-<!-- James: how Monday felt, in your own words -->
 
 - 2026-11-24: Private GitHub repo created and pushed (one-time approval by James): https://github.com/unlikejames/draw-motion (visibility PRIVATE, branch main, 06d6045). Checked first: .gitignore ignores node_modules, dist, *.log (so kiro-hook-runs.log) and .DS_Store; .kiro is tracked; no .env, tokens or keys in the 241 tracked files or the history. Later commits stay local until James says push.
 - 2026-11-24: Spec 2 Task 22 (replace overlay on picture tiles) done from Figma 193:18316 and 36:1634: hover or focus overlay with the replace button, file picker for pictures only, replaceObjectImage keeps place and settings, one undo step, ImageLibrary for picture addresses (nothing uploaded). Shapes and words get no overlay. 14 new tests (1 property). 575 tests pass.
+- 2026-11-24: Removed the "how Monday felt" placeholder (James adds no daily note) and the daily-surprise step from the end-of-day steering (the existing KIRO_SURPRISES entry is untouched). Hooks via Crew's own store: tried, did not stick (see CHALLENGES); nothing fires yet. To set up by hand on the Crew dashboard, Hooks page, New hook, twice: (1) Name "Draw Motion tests after a write", Event PostToolUse, Matcher `write|replace|append`, Matcher mode contains, Timeout 180, Command `cd "/Users/hi/Documents/Kiroween draw motion" && node "/Users/hi/Documents/Kiroween draw motion/scripts/kiro-hooks/on-write.mjs"`; (2) Name "Draw Motion build log on stop", Event Stop, no matcher, Timeout 60, Command `cd "/Users/hi/Documents/Kiroween draw motion" && node "/Users/hi/Documents/Kiroween draw motion/scripts/kiro-hooks/on-stop.mjs"`. Then tell Kiro, and it will do one harmless save and read the log.
+
