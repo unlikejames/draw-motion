@@ -34,8 +34,9 @@ describe('shape paths in the rest of the editor', () => {
     expect(first.className).toContain('dm-row--selected')
     const drawing = within(first as HTMLElement).getByText((_, el) => el?.tagName.toLowerCase() === 'path' && !!el.getAttribute('d'))
     expect(drawing.getAttribute('d')?.length ?? 0).toBeGreaterThan(20)
-    // the hint for editing points shows at once
-    expect(screen.getByRole('note').textContent).toContain('Drag points and handles')
+    // its points show at once, with no hint bar (James removed it)
+    expect(screen.getAllByRole('button', { name: /^Point \d of 4/ })).toHaveLength(4)
+    expect(screen.queryByRole('note')).toBeNull()
   })
 })
 
