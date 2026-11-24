@@ -6,6 +6,7 @@ import {
   missingBuildLogLines,
   parseTasks,
   pathFromToolInput,
+  pathFromToolResponse,
   suiteFor,
   summarizeVitest,
   toProjectPath,
@@ -262,5 +263,31 @@ describe('toUserLevelAgent', () => {
         )
       }),
     )
+  })
+})
+
+describe('what Crew\'s Hooks page really sends (no tool_input; the title as the tool name; the path in the answer text)', () => {
+  const write = { hook_event_name: 'PostToolUse', cwd: '/', tool_name: 'Write File', tool_response: { output: '{"message": "Created the /Users/hi/Documents/Kiroween draw motion/src/render/playback.ts file."}' } }
+
+  it('knows the titles of the file tools, and not a shell command', () => {
+    for (const name of ['Write File', 'Replace in File', 'Append to File']) expect(isWriteTool(name)).toBe(true)
+    for (const name of ['Read File', 'Run Command', 'Search Files']) expect(isWriteTool(name)).toBe(false)
+    expect(isWriteTool('cd "/x" && python3 - <<\'E\'\nwrite()\nE')).toBe(false)
+    expect(isWriteTool('echo write something into a file with a long command line here')).toBe(false)
+  })
+
+  it('finds the file in the answer text', () => {
+    expect(pathFromToolInput(write)).toBe('/Users/hi/Documents/Kiroween draw motion/src/render/playback.ts')
+    expect(pathFromToolResponse(write)).toBe('/Users/hi/Documents/Kiroween draw motion/src/render/playback.ts')
+    expect(pathFromToolResponse({ tool_response: 'Replaced text in /a/b/src/engine/x.ts' })).toBe('/a/b/src/engine/x.ts')
+    expect(pathFromToolResponse({ tool_response: { output: 'nothing here' } })).toBeNull()
+    expect(pathFromToolResponse({})).toBeNull()
+  })
+
+  it('so a write to src/render picks the render and export tests, and a write elsewhere picks none', () => {
+    const root = '/Users/hi/Documents/Kiroween draw motion'
+    const rel = toProjectPath(pathFromToolInput(write) ?? '', root)
+    expect(suiteFor(rel)?.name).toBe('render-export')
+    expect(suiteFor(toProjectPath('/Users/hi/Documents/Kiroween draw motion/docs/BUILD_LOG.md', root))).toBeNull()
   })
 })

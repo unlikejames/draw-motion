@@ -26,3 +26,4 @@ export function timeOnPlay(scene: Scene, t: number): number {
 export function formatSeconds(ms: number): string {
   return `${(Math.max(0, ms) / 1000).toFixed(1)} s`
 }
+

@@ -10,7 +10,11 @@ const WRITE_TOOL = /(^|_|-)(write|replace|edit|create|append|patch|insert)(_|-|$
  * @returns {boolean}
  */
 export function isWriteTool(name) {
-  return typeof name === 'string' && WRITE_TOOL.test(name)
+  if (typeof name !== 'string') return false
+  // Crew's Hooks page names a tool by its title ("Write File", "Replace in File"), and a shell call by its command text.
+  // A title is short and has no line break; a long or multi-line name is a shell command, never a file write.
+  if (name.length > 40 || name.includes('\n')) return false
+  return WRITE_TOOL.test(name.replace(/\s+/g, '_'))
 }
 
 /**
@@ -20,13 +24,27 @@ export function isWriteTool(name) {
  */
 export function pathFromToolInput(input) {
   const toolInput = input && typeof input === 'object' ? input.tool_input : undefined
-  if (!toolInput || typeof toolInput !== 'object') return null
+  if (!toolInput || typeof toolInput !== 'object') return pathFromToolResponse(input)
   for (const key of ['path', 'file_path', 'filePath', 'target_file', 'file']) {
     const value = toolInput[key]
     if (typeof value === 'string' && value) return value
   }
   if (Array.isArray(toolInput.paths) && typeof toolInput.paths[0] === 'string') return toolInput.paths[0]
   return null
+}
+
+/**
+ * Crew's Hooks page sends no `tool_input`; the file's path is in the tool's answer text instead
+ * ("Created the /abs/path/file.ts file."). Takes the first absolute path with a code-file ending.
+ * @param {any} input
+ * @returns {string | null}
+ */
+export function pathFromToolResponse(input) {
+  const response = input && typeof input === 'object' ? input.tool_response : undefined
+  const text = typeof response === 'string' ? response : response && typeof response === 'object' && typeof response.output === 'string' ? response.output : ''
+  // A path may hold spaces ("Kiroween draw motion"), so read up to the first code-file ending, not to the first space.
+  const found = /(?<![A-Za-z0-9])(\/[^"'\\\n]+?\.(?:tsx?|mts|mjs|css|md|json|html|svg))(?![A-Za-z0-9])/.exec(text)
+  return found ? (found[1] ?? null) : null
 }
 
 /**
