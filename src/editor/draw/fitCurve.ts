@@ -238,13 +238,14 @@ export function fitCurve(points: readonly Point[], tolerance: number, cornerDegr
  * Its handles split the pair in the ratio t : 1 - t, so t can be read from them. Null when `m` is not such a point.
  */
 function undoSplit(a: Anchor, m: Anchor, b: Anchor): { out?: Point; in?: Point } | null {
-  if (!a.out || !b.in || !m.in || !m.out) return null
+  if (!m.in || !m.out) return null
   const li = len(m.in)
   const lo = len(m.out)
   const t = li / (li + lo)
   if (!(t > 1e-6 && t < 1 - 1e-6)) return null
-  const out = mul(a.out, 1 / t)
-  const inn = mul(b.in, 1 / (1 - t))
+  const zero = { x: 0, y: 0 }
+  const out = mul(a.out ?? zero, 1 / t)
+  const inn = mul(b.in ?? zero, 1 / (1 - t))
   const c: Cubic = [a.p, addP(a.p, out), addP(b.p, inn), b.p]
   const scale = Math.max(1, dist(a.p, b.p))
   const lerpP = (p: Point, q: Point, s: number) => addP(p, mul(sub(q, p), s))
@@ -256,7 +257,9 @@ function undoSplit(a: Anchor, m: Anchor, b: Anchor): { out?: Point; in?: Point }
   const mid = lerpP(abc, bcd, t)
   const close = (p: Point, q: Point) => dist(p, q) <= 1e-6 * scale
   if (!close(mid, m.p) || !close(addP(m.p, m.in), abc) || !close(addP(m.p, m.out), bcd)) return null
-  return { out, in: inn }
+  const o = handleOrUndefined(out)
+  const i = handleOrUndefined(inn)
+  return { ...(o ? { out: o } : {}), ...(i ? { in: i } : {}) }
 }
 
 /**
