@@ -169,3 +169,8 @@
 - Space: hold for the hand tool and drag to pan; a tap (no drag) still plays or pauses, so the earlier Space shortcut keeps working.
 - The 1.25 step for Cmd + plus and minus, and the wheel speed, are my defaults. Easy to change in `view.ts`.
 - Dot grid: only the spacing and the positions zoom and move; the dot stays 2px.
+
+## 2026-11-24 Spec 2 task 22: replace overlay only on pictures
+- Options: (A) show the overlay on every added tile, and for a shape or a word let "replace" open a colour or text editor. (B) show it only on picture tiles.
+- Choice: B. Replacing a picture is a file swap. A shape or a word has no picture, and its colour or text will be edited in the object's own card (not built yet), so an overlay there would open nothing.
+- Details: the overlay shows on hover and on keyboard focus. The chosen picture is decoded in the browser (`createImageBitmap`) and shown through a local `blob:` address; nothing is uploaded. The object keeps its id, path, place and size. If the new picture has another shape the size stays as it was (the settings are kept), so it may look squeezed until the object card exists. A file that is not a picture changes nothing and says so (screen readers hear it).

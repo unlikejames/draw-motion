@@ -75,3 +75,4 @@
 <!-- James: how Monday felt, in your own words -->
 
 - 2026-11-24: Private GitHub repo created and pushed (one-time approval by James): https://github.com/unlikejames/draw-motion (visibility PRIVATE, branch main, 06d6045). Checked first: .gitignore ignores node_modules, dist, *.log (so kiro-hook-runs.log) and .DS_Store; .kiro is tracked; no .env, tokens or keys in the 241 tracked files or the history. Later commits stay local until James says push.
+- 2026-11-24: Spec 2 Task 22 (replace overlay on picture tiles) done from Figma 193:18316 and 36:1634: hover or focus overlay with the replace button, file picker for pictures only, replaceObjectImage keeps place and settings, one undo step, ImageLibrary for picture addresses (nothing uploaded). Shapes and words get no overlay. 14 new tests (1 property). 575 tests pass.

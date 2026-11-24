@@ -1,4 +1,5 @@
 import { SAMPLE_IMAGE_URL } from '../../app/dev/devScene'
+import { useImageLibrary, useLibraryVersion } from '../imageLibrary'
 import type { MotionObject } from '../../render/scene'
 
 function ShapeDrawing({ shape, fill, size }: { shape: 'circle' | 'square' | 'star'; fill: string; size: number }) {
@@ -13,11 +14,19 @@ function ShapeDrawing({ shape, fill, size }: { shape: 'circle' | 'square' | 'sta
 
 /** A small picture of a motion object: its photo, its shape in its colour, or its words. */
 export function ObjectPicture({ object, size = 34 }: { object: MotionObject; size?: number }) {
-  if (object.kind === 'image') return <img className="dm-tile__picture" src={SAMPLE_IMAGE_URL} alt="" width={size} height={size} style={{ width: size, height: size }} />
+  if (object.kind === 'image') return <ObjectPhoto imageId={object.imageId} size={size} />
   if (object.kind === 'shape') return <ShapeDrawing shape={object.shape} fill={object.fill} size={size} />
   return (
     <span className="dm-tile__text" style={{ color: object.fill, fontSize: Math.max(7, Math.round(size / 3)) }} aria-hidden="true">
       {object.text}
     </span>
   )
+}
+
+/** The photo of an image object: the picture the user chose, or the built-in sample. */
+function ObjectPhoto({ imageId, size }: { imageId: string; size: number }) {
+  const library = useImageLibrary()
+  useLibraryVersion(library)
+  const src = library.urlFor(imageId) ?? SAMPLE_IMAGE_URL
+  return <img className="dm-tile__picture" src={src} alt="" width={size} height={size} style={{ width: size, height: size }} />
 }

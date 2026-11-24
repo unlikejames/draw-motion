@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { MouseEvent as ReactMouseEvent } from 'react'
 import { PoseCache } from '../../engine'
-import { ImageStore } from '../../render/imageStore'
+import type { ImageStore } from '../../render/imageStore'
+import { useImageLibrary, useLibraryVersion } from '../imageLibrary'
 import { advanceTime, timeOnPlay } from '../../render/playback'
 import { SAMPLE_IMAGE_ID, loadSampleImage } from '../../app/dev/devScene'
 import { removePause } from '../../store/documentEdits'
@@ -79,7 +80,9 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   const viewRef = useRef(view)
   viewRef.current = view
 
-  const images = useMemo(() => new ImageStore(), [])
+  const library = useImageLibrary()
+  const images = library.store
+  const libraryVersion = useLibraryVersion(library)
   const cache = useMemo(() => new PoseCache(), [scene])
   const [imageVersion, setImageVersion] = useState(0)
   const [spaceDown, setSpaceDown] = useState(false)
@@ -129,7 +132,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       canvas.height = Math.round(size.height * ratio)
     }
     draw()
-  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion])
+  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion, libraryVersion])
 
   // Pressing Play on a finished scene starts it again.
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import graveyard from './assets/graveyard.svg'
 import { BottomBar } from './BottomBar'
 import { LeftPanel } from './LeftPanel'
@@ -6,6 +6,7 @@ import { TopBar } from './TopBar'
 import { PreviewCanvas } from './canvas/PreviewCanvas'
 import type { LoadImages, ViewReport } from './canvas/PreviewCanvas'
 import { gridValues } from './canvas/view'
+import { ImageLibrary, ImageLibraryProvider } from './imageLibrary'
 import { RightPanel } from './panels/RightPanel'
 import { useKeyboard } from './useKeyboard'
 
@@ -14,9 +15,10 @@ import { useKeyboard } from './useKeyboard'
  * the top bar at the top centre, the scene in the middle, the panels at the right, the wooden bar at the bottom.
  * Every panel and bar sits 10px from the window edge. Only the scene and the dot grid's positions zoom and move.
  */
-export function Editor({ loadImages }: { loadImages?: LoadImages }) {
+export function Editor({ loadImages, library: given }: { loadImages?: LoadImages; library?: ImageLibrary }) {
   useKeyboard()
   const gridRef = useRef<HTMLDivElement>(null)
+  const library = useMemo(() => given ?? new ImageLibrary(), [given])
 
   // The dot grid follows the workspace view: its spacing and positions zoom and move, the 2px dots do not.
   const onViewChange = useCallback((report: ViewReport) => {
@@ -29,16 +31,18 @@ export function Editor({ loadImages }: { loadImages?: LoadImages }) {
   }, [])
 
   return (
-    <div className="dm-editor">
-      <div className="dm-grid" ref={gridRef} aria-hidden="true" />
-      <img className="dm-graveyard" src={graveyard} alt="" aria-hidden="true" />
-      <LeftPanel />
-      <TopBar />
-      <main className="dm-main" aria-label="Scene">
-        <PreviewCanvas loadImages={loadImages} onViewChange={onViewChange} />
-      </main>
-      <RightPanel />
-      <BottomBar />
-    </div>
+    <ImageLibraryProvider library={library}>
+      <div className="dm-editor">
+        <div className="dm-grid" ref={gridRef} aria-hidden="true" />
+        <img className="dm-graveyard" src={graveyard} alt="" aria-hidden="true" />
+        <LeftPanel />
+        <TopBar />
+        <main className="dm-main" aria-label="Scene">
+          <PreviewCanvas loadImages={loadImages} onViewChange={onViewChange} />
+        </main>
+        <RightPanel />
+        <BottomBar />
+      </div>
+    </ImageLibraryProvider>
   )
 }

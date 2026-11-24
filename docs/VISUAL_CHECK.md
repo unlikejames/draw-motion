@@ -61,11 +61,17 @@ All pictures are in `src/editor/assets/figma/` and listed in `src/editor/figma.t
 |---|---|---|
 | 22 | Zoom and pan (task 20) | The workspace fills the window behind the panels. At fit the scene is exactly where Figma has it (391, 311, 658 x 370 at 1440 x 1024). Zoom 10% to 800% around the pointer; panels, bars, dots, line widths, markers and click targets keep their size. Screenshot at 47%: `docs/figma/build-zoomed-47.png` |
 
+## Fixed in the sixth round
+| # | What | Fix |
+|---|---|---|
+| 23 | Replace overlay (193:18316 on tile 36:1634) | Overlay 50% #15121E, radius 8, padding 10; button 16px, radius 2, #3730A3 with a 1px #6366F1 border, white Inter Medium 11px, #4F46E5 under the pointer; remove mark stays on top. Screenshot with the pointer on the button: `docs/figma/build-replace-overlay.png` |
+
 ## Intentional differences (the rule asks for each to be listed)
 | Where | Figma | Build | Why |
 |---|---|---|---|
 | Hidden and selected together | Not designed | White row with the indigo border (selected wins), the drawing faded | Pick one; tell me if Figma should have a state for it |
 | Zoom level and Fit button (bottom left) | Not designed | A small dark pill with the level and a Fit button | Needed to show and reset the zoom. **Ask James** whether Figma should get it |
+| Replace overlay on shapes and words | Figma shows it on a picture tile only | Not shown on shape and word tiles | There is no picture to swap; changing a colour or a word will live in the object's own card |
 | Every small control | Drawn 16 to 40px | Drawn at the Figma size, with an invisible click area of at least 44 x 44 around it | Design rule: 44px minimum target. The picture does not change |
 | Pause button on the round Play button | Only the Play triangle exists | A white Pause symbol drawn by me (`icons.tsx`) | Nothing to export. **Ask James** whether Figma should get a Pause variant |
 | Focus ring | Not designed | White 2px ring with an indigo halo on every control | Design rule: visible focus ring |

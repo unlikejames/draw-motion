@@ -4,9 +4,8 @@ import { setShowLine, setSpacing } from '../../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { Slider } from '../../ui'
 import { figma } from '../figma'
-import { objectLabel } from '../objectLabel'
 import { COMING_SOON } from '../TopBar'
-import { ObjectPicture } from './ObjectPicture'
+import { ObjectTile } from './ObjectTile'
 
 export const SHOW_LINE_HINT = "Hide this path's line while you edit. It never appears in your video."
 
@@ -68,12 +67,7 @@ export function PathCard({ pathId }: { pathId: string }) {
                 </button>
               </li>
               {objects.map((object) => (
-                <li key={object.id} className="dm-tile" aria-label={objectLabel(object)}>
-                  <ObjectPicture object={object} size={object.kind === 'image' ? 32 : 34} />
-                  <button type="button" className="dm-tile__remove" aria-label={`Remove ${objectLabel(object)}`} aria-disabled="true" title={COMING_SOON}>
-                    <img src={figma.tileCancel} alt="" />
-                  </button>
-                </li>
+                <ObjectTile key={object.id} object={object} />
               ))}
             </ul>
           </div>

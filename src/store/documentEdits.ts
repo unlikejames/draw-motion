@@ -77,6 +77,19 @@ export function setPauseSeconds(pathId: string, index: number, objectId: string,
     })
 }
 
+/**
+ * Swaps the picture of an image object. The object keeps its place in the train (same id, same path, same order) and all
+ * its settings (size). Same scene when the object is not a picture, is unknown, or already has that picture.
+ */
+export function replaceObjectImage(objectId: string, imageId: string): SceneEdit {
+  return (scene) => {
+    const index = scene.objects.findIndex((o) => o.id === objectId)
+    const old = scene.objects[index]
+    if (!old || old.kind !== 'image' || old.imageId === imageId) return scene
+    return { ...scene, objects: scene.objects.map((o, k) => (k === index ? { ...old, imageId } : o)) }
+  }
+}
+
 /** Removes one pause point (by its place in the path's list). */
 export function removePause(pathId: string, index: number): SceneEdit {
   return (scene) =>

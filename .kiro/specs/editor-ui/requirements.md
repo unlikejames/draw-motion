@@ -231,3 +231,16 @@ Acceptance criteria
 
 Property-based tests: Show line off on one path never changes what is drawn for other paths and never changes an object's pose; the fade draws other guides at 20% and the focused one at 100% with identical object calls.
 
+### Requirement 18: Replace a picture
+**User story:** As a seller, I want to swap the photo of an object on my path, so that I can try another picture without losing its place.
+
+Acceptance criteria
+1. WHEN the pointer is on a picture tile in the Path card, or the keyboard is in it, THE SYSTEM SHALL show a dark overlay (#15121E at 50%) with a "replace" button, as in Figma "Hover on added objects" (193:18316). THE SYSTEM SHALL show the button in #4F46E5 while the pointer is on it. The remove mark SHALL stay on top of the overlay.
+2. WHEN the user presses "replace", THE SYSTEM SHALL open a file picker that offers pictures only.
+3. WHEN the user chooses a picture, THE SYSTEM SHALL replace that object's picture and keep its place in the train, its path and its settings, as one undo step. THE SYSTEM SHALL keep the picture in the browser and SHALL NOT upload it.
+4. IF the chosen file is not a picture, THEN THE SYSTEM SHALL change nothing and say so.
+5. THE SYSTEM SHALL show no overlay on shape and text tiles, because they have no picture to swap.
+6. THE SYSTEM SHALL give the "replace" button a 44px click area.
+
+Property-based tests: any run of replacements keeps every object's id, path and order; only picture ids change.
+
