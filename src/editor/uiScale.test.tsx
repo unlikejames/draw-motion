@@ -103,7 +103,7 @@ describe('UI scale', () => {
         <Editor loadImages={() => Promise.resolve()} />
       </EditorStoreProvider>,
     )
-    const layer = screen.getByTestId('draw-layer')
+    const layer = screen.getByTestId('draw-surface')
     fireEvent.pointerDown(layer, { button: 0, pointerId: 1, clientX: 100 + 0.5 * 200, clientY: 50 + 0.5 * 300 })
     fireEvent.pointerMove(layer, { pointerId: 1, clientX: 100 + 0.5 * 600, clientY: 50 + 0.5 * 300 })
     fireEvent.pointerUp(layer, { pointerId: 1 })

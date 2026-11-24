@@ -50,7 +50,7 @@ function setup(scene: Scene = base): EditorStoreApi {
   return store
 }
 
-const layer = () => screen.getByTestId('draw-layer')
+const layer = () => screen.getByTestId('draw-surface')
 
 function drag(points: [number, number][], opts: { shift?: boolean } = {}) {
   const [first, ...rest] = points

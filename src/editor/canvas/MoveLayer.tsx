@@ -5,7 +5,11 @@ import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { hitTest, paddedBox } from '../draw/hitTest'
 import type { Hit } from '../draw/hitTest'
 import { movePathFrom, resizePathFrom } from '../draw/transformPath'
-import { moveAnchor, moveHandle, setSmooth } from '../draw/anchorEdits'
+import { addAnchorNear, moveAnchor, moveHandle, removeAnchor, setSmooth } from '../draw/anchorEdits'
+import { nearestOnPolyline } from '../draw/bezier'
+import { HIT_PX } from '../draw/hitTest'
+import { addPause } from '../../store/documentEdits'
+import addPointHover from '../assets/figma/add-point-hover.svg'
 import { sceneToScreen, screenToScene } from './view'
 import type { View } from './view'
 
@@ -45,6 +49,8 @@ export function MoveLayer({ view, spaceDown }: { view: View; spaceDown: boolean 
   const selectedPoint = useEditor((s) => s.selectedPoint)
   const drag = useRef<Drag | null>(null)
   const [cursor, setCursor] = useState('default')
+  const subTool = useEditor((s) => s.subTool)
+  const [ghost, setGhost] = useState<Point | null>(null)
   const viewRef = useRef(view)
   viewRef.current = view
 
@@ -84,6 +90,11 @@ export function MoveLayer({ view, spaceDown }: { view: View; spaceDown: boolean 
     const path = s.document.paths.find((p) => p.id === s.selectedPathId)
     if (!path) return
     const start = screenToScene(viewRef.current, screen)
+    // A sub-tool is on: a click does its job; nothing is dragged.
+    if (s.subTool !== null) {
+      runSubTool(s.subTool, path, start, hit)
+      return
+    }
     s.selectPause(null)
     if (hit.kind === 'point') {
       // Alt-click switches the point between corner and smooth (a click, not a drag)
@@ -105,11 +116,49 @@ export function MoveLayer({ view, spaceDown }: { view: View; spaceDown: boolean 
     e.currentTarget.setPointerCapture?.(e.pointerId)
   }
 
+  /** The place on the selected path under the pointer, if it is near enough (sub-tools). */
+  const onSelectedLine = (p: Point) => {
+    const s = store.getState()
+    const path = s.document.paths.find((q) => q.id === s.selectedPathId)
+    const near = path ? nearestOnPolyline(path.points, p) : null
+    return near && near.distance <= HIT_PX / viewRef.current.scale ? near : null
+  }
+
+  const runSubTool = (id: string, path: Path, p: Point, hit: Hit) => {
+    const s = store.getState()
+    if (id === 'addPoint') {
+      if (onSelectedLine(p)) s.edit(addAnchorNear(path.id, p))
+    } else if (id === 'removePoint') {
+      if (hit.kind === 'point') {
+        s.edit(removeAnchor(path.id, hit.index))
+        s.selectPoint(null)
+      }
+    } else if (id === 'pausePoint') {
+      const near = onSelectedLine(p)
+      if (!near) return
+      const before = s.document
+      s.edit(addPause(path.id, near.at, 1))
+      const after = store.getState()
+      if (after.document !== before) {
+        const pauses = after.document.paths.find((q) => q.id === path.id)?.pauses ?? []
+        after.selectPause({ pathId: path.id, index: pauses.findIndex((q) => q.at === near.at) })
+      }
+    }
+  }
+
   const onPointerMove = (e: ReactPointerEvent) => {
     const screen = local(e)
     const d = drag.current
     if (!d) {
-      setCursor(cursorFor(hitAt(screen)))
+      const s = store.getState()
+      if (s.subTool === 'addPoint') {
+        const near = onSelectedLine(screenToScene(viewRef.current, screen))
+        setGhost(near ? near.point : null)
+        setCursor(near ? 'copy' : 'default')
+        return
+      }
+      if (ghost) setGhost(null)
+      setCursor(s.subTool !== null ? (hitAt(screen).kind === 'empty' ? 'default' : 'pointer') : cursorFor(hitAt(screen)))
       return
     }
     if (!d.started) {
@@ -168,7 +217,7 @@ export function MoveLayer({ view, spaceDown }: { view: View; spaceDown: boolean 
   return (
     <div
       className="dm-drawlayer dm-drawlayer--move"
-      data-testid="draw-layer"
+      data-testid="draw-surface"
       style={{ cursor }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -191,6 +240,16 @@ export function MoveLayer({ view, spaceDown }: { view: View; spaceDown: boolean 
             onKeyDown={onBoxKey}
           />
           <rect className="dm-box__corner" data-testid="resize-handle" x={br.x - CORNER_PX / 2} y={br.y - CORNER_PX / 2} width={CORNER_PX} height={CORNER_PX} />
+          {subTool === 'addPoint' && ghost ? (
+            <image
+              href={addPointHover}
+              data-testid="add-point-ghost"
+              x={sceneToScreen(view, ghost).x - 9}
+              y={sceneToScreen(view, ghost).y - 9}
+              width={18}
+              height={18}
+            />
+          ) : null}
           {anchors.map((a, k) => {
             const isSelected = pointIndex === k
             const c = sceneToScreen(view, a.p)

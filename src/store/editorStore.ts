@@ -8,7 +8,8 @@ import { pushHistory, redoHistory, undoHistory } from './history'
 
 export type ToolId = 'move' | 'freehand'
 
-export type SubToolId = 'addPoint' | 'removePoint' | 'pausePoint'
+/** The sub-tools of a selected path. Any other name can be added by a tool's own list (see editor/tools/subTools.ts). */
+export type SubToolId = 'addPoint' | 'removePoint' | 'pausePoint' | (string & Record<never, never>)
 
 /** A point (anchor) of a path's curve. `index` is its place in `source.anchors`. */
 export interface PointSelection {

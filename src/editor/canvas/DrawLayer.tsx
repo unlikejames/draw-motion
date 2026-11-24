@@ -109,7 +109,7 @@ function FreehandLayer({ view, spaceDown }: { view: View; spaceDown: boolean }) 
   return (
     <div
       className="dm-drawlayer dm-drawlayer--freehand"
-      data-testid="draw-layer"
+      data-testid="draw-surface"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={(e) => finish(e, true)}

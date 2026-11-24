@@ -174,3 +174,18 @@ After: the clouds are their own picture (`night-sky-clouds.svg`, may stretch sid
 Screenshot `docs/figma/build-edit-points.png` (a circle path, top point selected).
 
 Intentional difference: a point's click area is 16 px (8 px around its centre), not 44 px. Points can sit a few pixels apart; a 44 px area would make the neighbour unclickable. Every point can also be reached with Tab and moved with the arrow keys.
+
+## Spec 3 task 12: sub-tool bar (Figma 11, 2026-11-24)
+| What | Figma | Build |
+|---|---|---|
+| Bar | 137:2556: #1C1917, 14px corners, 6px padding, 4px gap, panel shadow, 12px above the wooden bar, centred | Same (at the 0.9 UI scale) |
+| Buttons | 12 x 9 padding, 8px gap, 24px icon, 13px Inter Semi Bold, white 85% | Same; icons exported from Figma (`subtool-*.svg`) |
+| Tooltip | 137:2574: white, 8px corners, 6 x 10 padding, 12px Inter Medium, 8px above the bar, no key badge | Same, centred on the button that is on |
+| Ghost "+" | 85:4130: 18px white circle, 1.5px indigo ring and plus | Same picture (`add-point-hover.svg`) |
+Screenshot `docs/figma/build-subtools-pause-1440x1024.png` (Pause point on, the Figma 11 hint under the scene).
+
+Intentional differences:
+| What | Figma | Build | Why |
+|---|---|---|---|
+| Sub-tool that is on | No active colour in frame 11 | Orange #F97316, white text | design.md: "The active sub-tool is orange #F97316" |
+| Add and Remove point on a path with no editable points (the sample paths) | — | Dimmed, with the tooltip "This path has no points to edit" | Those paths were not drawn in the editor |
