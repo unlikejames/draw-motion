@@ -77,7 +77,7 @@ describe('hitTest', () => {
   it('the box corner wins over a point that is not there and over the line', () => {
     const tri = pathFromCurve('tri', [{ p: { x: 0, y: 0 }, smooth: false }, { p: { x: 100, y: 50 }, smooth: false }, { p: { x: 50, y: 100 }, smooth: false }], true)
     const s: Scene = { ...scene, paths: [tri] }
-    expect(hitTest({ x: 101, y: 99 }, { ...ctx(), scene: s, selectedPathId: 'tri' })).toEqual({ kind: 'corner', pathId: 'tri' })
+    expect(hitTest({ x: 108, y: 107 }, { ...ctx(), scene: s, selectedPathId: 'tri' })).toEqual({ kind: 'corner', pathId: 'tri' })
   })
 
   it('finds a handle of the selected point only', () => {
