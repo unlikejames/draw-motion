@@ -137,7 +137,10 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
 
   it('decorative motion stops for reduced motion, and the user\'s own preview does not', () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-reel__spin\s*{[^}]*transform:\s*none !important/)
-    expect(css).not.toMatch(/transition:/) // nothing else animates
+    // the only other motion is reordering a Motion Stack row (rows slide, the lifted copy settles), and it stops too
+    const transitions = (css.match(/[^{}]+\{[^}]*transition:[^}]*\}/g) ?? []).map((r) => r.split('{')[0].split('*/').pop()?.trim())
+    expect(transitions).toEqual(['.dm-stack__list--dragging .dm-row', '.dm-stack__list--dragging .dm-row--dragging', '.dm-lifted--settling', '@media (prefers-reduced-motion: reduce)'])
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-stack__list--dragging \.dm-row,\s*\.dm-lifted--settling\s*{\s*transition:\s*none/)
     expect(css).not.toMatch(/@keyframes/)
     expect(css).not.toMatch(/prefers-reduced-motion[^{]*{[^}]*\.dm-workspace/) // the scene preview keeps moving
   })
