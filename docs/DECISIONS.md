@@ -229,3 +229,10 @@
 - Options: keep one picture and use `xMidYMid slice` (crops the sky at the sides), or split it.
 - Choice: split. The clouds stretch; each small piece is its own SVG at its Figma size. The moon is anchored from the right edge (James), the stars, sparkles and bats by their share of the width.
 - Why: nothing but the cloud bank changes shape, and the moon stays next to the right panel at every width. The old `night-sky.svg` stays as the source for the split script.
+
+## 2026-11-24 Spec 4: scenes work like slides (James)
+- Only one scene is ever shown on the canvas; several scenes never sit side by side.
+- A project can have more than one scene. "Create new scene" opens the New scene window (Figma screen 05); "Create scene" makes it and switches the canvas to it.
+- The Scene picker in the top bar ("Scene 1" with the arrow) lists the scenes and switches between them.
+- Export exports the scene currently on the canvas.
+- Not built in Spec 3; recorded for Spec 4.
