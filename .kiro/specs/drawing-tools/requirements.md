@@ -77,7 +77,7 @@ Acceptance criteria
 4. WHEN the user Alt-clicks a point, THE SYSTEM SHALL switch it between corner and smooth. Smooth gives it handles in line with its neighbours; corner keeps the handles where they are, no longer linked.
 5. WHEN the user presses Delete or Backspace with a point selected, THE SYSTEM SHALL remove it (same as Remove point). A path never goes below 2 points (open) or 3 points (closed).
 6. WHEN the user presses Escape, THE SYSTEM SHALL clear the point selection (then the sub-tool, then a toast, whichever applies first) and keep the path selected.
-7. THE hint bar of Figma 07 SHALL show while a path is selected and no sub-tool is on: "Drag points and handles · Alt-click a point to switch corner/smooth · Delete removes a point · Esc when done". There is no floating toolbar and no extra button.
+7. THERE SHALL be no hint bar while points are edited (James, 2026-11-24; hidden on Figma 07). There is no floating toolbar and no extra button. The only hint bar is the Pause point one (Requirement 8.6).
 8. EACH drag SHALL be one undo step, and every other edit here SHALL be one undo step.
 9. WHILE a path is edited, each pause point SHALL stay at the same fraction of the path (`at` does not change), and objects keep moving along the new shape.
 10. THE points SHALL be reachable by keyboard: Tab moves between them; arrow keys move the focused point by 1 unit (10 with Shift).

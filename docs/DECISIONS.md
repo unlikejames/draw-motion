@@ -236,3 +236,6 @@
 - The Scene picker in the top bar ("Scene 1" with the arrow) lists the scenes and switches between them.
 - Export exports the scene currently on the canvas.
 - Not built in Spec 3; recorded for Spec 4.
+
+## 2026-11-24 No hint bar while editing points (James)
+- The Figma 07 hint ("Drag points and handles · Alt-click a point to switch corner/smooth · Delete removes a point · Esc when done") is removed; James hid it on screen 07. Editing works the same. The Pause point hint (Figma 11) stays. Fit still keeps room for it in short windows.

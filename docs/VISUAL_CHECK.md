@@ -202,3 +202,5 @@ Found and fixed in this check:
 - A Pause point added by a click was unselected at once: the click ended on the new marker, and the workspace's old click handler cleared the selection. The handler is gone (the drawing surface already clears the selection on an empty press). Test added.
 
 Not built from these frames (Spec 4): the Text tile, the Direction control, the Image card.
+
+Update 2026-11-24: the Figma 07 hint bar is gone (James hid it on screen 07). Only the Pause point hint (Figma 11) is left. The screenshots `build-07-editing-points-1440x1024.png` and `build-edit-points.png` were taken before and still show it.
