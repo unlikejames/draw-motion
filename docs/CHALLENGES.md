@@ -71,3 +71,11 @@
 - Fix on the Hooks page (James): change `node` to `/usr/local/bin/node` in both commands. I cannot do it: Crew rewrites its hook file from memory.
 - Lesson: test a hook under the environment it will run in, not under mine.
 
+## 2026-11-24 The hook ran with status ok and did nothing: Crew sends no file path
+- What happened: after the `node` fix the post-write hook ran on every tool call with status `ok` (30 runs) but `kiro-hook-runs.log` got no lines. "Ok" only meant the script exited 0 early.
+- How it was found: a temporary line in the script wrote what Crew sends to a git-ignored file. Crew's note has `hook_event_name`, `cwd`, `tool_name`, `tool_response` and `session_key`. No `tool_input`, so no path. The tool name is a title (`Write File`, `Replace in File`), and the path is only inside the answer text.
+- What I got wrong: I built the script for the Kiro CLI payload (`tool_input.path`, tool names like `fs_write`) and tested it only with that shape.
+- Fix: `lib.mjs` reads the file from the answer text (paths with spaces work), accepts the titles, and refuses long shell-command names. Three new tests use the real payload. Then a save through Crew's file tool added real lines (12:39:58 and 12:42:49 UTC) to the log.
+- Honest count of log lines: lines at 12:01:00 and 12:42:32 on 24 Nov are my hand runs of the script; the 4 older lines are hand runs too. Lines whose tool is `Write File` and that appear at the moment of a save are Crew's.
+- Not yet seen: the Stop hook's first run with the fixed command (it runs when a turn ends, so it can only be read in the next turn).
+

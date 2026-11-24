@@ -1,0 +1,23 @@
+{
+  "_about": "The two hooks as they are set on Kiro Crew's Hooks page (Hooks, New hook). Crew keeps them in its own app data, not in this repo, so this file is the copy a reader can see. See README.md next to it. Change the two absolute paths if the project lives somewhere else.",
+  "hooks": [
+    {
+      "name": "Draw Motion: tests after a write",
+      "event": "PostToolUse",
+      "matcher": "",
+      "matcher_mode": "glob",
+      "timeout": 180,
+      "enabled": true,
+      "command": "cd \"/Users/hi/Documents/Kiroween draw motion\" && /usr/local/bin/node \"/Users/hi/Documents/Kiroween draw motion/scripts/kiro-hooks/on-write.mjs\""
+    },
+    {
+      "name": "Draw Motion: build log on stop",
+      "event": "Stop",
+      "matcher": "",
+      "matcher_mode": "glob",
+      "timeout": 60,
+      "enabled": true,
+      "command": "cd \"/Users/hi/Documents/Kiroween draw motion\" && /usr/local/bin/node \"/Users/hi/Documents/Kiroween draw motion/scripts/kiro-hooks/on-stop.mjs\""
+    }
+  ]
+}
