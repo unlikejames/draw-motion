@@ -334,22 +334,47 @@
 .dm-eye {
   z-index: 1;
 }
-.dm-row--dragging {
-  opacity: 0.7;
-}
 .dm-stack__list {
   position: relative;
 }
-/* The drop indicator while a row is dragged: a line where the row will land. It is not an outline on a row. */
-.dm-drop-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 4px;
-  margin-top: -1px;
-  border-radius: 2px;
-  background: var(--dm-accent);
+/* Reordering (James's prototype, 2026-11-24): the row's own place stays as an empty slot, the other rows slide to make room,
+   and a lifted copy follows the pointer. */
+.dm-row--dragging {
+  visibility: hidden;
+}
+.dm-stack__list--dragging .dm-row {
+  transition: transform 150ms ease-out;
+}
+.dm-stack__list--dragging .dm-row--dragging {
+  transition: none;
+}
+.dm-lifted {
+  position: fixed;
+  z-index: 1000;
   pointer-events: none;
+  transform-origin: center;
+  border-radius: 10px;
+  box-shadow: none;
+}
+/* The prototype's shadow (0 14px 28px / 22%, 0 4px 8px / 10%) disappears on the dark panel, so it is about 2.5x as strong here. */
+.dm-lifted--up {
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55), 0 4px 8px rgba(0, 0, 0, 0.3);
+  cursor: grabbing;
+}
+.dm-lifted--settling {
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out, left 180ms ease-out, top 180ms ease-out;
+}
+.dm-lifted__row {
+  zoom: var(--dm-ui-scale, 1);
+  width: calc(100% / var(--dm-ui-scale, 1));
+  height: calc(100% / var(--dm-ui-scale, 1));
+  box-sizing: border-box;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-stack__list--dragging .dm-row,
+  .dm-lifted--settling {
+    transition: none;
+  }
 }
 .dm-path-icon {
   display: block;

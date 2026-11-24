@@ -144,3 +144,12 @@ Not changed: the canvas is not scaled (it draws at the device pixel ratio, so it
 | Hover and pressed | No separate state in Figma | #A7A19D and #857F7B, the undo and redo colours from design.md | A button needs a visible hover |
 | Row drawing of a shape | Figma rows only show wide lines | A shape (ends close together: square, circle, star, spiral) keeps its proportions, centred; a line still fills the box | A stretched star or spiral is hard to recognise. Screenshot `docs/figma/build-shape-rows.png` |
 | Move box (task 10) | Figma 10: thin dashed indigo box about 6px outside the line | Dashed 1px indigo box 8px outside the path, white square corner handle (10px, indigo border) at the bottom-right; cursor "move" inside, resize cursor on the corner. Screenshot `docs/figma/build-move-box.png` (a square moved by dragging) | The 8px gap keeps the corner handle off a square's own corner point |
+
+## Motion Stack: lift and move (James's prototype, 2026-11-24)
+| What | Prototype | Build | Why |
+|---|---|---|---|
+| Lifted copy | Fixed, top layer, scale 1.04, rotate -2deg, shadow 0 14px 28px / 22%, 0 4px 8px / 10% | Same, but shadow 0 14px 28px / 55%, 0 4px 8px / 30% | At the prototype's strength the shadow almost vanished on the #1C1917 panel and the #404040 page |
+| Slot | Rows slide to open a slot | Rows slide 150 ms ease-out; the dragged row's own place becomes the empty slot (the old indigo drop line is gone) | — |
+| Release | Snapped | The copy settles into the slot in 180 ms ease-out (scale and tilt back to normal, shadow fades); the order changes at once | James asked for a short settle |
+| Reduced motion | — | No tilt, scale, slide or settle; the copy just follows the pointer | design.md: respect reduced motion |
+Screenshot mid-drag: `docs/figma/build-stack-lift-mid-drag.png` (the harness page's `&demo=lift` grabs the first row and holds it).

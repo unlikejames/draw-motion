@@ -220,3 +220,8 @@
 ## 2026-11-24 The Move box sits 8px outside the path
 - Problem: a square's bottom-right point and the box's resize corner were in the same place, so a drag there moved the point, not the size.
 - Choice: draw the box 8 screen pixels outside the path's bounds (Figma 10 shows about 6px), so the corner handle never covers a point.
+
+## 2026-11-24 Motion Stack lift-and-move: stronger shadow, order changes on release
+- Shadow: the prototype's values (22% and 10%) were almost invisible on the dark panel, so the lifted copy uses 55% and 30% with the same offsets and blur.
+- When the order changes: at the moment of release (one undo step), before the 180 ms settle, so the canvas draws the new order at once; the settle is only the copy easing into the slot over the real, still hidden row.
+- The indigo drop line is replaced by the open slot, as in the prototype.
