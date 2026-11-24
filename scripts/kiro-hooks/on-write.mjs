@@ -2,7 +2,7 @@
 // @ts-check
 // postToolUse hook (draw-motion-dev agent): after a write to src/engine, src/render or src/export,
 // run the matching vitest suite. Reads the hook's JSON from stdin. Exit 1 shows the failure details.
-import { appendFileSync, readFileSync } from 'node:fs'
+import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { isWriteTool, logLine, pathFromToolInput, suiteFor, summarizeVitest, toProjectPath } from './lib.mjs'
 
@@ -24,7 +24,11 @@ const relative = file ? toProjectPath(file, root) : null
 const suite = suiteFor(relative)
 if (!suite) process.exit(0)
 
-const run = spawnSync('npx', suite.args, { cwd: root, encoding: 'utf8', timeout: 180000 })
+// Crew runs hooks with a short PATH (no `node`, no `npx`), so run vitest with the same node that runs this script.
+const vitest = `${root}/node_modules/vitest/vitest.mjs`
+const run = existsSync(vitest)
+  ? spawnSync(process.execPath, [vitest, ...suite.args.slice(1)], { cwd: root, encoding: 'utf8', timeout: 180000 })
+  : spawnSync('npx', suite.args, { cwd: root, encoding: 'utf8', timeout: 180000 })
 const { passed, summary, failures } = summarizeVitest(`${run.stdout ?? ''}\n${run.stderr ?? ''}`)
 log(`${input.tool_name} ${relative} -> ${suite.name} ${passed ? 'PASS' : 'FAIL'} ${summary}`)
 

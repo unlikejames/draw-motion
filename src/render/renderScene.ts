@@ -91,6 +91,14 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
   ctx.fillStyle = scene.background
   ctx.fillRect(0, 0, scene.width, scene.height)
 
+  // The scene is the video frame: nothing is painted outside it. In the exported video the canvas edge does this by itself;
+  // in the preview the canvas is the whole workspace, so the scene rectangle is the clip. The clip is set in scene units,
+  // so it follows any zoom and pan, and everything below (path lines, markers, objects) is cut at the scene's edge.
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(0, 0, scene.width, scene.height)
+  ctx.clip()
+
   // Layer order: the first path in the list is the top row of the Motion Stack, so it is drawn last, on top.
   // Each layer draws its own line and pause markers, then its objects (in their order on the path).
   const unit = guide > 0 ? 1 / guide : 1
@@ -103,4 +111,5 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
       drawObject(ctx, object, pose, images)
     })
   }
+  ctx.restore()
 }
