@@ -81,7 +81,9 @@
 
 ## 2026-11-24 The new UI hooks found two real problems on their first run
 - What happened: running `on-write-ui-words.mjs` over every current file in `src/ui` and `src/editor` flagged two things the tests never caught: the tooltip "Drag to change the layer order" in `MotionStack.tsx` (the word "layer" is on the banned list), and the colour `#b91c1c` in `ui.css` (the old danger red, not in the palette; Figma's danger colours are #FCA5A5 and #7F1D1D).
-- Not fixed: both are your wording and colour decisions. A write to either file will make the hook exit 1 until one of them is changed. Suggested words: "Drag to change which path is on top".
+- Why the tests had missed it: 580+ tests and `npm run check` were green the whole time. No test read the words on screen or the colours in the stylesheet, so "layer" and the old red had been in the code since the Motion Stack and the danger button were built. Only the new hook looked at that.
+- Fix, commit `6211b49` (2026-11-24): the tooltip now says "Drag to change the order" (James's wording), and the danger button background is `#7F1D1D` as in Figma. Then I ran `on-write-ui-words.mjs` over all 38 non-test files in `src/ui` and `src/editor`: 0 failures.
+- What we learned: a rule that is only written in steering is not checked. The rule became a check only when it became a script.
 - Lines in `kiro-hook-runs.log` at 13:06:40 UTC (a11y PASS, ui-words FAIL) are my hand runs under a short PATH. The two new hooks have not been added on the Hooks page yet, so no real Crew run of them exists.
 - The Stop hook: its first run after the fix is real: `stop nothing to add to BUILD_LOG` at 12:47:58 UTC, page status ok.
 

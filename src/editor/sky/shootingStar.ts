@@ -1,8 +1,8 @@
 /**
  * The shooting star's rules, as plain functions (Figma "Shooting star" 202:598 and the motion note 202:940):
- * flies right to left, slightly downward (about 20 degrees), about 0.8 s, eases out; the tail fades in, then the whole star
+ * comes in from the top edge of the screen and flies down and to the left (about 35 degrees), about 0.8 s, eases out; the tail fades in, then the whole star
  * fades out at the end. The first star shoots as soon as the editor opens, then the gaps alternate 7 s, 5 s, 7 s, 5 s.
- * The start point changes each time, in the top sky band, and never crosses a panel, the top bar or the scene.
+ * The start point changes each time along the top edge, in the open gaps, and never crosses a panel, the top bar or the scene.
  * Off when the user prefers reduced motion. Nothing here touches the page, so it is easy to test.
  */
 
@@ -12,10 +12,10 @@ export const STAR_HEIGHT = 8
 export const STAR_HEAD = { x: 130, y: 4 } as const
 
 export const FLIGHT_MS = 800
-/** Flies slightly downward: about 20 degrees below the horizontal. */
-export const ANGLE_DEG = 20
+/** Flies down and to the left: about 35 degrees below the horizontal. */
+export const ANGLE_DEG = 35
 /** How far the head travels in one flight, in pixels. */
-export const TRAVEL_PX = 320
+export const TRAVEL_PX = 240
 /** The sky is 280px high (Figma "Night sky (haunted)", 200:624). */
 export const SKY_HEIGHT = 280
 /** The first star is the first of the day: it shoots as soon as the editor opens. */
@@ -110,27 +110,49 @@ export function flightBox(start: { x: number; y: number }, pad = 0): Rect {
   }
 }
 
+/**
+ * The ground the star really covers: small boxes along its body (head to tail end) at each step of the flight, so the empty
+ * corner of the big box does not count. The star flies a diagonal, so the big box would block every start.
+ */
+export function flightTrack(start: { x: number; y: number }, pad = 0, steps = 24, bodyPoints = 8): Rect[] {
+  const boxes: Rect[] = []
+  for (let k = 0; k <= steps; k++) {
+    const t = k / steps
+    const hx = start.x + TRAVEL.dx * t
+    const hy = start.y + TRAVEL.dy * t
+    for (let j = 0; j <= bodyPoints; j++) {
+      const u = j / bodyPoints
+      const x = hx + TAIL.dx * u
+      const y = hy + TAIL.dy * u
+      boxes.push({ left: x - pad, right: x + pad, top: y - pad, bottom: y + pad })
+    }
+  }
+  return boxes
+}
+
 export function rectsTouch(a: Rect, b: Rect): boolean {
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
 }
 
+/** How far apart the candidate start points are along the top edge, in pixels. */
+const START_STEP = 4
+
 /**
- * A start point (where the head begins) in the top sky band, with the whole flight in open sky: inside the window, inside the
- * sky, and clear of every obstacle (panels, the top bar, the scene) by `margin`. Tries `tries` random points; null when none fits.
- * `random` is any function giving numbers from 0 up to (not including) 1.
+ * A start point on the top edge of the screen (y = 0, the tail comes in from above), with the whole flight in open sky: inside
+ * the window sideways, inside the sky downward, and clear of every obstacle (panels, the top bar, the scene) by `margin`.
+ * It checks places along the top edge every few pixels, keeps the open ones (the gaps), and picks one at random. Null when no place is open. `random` is any function giving numbers from 0 up to (not including) 1.
  */
-export function pickStart(random: () => number, windowWidth: number, obstacles: readonly Rect[], tries = 40, margin = 8): { x: number; y: number } | null {
+export function pickStart(random: () => number, windowWidth: number, obstacles: readonly Rect[], margin = 8): { x: number; y: number } | null {
   const box0 = flightBox({ x: 0, y: 0 })
-  // the head's start must leave room for the whole box inside the window and the sky
   const minX = -box0.left
   const maxX = windowWidth - box0.right
-  const minY = -box0.top
-  const maxY = SKY_HEIGHT - box0.bottom
-  if (!(maxX > minX) || !(maxY > minY)) return null
-  for (let k = 0; k < tries; k++) {
-    const start = { x: minX + random() * (maxX - minX), y: minY + random() * (maxY - minY) }
-    const box = flightBox(start, margin)
-    if (!obstacles.some((o) => rectsTouch(box, o))) return start
+  if (!(maxX > minX) || box0.bottom > SKY_HEIGHT) return null
+  const open: number[] = []
+  for (let x = minX; x <= maxX; x += START_STEP) {
+    const track = flightTrack({ x, y: 0 }, margin)
+    if (!obstacles.some((o) => track.some((box) => rectsTouch(box, o)))) open.push(x)
   }
-  return null
+  if (open.length === 0) return null
+  const x = open[Math.min(open.length - 1, Math.floor(random() * open.length))] as number
+  return { x, y: 0 }
 }
