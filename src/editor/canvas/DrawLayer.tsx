@@ -3,6 +3,7 @@ import type { PointerEvent as ReactPointerEvent } from 'react'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { TOAST_OUTSIDE, TOAST_SHIFT } from '../Toasts'
 import { extendDraft, finishDraft, startDraft } from '../tools/freehandTool'
+import { MoveLayer } from './MoveLayer'
 import { screenToScene } from './view'
 import type { View } from './view'
 
@@ -39,8 +40,13 @@ function safeStorage(): Storage | null {
  * button still pan: those presses are left to the workspace.
  */
 export function DrawLayer({ view, spaceDown }: { view: View; spaceDown: boolean }) {
-  const store = useEditorStoreApi()
   const tool = useEditor((s) => s.tool)
+  return tool === 'freehand' ? <FreehandLayer view={view} spaceDown={spaceDown} /> : <MoveLayer view={view} spaceDown={spaceDown} />
+}
+
+/** Freehand: drag inside the scene to draw. */
+function FreehandLayer({ view, spaceDown }: { view: View; spaceDown: boolean }) {
+  const store = useEditorStoreApi()
   const drawing = useRef(false)
   const viewRef = useRef(view)
   viewRef.current = view
@@ -59,8 +65,6 @@ export function DrawLayer({ view, spaceDown }: { view: View; spaceDown: boolean 
       window.removeEventListener('keyup', onKey)
     }
   }, [store])
-
-  if (tool !== 'freehand') return null
 
   const toScene = (e: ReactPointerEvent) => {
     const box = e.currentTarget.getBoundingClientRect()

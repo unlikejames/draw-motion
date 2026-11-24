@@ -216,3 +216,7 @@
 - Options: stretch every path to the 116 x 32 row box (as before), or keep proportions for shape-like paths.
 - Choice: a path whose ends are close compared with its size (`looksLikeShape`: end gap under 60% of the box diagonal) keeps its proportions; lines stretch as before.
 - Why: a stretched star or spiral did not look like the shape the user just added.
+
+## 2026-11-24 The Move box sits 8px outside the path
+- Problem: a square's bottom-right point and the box's resize corner were in the same place, so a drag there moved the point, not the size.
+- Choice: draw the box 8 screen pixels outside the path's bounds (Figma 10 shows about 6px), so the corner handle never covers a point.

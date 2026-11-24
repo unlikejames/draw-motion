@@ -1406,3 +1406,27 @@
 .dm-right {
   max-height: calc(100vh / var(--dm-ui-scale) - 20px);
 }
+
+/* ---------- Spec 3: editing marks of the selected path (Figma 07 and 10): screen pixels, never in an export ---------- */
+.dm-editmarks {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.dm-box {
+  fill: none;
+  stroke: var(--dm-accent);
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
+  outline: none;
+}
+.dm-box:focus-visible {
+  stroke-width: 2px;
+  stroke: var(--dm-pen);
+}
+.dm-box__corner {
+  fill: var(--dm-white);
+  stroke: var(--dm-accent);
+  stroke-width: 1.5px;
+}

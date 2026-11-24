@@ -173,10 +173,13 @@ describe('Freehand', () => {
     expect(store.getState().document.paths[0].points[0]).toEqual({ x: 200, y: 250 })
   })
 
-  it('there is no drawing layer for the Move tool', () => {
+  it('with the Move tool a drag on empty scene draws nothing', () => {
     const store = setup()
     act(() => store.getState().setTool('move'))
-    expect(screen.queryByTestId('draw-layer')).toBeNull()
+    expect(layer().className).toContain('dm-drawlayer--move')
+    drag([[200, 200], [400, 300], [600, 200]])
+    expect(store.getState().document).toBe(base)
+    expect(store.getState().draft).toBeNull()
   })
 })
 
