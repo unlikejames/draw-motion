@@ -99,8 +99,8 @@ describe('renderScene', () => {
     expect(callsNamed(calls, 'set:font')[0][1]).toBe('800 64px Inter, sans-serif')
     expect(callsNamed(calls, 'closePath')).toHaveLength(1)
     expect(callsNamed(calls, 'lineTo')).toHaveLength(9) // star: 10 points, first is a moveTo
-    expect(callsNamed(calls, 'save')).toHaveLength(3)
-    expect(callsNamed(calls, 'restore')).toHaveLength(3)
+    expect(callsNamed(calls, 'save')).toHaveLength(4) // one for the scene clip, one for each object
+    expect(callsNamed(calls, 'restore')).toHaveLength(4)
   })
 
   it('draws an image when it is loaded', () => {

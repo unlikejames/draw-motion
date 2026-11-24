@@ -64,3 +64,10 @@
 - Result: no hook fires; `kiro-hook-runs.log` is unchanged (4 lines). I did not add a line by hand.
 - What James can do: add the two hooks on the Crew Hooks page (steps in the BUILD_LOG line for 2026-11-24). If the page is missing or the hook shows "blocked", Crew's `capabilities.script_hooks` policy may be switched off for this install.
 
+## 2026-11-24 Crew now fires the hooks, but they failed: `node: command not found`
+- What happened: after James added the two hooks on Crew's Hooks page, both fired (run counts 2 and 1) and both ended in `error: /bin/sh: node: command not found`. Crew starts hook commands through `/bin/sh` with a short PATH that does not include `/usr/local/bin`. So `kiro-hook-runs.log` stayed empty of real lines.
+- What I got wrong: I tested the scripts in my own shell, where `node` and `npx` are on the PATH, and called that proof. It only proved the scripts, not the setup around them.
+- Fix in the project: `scripts/kiro-hooks/on-write.mjs` runs vitest with `process.execPath` and `node_modules/vitest/vitest.mjs`, so it needs no `npx`. Checked with `env -i PATH=/usr/bin:/bin`.
+- Fix on the Hooks page (James): change `node` to `/usr/local/bin/node` in both commands. I cannot do it: Crew rewrites its hook file from memory.
+- Lesson: test a hook under the environment it will run in, not under mine.
+

@@ -174,3 +174,8 @@
 - Options: (A) show the overlay on every added tile, and for a shape or a word let "replace" open a colour or text editor. (B) show it only on picture tiles.
 - Choice: B. Replacing a picture is a file swap. A shape or a word has no picture, and its colour or text will be edited in the object's own card (not built yet), so an overlay there would open nothing.
 - Details: the overlay shows on hover and on keyboard focus. The chosen picture is decoded in the browser (`createImageBitmap`) and shown through a local `blob:` address; nothing is uploaded. The object keeps its id, path, place and size. If the new picture has another shape the size stays as it was (the settings are kept), so it may look squeezed until the object card exists. A file that is not a picture changes nothing and says so (screen readers hear it).
+
+## 2026-11-24 Spec 2 task 23: clip the preview to the scene
+- Options: (A) clip in the canvas drawing code with the scene rectangle. (B) give the scene its own small canvas of exactly the scene size, so the canvas edge clips. (C) draw the grey workspace on top of the spill.
+- Choice: A. One clip rectangle in `renderScene`, set in scene units, so it follows zoom and pan with no extra canvas. B would bring back one canvas per scene and a second drawing step. C would hide the spill but also hide anything grey that belongs in the scene.
+- The export is not touched: its canvas is the scene rectangle at scale 1 from the corner, so the same clip changes nothing there.
