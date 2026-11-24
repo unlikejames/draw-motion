@@ -11,3 +11,11 @@ Things Spec 2 prepared or promised, so Spec 3 does not forget them.
 - **Image card, Scene card, Add Image and Add Shape tiles** are not built (shown disabled). Face Direction lives in the Image card in Figma.
 - **Pause icon on the round Play button** has no Figma picture. Ask James whether Figma should get one.
 - **Zoom and pan** (task 20): the drawing tools must use `clientToScene` from `view.ts` for every pointer position, so drawing works at any zoom.
+
+## Spec 4 list
+- **Text objects** and **Direction** (forward or backward): planned, James designs them in Figma first. Trail is dropped.
+- **Scenes work like slides** (James, 2026-11-24):
+  - Only one scene is ever shown on the canvas. Several scenes never sit side by side.
+  - A project can have more than one scene. "Create new scene" opens the New scene window (Figma screen 05); "Create scene" makes it and switches the canvas to it.
+  - The Scene picker in the top bar ("Scene 1" with the arrow) lists the scenes and switches between them.
+  - Export exports the scene currently on the canvas.
