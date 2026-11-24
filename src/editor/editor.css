@@ -1357,3 +1357,16 @@
   outline: 2px solid var(--dm-accent);
   outline-offset: 2px;
 }
+
+/* ---------- Spec 3: the layer that catches the pointer for drawing ---------- */
+.dm-drawlayer {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+.dm-drawlayer--freehand {
+  cursor: crosshair;
+}
+.dm-workspace--hand .dm-drawlayer {
+  cursor: grab;
+}
