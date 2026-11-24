@@ -1,18 +1,37 @@
 import { useEffect, useRef } from 'react'
-import nightSky from '../assets/night-sky.svg'
+import nightSkyClouds from '../assets/night-sky-clouds.svg'
 import shootingStar from '../assets/shooting-star.svg'
 import { FLIGHT_MS, STAR_HEIGHT, STAR_WIDTH, flightKeyframes, gapAfterMs, pickStart, remainingAfterPause, starsEnabled } from './shootingStar'
 import type { Rect } from './shootingStar'
+import { pieceStyle } from './skyLayout'
+import { SKY_PIECES } from './skyPieces'
 
 /**
  * The night sky (Figma "Night sky (haunted)", 200:624): 1440 x 280, pinned to the top, full width, behind every panel and bar.
+ * Only the cloud bank stretches sideways to the window. The moon, stars, sparkles and bats keep their exact Figma shape and
+ * size: the moon is placed from the right edge, the rest keep their place relative to the width (see skyLayout.ts).
  * Static, decorative, hidden from screen readers, and only in the editor window: it is never drawn into an export.
  * The shooting stars fly in the same layer.
  */
 export function NightSky({ getObstacles, random = Math.random }: { getObstacles?: () => Rect[]; random?: () => number }) {
   return (
     <div className="dm-sky" aria-hidden="true">
-      <img className="dm-sky__picture" src={nightSky} alt="" draggable={false} />
+      <img className="dm-sky__picture" src={nightSkyClouds} alt="" draggable={false} />
+      {SKY_PIECES.map((piece) => (
+        <svg
+          key={piece.id}
+          className={`dm-sky__piece dm-sky__piece--${piece.kind}`}
+          data-piece={piece.id}
+          style={pieceStyle(piece)}
+          width={piece.w}
+          height={piece.h}
+          viewBox={`${piece.x} ${piece.y} ${piece.w} ${piece.h}`}
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d={piece.d} fill={piece.fill} fillOpacity={piece.opacity} />
+        </svg>
+      ))}
       <ShootingStars getObstacles={getObstacles} random={random} />
     </div>
   )

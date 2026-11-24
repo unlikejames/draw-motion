@@ -225,3 +225,7 @@
 - Shadow: the prototype's values (22% and 10%) were almost invisible on the dark panel, so the lifted copy uses 55% and 30% with the same offsets and blur.
 - When the order changes: at the moment of release (one undo step), before the 180 ms settle, so the canvas draws the new order at once; the settle is only the copy easing into the slot over the real, still hidden row.
 - The indigo drop line is replaced by the open slot, as in the prototype.
+## 2026-11-24 Night sky pieces are placed, not stretched
+- Options: keep one picture and use `xMidYMid slice` (crops the sky at the sides), or split it.
+- Choice: split. The clouds stretch; each small piece is its own SVG at its Figma size. The moon is anchored from the right edge (James), the stars, sparkles and bats by their share of the width.
+- Why: nothing but the cloud bank changes shape, and the moon stays next to the right panel at every width. The old `night-sky.svg` stays as the source for the split script.

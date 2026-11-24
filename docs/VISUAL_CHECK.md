@@ -153,3 +153,13 @@ Not changed: the canvas is not scaled (it draws at the device pixel ratio, so it
 | Release | Snapped | The copy settles into the slot in 180 ms ease-out (scale and tilt back to normal, shadow fades); the order changes at once | James asked for a short settle |
 | Reduced motion | — | No tilt, scale, slide or settle; the copy just follows the pointer | design.md: respect reduced motion |
 Screenshot mid-drag: `docs/figma/build-stack-lift-mid-drag.png` (the harness page's `&demo=lift` grabs the first row and holds it).
+## Night sky: only the clouds stretch (2026-11-24)
+Before: `night-sky.svg` had `preserveAspectRatio="none"`, so at any width other than 1440 (in sky units) the moon, stars, sparkles and bats were squashed or widened.
+After: the clouds are their own picture (`night-sky-clouds.svg`, may stretch sideways); the moon, 14 stars, 3 sparkles and 2 bats are drawn one by one at their Figma size (`skyPieces.ts`, made by `scripts/split-night-sky.mjs`). The moon keeps its Figma distance from the right edge, so it stays in the open gap left of the right panel; the others keep their share of the width.
+
+| Window | Moon on screen | Gap to the right column |
+|---|---|---|
+| 1280 x 720 | 86.8 x 90.4 | 62 px |
+| 1440 x 900 | 86.8 x 90.4 | 62 px |
+| 1920 x 1080 | 86.8 x 90.4 | 62 px |
+(86.8 x 90.4 = Figma's 96.5 x 100.5 at the 0.9 UI scale.) Screenshots: `build-moon-1280.png`, `build-moon-1440.png`, `build-moon-1920.png`.
