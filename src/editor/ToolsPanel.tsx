@@ -7,7 +7,6 @@ import { COMING_SOON } from './TopBar'
 const TOOLS: { id: ToolId; label: string }[] = [
   { id: 'move', label: 'Move' },
   { id: 'freehand', label: 'Freehand' },
-  { id: 'pen', label: 'Pen' },
 ]
 
 const SHAPES: { label: string; icon: string }[] = [
@@ -20,10 +19,8 @@ const SHAPES: { label: string; icon: string }[] = [
 /** The picture a tool row shows. Figma swaps the icons with the active tool, so this follows the Tools component set (25:1186). */
 export function toolIcon(tool: ToolId, active: ToolId): string {
   if (tool === 'move') return active === 'move' ? figma.tool.move.active : figma.tool.move.default
-  if (tool === 'pen') return active === 'pen' ? figma.tool.pen.active : figma.tool.pen.default
   if (active === 'freehand') return figma.tool.freehand.active
   if (active === 'move') return figma.tool.freehand.whenMove
-  if (active === 'pen') return figma.tool.freehand.whenPen
   return figma.tool.freehand.default
 }
 
