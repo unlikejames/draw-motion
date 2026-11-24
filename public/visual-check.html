@@ -38,7 +38,7 @@
               const r = { left: b.left * zoom, top: b.top * zoom, width: b.width * zoom, height: b.height * zoom, right: b.right * zoom, bottom: b.bottom * zoom }
               return label + ': x=' + r.left.toFixed(1) + ' y=' + r.top.toFixed(1) + ' w=' + r.width.toFixed(1) + ' h=' + r.height.toFixed(1) + ' right=' + r.right.toFixed(1) + ' bottom=' + r.bottom.toFixed(1)
             }
-            const list = [['topbar', '.dm-topbar'], ['actions', '.dm-topbar__actions'], ['undo', '.dm-round-button'], ['divider', '.dm-topbar__divider'], ['exportGroup', '.dm-topbar__group'], ['export', '.dm-export'], ['scenePicker', '.dm-scene-picker'], ['leftPanel', '.dm-left'], ['rightColumn', '.dm-right'], ['sceneLabel', '.dm-stage__label'], ['bottomBar', '.dm-bottombar'], ['zoomBox', '.dm-zoom'], ['hintBar', '.dm-hintbar']]
+            const list = [['topbar', '.dm-topbar'], ['actions', '.dm-topbar__actions'], ['undo', '.dm-round-button'], ['divider', '.dm-topbar__divider'], ['exportGroup', '.dm-topbar__group'], ['export', '.dm-export'], ['scenePicker', '.dm-scene-picker'], ['leftPanel', '.dm-left'], ['rightColumn', '.dm-right'], ['sceneLabel', '.dm-stage__label'], ['bottomBar', '.dm-bottombar'], ['zoomBox', '.dm-zoom'], ['hintBar', '.dm-hintbar'], ['moon', '[data-piece="Moon"]'], ['rightColumnAgain', '.dm-right']]
             const level = d.querySelector('.dm-zoom__level')
             const pct = level ? Number(level.getAttribute('data-scale') || level.textContent.replace('%', '') / 100) * 100 : NaN
             const label = d.querySelector('.dm-stage__label')

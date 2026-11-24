@@ -220,3 +220,8 @@
 ## 2026-11-24 The Move box sits 8px outside the path
 - Problem: a square's bottom-right point and the box's resize corner were in the same place, so a drag there moved the point, not the size.
 - Choice: draw the box 8 screen pixels outside the path's bounds (Figma 10 shows about 6px), so the corner handle never covers a point.
+
+## 2026-11-24 Night sky pieces are placed, not stretched
+- Options: keep one picture and use `xMidYMid slice` (crops the sky at the sides), or split it.
+- Choice: split. The clouds stretch; each small piece is its own SVG at its Figma size. The moon is anchored from the right edge (James), the stars, sparkles and bats by their share of the width.
+- Why: nothing but the cloud bank changes shape, and the moon stays next to the right panel at every width. The old `night-sky.svg` stays as the source for the split script.

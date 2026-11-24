@@ -144,3 +144,14 @@ Not changed: the canvas is not scaled (it draws at the device pixel ratio, so it
 | Hover and pressed | No separate state in Figma | #A7A19D and #857F7B, the undo and redo colours from design.md | A button needs a visible hover |
 | Row drawing of a shape | Figma rows only show wide lines | A shape (ends close together: square, circle, star, spiral) keeps its proportions, centred; a line still fills the box | A stretched star or spiral is hard to recognise. Screenshot `docs/figma/build-shape-rows.png` |
 | Move box (task 10) | Figma 10: thin dashed indigo box about 6px outside the line | Dashed 1px indigo box 8px outside the path, white square corner handle (10px, indigo border) at the bottom-right; cursor "move" inside, resize cursor on the corner. Screenshot `docs/figma/build-move-box.png` (a square moved by dragging) | The 8px gap keeps the corner handle off a square's own corner point |
+
+## Night sky: only the clouds stretch (2026-11-24)
+Before: `night-sky.svg` had `preserveAspectRatio="none"`, so at any width other than 1440 (in sky units) the moon, stars, sparkles and bats were squashed or widened.
+After: the clouds are their own picture (`night-sky-clouds.svg`, may stretch sideways); the moon, 14 stars, 3 sparkles and 2 bats are drawn one by one at their Figma size (`skyPieces.ts`, made by `scripts/split-night-sky.mjs`). The moon keeps its Figma distance from the right edge, so it stays in the open gap left of the right panel; the others keep their share of the width.
+
+| Window | Moon on screen | Gap to the right column |
+|---|---|---|
+| 1280 x 720 | 86.8 x 90.4 | 62 px |
+| 1440 x 900 | 86.8 x 90.4 | 62 px |
+| 1920 x 1080 | 86.8 x 90.4 | 62 px |
+(86.8 x 90.4 = Figma's 96.5 x 100.5 at the 0.9 UI scale.) Screenshots: `build-moon-1280.png`, `build-moon-1440.png`, `build-moon-1920.png`.
