@@ -39,10 +39,18 @@ export function ShootingStars({ getObstacles, random = Math.random }: { getObsta
 
     const shoot = () => {
       const host = el.parentElement
-      const width = host?.getBoundingClientRect().width || window.innerWidth
       const origin = host?.getBoundingClientRect()
-      // obstacles come in window coordinates; the sky starts at the window's top left, so they match
-      const obstacles = (getObstacles?.() ?? []).map((r) => ({ left: r.left - (origin?.left ?? 0), right: r.right - (origin?.left ?? 0), top: r.top - (origin?.top ?? 0), bottom: r.bottom - (origin?.top ?? 0) }))
+      // The sky is drawn at the UI scale (CSS zoom), so the star moves in sky units: screen pixels divided by that scale.
+      // Its own layout width (offsetWidth) against its width on screen gives the scale; 1 when the page has no layout.
+      const k = origin && host && host.offsetWidth > 0 && origin.width > 0 ? origin.width / host.offsetWidth : 1
+      const width = (origin?.width || window.innerWidth) / k
+      // obstacles come in window coordinates; the sky starts at the window's top left
+      const obstacles = (getObstacles?.() ?? []).map((r) => ({
+        left: (r.left - (origin?.left ?? 0)) / k,
+        right: (r.right - (origin?.left ?? 0)) / k,
+        top: (r.top - (origin?.top ?? 0)) / k,
+        bottom: (r.bottom - (origin?.top ?? 0)) / k,
+      }))
       const start = pickStart(random, width, obstacles)
       if (start && typeof el.animate === 'function') {
         animation?.cancel()

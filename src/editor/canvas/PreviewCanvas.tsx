@@ -10,6 +10,7 @@ import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import type { PauseSelection } from '../../store/editorStore'
 import { isTyping } from '../useKeyboard'
 import { figma } from '../figma'
+import { UI_SCALE, fitInsets, fitMaxScale } from '../uiScale'
 import { HintBar, hintFor } from '../HintBar'
 import { DrawLayer } from './DrawLayer'
 import { PauseMarkers } from './PauseMarkers'
@@ -22,6 +23,16 @@ export { LABEL_SPACE }
 
 /** Figma 07: the hint bar sits 18px under the scene (scene ends at y 681, hint at 699). */
 export const HINT_GAP = 18
+
+/** A screen position (workspace pixels) for a part drawn inside the UI scale: CSS zoom multiplies its left and top too. */
+/** Fit as the editor uses it: the label space and the largest size both follow the UI scale. */
+export function fitEditorView(scene: { width: number; height: number }, region: Box): View {
+  return fitView(scene, region, LABEL_SPACE * UI_SCALE, fitMaxScale())
+}
+
+export function unscaled(x: number, y: number): { left: number; top: number } {
+  return { left: x / UI_SCALE, top: y / UI_SCALE }
+}
 
 /** Puts the sample picture into the store. Swapped out in tests (jsdom cannot decode pictures). */
 export type LoadImages = (images: ImageStore) => Promise<void>
@@ -39,9 +50,13 @@ export interface ViewReport {
   atFit: boolean
 }
 
-/** The free area between the bars when the browser cannot measure it (jsdom): the 1440 x 1024 layout of Figma frame 02. */
-const FALLBACK_REGION: Box = { left: 352, top: 86, width: 736, height: 797 }
+/** The workspace size when the browser cannot measure it (jsdom): Figma frame 02, 1440 x 1024. */
 const FALLBACK_WORKSPACE = { width: 1440, height: 1024 }
+/** The free area Fit uses in that window: the window minus the scaled chrome and the 48px breathing room (uiScale.ts). */
+export const FALLBACK_REGION: Box = (() => {
+  const i = fitInsets()
+  return { left: i.side, top: i.top, width: FALLBACK_WORKSPACE.width - 2 * i.side, height: FALLBACK_WORKSPACE.height - i.top - i.bottom }
+})()
 
 /** Measures an element's box relative to the workspace. */
 function useBoxes(workspaceRef: React.RefObject<HTMLElement>, regionRef: React.RefObject<HTMLElement>) {
@@ -83,7 +98,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const timeRef = useRef(0)
   const { region, size } = useBoxes(workspaceRef, regionRef)
-  const fit = useMemo(() => fitView(scene, region), [scene, region])
+  const fit = useMemo(() => fitEditorView(scene, region), [scene, region])
   const view: View = storedView ?? fit
   const viewRef = useRef(view)
   viewRef.current = view
@@ -271,15 +286,15 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       {/* Where "fit" puts the scene: the free area between the bars. It has no size of its own on screen. */}
       <div className="dm-fit-region" ref={regionRef} aria-hidden="true" />
       <canvas ref={canvasRef} className="dm-workspace__canvas" style={{ width: size.width, height: size.height }} aria-label="Your scene" role="img" />
-      <div className="dm-stage__label" style={{ left: view.x, top: view.y - LABEL_SPACE }}>
+      <div className="dm-stage__label" style={unscaled(view.x, view.y - LABEL_SPACE * UI_SCALE)}>
         <img src={figma.sceneFilm} alt="" width={14} height={14} />
         Scene 1
       </div>
       <DrawLayer view={view} spaceDown={spaceDown} />
-      <HintBar text={hint} left={view.x + (scene.width * view.scale) / 2} top={view.y + scene.height * view.scale + HINT_GAP} />
+      <HintBar text={hint} {...unscaled(view.x + (scene.width * view.scale) / 2, view.y + scene.height * view.scale + HINT_GAP * UI_SCALE)} />
       <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} />
       <div className="dm-zoom" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
-        <output className="dm-zoom__level" aria-label="Zoom level">
+        <output className="dm-zoom__level" aria-label="Zoom level" data-scale={view.scale}>
           {Math.round(view.scale * 100)}%
         </output>
         <button type="button" className="dm-zoom__fit" aria-label="Fit the scene in the window" disabled={storedView === null} onClick={() => setView(null)}>

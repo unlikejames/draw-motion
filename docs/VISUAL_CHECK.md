@@ -114,3 +114,25 @@ Intentional differences:
 | Pen icon files | — | `tool-pen-*.svg` and `tool-freehand-when-pen.svg` are no longer used but still in `src/editor/assets/figma/` | Files are not deleted without asking James |
 | Freehand in the browser (1280 x 657 window) | — | A drag in the scene adds a fitted path on top of the Motion Stack, selected, tool back to Move; the Shift hint toast shows the first time; the Figma 07 hint bar shows under the scene. Screenshot `docs/figma/build-freehand-first-line.png` | Checked by hand with the browser tool |
 | Hint bar in a narrow window | 718px wide under a 658px scene at 1440 | At 1280 wide the scene is 576px and the hint bar runs under the right panel | Left as is for now; re-checked at 1440 x 1024 and 1430 x 757 in task 14 |
+
+## UI scale 0.9 (2026-11-24): 100% browser zoom now looks like James's 90% view
+Reference: `docs/figma/reference-browser-zoom-90.png` (James, about 1277 x 728 CSS px at 90%). Measured with `/visual-check.html?w=1440&h=900&measure=1` (`&zoom=0.9` acts like browser zoom; numbers are screen pixels of the 1440 x 900 window).
+
+| Part | 100% before | 90% browser zoom | 100% with UI scale 0.9 |
+|---|---|---|---|
+| Top bar | x 512.9, y 10, 414.2 x 68 | x 533.5, y 9, 373 x 61.5 | x 533.5, y 9, 373 x 61.5 |
+| Undo button | 40 x 40 | 36 x 36 | 36 x 36 |
+| Export button | 106.3 x 42 | 95.8 x 38 | 95.8 x 38 |
+| Left panel | x 10, y 10, 225 x 469 | x 9, y 9, 202.5 x 420.6 | x 9, y 9, 202.5 x 420.6 |
+| Right column | x 1110, y 10, 320 x 662 | x 1143, y 9, 288 x 597 | x 1143, y 9, 288 x 610 (one more pause row in the sample) |
+| Bottom bar | x 482, y 790, 476 x 100 | x 505.8, y 801, 428.4 x 90 | x 505.8, y 801, 428.4 x 90 |
+| Zoom box | x 10, y 846, 104 x 44 | x 9, y 851, 93.6 x 39.6 | x 9, y 851, 98 x 39.6 (the 44px Fit target) |
+| Edge gaps | 10 | 9 | 9 |
+| Scene after Fit | x 391, 652.8 x 367.2 (34%) | x 423.9, 592.2 x 333.1 (34% of a smaller window) | x 423.9, 592.2 x 333.1 (30.84%) |
+| Room around the scene | label 148 px under the top bar | — | 188 px to the top bar, 212 to the left panel, 127 to the right column, 188 to the bottom bar (at least 48 at every size) |
+
+Screenshots: `build-ui-scale-1280x720.png`, `build-ui-scale-1440x900.png`, `build-ui-scale-1920x1080.png`, and `compare-ui-scale-vs-90-reference.png` (James's 90% reference next to the build at 100% in a window of the same shape, 1444 x 823). The panels, bars, art and grid match; only the sample scene differs (the moving objects are at another moment, and the reference shows a pause point on another path).
+
+Click areas: `&targets=1` lists every control's click area on screen. At 1440 x 900 with the scale on, all 39 visible controls are at least 44 x 44 (the 40th, the hidden file picker of Replace, is not a click target).
+
+Not changed: the canvas is not scaled (it draws at the device pixel ratio, so it stays sharp), the pause markers and the drawing layer are not scaled (clicks land where the pointer is), and the export code does not know about the UI scale.

@@ -4,12 +4,13 @@
 .dm-toggle,
 .dm-slider__input {
   font-family: Inter, system-ui, sans-serif;
-  min-height: 44px;
+  /* 44px on screen, also inside the scaled chrome (see src/editor/uiScale.ts) */
+  min-height: calc(44px / var(--dm-ui-scale, 1));
   box-sizing: border-box;
 }
 
 .dm-button {
-  min-width: 44px;
+  min-width: calc(44px / var(--dm-ui-scale, 1));
   padding: 0 20px;
   border: 2px solid transparent;
   border-radius: 12px;
@@ -69,7 +70,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-width: 44px;
+  min-width: calc(44px / var(--dm-ui-scale, 1));
   padding: 0 14px;
   border: 2px solid transparent;
   border-radius: 12px;

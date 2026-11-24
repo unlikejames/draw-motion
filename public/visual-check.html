@@ -14,8 +14,11 @@
     <script>
       const q = new URLSearchParams(location.search)
       const f = document.createElement('iframe')
-      f.width = q.get('w') || '1440'
-      f.height = q.get('h') || '1024'
+      // ?zoom=0.9 acts like browser zoom: the page gets a window of w / zoom CSS px and is drawn at zoom, so it fills w x h.
+      const zoom = Number(q.get('zoom') || '1')
+      f.width = String(Math.round((Number(q.get('w') || '1440')) / zoom))
+      f.height = String(Math.round((Number(q.get('h') || '1024')) / zoom))
+      if (zoom !== 1) f.style.zoom = String(zoom)
       f.src = q.get('path') || '/'
       document.body.appendChild(f)
       // ?measure=1 prints the boxes of a few elements as text, so the numbers can be compared with Figma without guessing.
@@ -30,11 +33,42 @@
             const box = (label, sel) => {
               const el = d.querySelector(sel)
               if (!el) return label + ': missing'
-              const r = el.getBoundingClientRect()
-              return label + ': x=' + r.left.toFixed(1) + ' y=' + r.top.toFixed(1) + ' w=' + r.width.toFixed(1) + ' h=' + r.height.toFixed(1) + ' right=' + r.right.toFixed(1)
+              const b = el.getBoundingClientRect()
+              // in screen pixels of the w x h window (times the zoom)
+              const r = { left: b.left * zoom, top: b.top * zoom, width: b.width * zoom, height: b.height * zoom, right: b.right * zoom, bottom: b.bottom * zoom }
+              return label + ': x=' + r.left.toFixed(1) + ' y=' + r.top.toFixed(1) + ' w=' + r.width.toFixed(1) + ' h=' + r.height.toFixed(1) + ' right=' + r.right.toFixed(1) + ' bottom=' + r.bottom.toFixed(1)
             }
-            const list = [['topbar', '.dm-topbar'], ['actions', '.dm-topbar__actions'], ['undo', '.dm-round-button'], ['divider', '.dm-topbar__divider'], ['exportGroup', '.dm-topbar__group'], ['export', '.dm-export'], ['scenePicker', '.dm-scene-picker'], ['leftPanel', '.dm-left'], ['rightColumn', '.dm-right'], ['scene', '.dm-stage__scene'], ['bottomBar', '.dm-bottombar']]
-            out.textContent = list.map((p) => box(p[0], p[1])).join('\n')
+            const list = [['topbar', '.dm-topbar'], ['actions', '.dm-topbar__actions'], ['undo', '.dm-round-button'], ['divider', '.dm-topbar__divider'], ['exportGroup', '.dm-topbar__group'], ['export', '.dm-export'], ['scenePicker', '.dm-scene-picker'], ['leftPanel', '.dm-left'], ['rightColumn', '.dm-right'], ['sceneLabel', '.dm-stage__label'], ['bottomBar', '.dm-bottombar'], ['zoomBox', '.dm-zoom'], ['hintBar', '.dm-hintbar']]
+            const level = d.querySelector('.dm-zoom__level')
+            const pct = level ? Number(level.getAttribute('data-scale') || level.textContent.replace('%', '') / 100) * 100 : NaN
+            const label = d.querySelector('.dm-stage__label')
+            const lb = label ? label.getBoundingClientRect() : null
+            // the scene starts 23px (label space) under the label's top at zoom 1; its size is the scene size times the canvas zoom
+            const scene = lb ? 'scene (after Fit): x=' + (lb.left * zoom).toFixed(1) + ' w=' + (1920 * pct / 100 * zoom).toFixed(1) + ' h=' + (1080 * pct / 100 * zoom).toFixed(1) + ' canvasZoom=' + pct.toFixed(2) + '%' : 'scene: missing'
+            const sky = d.querySelector('.dm-sky')
+            const skyInfo = sky ? 'sky: rect w=' + sky.getBoundingClientRect().width.toFixed(1) + ' offsetWidth=' + sky.offsetWidth + ' h=' + sky.getBoundingClientRect().height.toFixed(1) : 'sky: missing'
+            out.textContent = ['window ' + q.get('w') + ' x ' + q.get('h') + ' at zoom ' + zoom, ...list.map((p) => box(p[0], p[1])), scene, skyInfo].join('\n')
+            // ?targets=1: every control's click area on screen (its box joined with its ::after box), and the ones under 44px
+            if (q.get('targets')) {
+              const small = []
+              let count = 0
+              for (const el of d.querySelectorAll('button, [role="button"], [role="radio"], [role="switch"], input, select, a')) {
+                const r = el.getBoundingClientRect()
+                if (r.width === 0 && r.height === 0) continue
+                count++
+                const k = el.offsetWidth > 0 ? r.width / el.offsetWidth : 1
+                const a = getComputedStyle(el, '::after')
+                let w = r.width
+                let h = r.height
+                if (a.content && a.content !== 'none' && a.position === 'absolute') {
+                  const px = (v) => (v.endsWith('px') ? parseFloat(v) : 0)
+                  w = Math.max(w, r.width - (px(a.left) + px(a.right)) * k)
+                  h = Math.max(h, r.height - (px(a.top) + px(a.bottom)) * k)
+                }
+                if (w < 43.9 || h < 43.9) small.push(String(el.getAttribute('aria-label') || el.textContent.trim() || el.getAttribute('class')).slice(0, 40) + ' ' + w.toFixed(1) + 'x' + h.toFixed(1))
+              }
+              out.textContent += '\ntargets checked: ' + count + ', under 44px: ' + small.length + (small.length ? '\n  ' + small.join('\n  ') : '')
+            }
           }, 800)
         })
       }

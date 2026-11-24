@@ -205,3 +205,9 @@
 - Choice (James): no Pen tool; a freehand line is fitted into a few clean points on release; points are edited with Move on any selected path (Figma 07 "Selected path — editing points"); the sub-tool bar shows whenever a path is selected (Figma 11). Frames 06, 10 and 10b are parked.
 - My choice inside that: after Freehand or a shape, the tool switches to Move so the new path can be edited at once. To confirm with James.
 - Why: Draw Motion must stay simple for people who are not designers. The geometry of tasks 1 to 5 stays as it is.
+
+## 2026-11-24 UI scale 0.9 for the editor chrome
+- Options: (a) CSS `transform: scale` on each part; (b) CSS `zoom` on each part; (c) rewrite every size in the CSS with a multiplier; (d) `zoom` on the whole page.
+- Choice: (b). `zoom: var(--dm-ui-scale)` on the left panel, right column, top bar, bottom bar, zoom box, hint bar, toasts, scene label, sub-tool bar, sky and graveyard, with the dot grid spacing multiplied in its own rule. The number lives only in `src/editor/uiScale.ts` (`UI_SCALE`), set on the editor root as CSS variables.
+- Why: `zoom` shrinks layout like browser zoom does (the 10px edges become 9px, the 50% centring still works), and pointer events still report true screen pixels. (a) leaves the layout boxes at full size, so gaps and hit areas would be wrong. (c) is many edits for the same result. (d) would also shrink the canvas and change pointer maths.
+- Kept: 44px click areas on screen (every `::after` grows by `--dm-hit-extra` = 22 x (1/scale - 1) px, and the shared controls' minimum is 44 / scale); Fit leaves at least 48px around the scene; the canvas, pause markers, drawing layer and export are not scaled.
