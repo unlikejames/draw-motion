@@ -8,6 +8,9 @@ import type { LoadImages, ViewReport } from './canvas/PreviewCanvas'
 import { gridValues } from './canvas/view'
 import { ImageLibrary, ImageLibraryProvider } from './imageLibrary'
 import { RightPanel } from './panels/RightPanel'
+import { NightSky } from './sky/NightSky'
+import type { Rect } from './sky/shootingStar'
+import { useEditorStoreApi } from '../store/StoreContext'
 import { useKeyboard } from './useKeyboard'
 
 /**
@@ -19,21 +22,41 @@ export function Editor({ loadImages, library: given }: { loadImages?: LoadImages
   useKeyboard()
   const gridRef = useRef<HTMLDivElement>(null)
   const library = useMemo(() => given ?? new ImageLibrary(), [given])
+  const store = useEditorStoreApi()
+  const viewRef = useRef<ViewReport | null>(null)
 
   // The dot grid follows the workspace view: its spacing and positions zoom and move, the 2px dots do not.
   const onViewChange = useCallback((report: ViewReport) => {
     const grid = gridRef.current
     if (!grid) return
+    viewRef.current = report
     const g = gridValues(report.view, report.fit)
     grid.style.setProperty('--dm-grid-z', String(g.zoom))
     grid.style.setProperty('--dm-grid-px', `${g.x}px`)
     grid.style.setProperty('--dm-grid-py', `${g.y}px`)
   }, [])
 
+  /** Everything a shooting star must not cross: the panels, the top bar, the wooden bar, and the scene with its label. */
+  const getObstacles = useCallback((): Rect[] => {
+    const rects: Rect[] = ['.dm-left', '.dm-right', '.dm-topbar', '.dm-bottombar'].flatMap((selector) => {
+      const el = document.querySelector(selector)
+      if (!el) return []
+      const r = el.getBoundingClientRect()
+      return [{ left: r.left, top: r.top, right: r.right, bottom: r.bottom }]
+    })
+    const report = viewRef.current
+    if (report) {
+      const { document: scene } = store.getState()
+      rects.push({ left: report.view.x, top: report.view.y - 23, right: report.view.x + scene.width * report.view.scale, bottom: report.view.y + scene.height * report.view.scale })
+    }
+    return rects
+  }, [store])
+
   return (
     <ImageLibraryProvider library={library}>
       <div className="dm-editor">
         <div className="dm-grid" ref={gridRef} aria-hidden="true" />
+        <NightSky getObstacles={getObstacles} />
         <img className="dm-graveyard" src={graveyard} alt="" aria-hidden="true" />
         <LeftPanel />
         <TopBar />

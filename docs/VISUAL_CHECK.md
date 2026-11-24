@@ -66,12 +66,20 @@ All pictures are in `src/editor/assets/figma/` and listed in `src/editor/figma.t
 |---|---|---|
 | 23 | Replace overlay (193:18316 on tile 36:1634) | Overlay 50% #15121E, radius 8, padding 10; button 16px, radius 2, #3730A3 with a 1px #6366F1 border, white Inter Medium 11px, #4F46E5 under the pointer; remove mark stays on top. Screenshot with the pointer on the button: `docs/figma/build-replace-overlay.png` |
 
+## Fixed in the seventh round: night sky and shooting stars
+| # | What | Fix |
+|---|---|---|
+| 24 | Night sky (haunted), 200:624 | The exported picture is pinned to the top, full width, 280px high, between the dot grid and the graveyard in the page, so it is behind every panel, the top bar and the scene. Decoration only (`aria-hidden`), never in an export. Build next to Figma frame 02: `docs/figma/build-sky-1440x1024.png` and `docs/figma/02-editor-with-sky.png` (clouds, moon, stars and bats match) |
+| 25 | Shooting star, 202:598 and note 202:940 | Flies right to left, 20 degrees down, 0.8 s, eases out; the tail grows in over the first third, the whole star fades out over the last third. First star at once, then starts 7 s, 5 s, 7 s, 5 s apart. Start point changes each time and is picked so the whole flight stays in open sky (not over a panel, the top bar or the scene). Off for reduced motion; waits while the tab is hidden |
+
 ## Intentional differences (the rule asks for each to be listed)
 | Where | Figma | Build | Why |
 |---|---|---|---|
 | Hidden and selected together | Not designed | White row with the indigo border (selected wins), the drawing faded | Pick one; tell me if Figma should have a state for it |
 | Zoom level and Fit button (bottom left) | Not designed | A small dark pill with the level and a Fit button | Needed to show and reset the zoom. **Ask James** whether Figma should get it |
 | Replace overlay on shapes and words | Figma shows it on a picture tile only | Not shown on shape and word tiles | There is no picture to swap; changing a colour or a word will live in the object's own card |
+| Shooting star at full strength | The Figma picture sits at 25% opacity (a still display) | The star flies at full strength (the picture's own head 90% and tail 70%) and fades out | A star at 25% would be almost invisible while it moves |
+| Shooting star tail | "Tail fades in" | The tail is revealed from the head backwards while the whole star fades in strength | The exported picture is one piece; a reveal avoids drawing a second tail by hand |
 | Every small control | Drawn 16 to 40px | Drawn at the Figma size, with an invisible click area of at least 44 x 44 around it | Design rule: 44px minimum target. The picture does not change |
 | Pause button on the round Play button | Only the Play triangle exists | A white Pause symbol drawn by me (`icons.tsx`) | Nothing to export. **Ask James** whether Figma should get a Pause variant |
 | Focus ring | Not designed | White 2px ring with an indigo halo on every control | Design rule: visible focus ring |

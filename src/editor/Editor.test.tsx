@@ -7,6 +7,7 @@ import { createEditorStore } from '../store/editorStore'
 import { Editor } from './Editor'
 import { makeSampleScene } from './sampleScene'
 import editorCss from './editor.css?raw'
+const css = editorCss
 import { bannedWordsIn } from './words'
 
 beforeEach(() => {
@@ -43,9 +44,26 @@ describe('Editor shell', () => {
     const grid = container.querySelector('.dm-grid')
     expect(grid).not.toBeNull()
     expect(grid?.getAttribute('aria-hidden')).toBe('true')
-    expect(grid?.nextElementSibling?.className).toBe('dm-graveyard')
+    expect(grid?.nextElementSibling?.className).toBe('dm-sky')
+    expect(grid?.nextElementSibling?.nextElementSibling?.className).toBe('dm-graveyard')
     expect(grid?.closest('.dm-stage')).toBeNull()
     expect(container.querySelector('canvas')?.closest('.dm-grid')).toBeNull()
+  })
+
+  it('has the night sky pinned to the top: decoration only, before every panel and bar, outside the canvas', () => {
+    const { container } = renderEditor()
+    const sky = container.querySelector('.dm-sky') as HTMLElement
+    expect(sky).not.toBeNull()
+    expect(sky.getAttribute('aria-hidden')).toBe('true')
+    expect(sky.querySelector('img.dm-sky__picture')?.getAttribute('alt')).toBe('')
+    expect(sky.querySelector('canvas')).toBeNull()
+    for (const sel of ['.dm-left', '.dm-topbar', '.dm-right', '.dm-bottombar', '.dm-main']) {
+      expect(sky.compareDocumentPosition(container.querySelector(sel) as Element) & Node.DOCUMENT_POSITION_FOLLOWING, sel).toBeTruthy()
+    }
+    expect(css).not.toMatch(/\.dm-sky\s*{[^}]*z-index/)
+    expect(/\.dm-sky\s*{([^}]*)}/.exec(css)?.[1]).toMatch(/width:\s*100%[^}]*height:\s*280px|height:\s*280px[^}]*width:\s*100%/)
+    expect(/\.dm-sky\s*{([^}]*)}/.exec(css)?.[1]).toMatch(/top:\s*0/)
+    expect(/\.dm-sky\s*{([^}]*)}/.exec(css)?.[1]).toMatch(/pointer-events:\s*none/)
   })
 
   it('shows the graveyard as decoration only', () => {
