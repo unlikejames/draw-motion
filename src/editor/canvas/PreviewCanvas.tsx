@@ -11,7 +11,9 @@ import type { PauseSelection } from '../../store/editorStore'
 import { isTyping } from '../useKeyboard'
 import { figma } from '../figma'
 import { HintBar, hintFor } from '../HintBar'
+import { DrawLayer } from './DrawLayer'
 import { PauseMarkers } from './PauseMarkers'
+import { DRAFT_ID, draftPath } from '../tools/freehandTool'
 import { paintPreview } from './paintPreview'
 import { LABEL_SPACE, ZOOM_STEP, fitView, gridValues, panBy, zoomAt, wheelFactor } from './view'
 import type { Box, View } from './view'
@@ -74,6 +76,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   const selectedPause = useEditor((s) => s.selectedPause)
   const storedView = useEditor((s) => s.view)
   const hint = useEditor(hintFor)
+  const draft = useEditor((s) => s.draft)
 
   const workspaceRef = useRef<HTMLDivElement>(null)
   const regionRef = useRef<HTMLDivElement>(null)
@@ -113,10 +116,13 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
     const ratio = window.devicePixelRatio || 1
-    const { document, hiddenPathIds } = storeApi.getState()
+    const { document, hiddenPathIds, draft: drawing } = storeApi.getState()
     const v = viewRef.current
+    // The line being drawn is drawn as a temporary path on top; the other lines fade to 20% (the store never sees it).
+    const scene = drawing ? { ...document, paths: [draftPath(drawing), ...document.paths] } : document
     paintPreview(ctx, {
-      scene: document,
+      scene,
+      focusPathId: drawing ? DRAFT_ID : undefined,
       t: timeRef.current,
       hiddenPathIds,
       scale: v.scale,
@@ -137,7 +143,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       canvas.height = Math.round(size.height * ratio)
     }
     draw()
-  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion, libraryVersion])
+  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion, libraryVersion, draft])
 
   // Pressing Play on a finished scene starts it again.
   useEffect(() => {
@@ -269,6 +275,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
         <img src={figma.sceneFilm} alt="" width={14} height={14} />
         Scene 1
       </div>
+      <DrawLayer view={view} spaceDown={spaceDown} />
       <HintBar text={hint} left={view.x + (scene.width * view.scale) / 2} top={view.y + scene.height * view.scale + HINT_GAP} />
       <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} />
       <div className="dm-zoom" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>

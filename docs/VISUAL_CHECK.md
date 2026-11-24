@@ -112,3 +112,5 @@ Intentional differences:
 | Toasts | No frame | Red (#FCA5A5 on #7F1D1D, Figma's danger colours) or white, hint-bar look, 92px from the top, close x with a 44px target | James asked for the toasts from the prototype; there is no Figma frame yet |
 | Text tile and Direction control | Shown in frames 07 and 11 | Not built | Planned for Spec 4 |
 | Pen icon files | — | `tool-pen-*.svg` and `tool-freehand-when-pen.svg` are no longer used but still in `src/editor/assets/figma/` | Files are not deleted without asking James |
+| Freehand in the browser (1280 x 657 window) | — | A drag in the scene adds a fitted path on top of the Motion Stack, selected, tool back to Move; the Shift hint toast shows the first time; the Figma 07 hint bar shows under the scene. Screenshot `docs/figma/build-freehand-first-line.png` | Checked by hand with the browser tool |
+| Hint bar in a narrow window | 718px wide under a 658px scene at 1440 | At 1280 wide the scene is 576px and the hint bar runs under the right panel | Left as is for now; re-checked at 1440 x 1024 and 1430 x 757 in task 14 |
