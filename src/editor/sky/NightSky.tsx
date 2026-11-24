@@ -1,18 +1,37 @@
 import { useEffect, useRef } from 'react'
-import nightSky from '../assets/night-sky.svg'
+import nightSkyClouds from '../assets/night-sky-clouds.svg'
 import shootingStar from '../assets/shooting-star.svg'
 import { FLIGHT_MS, STAR_HEIGHT, STAR_WIDTH, flightKeyframes, gapAfterMs, pickStart, remainingAfterPause, starsEnabled } from './shootingStar'
 import type { Rect } from './shootingStar'
+import { pieceStyle } from './skyLayout'
+import { SKY_PIECES } from './skyPieces'
 
 /**
  * The night sky (Figma "Night sky (haunted)", 200:624): 1440 x 280, pinned to the top, full width, behind every panel and bar.
+ * Only the cloud bank stretches sideways to the window. The moon, stars, sparkles and bats keep their exact Figma shape and
+ * size: the moon is placed from the right edge, the rest keep their place relative to the width (see skyLayout.ts).
  * Static, decorative, hidden from screen readers, and only in the editor window: it is never drawn into an export.
  * The shooting stars fly in the same layer.
  */
 export function NightSky({ getObstacles, random = Math.random }: { getObstacles?: () => Rect[]; random?: () => number }) {
   return (
     <div className="dm-sky" aria-hidden="true">
-      <img className="dm-sky__picture" src={nightSky} alt="" draggable={false} />
+      <img className="dm-sky__picture" src={nightSkyClouds} alt="" draggable={false} />
+      {SKY_PIECES.map((piece) => (
+        <svg
+          key={piece.id}
+          className={`dm-sky__piece dm-sky__piece--${piece.kind}`}
+          data-piece={piece.id}
+          style={pieceStyle(piece)}
+          width={piece.w}
+          height={piece.h}
+          viewBox={`${piece.x} ${piece.y} ${piece.w} ${piece.h}`}
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d={piece.d} fill={piece.fill} fillOpacity={piece.opacity} />
+        </svg>
+      ))}
       <ShootingStars getObstacles={getObstacles} random={random} />
     </div>
   )
@@ -39,10 +58,18 @@ export function ShootingStars({ getObstacles, random = Math.random }: { getObsta
 
     const shoot = () => {
       const host = el.parentElement
-      const width = host?.getBoundingClientRect().width || window.innerWidth
       const origin = host?.getBoundingClientRect()
-      // obstacles come in window coordinates; the sky starts at the window's top left, so they match
-      const obstacles = (getObstacles?.() ?? []).map((r) => ({ left: r.left - (origin?.left ?? 0), right: r.right - (origin?.left ?? 0), top: r.top - (origin?.top ?? 0), bottom: r.bottom - (origin?.top ?? 0) }))
+      // The sky is drawn at the UI scale (CSS zoom), so the star moves in sky units: screen pixels divided by that scale.
+      // Its own layout width (offsetWidth) against its width on screen gives the scale; 1 when the page has no layout.
+      const k = origin && host && host.offsetWidth > 0 && origin.width > 0 ? origin.width / host.offsetWidth : 1
+      const width = (origin?.width || window.innerWidth) / k
+      // obstacles come in window coordinates; the sky starts at the window's top left
+      const obstacles = (getObstacles?.() ?? []).map((r) => ({
+        left: (r.left - (origin?.left ?? 0)) / k,
+        right: (r.right - (origin?.left ?? 0)) / k,
+        top: (r.top - (origin?.top ?? 0)) / k,
+        bottom: (r.bottom - (origin?.top ?? 0)) / k,
+      }))
       const start = pickStart(random, width, obstacles)
       if (start && typeof el.animate === 'function') {
         animation?.cancel()

@@ -87,3 +87,16 @@
 - Lines in `kiro-hook-runs.log` at 13:06:40 UTC (a11y PASS, ui-words FAIL) are my hand runs under a short PATH. The two new hooks have not been added on the Hooks page yet, so no real Crew run of them exists.
 - The Stop hook: its first run after the fix is real: `stop nothing to add to BUILD_LOG` at 12:47:58 UTC, page status ok.
 
+
+## 2026-11-24 Spec 3 Task 3: curve fitting took several rounds
+- What went wrong: the first fit of a shaky 121-point arc gave 97 points, not about 5. The split tangent was taken from the two next points, so every wobble turned it. Fix: take the tangent from points a few tolerances away (`centreTangent`). It still splits into many pieces when the wobble is close to the tolerance (3 units of wobble at tolerance 4); with wobble 2 or tolerance 8 it gives 2 to 4 points. Convert runs on the smoothed freehand line, so real lines are calmer than the test.
+- The property test for "split then merge gives the same shape" failed four times on odd segments: handles pointing backwards (loops), 1-unit handles, and very long handles. These are not the shapes Remove point meets after Add point, so the test now only uses real segments (no loops, handles 5 units or more and not longer than the segment) and allows an error of 20% of the segment length. Then fixed properly: `mergeSegments` first checks whether the middle point is exactly where a split would put it (its handles give the split ratio t) and, if so, gives the original handles back exactly. So Add point then Remove point is exact; the fitted fallback (close, not exact) is only used for points that were moved or drawn by hand.
+- Task 4 follow-up: the add-then-remove property test found one more case: a segment with a handle on only one end came back with a handle on both. `undoSplit` now treats a missing handle as zero length, so this case is exact too.
+
+## 2026-11-24 The UI words hook caught two more things during task 12
+- What happened: I added `scripts/kiro-hooks/scan-ui.mjs` (runs the same check as the on-write-ui-words hook over all 57 UI files). It flagged the test id `draw-layer` (the word "layer") in the drawing code, and three Figma colours of the new night-sky pieces (#F3EFE6, #2A2827, #E6DFD1) that were not in `palette.json`. The 805 tests had passed.
+- Fix: the test id is now `draw-surface`; the three colours were added to the palette with their Figma node ids. The scan now reports 0 problems.
+
+## 2026-11-24 Two bugs only the browser check found (Spec 3 task 14)
+- A new pause point was unselected straight away, so its card never showed. All tests passed, because tests fire pointer events but not the click that follows. In a real browser the click ended on the marker that had just appeared under the pointer, so it went to the workspace, whose old click handler cleared the selection. Fix: removed that handler; a test now fires the click too.
+- At 1430 x 757 the hint bar and the sub-tool tooltip overlapped. Fit only kept 48 px above the wooden bar and did not know about the sub-tool bar. Fix: Fit keeps room for the hint, the sub-tool bar and its tooltip.

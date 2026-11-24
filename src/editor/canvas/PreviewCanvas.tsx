@@ -10,12 +10,26 @@ import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import type { PauseSelection } from '../../store/editorStore'
 import { isTyping } from '../useKeyboard'
 import { figma } from '../figma'
+import { UI_SCALE, fitInsets, fitMaxScale } from '../uiScale'
+import { DrawLayer } from './DrawLayer'
 import { PauseMarkers } from './PauseMarkers'
+import { DRAFT_ID, draftPath } from '../tools/freehandTool'
 import { paintPreview } from './paintPreview'
 import { LABEL_SPACE, ZOOM_STEP, fitView, gridValues, panBy, zoomAt, wheelFactor } from './view'
 import type { Box, View } from './view'
 
 export { LABEL_SPACE }
+
+
+/** A screen position (workspace pixels) for a part drawn inside the UI scale: CSS zoom multiplies its left and top too. */
+/** Fit as the editor uses it: the label space and the largest size both follow the UI scale. */
+export function fitEditorView(scene: { width: number; height: number }, region: Box): View {
+  return fitView(scene, region, LABEL_SPACE * UI_SCALE, fitMaxScale())
+}
+
+export function unscaled(x: number, y: number): { left: number; top: number } {
+  return { left: x / UI_SCALE, top: y / UI_SCALE }
+}
 
 /** Puts the sample picture into the store. Swapped out in tests (jsdom cannot decode pictures). */
 export type LoadImages = (images: ImageStore) => Promise<void>
@@ -33,9 +47,13 @@ export interface ViewReport {
   atFit: boolean
 }
 
-/** The free area between the bars when the browser cannot measure it (jsdom): the 1440 x 1024 layout of Figma frame 02. */
-const FALLBACK_REGION: Box = { left: 352, top: 86, width: 736, height: 797 }
+/** The workspace size when the browser cannot measure it (jsdom): Figma frame 02, 1440 x 1024. */
 const FALLBACK_WORKSPACE = { width: 1440, height: 1024 }
+/** The free area Fit uses in that window: the window minus the scaled chrome and the 48px breathing room (uiScale.ts). */
+export const FALLBACK_REGION: Box = (() => {
+  const i = fitInsets()
+  return { left: i.side, top: i.top, width: FALLBACK_WORKSPACE.width - 2 * i.side, height: FALLBACK_WORKSPACE.height - i.top - i.bottom }
+})()
 
 /** Measures an element's box relative to the workspace. */
 function useBoxes(workspaceRef: React.RefObject<HTMLElement>, regionRef: React.RefObject<HTMLElement>) {
@@ -69,13 +87,14 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   const playing = useEditor((s) => s.playing)
   const selectedPause = useEditor((s) => s.selectedPause)
   const storedView = useEditor((s) => s.view)
+  const draft = useEditor((s) => s.draft)
 
   const workspaceRef = useRef<HTMLDivElement>(null)
   const regionRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const timeRef = useRef(0)
   const { region, size } = useBoxes(workspaceRef, regionRef)
-  const fit = useMemo(() => fitView(scene, region), [scene, region])
+  const fit = useMemo(() => fitEditorView(scene, region), [scene, region])
   const view: View = storedView ?? fit
   const viewRef = useRef(view)
   viewRef.current = view
@@ -108,10 +127,13 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
     const ratio = window.devicePixelRatio || 1
-    const { document, hiddenPathIds } = storeApi.getState()
+    const { document, hiddenPathIds, draft: drawing } = storeApi.getState()
     const v = viewRef.current
+    // The line being drawn is drawn as a temporary path on top; the other lines fade to 20% (the store never sees it).
+    const scene = drawing ? { ...document, paths: [draftPath(drawing), ...document.paths] } : document
     paintPreview(ctx, {
-      scene: document,
+      scene,
+      focusPathId: drawing ? DRAFT_ID : undefined,
       t: timeRef.current,
       hiddenPathIds,
       scale: v.scale,
@@ -132,7 +154,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       canvas.height = Math.round(size.height * ratio)
     }
     draw()
-  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion, libraryVersion])
+  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion, libraryVersion, draft])
 
   // Pressing Play on a finished scene starts it again.
   useEffect(() => {
@@ -153,6 +175,9 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [playing, draw])
+
+  /** The preview's current moment, so a click can find the object under the pointer. */
+  const getTime = useCallback(() => timeRef.current, [])
 
   const setView = useCallback((next: View | null) => storeApi.getState().setView(next), [storeApi])
 
@@ -256,17 +281,20 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   const className = ['dm-workspace', spaceDown ? 'dm-workspace--hand' : '', panning ? 'dm-workspace--panning' : ''].filter(Boolean).join(' ')
 
   return (
-    <div className={className} ref={workspaceRef} onMouseDown={onMouseDown} onClick={() => !spaceDown && storeApi.getState().selectPause(null)}>
+    // A click on empty space clears the pause selection: the drawing surface (DrawLayer) does that on pointer down. There is no
+    // click handler here, because a click that starts on the canvas can end on a marker that has just appeared under the pointer.
+    <div className={className} ref={workspaceRef} onMouseDown={onMouseDown}>
       {/* Where "fit" puts the scene: the free area between the bars. It has no size of its own on screen. */}
       <div className="dm-fit-region" ref={regionRef} aria-hidden="true" />
       <canvas ref={canvasRef} className="dm-workspace__canvas" style={{ width: size.width, height: size.height }} aria-label="Your scene" role="img" />
-      <div className="dm-stage__label" style={{ left: view.x, top: view.y - LABEL_SPACE }}>
+      <div className="dm-stage__label" style={unscaled(view.x, view.y - LABEL_SPACE * UI_SCALE)}>
         <img src={figma.sceneFilm} alt="" width={14} height={14} />
         Scene 1
       </div>
+      <DrawLayer view={view} spaceDown={spaceDown} getTime={getTime} />
       <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} />
       <div className="dm-zoom" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
-        <output className="dm-zoom__level" aria-label="Zoom level">
+        <output className="dm-zoom__level" aria-label="Zoom level" data-scale={view.scale}>
           {Math.round(view.scale * 100)}%
         </output>
         <button type="button" className="dm-zoom__fit" aria-label="Fit the scene in the window" disabled={storedView === null} onClick={() => setView(null)}>

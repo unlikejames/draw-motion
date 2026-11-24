@@ -70,12 +70,13 @@ describe('PreviewCanvas', () => {
     expect(store.getState().selectedPause).toEqual({ pathId: 'dev-path', index: 0 })
   })
 
-  it('clicking an empty part of the canvas clears the pause point and keeps the path', () => {
+  it('clicking the empty workspace clears the pause point and unselects the path (Spec 3)', () => {
     const store = setup()
     fireEvent.click(marker() as Element)
-    fireEvent.click(screen.getByRole('img', { name: 'Your scene' }))
+    // the press lands on the drawing surface, at the workspace corner, outside every path
+    fireEvent.pointerDown(screen.getByTestId('draw-surface'), { button: 0, pointerId: 1, clientX: 2, clientY: 2 })
     expect(store.getState().selectedPause).toBeNull()
-    expect(store.getState().selectedPathId).toBe('dev-path')
+    expect(store.getState().selectedPathId).toBeNull()
   })
 
   it('the marker that is selected says so', () => {

@@ -1,7 +1,10 @@
 import { useCallback, useMemo, useRef } from 'react'
+import type { CSSProperties } from 'react'
 import graveyard from './assets/graveyard.svg'
 import { BottomBar } from './BottomBar'
 import { LeftPanel } from './LeftPanel'
+import { SubToolBar } from './SubToolBar'
+import { Toasts } from './Toasts'
 import { TopBar } from './TopBar'
 import { PreviewCanvas } from './canvas/PreviewCanvas'
 import type { LoadImages, ViewReport } from './canvas/PreviewCanvas'
@@ -12,6 +15,7 @@ import { NightSky } from './sky/NightSky'
 import type { Rect } from './sky/shootingStar'
 import { useEditorStoreApi } from '../store/StoreContext'
 import { useKeyboard } from './useKeyboard'
+import { uiScaleStyle } from './uiScale'
 
 /**
  * The editor screen, laid out as in Figma frame 02 (1440 x 1024): Tools and Motion Stack at the left,
@@ -54,7 +58,7 @@ export function Editor({ loadImages, library: given }: { loadImages?: LoadImages
 
   return (
     <ImageLibraryProvider library={library}>
-      <div className="dm-editor">
+      <div className="dm-editor" style={uiScaleStyle() as CSSProperties}>
         <div className="dm-grid" ref={gridRef} aria-hidden="true" />
         <NightSky getObstacles={getObstacles} />
         <img className="dm-graveyard" src={graveyard} alt="" aria-hidden="true" />
@@ -64,7 +68,9 @@ export function Editor({ loadImages, library: given }: { loadImages?: LoadImages
           <PreviewCanvas loadImages={loadImages} onViewChange={onViewChange} />
         </main>
         <RightPanel />
+        <SubToolBar />
         <BottomBar />
+        <Toasts />
       </div>
     </ImageLibraryProvider>
   )

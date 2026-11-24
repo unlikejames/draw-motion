@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Side by side</title>
+    <style>
+      body { margin: 0; background: #111; color: #ddd; font: 13px Inter, sans-serif; display: flex; gap: 8px; padding: 8px; }
+      figure { margin: 0; width: calc(50% - 4px); }
+      img { width: 100%; display: block; }
+    </style>
+  </head>
+  <body>
+    <!-- Dev tool for docs/VISUAL_CHECK.md: /compare.html?a=<image>&b=<image>&la=<label>&lb=<label> -->
+    <script>
+      const q = new URLSearchParams(location.search)
+      for (const k of ['a', 'b']) {
+        const f = document.createElement('figure')
+        f.innerHTML = '<figcaption></figcaption><img alt="">'
+        f.querySelector('figcaption').textContent = q.get('l' + k) || q.get(k)
+        f.querySelector('img').src = q.get(k)
+        document.body.appendChild(f)
+      }
+    </script>
+  </body>
+</html>

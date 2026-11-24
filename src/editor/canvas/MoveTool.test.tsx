@@ -1,0 +1,165 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createFakeCtx } from '../../render/testCtx'
+import type { Scene } from '../../render/scene'
+import { EditorStoreProvider } from '../../store/StoreContext'
+import { createEditorStore } from '../../store/editorStore'
+import type { EditorStoreApi } from '../../store/editorStore'
+import { makePath } from '../../engine/testHelpers'
+import { pathFromCurve } from '../draw/newPath'
+import { shapeCurve } from '../draw/shapes'
+import { MIN_PATH_SIZE, boundsOf } from '../draw/transformPath'
+import { PreviewCanvas } from './PreviewCanvas'
+import { cursorFor } from './MoveLayer'
+
+beforeEach(() => {
+  const { ctx } = createFakeCtx()
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as unknown as CanvasRenderingContext2D)
+})
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+// a square from 300,300 to 500,500 with a pause, on top; a line at y 800 under it
+const square = { ...pathFromCurve('sq', shapeCurve('square', { x: 400, y: 400 }, 200).anchors, true), pauses: [{ at: 0.3, seconds: 1 }] }
+const line = makePath({ id: 'line', points: [{ x: 100, y: 800 }, { x: 900, y: 800 }] })
+const base: Scene = {
+  width: 1000,
+  height: 1000,
+  background: '#fff',
+  paths: [square, line],
+  objects: [{ id: 'o', pathId: 'sq', kind: 'shape', shape: 'circle', size: 80, fill: '#000' }],
+}
+const VIEW = { scale: 0.5, x: 100, y: 50 }
+const at = (x: number, y: number) => ({ clientX: VIEW.x + x * VIEW.scale, clientY: VIEW.y + y * VIEW.scale })
+
+function setup(scene: Scene = base): EditorStoreApi {
+  const store = createEditorStore(scene)
+  store.getState().setView(VIEW)
+  render(
+    <EditorStoreProvider store={store}>
+      <PreviewCanvas loadImages={() => Promise.resolve()} />
+    </EditorStoreProvider>,
+  )
+  return store
+}
+const layer = () => screen.getByTestId('draw-surface')
+function drag(from: [number, number], to: [number, number], steps = 4) {
+  fireEvent.pointerDown(layer(), { button: 0, pointerId: 1, ...at(...from) })
+  for (let k = 1; k <= steps; k++) fireEvent.pointerMove(layer(), { pointerId: 1, ...at(from[0] + ((to[0] - from[0]) * k) / steps, from[1] + ((to[1] - from[1]) * k) / steps) })
+  fireEvent.pointerUp(layer(), { pointerId: 1, ...at(...to) })
+}
+const click = (x: number, y: number) => {
+  fireEvent.pointerDown(layer(), { button: 0, pointerId: 1, ...at(x, y) })
+  fireEvent.pointerUp(layer(), { pointerId: 1, ...at(x, y) })
+}
+const sq = (store: EditorStoreApi) => store.getState().document.paths.find((p) => p.id === 'sq')
+if (!sq) throw new Error('unreachable')
+
+describe('Move tool: select', () => {
+  it('clicking a line selects its path; clicking empty scene unselects it and clears the pause selection, with no undo step', () => {
+    const store = setup()
+    expect(store.getState().selectedPathId).toBe('sq')
+    click(500, 800)
+    expect(store.getState().selectedPathId).toBe('line')
+    store.getState().selectPause({ pathId: 'line', index: 0 })
+    click(50, 50)
+    expect(store.getState().selectedPathId).toBeNull()
+    expect(store.getState().selectedPause).toBeNull()
+    expect(store.getState().undoStack).toHaveLength(0)
+  })
+
+  it('a hidden path cannot be clicked on the canvas and shows no box', () => {
+    const store = setup()
+    act(() => store.getState().toggleHidden('line'))
+    click(500, 800)
+    expect(store.getState().selectedPathId).toBeNull() // the hidden line is not there to click: this is empty scene
+    act(() => {
+      store.getState().selectPath('line')
+    })
+    expect(screen.queryByTestId('move-box')).toBeNull()
+  })
+})
+
+describe('Move tool: box, move, resize', () => {
+  it('draws a dashed box round the selected path, with the corner handle at its bottom-right, in screen pixels', () => {
+    setup()
+    const box = screen.getByTestId('move-box')
+    // 8 screen pixels outside the path, so the corner handle never covers a point
+    expect(Number(box.getAttribute('x'))).toBe(VIEW.x + 300 * VIEW.scale - 8)
+    expect(Number(box.getAttribute('width'))).toBe(200 * VIEW.scale + 16)
+    const corner = screen.getByTestId('resize-handle')
+    expect(Number(corner.getAttribute('x')) + 5).toBe(VIEW.x + 500 * VIEW.scale + 8)
+    expect(Number(corner.getAttribute('width'))).toBe(10)
+  })
+
+  it('dragging inside the box moves the whole path in one undo step; pauses and objects stay', () => {
+    const store = setup()
+    drag([400, 400], [460, 380])
+    const moved = sq(store)
+    expect(boundsOf(moved?.points ?? [])).toEqual({ left: 360, top: 280, right: 560, bottom: 480 })
+    expect(moved?.source?.anchors[0].p).toEqual({ x: 360, y: 280 })
+    expect(moved?.pauses).toEqual(square.pauses)
+    expect(store.getState().document.objects).toBe(base.objects)
+    expect(store.getState().undoStack).toHaveLength(1)
+    store.getState().undo()
+    expect(store.getState().document).toBe(base)
+  })
+
+  it('a click without moving changes nothing', () => {
+    const store = setup()
+    click(400, 400)
+    expect(store.getState().document).toBe(base)
+    expect(store.getState().undoStack).toHaveLength(0)
+  })
+
+  it('the corner handle resizes about the top-left and keeps the proportions, in one undo step', () => {
+    const store = setup()
+    drag([516, 516], [716, 616])
+    expect(boundsOf(sq(store)?.points ?? [])).toEqual({ left: 300, top: 300, right: 700, bottom: 700 })
+    expect(sq(store)?.pauses).toEqual(square.pauses)
+    expect(store.getState().undoStack).toHaveLength(1)
+  })
+
+  it('never resizes below the minimum size', () => {
+    const store = setup()
+    drag([516, 516], [100, 100])
+    const b = boundsOf(sq(store)?.points ?? [])
+    expect(b && b.right - b.left).toBeCloseTo(MIN_PATH_SIZE, 9)
+  })
+
+  it('the centre of the path stays inside the scene', () => {
+    const store = setup()
+    drag([400, 400], [3000, 400])
+    const b = boundsOf(sq(store)?.points ?? [])
+    expect(b && (b.left + b.right) / 2).toBe(1000)
+  })
+
+  it('arrow keys on the box move the path by 1, or 10 with Shift, each press one undo step', () => {
+    const store = setup()
+    const box = screen.getByTestId('move-box')
+    fireEvent.keyDown(box, { key: 'ArrowRight' })
+    fireEvent.keyDown(box, { key: 'ArrowDown', shiftKey: true })
+    expect(boundsOf(sq(store)?.points ?? [])?.left).toBe(301)
+    expect(boundsOf(sq(store)?.points ?? [])?.top).toBe(310)
+    expect(store.getState().undoStack).toHaveLength(2)
+    expect(box.getAttribute('tabindex')).toBe('0')
+    expect(box.getAttribute('aria-label')).toContain('arrow keys')
+  })
+
+  it('a plain path (no editable points) can be moved too', () => {
+    const store = setup()
+    click(500, 800)
+    drag([500, 800], [500, 700])
+    expect(store.getState().document.paths[1].points).toEqual([{ x: 100, y: 700 }, { x: 900, y: 700 }])
+  })
+
+  it('shows the right cursor', () => {
+    expect(cursorFor({ kind: 'corner', pathId: 'a' })).toBe('nwse-resize')
+    expect(cursorFor({ kind: 'box', pathId: 'a' })).toBe('move')
+    expect(cursorFor({ kind: 'line', pathId: 'a', at: 0 })).toBe('pointer')
+    expect(cursorFor({ kind: 'empty' })).toBe('default')
+  })
+})

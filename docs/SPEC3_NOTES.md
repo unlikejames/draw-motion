@@ -7,7 +7,21 @@ Things Spec 2 prepared or promised, so Spec 3 does not forget them.
 - **Hidden layers stay out of the export.** The export must draw `withoutHidden(scene, hiddenPathIds)` (in `src/render/scene.ts`) and size the video from that scene too, so a hidden layer that is the longest one does not stretch the video. The editor's hidden set lives in the editor store (`hiddenPathIds`).
 - **Layer order.** The first path in `document.paths` is the top row of the Motion Stack and draws on top. New paths from the drawing tools should be added at the top (index 0) so the new path is on top, unless James decides otherwise.
 - **Show line** (`Path.showLine`, absent = on) hides a path's line and pause markers on the canvas only. The export never draws lines.
-- **Pause points** are removed with the "x" in the Pause point card, or by clicking the selected marker again. The Pen's "Pause point" sub-tool adds them (an indigo marker, no text on the canvas).
+- **Pause points** are removed with the "x" in the Pause point card, or by clicking the selected marker again. The "Pause point" sub-tool of a selected path adds them (Spec 3, done) (an indigo marker, no text on the canvas).
 - **Image card, Scene card, Add Image and Add Shape tiles** are not built (shown disabled). Face Direction lives in the Image card in Figma.
 - **Pause icon on the round Play button** has no Figma picture. Ask James whether Figma should get one.
 - **Zoom and pan** (task 20): the drawing tools must use `clientToScene` from `view.ts` for every pointer position, so drawing works at any zoom.
+
+## What Spec 3 left for later (2026-11-24)
+- **The Pause point card on a path with no objects** shows "0 sec" with no rows: a new drawn path has no objects yet, so there is no object to set a hold for. It works once objects can be added (Spec 4).
+- **Pen icon files** and the old `night-sky.svg`: deleted 2026-11-24 with James's approval. `scripts/split-night-sky.mjs` now takes a fresh Figma export of 200:624 as its argument.
+- **Point click area** is 16 px (listed in VISUAL_CHECK); every point can also be reached with Tab.
+
+## Spec 4 list
+- **Scene card** (Figma 01, right panel when nothing is selected): Width, Height, a px button and Color swatches. Today the right panel shows "Pick a path to change how it moves." instead.
+- **Text objects** and **Direction** (forward or backward): planned, James designs them in Figma first. Trail is dropped.
+- **Scenes work like slides** (James, 2026-11-24):
+  - Only one scene is ever shown on the canvas. Several scenes never sit side by side.
+  - A project can have more than one scene. "Create new scene" opens the New scene window (Figma screen 05); "Create scene" makes it and switches the canvas to it.
+  - The Scene picker in the top bar ("Scene 1" with the arrow) lists the scenes and switches between them.
+  - Export exports the scene currently on the canvas.

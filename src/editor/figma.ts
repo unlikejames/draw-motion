@@ -34,11 +34,8 @@ import tileCancel from './assets/figma/tile-cancel.svg'
 import toolFreehandActive from './assets/figma/tool-freehand-active.svg'
 import toolFreehandDefault from './assets/figma/tool-freehand-default.svg'
 import toolFreehandWhenMove from './assets/figma/tool-freehand-when-move.svg'
-import toolFreehandWhenPen from './assets/figma/tool-freehand-when-pen.svg'
 import toolMoveActive from './assets/figma/tool-move-active.svg'
 import toolMoveDefault from './assets/figma/tool-move-default.svg'
-import toolPenActive from './assets/figma/tool-pen-active.svg'
-import toolPenDefault from './assets/figma/tool-pen-default.svg'
 import topCaret from './assets/figma/top-caret.svg'
 import topCheckbox from './assets/figma/top-checkbox.svg'
 import topDivider from './assets/figma/top-divider.svg'
@@ -60,8 +57,7 @@ export const figma = {
   tileCancel,
   tool: {
     move: { default: toolMoveDefault, active: toolMoveActive },
-    freehand: { default: toolFreehandDefault, whenMove: toolFreehandWhenMove, whenPen: toolFreehandWhenPen, active: toolFreehandActive },
-    pen: { default: toolPenDefault, active: toolPenActive },
+    freehand: { default: toolFreehandDefault, whenMove: toolFreehandWhenMove, active: toolFreehandActive },
   },
   top: { undo: topUndo, redo: topRedo, rocket: topRocket, checkbox: topCheckbox, caret: topCaret, divider: topDivider },
 } as const
