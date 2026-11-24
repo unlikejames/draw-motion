@@ -87,3 +87,5 @@
 
 
 - 2026-11-24: PRs #3 and #4 merged into main, main pulled. Fixed the two hook findings (tooltip "Drag to change the order", danger red #7F1D1D, commit 6211b49) and scanned all 38 UI files clean. Layer order checked: the first row of the Motion Stack was already drawn on top in the preview and the export (same `renderScene`); added `layerOrderMove.test.ts` (5 tests: drag a row, objects and lines follow, export equals preview). Shooting star changed (note 202:940): now starts on the top edge and flies down-left at 35 degrees (travel 240px), start picked from the open gaps along the top edge (about x 440-504 and 1060-1104 at 1440 wide); new `flightTrack` checks the star's body, not one big box; tests updated.
+
+- 2026-11-24: Spec 3 (drawing-tools) written: requirements (12), design, 16 tasks, in `.kiro/specs/drawing-tools/`. Read Figma 06, 07, 10, 10b, 11 and saved screenshots in docs/figma. Folded in James's prototype notes (draw only inside the scene, Shift straight line, one-click shapes, move and resize box). Text objects, Trail and Direction are listed as planned for Spec 4. Not built yet; waiting for James's yes.
