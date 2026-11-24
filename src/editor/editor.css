@@ -1485,3 +1485,75 @@
   stroke: var(--dm-accent);
   stroke-width: 1.5px;
 }
+
+/* ---------- Spec 3: sub-tool bar (Figma 11 "Sub-tool bar (selected path)" 137:2556, tooltip 137:2574) ---------- */
+.dm-subtoolbar {
+  z-index: 4;
+  position: absolute;
+  left: 50%;
+  bottom: 122px; /* 12px above the wooden bar (Figma: bar at y 848, wood at 914) */
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--dm-panel);
+  box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.05), 0 7px 7px -2px rgba(16, 24, 40, 0.07);
+}
+.dm-subtool__slot {
+  position: relative;
+}
+.dm-subtool {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font: 600 13px/normal Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dm-subtool::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1px - var(--dm-hit-extra)) calc(0px - var(--dm-hit-extra));
+}
+.dm-subtool img {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+.dm-subtool:hover {
+  background: var(--dm-control);
+}
+/* The sub-tool that is on: orange (design.md); Figma 11 shows the bar without an active colour */
+.dm-subtool--on,
+.dm-subtool--on:hover {
+  background: #f97316;
+  color: var(--dm-white);
+}
+.dm-subtool[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.dm-subtool[aria-disabled='true']:hover {
+  background: transparent;
+}
+.dm-subtool__tip {
+  position: absolute;
+  bottom: calc(100% + 14px); /* Figma: 8px above the bar, which has 6px padding */
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--dm-white);
+  color: var(--dm-panel);
+  font: 500 12px/normal Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}

@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import graveyard from './assets/graveyard.svg'
 import { BottomBar } from './BottomBar'
 import { LeftPanel } from './LeftPanel'
+import { SubToolBar } from './SubToolBar'
 import { Toasts } from './Toasts'
 import { TopBar } from './TopBar'
 import { PreviewCanvas } from './canvas/PreviewCanvas'
@@ -67,6 +68,7 @@ export function Editor({ loadImages, library: given }: { loadImages?: LoadImages
           <PreviewCanvas loadImages={loadImages} onViewChange={onViewChange} />
         </main>
         <RightPanel />
+        <SubToolBar />
         <BottomBar />
         <Toasts />
       </div>

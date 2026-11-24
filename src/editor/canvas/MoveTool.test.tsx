@@ -45,7 +45,7 @@ function setup(scene: Scene = base): EditorStoreApi {
   )
   return store
 }
-const layer = () => screen.getByTestId('draw-layer')
+const layer = () => screen.getByTestId('draw-surface')
 function drag(from: [number, number], to: [number, number], steps = 4) {
   fireEvent.pointerDown(layer(), { button: 0, pointerId: 1, ...at(...from) })
   for (let k = 1; k <= steps; k++) fireEvent.pointerMove(layer(), { pointerId: 1, ...at(from[0] + ((to[0] - from[0]) * k) / steps, from[1] + ((to[1] - from[1]) * k) / steps) })
