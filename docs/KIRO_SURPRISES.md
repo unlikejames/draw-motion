@@ -48,3 +48,8 @@ Format: date, a short title, **good** / **bad** / **mixed**, what happened, what
 
 ## 2026-11-23 The test that kept being stricter than the change (mixed)
 - Several times James changed the design (hide a whole layer, no badge, 10px edges). Each time the property tests broke in the right places and pointed to every spot that still assumed the old rule. Cheap to fix because the old rule was written down as a test.
+
+## 2026-11-24 Kiro's interface felt more technical than I expected (mixed)
+<!-- James's own words. Do not edit or reword. -->
+Compared with other AI coding tools I've tried, Kiro shows a lot of what's happening under the hood: shell commands, file diffs, test runs, approval prompts. As a designer who's newer to code, that felt intimidating at first. I'd love an option to hide the technical detail and just have Kiro explain things in plain words.
+But it pushed me to learn. Within a day I understood what a spec, a hook and an MCP server are, why tests matter, and how my Figma file can feed the build directly. Seeing the steps made me trust the work more, because I could follow why each change happened. Kiro didn't just build for me; it taught me along the way.

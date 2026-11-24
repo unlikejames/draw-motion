@@ -47,3 +47,9 @@
 ## 2026-11-23 Spec 2: shell commands blocked three times
 - What happened: a large file-writing command was blocked as "too large to scan", another was blocked by a rule meant for ssh that fired on an unrelated big command, and a long heredoc could not be parsed. Nothing in them ran.
 - Fix: write files one at a time with the file tools and keep shell commands short. Each block cost one retry, never lost work.
+
+## 2026-11-24 The build hooks never fired in Crew
+- What happened: `kiro-hook-runs.log` stayed at 4 lines (all my hand tests) while about 60 edits touched src/render and src/engine. The "export-guard" idea (tests run after every save) was therefore never in force. The test suite was still run by hand with `npm run check` at the end of every task, so nothing broke unseen.
+- What I checked: the project agent validates; the user-level copy is in sync; the scripts run correctly with hook-style JSON; `matcher "*"` is valid. A harmless save through the file tool, a save by a spawned draw-motion-dev subagent and a temporary "log every call" line in the script all produced nothing, so the script is never called.
+- Likely cause: Crew's chats run as the built-in `kirocrew` worker (`kirocrew agent list`), and a Crew agent can only start from that template, so the draw-motion-dev spec is not the agent of these chats. Crew's hooks.json (Hooks page) is empty.
+- Not fixed: the project has nothing more to change. What James can do is in the BUILD_LOG line for 2026-11-24.

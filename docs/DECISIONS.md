@@ -1,5 +1,21 @@
 # Decisions
 
+## 2026-11-22 Start screen: a template opens when you click it
+- Options: (A) select a template, then press Start. (B) click a template and it opens straight away; hovering plays its motion. The format (Reel / Post / Wide / Custom) is a small switch above the grid.
+- Choice: B.
+- Why: one step fewer. It is how Canva, Higgsfield and Descript do it.
+
+## 2026-11-22 New scene window: a gallery and a detail panel
+- Options: (A) one row of small template cards. (B) a 3-column template gallery on the left and a detail panel on the right (big looping preview, size, length, scene name, Create).
+- Choice: B.
+- Why: the old previews were cramped.
+- To do: make 1:1 and 16:9 preview art for each template.
+
+## 2026-11-22 MP4 export runs in the browser
+- Options: (A) AWS Lambda + FFmpeg. (B) Shotstack. (C) Remotion. (D) the browser itself: WebCodecs and mp4-muxer, with GIF as the fallback.
+- Choice: D.
+- Why: it is free, needs no server, and fits the deadline.
+
 ## 2026-11-23 Spacing: head start, not delay
 - Options: (A) delay: objects start bunched at the path start and leave one by one. (B) head start: each object has its own clock and runs ahead of object 0 by i x (spacing / 100) x moving time.
 - Choice: B.
