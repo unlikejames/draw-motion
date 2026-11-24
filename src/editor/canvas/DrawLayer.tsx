@@ -39,9 +39,9 @@ function safeStorage(): Storage | null {
  * can say so). Every position goes through `screenToScene`, so drawing is right at any zoom and pan. Space and the middle
  * button still pan: those presses are left to the workspace.
  */
-export function DrawLayer({ view, spaceDown }: { view: View; spaceDown: boolean }) {
+export function DrawLayer({ view, spaceDown, getTime }: { view: View; spaceDown: boolean; getTime?: () => number }) {
   const tool = useEditor((s) => s.tool)
-  return tool === 'freehand' ? <FreehandLayer view={view} spaceDown={spaceDown} /> : <MoveLayer view={view} spaceDown={spaceDown} />
+  return tool === 'freehand' ? <FreehandLayer view={view} spaceDown={spaceDown} /> : <MoveLayer view={view} spaceDown={spaceDown} getTime={getTime} />
 }
 
 /** Freehand: drag inside the scene to draw. */

@@ -18,6 +18,7 @@ Things Spec 2 prepared or promised, so Spec 3 does not forget them.
 - **Point click area** is 16 px (listed in VISUAL_CHECK); every point can also be reached with Tab.
 
 ## Spec 4 list
+- **Scene card** (Figma 01, right panel when nothing is selected): Width, Height, a px button and Color swatches. Today the right panel shows "Pick a path to change how it moves." instead.
 - **Text objects** and **Direction** (forward or backward): planned, James designs them in Figma first. Trail is dropped.
 - **Scenes work like slides** (James, 2026-11-24):
   - Only one scene is ever shown on the canvas. Several scenes never sit side by side.

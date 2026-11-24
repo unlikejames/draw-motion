@@ -87,7 +87,7 @@ describe('keys', () => {
     for (const key of ['v', 'f', 'p', 'm']) expect(keyAction(press(key))).toBeNull()
   })
 
-  it('Escape steps back one thing at a time: the line being drawn, the point, the sub-tool, the toast', () => {
+  it('Escape steps back one thing at a time: the line being drawn, the point, the sub-tool, the toast, the selected path', () => {
     const store = createEditorStore(sceneWithSquare())
     const s = () => store.getState()
     s().showToast('hint', 'hi')
@@ -105,8 +105,10 @@ describe('keys', () => {
     expect(s().toast).not.toBeNull()
     runKeyAction('escape', store)
     expect(s().toast).toBeNull()
-    expect(runKeyAction('escape', store)).toBe(false)
     expect(s().selectedPathId).toBe('sq')
+    runKeyAction('escape', store) // then the path is unselected
+    expect(s().selectedPathId).toBeNull()
+    expect(runKeyAction('escape', store)).toBe(false)
     expect(s().undoStack).toHaveLength(0)
   })
 

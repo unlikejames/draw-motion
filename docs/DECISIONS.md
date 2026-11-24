@@ -244,3 +244,8 @@
 - The Pause point hint ("Pause point · Click a point to make objects stop there · Click again to remove · Esc when done") is removed too; James hid it on screen 11. With both hints gone, `HintBar.tsx` and its styles are deleted (James allowed it).
 - Kept: the Pause point button tooltip "Click a point on the path to pause there", the red "You can only draw inside a scene" toast, and the first-time Shift hint toast.
 - Fit still keeps the scene clear of the sub-tool bar and its tooltip in short windows.
+
+## 2026-11-24 Clicking away unselects (James)
+- With the Move tool, a click on empty scene or the empty workspace unselects the path; Escape does too when nothing is dragged. Clicks in panels and bars never unselect. Not an undo step.
+- My choice inside that: a click on a moving object selects that object's path (it is "on the path", so it should not unselect). Objects are found at the preview's current moment with an unturned box around each.
+- With nothing selected the right panel shows the Spec 2 placeholder "Pick a path to change how it moves." Figma frame 01 shows a Scene card there (Width, Height, px, Color swatches); it is not built yet (listed for Spec 4).

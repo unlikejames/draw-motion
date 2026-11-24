@@ -3,6 +3,7 @@ import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerE
 import type { Path, Point } from '../../engine'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { hitTest, paddedBox } from '../draw/hitTest'
+import { objectAt } from '../draw/objectHit'
 import type { Hit } from '../draw/hitTest'
 import { movePathFrom, resizePathFrom } from '../draw/transformPath'
 import { addAnchorNear, moveAnchor, moveHandle, removeAnchor, setSmooth } from '../draw/anchorEdits'
@@ -37,11 +38,11 @@ export function cursorFor(hit: Hit): string {
 }
 
 /**
- * The Move tool on the canvas: click a line to select its path; drag inside the selected path's box to move it; drag the
+ * The Move tool on the canvas: click a line (or a moving object) to select its path, click empty space to unselect; drag inside the selected path's box to move it; drag the
  * bottom-right corner to resize it (proportions kept). Each drag is one undo step. The box and its corner are drawn here,
  * in screen pixels, so they keep their size at every zoom. They are never part of an export.
  */
-export function MoveLayer({ view, spaceDown }: { view: View; spaceDown: boolean }) {
+export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; spaceDown: boolean; getTime?: () => number }) {
   const store = useEditorStoreApi()
   const scene = useEditor((s) => s.document)
   const selectedPathId = useEditor((s) => s.selectedPathId)
@@ -79,8 +80,11 @@ export function MoveLayer({ view, spaceDown }: { view: View; spaceDown: boolean 
     const hit = hitAt(screen)
     const s = store.getState()
     if (hit.kind === 'empty') {
-      s.selectPause(null)
-      s.selectPoint(null)
+      // On an object: its path is selected (nothing is unselected). On empty scene or workspace: the path is unselected.
+      // Not an undo step. Clicks in the panels and bars never reach this layer.
+      const object = objectAt(s.document, getTime(), screenToScene(viewRef.current, screen), s.hiddenPathIds)
+      if (object) s.selectPath(object.pathId)
+      else s.selectPath(null)
       return
     }
     if (hit.kind === 'line' && hit.pathId !== s.selectedPathId) {

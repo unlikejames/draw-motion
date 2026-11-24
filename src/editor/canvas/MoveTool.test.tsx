@@ -59,14 +59,14 @@ const sq = (store: EditorStoreApi) => store.getState().document.paths.find((p) =
 if (!sq) throw new Error('unreachable')
 
 describe('Move tool: select', () => {
-  it('clicking a line selects its path; clicking empty scene keeps it and clears the pause selection', () => {
+  it('clicking a line selects its path; clicking empty scene unselects it and clears the pause selection, with no undo step', () => {
     const store = setup()
     expect(store.getState().selectedPathId).toBe('sq')
     click(500, 800)
     expect(store.getState().selectedPathId).toBe('line')
     store.getState().selectPause({ pathId: 'line', index: 0 })
     click(50, 50)
-    expect(store.getState().selectedPathId).toBe('line')
+    expect(store.getState().selectedPathId).toBeNull()
     expect(store.getState().selectedPause).toBeNull()
     expect(store.getState().undoStack).toHaveLength(0)
   })
@@ -75,7 +75,7 @@ describe('Move tool: select', () => {
     const store = setup()
     act(() => store.getState().toggleHidden('line'))
     click(500, 800)
-    expect(store.getState().selectedPathId).toBe('sq')
+    expect(store.getState().selectedPathId).toBeNull() // the hidden line is not there to click: this is empty scene
     act(() => {
       store.getState().selectPath('line')
     })

@@ -64,8 +64,9 @@ Acceptance criteria
 
 Acceptance criteria
 1. WHILE Move is active, WHEN the user clicks a path line on the canvas (within 8 screen pixels), THE SYSTEM SHALL select that path; the top-most path wins when lines cross. Clicking its Motion Stack row also selects it (as built in Spec 2).
-2. WHEN the user clicks empty scene, THE SYSTEM SHALL clear the pause point and point selection and keep the path selected.
+2. WHEN the user clicks an empty part of the scene (not on a line, point, handle, the box or an object) or the empty workspace around it, THE SYSTEM SHALL unselect the path (James, 2026-11-24): no Motion Stack row outline, no box, points or handles, no sub-tool bar. A click on a moving object selects that object's path instead. Clicks in the panels, the top bar and the bottom bar never unselect. Unselecting is not an undo step.
 3. A hidden path (eye) cannot be clicked on the canvas.
+4. WHEN the user presses Escape and nothing is being dragged (and there is no line being drawn, selected point, sub-tool or toast to clear first), THE SYSTEM SHALL unselect the path.
 
 ### Requirement 5: Editing points (Figma 07)
 **User story:** As a user, I want to drag the points of a path and bend it, so that I can get the motion right without redrawing.
