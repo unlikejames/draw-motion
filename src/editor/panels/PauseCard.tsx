@@ -3,7 +3,7 @@ import { objectsOnPath } from '../../render/scene'
 import { samePauseForAll, setPauseDefault, setPauseSeconds } from '../../store/documentEdits'
 import { HOLD_STEP, MAX_HOLD_SECONDS, holdFor } from '../../store/pauseHolds'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
-import { objectLabel } from '../objectLabel'
+import { objectNames } from '../objectLabel'
 import { figma } from '../figma'
 import backIcon from '../assets/figma/popover-back.svg'
 import chevronRight from '../assets/figma/popover-chevron-right.svg'
@@ -81,6 +81,7 @@ export function PausePopover({ pathId, pauseIndex, marker, workspaceWidth, scale
 
   if (!path || !pause) return null
   const objects = objectsOnPath(scene, pathId)
+  const names = objectNames(scene.objects)
   const edit = store.getState().edit
   const place = popoverPlace(marker, POPOVER_WIDTH[view], workspaceWidth, scale)
 
@@ -126,7 +127,7 @@ export function PausePopover({ pathId, pauseIndex, marker, workspaceWidth, scale
           <ul className="dm-pause-popover__rows" aria-label="Each object">
             {objects.map((object) => {
               const seconds = holdFor(pause, object.id)
-              const name = objectLabel(object)
+              const name = names.get(object.id) ?? ''
               return (
                 <li key={object.id} className="dm-each-row">
                   <span className="dm-each-row__thumb">

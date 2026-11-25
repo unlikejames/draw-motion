@@ -10,6 +10,8 @@ import { pathFromCurve } from '../draw/newPath'
 import { shapeCurve } from '../draw/shapes'
 import { keyAction } from '../useKeyboard'
 import { PreviewCanvas } from './PreviewCanvas'
+import { BOX_RADIUS, CORNER_PX, CORNER_RADIUS } from './MoveLayer'
+import editorCss from '../editor.css?raw'
 
 // James, 2026-11-25: paths have no editable points. Selecting one shows only its box (move, resize, rotate).
 
@@ -69,6 +71,31 @@ describe('no editable points (James, 2026-11-25)', () => {
     expect(screen.queryAllByTestId(/^point-/)).toHaveLength(0)
     expect(screen.queryAllByTestId(/^handle-/)).toHaveLength(0)
     expect(screen.queryByTestId('add-point-ghost')).toBeNull()
+    // the box is Figma 03 "Selection" (18:5177): 6px corners; four 9 x 9 handles with 2px corners on its corners (18:5178-81)
+    const box = screen.getByTestId('move-box')
+    expect(box.getAttribute('rx')).toBe(String(BOX_RADIUS))
+    const corners = screen.getByTestId('move-box-frame').querySelectorAll('.dm-box__corner')
+    expect(corners).toHaveLength(4)
+    const x = Number(box.getAttribute('x'))
+    const y = Number(box.getAttribute('y'))
+    const w = Number(box.getAttribute('width'))
+    const h = Number(box.getAttribute('height'))
+    const centres = Array.from(corners).map((c) => [Number(c.getAttribute('x')) + CORNER_PX / 2, Number(c.getAttribute('y')) + CORNER_PX / 2])
+    expect(centres).toEqual([
+      [x, y],
+      [x + w, y],
+      [x, y + h],
+      [x + w, y + h],
+    ])
+    for (const c of corners) {
+      expect(c.getAttribute('width')).toBe('9')
+      expect(c.getAttribute('rx')).toBe(String(CORNER_RADIUS))
+    }
+    expect(BOX_RADIUS).toBe(6)
+    expect(CORNER_RADIUS).toBe(2)
+    expect(editorCss).toMatch(/\.dm-box\s*{[^}]*fill:\s*none;[^}]*stroke:\s*#6b3fd8;[^}]*stroke-width:\s*1\.5px/)
+    expect(editorCss).not.toMatch(/\.dm-box\s*{[^}]*dasharray/)
+    expect(editorCss).toMatch(/\.dm-box__corner\s*{[^}]*fill:\s*#17121f;[^}]*stroke:\s*#6b3fd8;[^}]*stroke-width:\s*1\.5px/)
     click(400, 300)
     expect(screen.queryAllByTestId(/^handle-/)).toHaveLength(0)
   })

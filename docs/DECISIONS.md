@@ -287,3 +287,8 @@
 - The popover is chrome, so it is drawn at the 0.9 UI scale like the panels, centred under the marker and kept 8 px inside the workspace; its pointer always points at the marker.
 - A press outside closes it; a press on another marker selects that one instead (the popover moves). Escape inside a field first cancels the typing, then closes.
 - The tooltip uses `:has(:focus-visible)` so a mouse click does not leave it showing.
+
+## 2026-11-25 Selection box and object names (James)
+- The box has four handles now (Figma 03), but only the bottom-right one resizes, as James asked ("keep the existing scale and rotate behaviour"). Dragging just outside any corner still rotates.
+- Names are stored on pictures and shapes (`MotionObject.name`), so "Star 2" keeps its name when "Star" is removed. Text has no stored name: it is always its own words. Objects from older scenes get names worked out on the fly (`objectNames`), numbered in scene order.
+- Shape numbers take the lowest free number, so removing "Star 2" frees it again.

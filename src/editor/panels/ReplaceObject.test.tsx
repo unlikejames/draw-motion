@@ -107,7 +107,8 @@ describe('replacing a picture', () => {
     if (before?.kind === 'image' && after?.kind === 'image') {
       expect(after.imageId).not.toBe(before.imageId)
       expect(after.imageId).toBe('picture-1')
-      expect({ ...after, imageId: '' }).toEqual({ ...before, imageId: '' }) // id, path, width and height are untouched
+      expect({ ...after, imageId: '' }).toEqual({ ...before, imageId: '', name: 'Shoe' }) // id, path, width and height are untouched; named after the file
+      expect(screen.getByRole('listitem', { name: 'Shoe' })).toBeTruthy()
     }
     expect(objectIds(store)).toEqual(order)
     expect(library.store.has('picture-1')).toBe(true)
@@ -123,7 +124,7 @@ describe('replacing a picture', () => {
     setup()
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:local-shoe')
     fireEvent.change(within(photoTile()).getByLabelText('Choose a new picture for Photo'), { target: { files: [pngFile()] } })
-    await waitFor(() => expect(photoTile().querySelector('img.dm-tile__picture')?.getAttribute('src')).toBe('blob:local-shoe'))
+    await waitFor(() => expect(screen.getByRole('listitem', { name: 'Shoe' }).querySelector('img.dm-tile__picture')?.getAttribute('src')).toBe('blob:local-shoe'))
     expect(screen.getByRole('status', { name: '' })).toBeTruthy()
   })
 
@@ -143,11 +144,11 @@ describe('replacing a picture', () => {
   it('the same file can be chosen twice in a row (the field is reset)', async () => {
     const { store } = setup()
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:a')
-    const input = () => within(photoTile()).getByLabelText('Choose a new picture for Photo') as HTMLInputElement
-    fireEvent.change(input(), { target: { files: [pngFile()] } })
+    const input = (name: string) => within(screen.getByRole('listitem', { name })).getByLabelText(`Choose a new picture for ${name}`) as HTMLInputElement
+    fireEvent.change(input('Photo'), { target: { files: [pngFile()] } })
     await waitFor(() => expect(store.getState().undoStack).toHaveLength(1))
-    expect(input().value).toBe('')
-    fireEvent.change(input(), { target: { files: [pngFile()] } })
+    expect(input('Shoe').value).toBe('')
+    fireEvent.change(input('Shoe'), { target: { files: [pngFile()] } })
     await waitFor(() => expect(store.getState().undoStack).toHaveLength(2))
   })
 })

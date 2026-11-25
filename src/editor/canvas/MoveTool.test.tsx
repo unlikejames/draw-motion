@@ -86,15 +86,15 @@ describe('Move tool: select', () => {
 })
 
 describe('Move tool: box, move, resize', () => {
-  it('draws a dashed box round the selected path, with the corner handle at its bottom-right, in screen pixels', () => {
+  it('draws the Figma 03 box round the selected path, with the resize handle on its bottom-right corner, in screen pixels', () => {
     setup()
     const box = screen.getByTestId('move-box')
     // 8 screen pixels outside the path, so the corner handle never covers a point
     expect(Number(box.getAttribute('x'))).toBe(VIEW.x + 300 * VIEW.scale - 8)
     expect(Number(box.getAttribute('width'))).toBe(200 * VIEW.scale + 16)
     const corner = screen.getByTestId('resize-handle')
-    expect(Number(corner.getAttribute('x')) + 5).toBe(VIEW.x + 500 * VIEW.scale + 8)
-    expect(Number(corner.getAttribute('width'))).toBe(10)
+    expect(Number(corner.getAttribute('x')) + 4.5).toBe(VIEW.x + 500 * VIEW.scale + 8)
+    expect(Number(corner.getAttribute('width'))).toBe(9)
   })
 
   it('dragging inside the box moves the whole path in one undo step; pauses and objects stay', () => {
