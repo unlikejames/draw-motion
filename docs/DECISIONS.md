@@ -386,3 +386,9 @@
 - Each look is registered under its own name ("DM Preview Abel") with the FontFace API, from the stylesheet text, instead of a `<link>`: a letters-only face under the real name could hide letters when the full font is picked later.
 - Settle time 150 ms before a row counts as "in view", so a fast scroll does not fire requests.
 - A failed name is not asked again in this session; it stays in Inter.
+
+## 2026-11-26 Task 12 templates
+- Motion is read from the Figma card pictures (path drawings and ghost frames) and the length lines; speeds come from tech.md's moving-time rule (`speedFor`). Figma has no exact scene layout, so positions are fractions of the scene, checked by a property test.
+- "Everything inside it" (R2 test) means: every path point in the scene, and every object fully in the scene where it stops (end of the path). The sneaker may start partly outside, as its ghost does in Figma.
+- Logo pop: three objects (sun picture, indigo circle, "LOGO" text) with spacing 0, so they move as one; the circle and text are a shape and a text so users can change them in their cards.
+- Price-tag and Phone loops end with a short stop so the result can be read before it repeats.

@@ -41,7 +41,7 @@ After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (an
 - [x] 11. Scene card **[UI]** (Figma 01): Width, Height, px, the 14 swatches; shown with nothing selected. Unchanged by R13 (R13.6). R7.
 
 ## Phase 4: Scenes, start screen, templates
-- [ ] 12. Templates as data: Blank, Product reveal, Price-tag drop, Phone slide-in, Logo pop, for Reel, Post and Wide, pictures exported from Figma. **[PBT]** every template x format is a valid scene with everything inside it. R2.
+- [x] 12. Templates as data: Blank, Product reveal, Price-tag drop, Phone slide-in, Logo pop, for Reel, Post and Wide, pictures exported from Figma. **[PBT]** every template x format is a valid scene with everything inside it. R2.
 - [ ] 13. Start screen **[UI]** (Figma 00): formats, Custom size, template cards with hover preview, open a template. R1.
 - [ ] 14. New scene window and switching scenes **[UI]** (Figma 05, 79:7603): create, name, switch (next to "Create new scene" at the bottom, not in the top bar, R17.1); the label above the canvas shows the name. R8.2-R8.4.
 
