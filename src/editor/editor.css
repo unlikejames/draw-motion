@@ -1173,28 +1173,7 @@
   width: 24px;
   height: 24px;
 }
-/* "Hover on added objects" (Figma 193:18316, used on tile 36:1634): a dark layer over the tile with a small "replace" button.
-   It shows when the pointer is on the tile or the keyboard is in it. The remove mark stays on top. */
-.dm-tile__hover {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 10px;
-  box-sizing: border-box;
-  border-radius: 8px;
-  background: rgb(21 18 30 / 50%);
-  opacity: 0;
-  pointer-events: none;
-}
-.dm-tile:hover .dm-tile__hover,
-.dm-tile:focus-within .dm-tile__hover {
-  opacity: 1;
-}
-/* The whole tile is the select button (R4.1) */
+/* The whole tile is the select button (R4.1; James, 2026-11-25: no replace overlay) */
 .dm-tile__select {
   position: absolute;
   inset: 0;
@@ -1212,35 +1191,6 @@
   outline-offset: 2px;
 }
 
-.dm-tile__replace {
-  /* the overlay lets clicks through to the tile (select), except on this button */
-  pointer-events: auto;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 100%;
-  height: 16px;
-  padding: 0 4px;
-  box-sizing: border-box;
-  border: 1px solid var(--dm-accent);
-  border-radius: 2px;
-  background: #3730a3;
-  color: var(--dm-white);
-  font: 500 11px/20px Inter, system-ui, sans-serif;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.dm-tile__replace:hover {
-  background: #4f46e5;
-}
-/* 24px click area around the 16px button (WCAG 2.2 AA), so the rest of the tile selects the object */
-.dm-tile__replace::after {
-  content: '';
-  position: absolute;
-  inset: calc(-4px - var(--dm-hit-extra)) calc(-3px - var(--dm-hit-extra));
-}
 .dm-tile__remove {
   z-index: 2;
   position: absolute;

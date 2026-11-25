@@ -379,3 +379,4 @@
 - A font that has not answered in 8 s counts as missing; the canvas draws it in Inter.
 - B: bold is 700 when the family has it, else its heaviest weight; plain is 400 or the nearest above.
 - A text's name (rename on the card) now wins over its words, so renaming works for all three kinds.
+- 2026-11-25 (James): no "replace" on tiles. Options were keeping the overlay (the middle of a picture tile replaced instead of selecting) or one action per tile. Chosen: the whole tile selects; replacing lives in the Image card only.

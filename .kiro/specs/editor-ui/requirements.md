@@ -232,6 +232,8 @@ Acceptance criteria
 Property-based tests: Show line off on one path never changes what is drawn for other paths and never changes an object's pose; the fade draws other guides at 20% and the focused one at 100% with identical object calls.
 
 ### Requirement 18: Replace a picture
+> Replaced 2026-11-25 (James): picture tiles no longer have a "replace" overlay. A click anywhere on a tile selects the object and opens its card; a picture is replaced only with "Replace Image" in the Image card (Spec 4, objects-scenes-export R4.1, R4.2, R4.9). Criteria 1, 2, 5 and 6 below no longer apply; 3 and 4 still hold for "Replace Image".
+
 **User story:** As a seller, I want to swap the photo of an object on my path, so that I can try another picture without losing its place.
 
 Acceptance criteria
