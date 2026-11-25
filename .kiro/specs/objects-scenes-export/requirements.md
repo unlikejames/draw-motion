@@ -1,0 +1,114 @@
+# Requirements: Objects, scenes, start screen and export (Spec 4)
+
+## Introduction
+Spec 4 finishes the MVP of `product.md`: put things on the paths (pictures, shapes, text), change them, set a scene's size and colour, have several scenes like slides, start from the start screen with a format and a template, and export the scene as an MP4 or a GIF. It builds on the motion engine and export code (Spec 1), the editor screen (Spec 2) and the drawing tools (Spec 3). Rules come from `product.md`, `tech.md` and `design.md`. **Figma is the source of truth.** The Spec 4 list in `docs/SPEC3_NOTES.md` and the decisions in `docs/DECISIONS.md` are folded in.
+
+Demo story (`product.md`): Mary picks Reel 9:16, opens Product reveal, swaps in her shoe photo and exports an MP4 in under two minutes.
+
+Figma file `S7xg55ZnXUHVwIZBs4BHq8`, page "Draw Motion — Light (haunted)". Frames: 00 Start screen (78:598); 01 Editor, empty (18:600, Scene card); 03 Image selected (18:3679, Image card); 05 Create new scene (78:830) and the New scene window (79:7603); 07 and 11 (85:2422, 137:598: Text tile in the Path card, Direction in the Motion panel); 09, 09b, 09c Export settings, rendering, done (89:978, 89:2497, 89:3985). Screenshots in `docs/figma/` (`00-start-screen.png`, `01-editor-empty.png`, `03-image-selected.png`, `05-create-new-scene.png`, `09-export-settings.png`, `09b-export-rendering.png`, `09c-export-done.png`). Exact values are read from each node at the start of each UI task.
+
+Terms: a **motion object** (on screen: "object") is what moves on a path: a picture, a shape or text. A **scene** is one video: its size, background colour, paths and objects. A **project** is all scenes. The **current scene** is the one on the canvas.
+
+## Out of scope
+- Trail (dropped). Tool shortcut keys. Accounts, login, server rendering, audio, collaboration, Lottie or CSS export, background removal, mobile layout (`product.md`).
+- Autosave to the browser, duplicate or delete a path, keyboard rotate (Should-have list; not in Spec 4 unless James adds them).
+- Uploading pictures anywhere: every picture stays in the browser.
+- Deleting the 11 unused asset files: decided after Spec 4 (James).
+
+## Requirements
+
+### Requirement 1: Start screen (Figma 00)
+**User story:** As Mary, I want to pick a format and a template, so that I start from something that already moves.
+
+1. THE SYSTEM SHALL open on the start screen: the Draw Motion logo, the banner "What are you making today?" with the format choice Reel 9:16 (selected), Post 1:1, Wide 16:9 and Custom, and "Start with a template" with Blank canvas, Product reveal, Price-tag drop, Phone slide-in and Logo pop, each with its name and length line ("3s · plays once", "2s · loops" and so on).
+2. WHEN the user hovers a template card, THE SYSTEM SHALL play its motion in the card (the Play button shows on the card) and show "Use template". Reduced motion: a still picture.
+3. WHEN the user clicks a template card or "Use template", THE SYSTEM SHALL open the editor with that template's scene in the chosen format. Blank canvas opens an empty scene.
+4. Custom SHALL ask for a width and height (16 to 4096 px each); export rounds them to even numbers (`tech.md`).
+5. THE editor SHALL be reachable from the start screen only; the address `/` shows the start screen and the dev page stays at `/dev`.
+
+### Requirement 2: Templates
+**User story:** As a seller, I want ready motions, so that I only swap in my product.
+
+1. EACH template SHALL be data only (`src/templates/`): paths (with editable points), objects, feel, motion settings and pauses, for each format.
+2. THE pictures in templates SHALL be the Figma pictures, exported from Figma and stored in the app (the sneaker, the price tag, the phone, the logo sun).
+3. A template's motion SHALL fit the chosen format (the paths are laid out for each of Reel, Post and Wide; Custom uses the closest one, scaled to fit).
+4. Opening a template SHALL be one starting document: undo cannot go back past it.
+
+### Requirement 3: Adding and removing objects (Path card)
+**User story:** As a user, I want to put my photo, a shape or a word on a path.
+
+1. THE Path card SHALL show the add tiles Image, Shape and Text (Figma 07, 11) in place of the disabled ones.
+2. Image SHALL open the browser's file picker (PNG, JPEG, WebP, SVG; up to 20 MB) and add the picture to the selected path at its picture's proportions, 25% of the scene's shorter side on its longer side. The picture never leaves the browser.
+3. Shape SHALL add a shape (circle first; the user changes it in the Shape card, Requirement 5).
+4. Text SHALL add the word "Text" in Inter 800, which the user changes in the Text card (Requirement 5).
+5. EACH new object SHALL go to the end of the path's train (its place in the spacing order), be selected, and its card shows. One undo step.
+6. THE x on a tile SHALL remove that object. One undo step. The tiles' disabled look and "Coming soon" go.
+7. A path may carry up to 12 objects (the Path card shows them in rows of four, Figma 11).
+
+### Requirement 4: Selecting an object and the Image card (Figma 03)
+**User story:** As a user, I want to click my photo and change it.
+
+1. WHEN the user clicks an object on the canvas (Move tool) or its tile, THE SYSTEM SHALL select it: a box with four corner handles round it (Figma 03), and the right panel shows its card in place of the Path, Feel and Motion cards.
+2. THE Image card SHALL show "Replace Image", Width and Height with a px button, Rotate (degrees), Face Direction Yes / No and "Remove from path" (Figma danger colours #FCA5A5 and #7F1D1D).
+3. Width and Height SHALL keep the picture's proportions (changing one changes the other), 8 to 4096 px.
+4. Rotate SHALL turn the object by that many degrees on top of its motion (-360 to 360).
+5. Face Direction Yes SHALL turn the object along the path as it moves; No keeps it upright. It is per object.
+6. Dragging an object's corner handle on the canvas SHALL resize it (proportions kept). One undo step per drag.
+7. Clicking away, Escape, or the path's line SHALL go back to the path's cards (Spec 3 rules).
+
+### Requirement 5: Shape card and Text card
+**User story:** As a user, I want to change a shape or a word.
+
+1. THE Shape card SHALL offer circle, square and star, the colour (the Scene card's swatch set), Size, Rotate, Face Direction and Remove from path.
+2. THE Text card SHALL offer the text (one line, up to 40 letters), the colour, Size (font size), Rotate, Face Direction and Remove from path. Text is drawn in Inter 800 (bundled, so the export matches the preview).
+3. **There is no Figma frame for these two cards.** They use the Image card's layout and controls. James designs them in Figma first or approves this layout (open question 1).
+
+### Requirement 6: Direction (Figma 07, 11)
+**User story:** As a user, I want objects to go the other way along my path without redrawing it.
+
+1. THE Motion panel SHALL show Direction with Forward (default) and Backward (Figma 07 and 11).
+2. Backward SHALL run the objects from the path's end to its start. Pause points stay at their places. Loop and Reverse work as before, from the other end.
+3. Direction SHALL be part of the path's motion settings, one undo step, and the same in the preview and the export.
+
+### Requirement 7: Scene card (Figma 01)
+**User story:** As a user, I want to set my video's size and background.
+
+1. WITH no path or object selected, THE right panel SHALL show the Scene card (Figma 01): Width, Height with a px button, and Color with 14 swatches (7 colours, 7 gradients). It replaces "Pick a path to change how it moves."
+2. Changing Width or Height SHALL resize the scene (16 to 4096 px). Paths and objects keep their scene positions; the canvas fits again.
+3. A swatch SHALL set the background. Gradients SHALL be drawn by the render code, so the preview and the export match.
+4. Each change SHALL be one undo step.
+
+### Requirement 8: Scenes like slides (James, 2026-11-24)
+**User story:** As a user, I want several short videos in one project.
+
+1. ONLY ONE scene SHALL be on the canvas at a time. Several scenes never sit side by side.
+2. "Create new scene" SHALL open the New scene window (Figma 05, 79:7603): format tabs (Reel 9:16, Post 1:1, Wide 16:9, + Custom size), the templates, a preview of the chosen template with its name, a line about it and its size, the Scene name ("Scene 2"), Cancel and Create scene.
+3. "Create scene" SHALL make the scene, put it after the current one and switch the canvas to it.
+4. THE Scene picker in the top bar ("Scene 1" with the arrow) SHALL list the scenes by name and switch between them. The label above the canvas shows the current scene's name.
+5. EACH scene SHALL keep its own selection-free state; switching scenes clears the selection, the sub-tool and the zoom (Fit).
+6. Undo and redo SHALL work in the current scene only, each scene with its own history (open question 2).
+7. Export SHALL export the scene on the canvas.
+
+### Requirement 9: Export window (Figma 09, 09b, 09c)
+**User story:** As Mary, I want an MP4 to post.
+
+1. Export SHALL open the window "Export <scene name>" with Format (MP4 video, GIF), Size (the scene's size, read only, "Reel 9:16, from Scene panel"), Frame rate (30, 60 fps), Quality (Standard, High) with the expected file size ("About 4 MB"), Cancel and "Export MP4" or "Export GIF".
+2. WHEN the browser cannot make an MP4 (`detectExport`), THE SYSTEM SHALL pick GIF and say "MP4 needs Chrome, Edge or Safari. You can export a GIF instead." (`tech.md`).
+3. WHILE rendering, THE SYSTEM SHALL show the bubbling green cauldron (Figma 09b), "Rendering frame n of total", the percentage, a progress bar, the line "MP4 · 1080 × 1920 · 30 fps · about N seconds left. Keep this tab open." and "Cancel export". Cancel stops at once and nothing is saved.
+4. WHEN done, THE SYSTEM SHALL show "Your MP4 is ready" (or GIF), "Export again" and "Download MP4". The file name comes from `exportFileName`.
+5. THE export SHALL draw every frame with the same render function as the preview at 1/fps steps (Spec 1); hidden paths are left out (Spec 2); no path lines, points, boxes or other editing marks.
+6. THE window SHALL close with the x or Escape, trap keyboard focus while open, and give focus back to Export when it closes.
+7. Reduced motion: the cauldron does not bubble; the progress still shows.
+
+### Requirement 10: Everything else
+1. EVERY action SHALL be one undo step, except selection, tool, scene switching and the windows, which are not in undo.
+2. EVERY new control SHALL have a name, a visible keyboard focus ring and a 44 px click area; text uses plain words (no "keyframe", "easing", "Bézier", "layer").
+3. THE Pause point card SHALL list the objects of the path once objects can be added (it already does; Spec 3 left it empty for new paths).
+4. NO picture or data leaves the browser.
+
+## Open questions for James
+1. The Shape card and the Text card have no Figma frame. Build them with the Image card's layout, or design them first?
+2. Undo per scene (each scene its own history) or one history for the whole project?
+3. Direction Backward and the Reverse switch overlap a little (Reverse already plays back the other way after each lap). Keep both as in Figma?
+4. Face Direction moves from the path (today, in the engine) to each object (Figma 03). Is that right?
+5. The Scene card's gradients: which two colours each? (I will read them from Figma 01.)
