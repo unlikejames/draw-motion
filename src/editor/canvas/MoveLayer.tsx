@@ -5,8 +5,8 @@ import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { HIT_PX, hitTest, moveBox } from '../draw/hitTest'
 import { objectAt } from '../draw/objectHit'
 import type { Hit } from '../draw/hitTest'
-import { movePathFrom, resizePathFrom, rotatePathFrom } from '../draw/transformPath'
-import type { BoxCorner } from '../draw/transformPath'
+import { movePathFrom, resizePathFrom, rotatePathFrom, stretchPathFrom } from '../draw/transformPath'
+import type { BoxCorner, BoxSide } from '../draw/transformPath'
 import type { MotionObject } from '../../render/scene'
 import { nearestOnPolyline } from '../draw/bezier'
 import { addPause } from '../../store/documentEdits'
@@ -25,6 +25,7 @@ type Drag =
   | { kind: 'move'; original: Path; start: Point; startScreen: Point; started: boolean }
   | { kind: 'resize'; original: Path; objects: MotionObject[]; corner: BoxCorner; start: Point; startScreen: Point; started: boolean }
   | { kind: 'rotate'; original: Path; center: Point; startAngle: number; start: Point; startScreen: Point; started: boolean }
+  | { kind: 'stretch'; original: Path; side: BoxSide; start: Point; startScreen: Point; started: boolean }
 
 /**
  * The rotate cursor: a curved arrow, black with a white edge so it shows on the scene and on the dark workspace. CSS has no
@@ -37,6 +38,7 @@ export const ROTATE_CURSOR =
 export function cursorFor(hit: Hit): string {
   if (hit.kind === 'corner') return hit.corner === 0 || hit.corner === 2 ? 'nwse-resize' : 'nesw-resize'
   if (hit.kind === 'rotate') return ROTATE_CURSOR
+  if (hit.kind === 'edge') return hit.side === 'left' || hit.side === 'right' ? 'ew-resize' : 'ns-resize'
   if (hit.kind === 'box') return 'move'
   if (hit.kind === 'line') return 'pointer'
   return 'default'
@@ -44,8 +46,8 @@ export function cursorFor(hit: Hit): string {
 
 /**
  * The Move tool on the canvas: click a line (or a moving object) to select its path, click empty space to unselect; drag inside
- * the selected path's box to move it; drag any corner handle to resize it with its objects (proportions kept, the opposite corner stays); drag just
- * outside any corner to rotate it about the box centre (Shift: 15 degree steps). Each drag is one undo step. A path has no
+ * the selected path's box to move it; drag any corner handle to resize it with its objects (proportions kept, the opposite corner stays); drag an edge line to stretch it wider, narrower, taller or shorter (the opposite edge stays; its objects keep their
+ * size); drag just outside any corner to rotate it about the box centre (Shift: 15 degree steps). Each drag is one undo step. A path has no
  * editable points (James, 2026-11-25). The box and its corner are drawn here, in screen pixels, so they keep their size at
  * every zoom. They are never part of an export.
  */
@@ -106,6 +108,8 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
     if (hit.kind === 'corner') {
       const objects = s.document.objects.filter((o) => o.pathId === path.id)
       drag.current = { kind: 'resize', original: path, objects, corner: hit.corner, start, startScreen: screen, started: false }
+    } else if (hit.kind === 'edge') {
+      drag.current = { kind: 'stretch', original: path, side: hit.side, start, startScreen: screen, started: false }
     } else if (hit.kind === 'rotate') {
       const b = moveBox(path, viewRef.current.scale)
       if (!b) return
@@ -159,7 +163,9 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
         ? movePathFrom(d.original, delta)
         : d.kind === 'resize'
           ? resizePathFrom(d.original, delta, d.objects, d.corner)
-          : rotatePathFrom(d.original, d.center, Math.atan2(p.y - d.center.y, p.x - d.center.x) - d.startAngle, e.shiftKey)
+          : d.kind === 'stretch'
+            ? stretchPathFrom(d.original, delta, d.side)
+            : rotatePathFrom(d.original, d.center, Math.atan2(p.y - d.center.y, p.x - d.center.x) - d.startAngle, e.shiftKey)
     store.getState().edit(edit)
   }
 

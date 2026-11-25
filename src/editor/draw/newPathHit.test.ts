@@ -95,7 +95,7 @@ describe('hitTest', () => {
         const r = (HIT_PX * share) / zoom
         const p = { x: 400 + Math.cos(angle) * r, y: 400 + Math.sin(angle) * r }
         const hit = hitTest(p, ctx({ zoom, scene: { ...scene, paths: [square] } }))
-        expect(['line', 'box', 'rotate', 'corner']).toContain(hit.kind)
+        expect(['line', 'box', 'rotate', 'corner', 'edge']).toContain(hit.kind)
       }),
     )
   })

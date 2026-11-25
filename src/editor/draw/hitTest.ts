@@ -3,7 +3,7 @@ import type { Scene } from '../../render/scene'
 import { UI_SCALE } from '../uiScale'
 import { nearestOnPolyline } from './bezier'
 import { boxCorners, orientedBox, toBoxFrame } from './transformPath'
-import type { BoxCorner, OrientedBox } from './transformPath'
+import type { BoxCorner, BoxSide, OrientedBox } from './transformPath'
 
 /** How near (in screen pixels) the pointer must be to the box corner or a line. */
 export const HIT_PX = 8
@@ -23,6 +23,7 @@ export function moveBox(path: { points: readonly Point[]; rotation?: number }, z
 export type Hit =
   | { kind: 'corner'; pathId: string; corner: BoxCorner }
   | { kind: 'rotate'; pathId: string }
+  | { kind: 'edge'; pathId: string; side: BoxSide }
   | { kind: 'line'; pathId: string; at: number }
   | { kind: 'box'; pathId: string }
   | { kind: 'empty' }
@@ -37,9 +38,20 @@ export interface HitContext {
 
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 
+/** The edge line of the box under `local` (a point in the box's frame), within `slack` either side of it. */
+export function edgeAt(box: OrientedBox, local: Point, slack: number): BoxSide | null {
+  const alongY = Math.abs(local.y) <= box.hh
+  const alongX = Math.abs(local.x) <= box.hw
+  if (alongY && Math.abs(local.x - box.hw) <= slack) return 'right'
+  if (alongY && Math.abs(local.x + box.hw) <= slack) return 'left'
+  if (alongX && Math.abs(local.y - box.hh) <= slack) return 'bottom'
+  if (alongX && Math.abs(local.y + box.hh) <= slack) return 'top'
+  return null
+}
+
 /**
  * What is under the pointer `p` (scene units), in this order: any of the box's four corner handles (resize), the ring just outside any corner of the box (rotate), any path's line (the
- * top-most path first), inside the selected path's box, empty scene. Hidden paths are skipped.
+ * top-most path first), an edge line of the selected box (stretch), inside the selected path's box, empty scene. Hidden paths are skipped.
  */
 export function hitTest(p: Point, ctx: HitContext): Hit {
   const zoom = ctx.zoom > 0 ? ctx.zoom : 1
@@ -69,6 +81,12 @@ export function hitTest(p: Point, ctx: HitContext): Hit {
   for (const path of visible) {
     const near = nearestOnPolyline(path.points, p)
     if (near && near.distance <= r) return { kind: 'line', pathId: path.id, at: near.at }
+  }
+  // The edge lines stretch the selected path (James, 2026-11-25): the whole line is the target, with HIT_PX of slack either
+  // side. A path line under the pointer comes first, so a path can still be grabbed where it touches its box.
+  if (selected && box) {
+    const side = edgeAt(box, toBoxFrame(box, p), r)
+    if (side) return { kind: 'edge', pathId: selected.id, side }
   }
   if (selected && inside) return { kind: 'box', pathId: selected.id }
   return { kind: 'empty' }
