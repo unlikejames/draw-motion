@@ -358,3 +358,9 @@
 ## 2026-11-25 Target size rule (James)
 - Options: 44 px for every control (old rule), or WCAG 2.2 AA 24 x 24 px with 44 px for main buttons. Chosen: 24 x 24 minimum, 44 preferred for main buttons, so the Export popover keeps Figma's 30 px rows. `design.md` and R10.2 updated.
 - Deleted with James's approval (nothing imported them): `SubToolBar.tsx`, `SubToolBar.test.tsx`, `tools/subTools.ts`, `subtool-pause-point.svg`, `top-checkbox.svg`, `top-caret.svg`, `top-divider.svg`.
+
+## 2026-11-25 Task 6 add tiles
+- A new square is a fifth of the scene's shorter side (216 on a Reel); the spec gave no size.
+- New text keeps the spec's white (R3.4), so on a white scene it is hard to see. The tile outlines light colours; the canvas does not. Flagged to James.
+- Bad files show a toast (the app's one place for errors) instead of a hidden status line; the replace overlay keeps its own status line.
+- Text uses the app font until the Font menu (task 9) adds Poppins.

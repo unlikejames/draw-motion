@@ -51,7 +51,7 @@ describe('Path panel (Figma 262:3967): one panel about the selected path', () =>
   it('shows Objects, Feel and Speed; the rest is in a closed "More options" row', () => {
     setup()
     expect(tiles()).toEqual(['Image', 'Shape', 'Text', 'Photo', 'Star', 'SALE'])
-    for (const name of ['Image', 'Shape', 'Text']) expect(screen.getByRole('button', { name: new RegExp(`^${name}$`) }).getAttribute('aria-disabled')).toBe('true')
+    for (const name of ['Image', 'Shape', 'Text']) expect(screen.getByRole('button', { name: new RegExp(`^${name}$`) }).getAttribute('aria-disabled')).toBeNull() // working since task 6
     expect(screen.getAllByRole('radio').map((r) => r.textContent?.trim().split(/\s/)[0])).toEqual(['Glide', 'Bounce', 'Zip', 'Steady'])
     expect(speed()).toBeTruthy()
     expect(more().getAttribute('aria-expanded')).toBe('false')
