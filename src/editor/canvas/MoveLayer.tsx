@@ -2,10 +2,13 @@ import { useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
 import type { Path, Point } from '../../engine'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
-import { HIT_PX, hitTest, moveBox } from '../draw/hitTest'
+import { HIT_PX, hitTest, selectionBox } from '../draw/hitTest'
 import { objectAt } from '../draw/objectHit'
 import type { Hit } from '../draw/hitTest'
 import { movePathFrom, resizePathFrom, rotatePathFrom, stretchPathFrom } from '../draw/transformPath'
+import { moveGroupFrom, resizeGroupFrom, rotateGroupFrom, stretchGroupFrom } from '../draw/groupTransform'
+import { pathsInRect, rectFrom } from '../draw/marquee'
+import type { SceneEdit } from '../../store/documentEdits'
 import type { BoxCorner, BoxSide } from '../draw/transformPath'
 import type { MotionObject } from '../../render/scene'
 import { nearestOnPolyline } from '../draw/bezier'
@@ -23,11 +26,38 @@ export const CORNER_RADIUS = 0
 /** The box itself (Figma 03 "Selection" 18:5177, 2026-11-25): square corners; each handle is centred on its corner. */
 export const BOX_RADIUS = 0
 
+/** What a drag acts on: one path, or (group) every selected path as they were when the drag began. */
+interface Target {
+  originals: Path[]
+  group: boolean
+  start: Point
+  startScreen: Point
+  started: boolean
+}
+
 type Drag =
-  | { kind: 'move'; original: Path; start: Point; startScreen: Point; started: boolean }
-  | { kind: 'resize'; original: Path; objects: MotionObject[]; corner: BoxCorner; start: Point; startScreen: Point; started: boolean }
-  | { kind: 'rotate'; original: Path; center: Point; startAngle: number; start: Point; startScreen: Point; started: boolean }
-  | { kind: 'stretch'; original: Path; side: BoxSide; start: Point; startScreen: Point; started: boolean }
+  | ({ kind: 'move' } & Target)
+  | ({ kind: 'resize'; objects: MotionObject[]; corner: BoxCorner } & Target)
+  | ({ kind: 'rotate'; center: Point; startAngle: number } & Target)
+  | ({ kind: 'stretch'; side: BoxSide } & Target)
+  /** The selection rectangle, drawn from an empty spot. With Shift it adds to `base`. */
+  | { kind: 'marquee'; additive: boolean; base: readonly string[]; startScreen: Point; started: boolean }
+
+/** The selection rectangle on screen (James, 2026-11-25: thin black outline, light grey fill). */
+export interface Marquee {
+  a: Point
+  b: Point
+}
+
+/** The edit for a drag of `delta` (scene units) with the pointer at `p`. */
+function dragEdit(d: Exclude<Drag, { kind: 'marquee' }>, delta: Point, p: Point, snap: boolean): SceneEdit {
+  const one = d.originals[0] as Path
+  if (d.kind === 'move') return d.group ? moveGroupFrom(d.originals, delta) : movePathFrom(one, delta)
+  if (d.kind === 'resize') return d.group ? resizeGroupFrom(d.originals, delta, d.objects, d.corner) : resizePathFrom(one, delta, d.objects, d.corner)
+  if (d.kind === 'stretch') return d.group ? stretchGroupFrom(d.originals, delta, d.side) : stretchPathFrom(one, delta, d.side)
+  const turnBy = Math.atan2(p.y - d.center.y, p.x - d.center.x) - d.startAngle
+  return d.group ? rotateGroupFrom(d.originals, d.center, turnBy, snap) : rotatePathFrom(one, d.center, turnBy, snap)
+}
 
 /** The pause-mode hint above the faded marker (Figma 278:9907). */
 export const PAUSE_HINT = 'Click where the objects should stop for a moment · Esc to cancel'
@@ -67,24 +97,28 @@ export function cursorFor(hit: Hit): string {
  * The Move tool on the canvas: click a line (or a moving object) to select its path, click empty space to unselect; drag inside
  * the selected path's box to move it; drag any corner handle to resize it with its objects (proportions kept, the opposite corner stays); drag an edge line to stretch it wider, narrower, taller or shorter (the opposite edge stays; its objects keep their
  * size); drag just outside any corner to rotate it about the box centre (Shift: 15 degree steps). Each drag is one undo step. A path has no
- * editable points (James, 2026-11-25). The box and its corner are drawn here, in screen pixels, so they keep their size at
+ * editable points (James, 2026-11-25). Several paths (James, 2026-11-25): drag on an empty spot to draw a selection rectangle
+ * (every path it touches is selected; Shift adds), Shift-click a line or object to add or remove its path; two or more share
+ * one plain box and every drag acts on all of them. The box and its corner are drawn here, in screen pixels, so they keep their size at
  * every zoom. They are never part of an export.
  */
 export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; spaceDown: boolean; getTime?: () => number }) {
   const store = useEditorStoreApi()
   const scene = useEditor((s) => s.document)
-  const selectedPathId = useEditor((s) => s.selectedPathId)
+  const selectedPathIds = useEditor((s) => s.selectedPathIds)
   const hidden = useEditor((s) => s.hiddenPathIds)
   const drag = useRef<Drag | null>(null)
   const [cursor, setCursor] = useState('default')
+  const [marquee, setMarquee] = useState<Marquee | null>(null)
   const pauseMode = useEditor((s) => s.subTool === 'pausePoint')
   // Pause mode: the faded marker that follows the pointer along the selected path (Figma 278:9902), in scene units
   const [ghost, setGhost] = useState<Point | null>(null)
   const viewRef = useRef(view)
   viewRef.current = view
 
-  const selected = scene.paths.find((p) => p.id === selectedPathId && !hidden.has(p.id))
-  const box = selected ? moveBox(selected, view.scale) : null
+  const selected = scene.paths.filter((p) => selectedPathIds.includes(p.id) && !hidden.has(p.id))
+  const isGroup = selectedPathIds.length > 1
+  const box = selectionBox(scene, selectedPathIds, hidden, view.scale)
 
   const local = (e: ReactPointerEvent) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -95,6 +129,7 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
     return hitTest(screenToScene(viewRef.current, screen), {
       scene: s.document,
       selectedPathId: s.selectedPathId,
+      selectedPathIds: s.selectedPathIds,
       hiddenPathIds: s.hiddenPathIds,
       zoom: viewRef.current.scale,
     })
@@ -107,38 +142,57 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
     const hit = hitAt(screen)
     const s = store.getState()
     if (hit.kind === 'empty') {
-      // On an object: its path is selected (nothing is unselected). On empty scene or workspace: the path is unselected.
-      // Not an undo step. Clicks in the panels and bars never reach this layer.
+      // On an object: its path is selected (Shift adds or removes it). Not an undo step. Clicks in the panels and bars
+      // never reach this layer.
       const object = objectAt(s.document, getTime(), screenToScene(viewRef.current, screen), s.hiddenPathIds)
-      if (object) s.selectPath(object.pathId)
-      else s.selectPath(null)
+      if (object) {
+        if (e.shiftKey) s.toggleSelectPath(object.pathId)
+        else s.selectPath(object.pathId)
+        return
+      }
+      if (s.subTool !== null) {
+        s.selectPath(null)
+        return
+      }
+      // Empty scene or workspace: unselects at once (not with Shift); a drag then draws the selection rectangle.
+      if (!e.shiftKey) s.selectPath(null)
+      drag.current = { kind: 'marquee', additive: e.shiftKey, base: e.shiftKey ? s.selectedPathIds : [], startScreen: screen, started: false }
+      e.currentTarget.setPointerCapture?.(e.pointerId)
       return
     }
-    if (hit.kind === 'line' && hit.pathId !== s.selectedPathId) {
+    if (hit.kind === 'line' && e.shiftKey) {
+      s.toggleSelectPath(hit.pathId)
+      return
+    }
+    if (hit.kind === 'line' && !s.selectedPathIds.includes(hit.pathId)) {
       s.selectPath(hit.pathId)
       return
     }
-    const path = s.document.paths.find((p) => p.id === s.selectedPathId)
+    const group = s.selectedPathIds.length > 1
+    const originals = s.document.paths.filter((p) => s.selectedPathIds.includes(p.id) && !s.hiddenPathIds.has(p.id))
+    const path = originals[0]
     if (!path) return
     const start = screenToScene(viewRef.current, screen)
-    // A sub-tool is on: a click does its job; nothing is dragged.
-    if (s.subTool !== null) {
+    // A sub-tool is on (one path only): a click does its job; nothing is dragged.
+    if (s.subTool !== null && !group) {
       runSubTool(s.subTool, path, start)
       return
     }
     s.selectPause(null)
+    const target = { originals, group, start, startScreen: screen, started: false }
     if (hit.kind === 'corner') {
-      const objects = s.document.objects.filter((o) => o.pathId === path.id)
-      drag.current = { kind: 'resize', original: path, objects, corner: hit.corner, start, startScreen: screen, started: false }
+      const ids = new Set(originals.map((p) => p.id))
+      const objects = s.document.objects.filter((o) => ids.has(o.pathId))
+      drag.current = { kind: 'resize', objects, corner: hit.corner, ...target }
     } else if (hit.kind === 'edge') {
-      drag.current = { kind: 'stretch', original: path, side: hit.side, start, startScreen: screen, started: false }
+      drag.current = { kind: 'stretch', side: hit.side, ...target }
     } else if (hit.kind === 'rotate') {
-      const b = moveBox(path, viewRef.current.scale)
+      const b = selectionBox(s.document, s.selectedPathIds, s.hiddenPathIds, viewRef.current.scale)
       if (!b) return
       const startAngle = Math.atan2(start.y - b.center.y, start.x - b.center.x)
-      drag.current = { kind: 'rotate', original: path, center: b.center, startAngle, start, startScreen: screen, started: false }
+      drag.current = { kind: 'rotate', center: b.center, startAngle, ...target }
     } else {
-      drag.current = { kind: 'move', original: path, start, startScreen: screen, started: false }
+      drag.current = { kind: 'move', ...target }
     }
     e.currentTarget.setPointerCapture?.(e.pointerId)
   }
@@ -186,19 +240,14 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
     if (!d.started) {
       if (Math.hypot(screen.x - d.startScreen.x, screen.y - d.startScreen.y) < DRAG_START_PX) return
       d.started = true
-      store.getState().beginGesture()
+      if (d.kind !== 'marquee') store.getState().beginGesture()
+    }
+    if (d.kind === 'marquee') {
+      setMarquee({ a: d.startScreen, b: screen })
+      return
     }
     const p = screenToScene(viewRef.current, screen)
-    const delta = { x: p.x - d.start.x, y: p.y - d.start.y }
-    const edit =
-      d.kind === 'move'
-        ? movePathFrom(d.original, delta)
-        : d.kind === 'resize'
-          ? resizePathFrom(d.original, delta, d.objects, d.corner)
-          : d.kind === 'stretch'
-            ? stretchPathFrom(d.original, delta, d.side)
-            : rotatePathFrom(d.original, d.center, Math.atan2(p.y - d.center.y, p.x - d.center.x) - d.startAngle, e.shiftKey)
-    store.getState().edit(edit)
+    store.getState().edit(dragEdit(d, { x: p.x - d.start.x, y: p.y - d.start.y }, p, e.shiftKey))
   }
 
   const end = (e: ReactPointerEvent) => {
@@ -206,6 +255,16 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
     if (!d) return
     drag.current = null
     e.currentTarget.releasePointerCapture?.(e.pointerId)
+    if (d.kind === 'marquee') {
+      const s = store.getState()
+      setMarquee(null)
+      if (!d.started) return
+      const v = viewRef.current
+      const rect = rectFrom(screenToScene(v, d.startScreen), screenToScene(v, local(e)))
+      const touched = pathsInRect(s.document, rect, s.hiddenPathIds)
+      s.selectPaths(d.additive ? [...d.base, ...touched] : touched)
+      return
+    }
     if (d.started) store.getState().endGesture()
   }
 
@@ -213,13 +272,18 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
   const onBoxKey = (e: ReactKeyboardEvent) => {
     const step = e.shiftKey ? 10 : 1
     const d = { ArrowLeft: { x: -step, y: 0 }, ArrowRight: { x: step, y: 0 }, ArrowUp: { x: 0, y: -step }, ArrowDown: { x: 0, y: step } }[e.key]
-    if (!d || !selected) return
+    const one = selected[0]
+    if (!d || !one) return
     e.preventDefault()
     e.stopPropagation()
-    store.getState().edit(movePathFrom(selected, d))
+    store.getState().edit(isGroup ? moveGroupFrom(selected, d) : movePathFrom(one, d))
   }
 
-  const pathNumber = selected ? scene.paths.indexOf(selected) + 1 : 0
+  const first = selected[0]
+  const boxLabel = isGroup
+    ? `${selectedPathIds.length} paths selected: arrow keys move them, Shift for bigger steps`
+    : `Path ${first ? scene.paths.indexOf(first) + 1 : 0}: arrow keys move it, Shift for bigger steps`
+  const band = marquee ? { left: Math.min(marquee.a.x, marquee.b.x), top: Math.min(marquee.a.y, marquee.b.y), width: Math.abs(marquee.b.x - marquee.a.x), height: Math.abs(marquee.b.y - marquee.a.y) } : null
   // The box is drawn in its own (turned) frame: a plain rectangle round the centre, turned with the path.
   const c = box ? sceneToScreen(view, box.center) : null
   const tl = box && c ? { x: c.x - box.hw * view.scale, y: c.y - box.hh * view.scale } : null
@@ -238,7 +302,7 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
       onClick={(e) => e.stopPropagation()}
     >
       {tl && br && (
-        <svg className="dm-editmarks" width="100%" height="100%" aria-label="Selected path">
+        <svg className="dm-editmarks" width="100%" height="100%" aria-label={isGroup ? 'Selected paths' : 'Selected path'}>
           <g data-testid="move-box-frame" transform={boxTurn}>
             <rect
               className="dm-box"
@@ -250,7 +314,7 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
               rx={BOX_RADIUS}
               tabIndex={0}
               role="button"
-              aria-label={`Path ${pathNumber}: arrow keys move it, Shift for bigger steps`}
+              aria-label={boxLabel}
               onKeyDown={onBoxKey}
             />
             {/* Four corner handles (Figma 03, 18:5178-18:5181), centred on the corners. Each one resizes; dragging just
@@ -275,6 +339,7 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
           </g>
         </svg>
       )}
+      {band ? <div className="dm-marquee" data-testid="marquee" style={band} /> : null}
       {pauseMode && ghost ? <PauseGhost at={sceneToScreen(view, ghost)} /> : null}
     </div>
   )

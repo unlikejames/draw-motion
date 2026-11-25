@@ -118,9 +118,10 @@ describe('keys', () => {
     expect(s().undoStack).toHaveLength(0)
   })
 
-  it('Delete and Backspace do nothing: paths have no editable points (James, 2026-11-25)', () => {
-    expect(keyAction(press('Delete'))).toBeNull()
-    expect(keyAction(press('Backspace'))).toBeNull()
+  it('Delete and Backspace remove what is selected (James, 2026-11-25: replaces "do nothing")', () => {
+    expect(keyAction(press('Delete'))).toBe('delete')
+    expect(keyAction(press('Backspace'))).toBe('delete')
+    expect(keyAction({ ...press('Backspace'), metaKey: true })).toBeNull()
   })
 
   it('keys are left alone while typing', () => {

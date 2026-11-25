@@ -339,3 +339,10 @@
 - One pause per click: after adding, pause mode turns off and the new pause's popover opens.
 - The faded marker is the exported Figma marker (`pause-marker.svg`) at 55%; the hint is chrome (drawn at the UI scale) centred 30 px above the marker's centre, as in the frame.
 - Not deleted yet (waiting for James): `SubToolBar.tsx`, `SubToolBar.test.tsx`, `tools/subTools.ts`, `subtool-pause-point.svg`. The bar is no longer shown anywhere.
+
+## 2026-11-25 Several paths at once (James; R16)
+- Options: replace `selectedPathId` with a list everywhere, or add `selectedPathIds` next to it. Chosen: add it. One path keeps `selectedPathId` = id and the list = [id]; a group has `selectedPathId` = null, so every single-path panel and tool keeps working unchanged.
+- The group box is never turned (plain box round every point), recomputed as the group changes; rotation turns each path about the box centre fixed at the drag start. Turning paths one by one keeps their own `rotation`, so a path picked alone later shows its own turned box.
+- The rectangle selects paths whose line it touches (segment clipping), not just paths with a point inside, so a long straight line is caught anywhere along it.
+- A press on empty scene unselects at once (as before); a drag then draws the rectangle. With Shift it keeps and adds.
+- The rectangle's look is not in Figma: 1 px #000000 outline, rgba(168,162,158,0.18) fill (James: "thin black outline, light grey fill"). The Delete button uses the Figma danger colours (#FCA5A5 / #7F1D1D).

@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 import type { EditorStoreApi } from '../store/editorStore'
 import { useEditorStoreApi } from '../store/StoreContext'
+import { removePause, removePaths } from '../store/documentEdits'
 
-export type KeyAction = 'undo' | 'redo' | 'escape' | 'toolMove' | 'toolDraw' | null
+export type KeyAction = 'undo' | 'redo' | 'escape' | 'toolMove' | 'toolDraw' | 'delete' | 'selectAll' | null
 
 export interface KeyInfo {
   key: string
@@ -23,7 +24,8 @@ export function isTyping(target: KeyInfo['target']): boolean {
 }
 
 /**
- * What a key press means in the editor: Cmd or Ctrl + Z undoes, with Shift it redoes; Escape steps back. V picks Move and P picks "Draw a path" (James, 2026-11-25; the letters show on the tool rows). Space and the zoom keys belong to the workspace.
+ * What a key press means in the editor: Cmd or Ctrl + Z undoes, with Shift it redoes; Escape steps back; Delete or Backspace
+ * removes what is selected; Cmd or Ctrl + A selects every path (James, 2026-11-25). None of them while typing in a field. V picks Move and P picks "Draw a path" (James, 2026-11-25; the letters show on the tool rows). Space and the zoom keys belong to the workspace.
  */
 export function keyAction(e: KeyInfo): KeyAction {
   if (isTyping(e.target)) return null
@@ -31,8 +33,10 @@ export function keyAction(e: KeyInfo): KeyAction {
   const key = e.key.toLowerCase()
   if (mod && key === 'z') return e.shiftKey ? 'redo' : 'undo'
   if (mod && key === 'y') return 'redo'
+  if (mod && key === 'a' && !e.shiftKey) return 'selectAll'
   if (mod) return null
   if (key === 'escape') return 'escape'
+  if (key === 'delete' || key === 'backspace') return 'delete'
   if (e.shiftKey) return null
   if (key === 'v') return 'toolMove'
   if (key === 'p') return 'toolDraw'
@@ -58,8 +62,20 @@ export function runKeyAction(action: KeyAction, store: EditorStoreApi): boolean 
     else if (state.selectedPause) state.selectPause(null)
     else if (state.subTool) state.setSubTool(null)
     else if (state.toast) state.dismissToast(state.toast.id)
-    else if (state.selectedPathId !== null && !somethingDragged(store)) state.selectPath(null)
+    else if (state.selectedPathIds.length > 0 && !somethingDragged(store)) state.selectPath(null)
     else return false
+  } else if (action === 'delete') {
+    if (somethingDragged(store)) return false
+    if (state.selectedPause) {
+      state.edit(removePause(state.selectedPause.pathId, state.selectedPause.index))
+      state.selectPause(null)
+    } else if (state.selectedPathIds.length > 0) {
+      state.edit(removePaths(state.selectedPathIds))
+      state.selectPath(null)
+    } else return false
+  } else if (action === 'selectAll') {
+    if (somethingDragged(store)) return false
+    state.selectAllPaths()
   } else if (action === 'toolMove' || action === 'toolDraw') {
     if (somethingDragged(store)) return false
     state.setTool(action === 'toolMove' ? 'move' : 'freehand')

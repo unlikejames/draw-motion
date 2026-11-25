@@ -33,6 +33,11 @@ export interface PauseSelection {
 /** Everything except the document. None of it goes into undo. */
 export interface ViewState {
   selectedPathId: string | null
+  /**
+   * Every selected path (James, 2026-11-25: several at once). One id when a single path is selected (then it is also
+   * `selectedPathId`); two or more is a group, and `selectedPathId` is null. Not in undo.
+   */
+  selectedPathIds: readonly string[]
   selectedPause: PauseSelection | null
   /** The object row the Pause point card edits. */
   selectedPauseObjectId: string | null
@@ -89,6 +94,12 @@ export interface EditorActions {
   undo(): void
   redo(): void
   selectPath(id: string | null): void
+  /** Shift-click: adds a path to the selection, or takes it out. */
+  toggleSelectPath(id: string): void
+  /** The selection rectangle and Cmd/Ctrl+A: exactly these paths (unknown ids are left out). */
+  selectPaths(ids: readonly string[]): void
+  /** Cmd/Ctrl+A: every visible path of the scene. */
+  selectAllPaths(): void
   selectPause(selection: PauseSelection | null): void
   selectPauseObject(id: string | null): void
   setTool(tool: ToolId): void
@@ -129,21 +140,37 @@ function firstObjectId(scene: Scene, pathId: string): string | null {
   return objectsOnPath(scene, pathId)[0]?.id ?? null
 }
 
-type SelectionFields = Pick<ViewState, 'selectedPathId' | 'selectedPause' | 'selectedPauseObjectId'>
+type SelectionFields = Pick<ViewState, 'selectedPathId' | 'selectedPathIds' | 'selectedPause' | 'selectedPauseObjectId'>
+
+/** The selection fields for one path (or none). */
+export function onePath(id: string | null): Pick<ViewState, 'selectedPathId' | 'selectedPathIds'> {
+  return { selectedPathId: id, selectedPathIds: id === null ? [] : [id] }
+}
+
+/** The selection fields for any number of paths: one is a single selection, two or more a group. */
+export function somePaths(ids: readonly string[]): Pick<ViewState, 'selectedPathId' | 'selectedPathIds'> {
+  const unique = [...new Set(ids)]
+  return unique.length === 1 ? onePath(unique[0] as string) : { selectedPathId: null, selectedPathIds: unique }
+}
 
 /** Keeps the selection true after the document changed under it (undo, redo). */
 function repairSelection(view: ViewState, scene: Scene): SelectionFields {
+  if (view.selectedPathIds.length > 1) {
+    const still = view.selectedPathIds.filter((id) => scene.paths.some((p) => p.id === id))
+    if (still.length > 1) return { ...somePaths(still), selectedPause: null, selectedPauseObjectId: null }
+    if (still.length === 1) return { ...onePath(still[0] as string), selectedPause: null, selectedPauseObjectId: null }
+  }
   const keepPath = view.selectedPathId !== null && scene.paths.some((p) => p.id === view.selectedPathId)
   const pathId = keepPath ? view.selectedPathId : (scene.paths[0]?.id ?? null)
   const pause = view.selectedPause
   const path = pause ? scene.paths.find((p) => p.id === pause.pathId) : undefined
   if (!pause || !path || pause.index >= path.pauses.length) {
-    return { selectedPathId: pathId, selectedPause: null, selectedPauseObjectId: null }
+    return { ...onePath(pathId), selectedPause: null, selectedPauseObjectId: null }
   }
   const objectId = view.selectedPauseObjectId
   const stillThere = objectId !== null && objectsOnPath(scene, pause.pathId).some((o) => o.id === objectId)
   return {
-    selectedPathId: pause.pathId,
+    ...onePath(pause.pathId),
     selectedPause: pause,
     selectedPauseObjectId: stillThere ? objectId : firstObjectId(scene, pause.pathId),
   }
@@ -180,7 +207,7 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       redoStack: slot.redo,
       hiddenPathIds: slot.hiddenPathIds,
       gestureStart: null,
-      selectedPathId: null,
+      ...onePath(null),
       selectedPause: null,
       selectedPauseObjectId: null,
       subTool: null,
@@ -194,7 +221,7 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       undoStack: [],
       redoStack: [],
       gestureStart: null,
-      selectedPathId: initial.paths[0]?.id ?? null,
+      ...onePath(initial.paths[0]?.id ?? null),
       selectedPause: null,
       selectedPauseObjectId: null,
       tool: 'move',
@@ -250,12 +277,25 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       },
 
       selectPath: (id) => {
-        if (id === get().selectedPathId) {
+        if (id === get().selectedPathId && get().selectedPathIds.length <= 1) {
           set({ selectedPause: null, selectedPauseObjectId: null })
           return
         }
-        set({ selectedPathId: id, selectedPause: null, selectedPauseObjectId: null, subTool: null })
+        set({ ...onePath(id), selectedPause: null, selectedPauseObjectId: null, subTool: null })
       },
+
+      toggleSelectPath: (id) => {
+        const ids = get().selectedPathIds
+        const next = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]
+        set({ ...somePaths(next), selectedPause: null, selectedPauseObjectId: null, subTool: null })
+      },
+
+      selectPaths: (ids) => {
+        const known = ids.filter((id) => get().document.paths.some((p) => p.id === id))
+        set({ ...somePaths(known), selectedPause: null, selectedPauseObjectId: null, subTool: null })
+      },
+
+      selectAllPaths: () => get().selectPaths(get().document.paths.filter((p) => !get().hiddenPathIds.has(p.id)).map((p) => p.id)),
 
       selectPause: (selection) => {
         if (selection === null) {
@@ -263,7 +303,7 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
           return
         }
         set({
-          selectedPathId: selection.pathId,
+          ...onePath(selection.pathId),
           selectedPause: selection,
           selectedPauseObjectId: firstObjectId(get().document, selection.pathId),
         })
@@ -292,7 +332,7 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
           document: next,
           undoStack: history.undo,
           redoStack: history.redo,
-          selectedPathId: path.id,
+          ...onePath(path.id),
           selectedPause: null,
           selectedPauseObjectId: null,
               subTool: null,
