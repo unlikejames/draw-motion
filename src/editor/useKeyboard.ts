@@ -50,7 +50,7 @@ export function somethingDragged(store: EditorStoreApi): boolean {
 
 /**
  * Runs a key action. Escape does the first that applies: drop the line being drawn, close the pause point popover, turn off the
- * sub-tool, close the toast, unselect the path (not while something is dragged). Returns false when the key had nothing to
+ * sub-tool, close the toast, go from an object back to its path, unselect the path (not while something is dragged). Returns false when the key had nothing to
  * do (so the browser keeps it).
  */
 export function runKeyAction(action: KeyAction, store: EditorStoreApi): boolean {
@@ -62,6 +62,7 @@ export function runKeyAction(action: KeyAction, store: EditorStoreApi): boolean 
     else if (state.selectedPause) state.selectPause(null)
     else if (state.subTool) state.setSubTool(null)
     else if (state.toast) state.dismissToast(state.toast.id)
+    else if (state.selectedObjectId !== null && !somethingDragged(store)) state.selectObject(null)
     else if (state.selectedPathIds.length > 0 && !somethingDragged(store)) state.selectPath(null)
     else return false
   } else if (action === 'delete') {
@@ -69,6 +70,8 @@ export function runKeyAction(action: KeyAction, store: EditorStoreApi): boolean 
     if (state.selectedPause) {
       state.edit(removePause(state.selectedPause.pathId, state.selectedPause.index))
       state.selectPause(null)
+    } else if (state.selectedObjectId !== null) {
+      state.removeObject(state.selectedObjectId)
     } else if (state.selectedPathIds.length > 0) {
       state.edit(removePaths(state.selectedPathIds))
       state.selectPath(null)
