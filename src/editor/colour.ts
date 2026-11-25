@@ -1,0 +1,60 @@
+/** Colour maths for the Custom colour picker (R7b). Pure functions. */
+
+export interface Hsv {
+  /** 0 to 360 */
+  h: number
+  /** 0 to 1 */
+  s: number
+  /** 0 to 1 */
+  v: number
+}
+
+/** "#F97316" from 3 or 6 hex digits, with or without "#"; null for anything else (R7b.4). */
+export function parseHex(raw: string): string | null {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(raw.trim())
+  if (!m) return null
+  const d = m[1] as string
+  const six = d.length === 3 ? [...d].map((c) => c + c).join('') : d
+  return `#${six.toUpperCase()}`
+}
+
+const clamp01 = (x: number) => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0)
+
+/** A colour as hue, saturation and brightness. Unreadable input is black. */
+export function hexToHsv(hex: string): Hsv {
+  const six = parseHex(hex) ?? '#000000'
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(six.slice(i, i + 2), 16) / 255) as [number, number, number]
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const d = max - min
+  let h = 0
+  if (d > 0) {
+    if (max === r) h = ((g - b) / d) % 6
+    else if (max === g) h = (b - r) / d + 2
+    else h = (r - g) / d + 4
+    h *= 60
+    if (h < 0) h += 360
+  }
+  return { h, s: max === 0 ? 0 : d / max, v: max }
+}
+
+/** Hue, saturation and brightness as "#RRGGBB". */
+export function hsvToHex({ h, s, v }: Hsv): string {
+  const hue = ((Number.isFinite(h) ? h : 0) % 360 + 360) % 360
+  const sat = clamp01(s)
+  const val = clamp01(v)
+  const c = val * sat
+  const x = c * (1 - Math.abs(((hue / 60) % 2) - 1))
+  const m = val - c
+  const [r, g, b] =
+    hue < 60 ? [c, x, 0] : hue < 120 ? [x, c, 0] : hue < 180 ? [0, c, x] : hue < 240 ? [0, x, c] : hue < 300 ? [x, 0, c] : [c, 0, x]
+  const to = (n: number) => Math.round((n + m) * 255).toString(16).padStart(2, '0').toUpperCase()
+  return `#${to(r)}${to(g)}${to(b)}`
+}
+
+/** The recent colours after using `hex`: newest first, no repeats, at most 5 (R7b.6). */
+export function withRecent(list: readonly string[], hex: string, max = 5): string[] {
+  const clean = parseHex(hex)
+  if (!clean) return [...list]
+  return [clean, ...list.filter((c) => c.toUpperCase() !== clean)].slice(0, max)
+}

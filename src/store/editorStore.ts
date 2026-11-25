@@ -6,6 +6,7 @@ import type { MotionObject, Scene } from '../render/scene'
 import type { View } from '../editor/canvas/view'
 import { pushHistory, redoHistory, undoHistory } from './history'
 import { addObject as addObjectEdit, removeObject as removeObjectEdit } from './objectEdits'
+import { withRecent } from '../editor/colour'
 
 export type ToolId = 'move' | 'freehand'
 
@@ -54,6 +55,8 @@ export interface ViewState {
   toast: Toast | null
   /** The Path panel's "More options" section is open. Kept for the whole project (all scenes), saved with it; not in undo. */
   moreOptionsOpen: boolean
+  /** The Custom colour picker's recent colours (R7b.6): newest first, at most 5. For the whole project, saved with it; not in undo. */
+  recentColours: readonly string[]
 }
 
 /**
@@ -124,6 +127,8 @@ export interface EditorActions {
   /** Turns a sub-tool on, or off with null. Choosing the one that is on turns it off. */
   setSubTool(id: SubToolId | null): void
   setMoreOptionsOpen(open: boolean): void
+  /** Puts a colour first in the recent colours (no repeats, at most 5). */
+  addRecentColour(hex: string): void
   /** Shows a toast in place of any other one. Returns its id. */
   showToast(kind: Toast['kind'], text: string): number
   /** Closes the toast with this id (a later toast is left alone). */
@@ -243,6 +248,7 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       subTool: null,
       toast: null,
       moreOptionsOpen: false,
+      recentColours: [],
 
       edit: (change) => {
         const { document, gestureStart, undoStack, redoStack } = get()
@@ -378,6 +384,8 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       setDraft: (draft) => set({ draft }),
 
       setMoreOptionsOpen: (open) => set({ moreOptionsOpen: open }),
+
+      addRecentColour: (hex) => set({ recentColours: withRecent(get().recentColours, hex) }),
 
       setSubTool: (id) => {
         const next = id === get().subTool ? null : id
