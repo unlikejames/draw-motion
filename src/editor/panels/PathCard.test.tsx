@@ -1,16 +1,13 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import fc from 'fast-check'
 import { afterEach, describe, expect, it } from 'vitest'
-import { cycleLengthMs } from '../../engine'
 import { makePath } from '../../engine/testHelpers'
-import { objectsOnPath } from '../../render/scene'
 import { EditorStoreProvider } from '../../store/StoreContext'
 import { createEditorStore } from '../../store/editorStore'
 import editorCss from '../editor.css?raw'
 import { makeSampleScene } from '../sampleScene'
 import { bannedWordsIn } from '../words'
-import { MORE_OPTIONS_SUMMARY, pathSummary, playsFor } from './PathCard'
+import { MORE_OPTIONS_SUMMARY } from './PathCard'
 import { RightPanel } from './RightPanel'
 
 afterEach(cleanup)
@@ -44,13 +41,11 @@ describe('Path panel (Figma 262:3967): one panel about the selected path', () =>
     expect(screen.queryByRole('heading', { name: 'Motion Panel' })).toBeNull()
   })
 
-  it('the header says how many objects and how long one lap plays', () => {
-    const { store } = setup()
-    const path = pathOf(store, 'dev-path')
-    if (!path) throw new Error('no path')
-    const objects = objectsOnPath(store.getState().document, 'dev-path')
-    expect(screen.getByText(pathSummary(path, objects))).toBeTruthy()
-    expect(pathSummary(path, objects)).toMatch(/^3 objects · plays for \d+(\.\d)? s$/)
+  it('the header is only the path name: no object count or play time (the Objects grid shows them)', () => {
+    const { view } = setup()
+    const header = screen.getByRole('heading', { level: 2 }).parentElement as HTMLElement
+    expect(header.textContent).toBe('Path 1')
+    expect(view.container.textContent).not.toMatch(/plays for|\d objects?/)
   })
 
   it('shows Objects, Feel and Speed; the rest is in a closed "More options" row', () => {
@@ -91,20 +86,11 @@ describe('Path panel (Figma 262:3967): one panel about the selected path', () =>
     expect(store.getState().undoStack).toHaveLength(1)
   })
 
-  it('the summary follows the speed', () => {
-    const { store } = setup()
-    fireEvent.change(speed(), { target: { value: '100' } })
-    const path = pathOf(store, 'dev-path')
-    if (!path) throw new Error('no path')
-    expect(screen.getByText(new RegExp(`plays for ${playsFor(path, objectsOnPath(store.getState().document, 'dev-path')).replace('.', '\\.')}`))).toBeTruthy()
-  })
-
   it('follows the selected path', () => {
     const { store } = setup()
     act(() => store.getState().selectPath('sample-wave'))
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Path 2')
     expect(tiles()).toEqual(['Image', 'Shape', 'Text', 'Circle'])
-    expect(screen.getByText(/^1 object · plays for/)).toBeTruthy()
   })
 
   it('object tiles are named automatically, with no tooltip showing the name', () => {
@@ -143,23 +129,3 @@ describe('Path panel (Figma 262:3967): one panel about the selected path', () =>
   })
 })
 
-describe('the path summary', () => {
-  it('counts objects in plain words', () => {
-    const path = makePath({ motion: { speed: 50 } })
-    expect(pathSummary(path, [])).toBe(`No objects yet · plays for ${playsFor(path, [])}`)
-    expect(pathSummary(path, [{ id: 'a', pathId: path.id, kind: 'shape', shape: 'circle', size: 10, fill: '#000' }])).toMatch(/^1 object · /)
-  })
-
-  it('[PBT] plays for = the longest lap of its objects, rounded to a tenth of a second', () => {
-    fc.assert(
-      fc.property(fc.integer({ min: 0, max: 100 }), fc.array(fc.double({ min: 0, max: 20, noNaN: true }), { maxLength: 3 }), (s, holds) => {
-        const ids = ['a', 'b']
-        const path = makePath({ motion: { speed: s }, pauses: holds.map((h, k) => ({ at: (k + 1) / 4, seconds: h, overrides: { b: { stops: false } } })) })
-        const objects = ids.map((id) => ({ id, pathId: path.id, kind: 'shape' as const, shape: 'circle' as const, size: 10, fill: '#000' }))
-        const longest = Math.max(...ids.map((id) => cycleLengthMs(path, id)))
-        expect(playsFor(path, objects)).toBe(`${Math.round(longest / 100) / 10} s`)
-      }),
-      { numRuns: 50 },
-    )
-  })
-})

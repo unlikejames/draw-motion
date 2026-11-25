@@ -21,8 +21,6 @@ export const POINTER_GAP = 22
 const POINTER_HEIGHT = 7
 const EDGE = 8
 
-export const EACH_HINT = '0 s means it passes without stopping'
-
 /** Where the popover goes, in screen pixels of the workspace: centred under the marker, kept inside the workspace. */
 export function popoverPlace(marker: { x: number; y: number }, width: number, workspaceWidth: number, scale: number): { left: number; top: number; pointerLeft: number } {
   const w = width * scale
@@ -58,7 +56,7 @@ function Stepper({ value, label, onChange, small = false }: { value: number; lab
 /**
  * The pause point popover (Figma 262:4654): opens under the marker that was clicked, with a pointer up to it. "Pause here"
  * sets the time for every object; "Different time for each object" opens the "Each object" view (263:1973), one row per
- * object, where 0 s means it passes. Escape or a click outside closes it. Every change is one undo step.
+ * object (0 s = it passes; no hint line, James 2026-11-25). Escape or a click outside closes it. Every change is one undo step.
  */
 export function PausePopover({ pathId, pauseIndex, marker, workspaceWidth, scale, onClose }: PausePopoverProps) {
   const store = useEditorStoreApi()
@@ -123,7 +121,6 @@ export function PausePopover({ pathId, pauseIndex, marker, workspaceWidth, scale
             <img src={backIcon} alt="" width={16} height={16} />
             <span className="dm-pause-popover__title">Each object</span>
           </button>
-          <p className="dm-pause-popover__hint">{EACH_HINT}</p>
           <ul className="dm-pause-popover__rows" aria-label="Each object">
             {objects.map((object) => {
               const seconds = holdFor(pause, object.id)

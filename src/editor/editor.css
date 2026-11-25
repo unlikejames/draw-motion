@@ -1556,7 +1556,6 @@
   color: var(--dm-white);
   font: 800 18px/normal Inter, system-ui, sans-serif;
 }
-.dm-pathpanel__summary,
 .dm-more__summary,
 .dm-switch-row__hint {
   margin: 0;
@@ -1743,11 +1742,6 @@
   content: '';
   position: absolute;
   inset: calc(-14px - var(--dm-hit-extra)) 0;
-}
-.dm-pause-popover__hint {
-  margin: 0;
-  color: var(--dm-panel-muted);
-  font: 400 13px/normal Inter, system-ui, sans-serif;
 }
 .dm-pause-popover__rows {
   display: flex;

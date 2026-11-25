@@ -292,3 +292,8 @@
 - The box has four handles now (Figma 03), but only the bottom-right one resizes, as James asked ("keep the existing scale and rotate behaviour"). Dragging just outside any corner still rotates.
 - Names are stored on pictures and shapes (`MotionObject.name`), so "Star 2" keeps its name when "Star" is removed. Text has no stored name: it is always its own words. Objects from older scenes get names worked out on the fly (`objectNames`), numbered in scene order.
 - Shape numbers take the lowest free number, so removing "Star 2" frees it again.
+
+## 2026-11-25 Simpler object cards (James; Figma "Object cards — simplified, dark (25 Nov)" 269:2428)
+- No Width, Height or Rotate fields: sizing and turning happen on the scene, on the object's box (task 7). Keyboard users still need a way: task 7 should give the box arrow keys for moving and a key for turning, to be agreed with James.
+- Weight (Regular / Bold) became one B button; it is disabled for a font with one weight.
+- The Figma notes also mention renaming by double-click and opening a card from a row of the pause popover's "Each object" list. James did not ask for these, so they are not in the spec yet.

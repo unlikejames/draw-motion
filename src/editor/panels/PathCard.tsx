@@ -1,8 +1,5 @@
 import { useMemo } from 'react'
-import { cycleLengthMs } from '../../engine'
-import type { Path } from '../../engine'
 import { objectsOnPath } from '../../render/scene'
-import type { MotionObject } from '../../render/scene'
 import { setSpeed } from '../../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { Slider } from '../../ui'
@@ -17,21 +14,9 @@ import { objectNames } from '../objectLabel'
 
 export const MORE_OPTIONS_SUMMARY = 'Spacing, smoothness, direction, loop'
 
-/** "6 s", "2.5 s": one lap of the path, the longest of its objects (they can have their own pauses). */
-export function playsFor(path: Path, objects: readonly MotionObject[]): string {
-  const ms = objects.length === 0 ? cycleLengthMs(path) : Math.max(...objects.map((o) => cycleLengthMs(path, o.id)))
-  return `${Math.round(ms / 100) / 10} s`
-}
-
-/** "3 objects · plays for 6 s"; "1 object"; "No objects yet". */
-export function pathSummary(path: Path, objects: readonly MotionObject[]): string {
-  const count = objects.length === 0 ? 'No objects yet' : `${objects.length} object${objects.length === 1 ? '' : 's'}`
-  return `${count} · plays for ${playsFor(path, objects)}`
-}
-
 /**
  * The Path panel (Figma 262:2171, 262:3967): one panel about the selected path, in place of the old Path, Feel and Motion
- * cards. Header: the path's name and a summary. Visible: Objects, Feel and Speed. The rest sits in "More options", closed
+ * cards. Header: the path's name only (James, 2026-11-25: the Objects grid shows what is on it). Visible: Objects, Feel and Speed. The rest sits in "More options", closed
  * at first (262:4060 open); open or closed is kept for the whole project.
  */
 export function PathPanel({ pathId }: { pathId: string }) {
@@ -50,7 +35,6 @@ export function PathPanel({ pathId }: { pathId: string }) {
         <h2 id="dm-path-title" className="dm-pathpanel__title">
           Path {index + 1}
         </h2>
-        <p className="dm-pathpanel__summary">{pathSummary(path, objects)}</p>
       </div>
 
       <section className="dm-section" aria-labelledby="dm-objects-title">
