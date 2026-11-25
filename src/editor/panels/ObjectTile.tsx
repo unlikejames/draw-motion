@@ -6,7 +6,6 @@ import { useEditorStoreApi } from '../../store/StoreContext'
 import { figma } from '../figma'
 import { useImageLibrary } from '../imageLibrary'
 import { nameFromFileName, objectLabel } from '../objectLabel'
-import { COMING_SOON } from '../TopBar'
 import { ObjectPicture } from './ObjectPicture'
 
 /**
@@ -56,7 +55,7 @@ export function ObjectTile({ object, name = objectLabel(object) }: { object: Mot
           </span>
         </>
       ) : null}
-      <button type="button" className="dm-tile__remove" aria-label={`Remove ${name}`} aria-disabled="true" title={COMING_SOON}>
+      <button type="button" className="dm-tile__remove" aria-label={`Remove ${name}`} onClick={() => store.getState().removeObject(object.id)}>
         <img src={figma.tileCancel} alt="" />
       </button>
     </li>

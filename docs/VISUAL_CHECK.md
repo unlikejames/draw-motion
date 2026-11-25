@@ -289,3 +289,11 @@ Not matched (not asked for): Figma 03 shows the selected path's line in a darker
 | Undo/Redo greyed out | not drawn | icon at 35% (as before) |
 Not checked: the 1430 x 757 size (the browser window was 1280 x 657).
 - 2026-11-25 (James): the Export popover's 30 px rows are kept. The rule is now: clickable rows and buttons at least 24 x 24 px (WCAG 2.2 AA), 44 px for main buttons.
+
+## 2026-11-25 Add tiles (Figma 262:3972)
+| Part | Figma | Build |
+|---|---|---|
+| Add tiles | 66 x 66, dashed #A8A29E, 8 px corners, 6 px gaps | Same, now clickable |
+| Hover / pressed | not drawn | white at 8% / 14% over the tray |
+| Full path (12) | not drawn | add tiles at 45%, tooltip "A path holds up to 12 objects" |
+| Light object on the white tile | not drawn | thin #A8A29E outline (new white text would be invisible) |

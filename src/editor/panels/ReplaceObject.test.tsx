@@ -125,7 +125,7 @@ describe('replacing a picture', () => {
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:local-shoe')
     fireEvent.change(within(photoTile()).getByLabelText('Choose a new picture for Photo'), { target: { files: [pngFile()] } })
     await waitFor(() => expect(screen.getByRole('listitem', { name: 'Shoe' }).querySelector('img.dm-tile__picture')?.getAttribute('src')).toBe('blob:local-shoe'))
-    expect(screen.getByRole('status', { name: '' })).toBeTruthy()
+    expect(within(screen.getByRole('listitem', { name: 'Shoe' })).getByRole('status').textContent).toContain('new picture')
   })
 
   it('a file that is not a picture changes nothing and says so', async () => {

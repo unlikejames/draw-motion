@@ -4,13 +4,13 @@ import { pathName, setSpeed } from '../../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { Slider } from '../../ui'
 import { figma } from '../figma'
-import { COMING_SOON } from '../TopBar'
 import moreDown from '../assets/figma/more-chevron-down.svg'
 import moreUp from '../assets/figma/more-chevron-up.svg'
 import pauseBadgeOn from '../assets/figma/pause-badge-on.svg'
 import { FeelSection } from './FeelCard'
 import { MoreOptions } from './MotionPanel'
 import { ObjectTile } from './ObjectTile'
+import { AddTiles } from './AddTiles'
 import { objectNames } from '../objectLabel'
 
 export const MORE_OPTIONS_SUMMARY = 'Spacing, smoothness, direction, loop'
@@ -48,18 +48,7 @@ export function PathPanel({ pathId }: { pathId: string }) {
         </h3>
         <div className="dm-tray">
           <ul className="dm-tray__list" aria-label="Add an object, and the objects on this path">
-            {[
-              { label: 'Image', icon: figma.plus.image },
-              { label: 'Shape', icon: figma.plus.shape },
-              { label: 'Text', icon: figma.plus.text },
-            ].map((add) => (
-              <li key={add.label}>
-                <button type="button" className="dm-tile dm-tile--add" aria-disabled="true" title={COMING_SOON}>
-                  <img src={add.icon} alt="" width={24} height={24} />
-                  {add.label}
-                </button>
-              </li>
-            ))}
+            <AddTiles pathId={pathId} />
             {objects.map((object) => (
               <ObjectTile key={object.id} object={object} name={names.get(object.id)} />
             ))}

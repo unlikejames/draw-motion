@@ -1148,7 +1148,25 @@
   box-shadow: none;
   color: var(--dm-white);
   font: 500 12px/16px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+/* Hover and pressed: the undo button colours at low strength on the dark tray (not drawn in Figma) */
+.dm-tile--add:hover:not([aria-disabled='true']) {
+  background: rgb(255 255 255 / 8%);
+}
+.dm-tile--add:active:not([aria-disabled='true']) {
+  background: rgb(255 255 255 / 14%);
+}
+.dm-tile--add:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+.dm-tile--add[aria-disabled='true'] {
+  opacity: 0.45;
   cursor: not-allowed;
+}
+.dm-tray__slot {
+  position: relative;
 }
 .dm-tile--add img {
   display: block;
@@ -1214,7 +1232,12 @@
   padding: 0;
   border: 0;
   background: transparent;
-  cursor: not-allowed;
+  cursor: pointer;
+}
+.dm-tile__remove:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+  border-radius: 50%;
 }
 .dm-tile__remove img {
   position: absolute;
