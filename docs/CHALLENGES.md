@@ -108,3 +108,15 @@
 
 ## 2026-11-25 A colour slipped past the palette check (Spec 4 task 4o)
 - The group card's Delete hover used `#f87171`, which is not in `scripts/kiro-hooks/palette.json`. The Crew hook only scans on write, and it did not report it then. Running `node scripts/kiro-hooks/scan-ui.mjs` by hand during task 8 found it (and the same colour on the new Remove button). Fixed with `filter: brightness(0.92)`, no new colour. I now run the scan before each UI commit.
+
+## 2026-11-25 Commands blocked by the Crew batch guard
+- A shell command in the same step as a file write was blocked (twice today, during 4p). The result said "user denied", but nothing ran. Fixed by running the command in the next step, after the write returned.
+
+## 2026-11-25 Figma frames too big to read whole
+- `get_design_context` on the full 1440 x 1024 frames (287:2913, 287:4720) returned about 137,000 characters, so only an outline came back. Fixed by reading the bar (287:4718) and the popover (287:6527) on their own.
+
+## 2026-11-25 Task 4o: the selection rectangle broke two tests
+- A press on empty space first waited for release to unselect. A test that only pressed (no release) failed. Fixed: the press unselects at once, a drag then draws the rectangle. The old "Delete does nothing" test was updated, since Delete now removes the selection.
+
+## 2026-11-25 Task 4p: a removed name was still used
+- Removing `COMING_SOON` from `TopBar.tsx` broke three other files. `tsc` caught it before any commit. Fixed by keeping the export.
