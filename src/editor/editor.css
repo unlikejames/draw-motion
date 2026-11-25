@@ -1193,9 +1193,33 @@
 .dm-tile:hover .dm-tile__hover,
 .dm-tile:focus-within .dm-tile__hover {
   opacity: 1;
-  pointer-events: auto;
+}
+/* The whole tile is the select button (R4.1) */
+.dm-tile__select {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+.dm-tile__select:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+/* The selected object's tile: the accent ring of selected states (design.md) */
+.dm-tile--selected {
+  box-shadow:
+    inset 0 0 1px rgb(0 0 0 / 50%),
+    0 0 0 2px var(--dm-accent);
 }
 .dm-tile__replace {
+  /* the overlay lets clicks through to the tile (select), except on this button */
+  pointer-events: auto;
   position: relative;
   display: flex;
   align-items: center;
@@ -1216,11 +1240,11 @@
 .dm-tile__replace:hover {
   background: #4f46e5;
 }
-/* 44px click area around the 16px button */
+/* 24px click area around the 16px button (WCAG 2.2 AA), so the rest of the tile selects the object */
 .dm-tile__replace::after {
   content: '';
   position: absolute;
-  inset: calc(-14px - var(--dm-hit-extra)) calc(-3px - var(--dm-hit-extra));
+  inset: calc(-4px - var(--dm-hit-extra)) calc(-3px - var(--dm-hit-extra));
 }
 .dm-tile__remove {
   z-index: 2;

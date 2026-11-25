@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import type { MotionObject } from '../../render/scene'
 import { replaceObjectImage } from '../../store/documentEdits'
-import { useEditorStoreApi } from '../../store/StoreContext'
+import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { figma } from '../figma'
 import { useImageLibrary } from '../imageLibrary'
 import { nameFromFileName, objectLabel } from '../objectLabel'
@@ -25,6 +25,7 @@ export function ObjectTile({ object, name = objectLabel(object) }: { object: Mot
   const library = useImageLibrary()
   const input = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState('')
+  const selected = useEditor((s) => s.selectedObjectId === object.id)
 
   const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -40,8 +41,11 @@ export function ObjectTile({ object, name = objectLabel(object) }: { object: Mot
   }
 
   return (
-    <li className="dm-tile" aria-label={name}>
-      <ObjectPicture object={object} size={object.kind === 'image' ? 32 : 34} />
+    <li className={selected ? 'dm-tile dm-tile--selected' : 'dm-tile'} aria-label={name}>
+      {/* The whole tile selects the object (R4.1); its box shows on the scene. */}
+      <button type="button" className="dm-tile__select" aria-label={`Select ${name}`} aria-pressed={selected} onClick={() => store.getState().selectObject(object.id)}>
+        <ObjectPicture object={object} size={object.kind === 'image' ? 32 : 34} />
+      </button>
       {canReplace(object) ? (
         <>
           <span className="dm-tile__hover">
