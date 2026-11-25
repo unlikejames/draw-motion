@@ -109,10 +109,12 @@ export function MotionRow({ path, number, count, selected, hidden, dragging, sli
 /** The card shown when the scene has no paths yet (Figma 273:5764). */
 function EmptyStack() {
   return (
-    <div className="dm-empty" style={{ backgroundImage: `url(${figma.emptyPathsBg})` }}>
-      <img className="dm-empty__sticker" src={figma.spookySticker} alt="" width={82} height={82} />
-      <strong className="dm-empty__title">No paths yet</strong>
-      <p className="dm-empty__text">Pick “Draw a path”, then drag across the scene. Your paths will show up here.</p>
+    <div className="dm-empty-wrap">
+      <div className="dm-empty" style={{ backgroundImage: `url(${figma.emptyPathsBg})` }}>
+        <img className="dm-empty__sticker" src={figma.spookySticker} alt="" width={82} height={82} />
+        <strong className="dm-empty__title">No paths yet</strong>
+        <p className="dm-empty__text">Pick “Draw a path”, then drag across the scene. Your paths will show up here.</p>
+      </div>
     </div>
   )
 }
