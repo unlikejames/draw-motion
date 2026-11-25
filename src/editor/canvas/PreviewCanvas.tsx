@@ -127,7 +127,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
     const ratio = window.devicePixelRatio || 1
-    const { document, hiddenPathIds, draft: drawing } = storeApi.getState()
+    const { document, hiddenPathIds, draft: drawing, selectedPause: pause } = storeApi.getState()
     const v = viewRef.current
     // The line being drawn is drawn as a temporary path on top; the other lines fade to 20% (the store never sees it).
     const scene = drawing ? { ...document, paths: [draftPath(drawing), ...document.paths] } : document
@@ -136,6 +136,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       focusPathId: drawing ? DRAFT_ID : undefined,
       t: timeRef.current,
       hiddenPathIds,
+      selectedPause: pause,
       scale: v.scale,
       origin: { x: v.x, y: v.y },
       viewport: { width: canvas.width, height: canvas.height },
@@ -154,7 +155,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       canvas.height = Math.round(size.height * ratio)
     }
     draw()
-  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion, libraryVersion, draft])
+  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion, libraryVersion, draft, selectedPause])
 
   // Pressing Play on a finished scene starts it again.
   useEffect(() => {
@@ -267,15 +268,16 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     window.addEventListener('mouseup', onUp)
   }
 
-  const onActivate = (selection: PauseSelection) => {
+  // A click on a marker only selects it (James, 2026-11-25). Its x badge removes it, as one undo step.
+  const onActivate = (selection: PauseSelection) => storeApi.getState().selectPause(selection)
+  const onRemove = (selection: PauseSelection) => {
     const state = storeApi.getState()
-    const isSelected = state.selectedPause?.pathId === selection.pathId && state.selectedPause.index === selection.index
-    if (isSelected) {
-      state.edit(removePause(selection.pathId, selection.index))
-      state.selectPause(null)
-    } else {
-      state.selectPause(selection)
-    }
+    const was = state.selectedPause
+    state.edit(removePause(selection.pathId, selection.index))
+    // The selection stays on the same marker; removing the selected one clears it.
+    if (!was || was.pathId !== selection.pathId) return
+    if (was.index === selection.index) state.selectPause(null)
+    else if (was.index > selection.index) state.selectPause({ pathId: was.pathId, index: was.index - 1 })
   }
 
   const className = ['dm-workspace', spaceDown ? 'dm-workspace--hand' : '', panning ? 'dm-workspace--panning' : ''].filter(Boolean).join(' ')
@@ -292,7 +294,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
         Scene 1
       </div>
       <DrawLayer view={view} spaceDown={spaceDown} getTime={getTime} />
-      <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} />
+      <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} onRemove={onRemove} />
       <div className="dm-zoom" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
         <output className="dm-zoom__level" aria-label="Zoom level" data-scale={view.scale}>
           {Math.round(view.scale * 100)}%

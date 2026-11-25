@@ -65,10 +65,10 @@ describe('hitTest', () => {
   const square = pathFromCurve('sq', shapeCurve('square', { x: 500, y: 500 }, 200).anchors, true)
   const line = makePath({ id: 'line', points: [{ x: 0, y: 100 }, { x: 1000, y: 100 }] })
   const scene: Scene = { width: 1080, height: 1920, background: '#fff', paths: [line, square], objects: [] }
-  const ctx = (over: Partial<HitContext> = {}): HitContext => ({ scene, selectedPathId: 'sq', selectedIndex: null, hiddenPathIds: new Set(), zoom: 1, ...over })
+  const ctx = (over: Partial<HitContext> = {}): HitContext => ({ scene, selectedPathId: 'sq', hiddenPathIds: new Set(), zoom: 1, ...over })
 
-  it('finds a point of the selected path, then the box corner, a line, inside the box, empty', () => {
-    expect(hitTest({ x: 402, y: 401 }, ctx())).toEqual({ kind: 'point', pathId: 'sq', index: 0 })
+  it('finds the box corner, a line, inside the box, empty; never a point (paths have no editable points)', () => {
+    expect(hitTest({ x: 402, y: 401 }, ctx()).kind).toBe('line')
     expect(hitTest({ x: 500, y: 100 }, ctx())).toMatchObject({ kind: 'line', pathId: 'line' })
     expect(hitTest({ x: 500, y: 500 }, ctx())).toEqual({ kind: 'box', pathId: 'sq' })
     expect(hitTest({ x: 50, y: 900 }, ctx())).toEqual({ kind: 'empty' })
@@ -80,31 +80,22 @@ describe('hitTest', () => {
     expect(hitTest({ x: 108, y: 107 }, { ...ctx(), scene: s, selectedPathId: 'tri' })).toEqual({ kind: 'corner', pathId: 'tri' })
   })
 
-  it('finds a handle of the selected point only', () => {
-    const c = pathFromCurve('c', shapeCurve('circle', { x: 500, y: 500 }, 200).anchors, true)
-    const s: Scene = { ...scene, paths: [c] }
-    const handle = { x: 500 + 0.5523 * 100, y: 400 }
-    expect(hitTest(handle, { ...ctx(), scene: s, selectedPathId: 'c', selectedIndex: 0 })).toEqual({ kind: 'handle', pathId: 'c', index: 0, which: 'out' })
-    expect(hitTest(handle, { ...ctx(), scene: s, selectedPathId: 'c', selectedIndex: null }).kind).not.toBe('handle')
-  })
-
   it('the top-most path wins where lines cross, and hidden paths are skipped', () => {
     const a = makePath({ id: 'a', points: [{ x: 0, y: 0 }, { x: 100, y: 100 }] })
     const b = makePath({ id: 'b', points: [{ x: 100, y: 0 }, { x: 0, y: 100 }] })
     const s: Scene = { ...scene, paths: [a, b] }
-    const none = { scene: s, selectedPathId: null, selectedIndex: null, zoom: 1 }
+    const none = { scene: s, selectedPathId: null, zoom: 1 }
     expect(hitTest({ x: 50, y: 50 }, { ...none, hiddenPathIds: new Set() })).toMatchObject({ kind: 'line', pathId: 'a' })
     expect(hitTest({ x: 50, y: 50 }, { ...none, hiddenPathIds: new Set(['a']) })).toMatchObject({ kind: 'line', pathId: 'b' })
   })
 
-  it('[PBT] a point is found when the pointer is within the hit radius on screen, at any zoom', () => {
+  it('[PBT] a corner of the selected path is never a point, at any zoom: it is its line, or the rotate ring just outside', () => {
     fc.assert(
       fc.property(fc.double({ min: 0.1, max: 8, noNaN: true }), fc.double({ min: 0, max: 0.95, noNaN: true }), fc.double({ min: 0, max: 2 * Math.PI, noNaN: true }), (zoom, share, angle) => {
         const r = (HIT_PX * share) / zoom
         const p = { x: 400 + Math.cos(angle) * r, y: 400 + Math.sin(angle) * r }
-        // only a point can be this close at small zooms; the nearest point wins
         const hit = hitTest(p, ctx({ zoom, scene: { ...scene, paths: [square] } }))
-        expect(hit.kind).toBe('point')
+        expect(['line', 'box', 'rotate', 'corner']).toContain(hit.kind)
       }),
     )
   })

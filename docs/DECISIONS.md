@@ -271,3 +271,10 @@
 - A Font field opens the Font menu (Figma 258:5828): search, Popular (Inter, Poppins, Bebas Neue, Playfair Display, Pacifico), then all Google Fonts. The family list is bundled (no API key); a font is fetched from Google Fonts only when chosen or shown. New text is Poppins Bold. Weight only offers the font's weights. The export waits for the fonts and falls back to Inter (and says so) when one cannot load.
 - Risk to know: fetching a font sends the browser's address to Google's font servers. No pictures or project data leave the browser. Self-hosting the 5 Popular fonts would avoid that for most texts; not planned unless James asks.
 - The Custom colour swatch is 36 x 36 like the others (Figma updated).
+
+## 2026-11-25 Simpler paths and pause points (James)
+- No editable points: a selected path shows only its box (move, resize, rotate). Screen 07 is parked. `withCurve` stays (Freehand and shapes use it); the other point maths in `anchorEdits.ts` is kept with its tests until James decides (listed for him).
+- Removing a pause: options were the card's x, a second click on the marker, or an x badge on the marker. Chosen: the x badge on hover or keyboard focus (Figma 260:5790). A click only selects.
+- The x badge has a 44 px click area that overlaps the marker's; the marker's own 30 px disc is drawn on top, so a click on the marker always selects and never removes.
+- Removing a marker that is not selected keeps the selection on the same marker (its index shifts down when an earlier one goes).
+- Typed seconds: kept to hundredths; a comma works as the decimal mark; above 600 becomes 600; text that is not a number puts the old value back; Escape cancels. + and - still step by 0.5 from the current value.

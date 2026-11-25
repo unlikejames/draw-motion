@@ -30,7 +30,8 @@ const rows = () => within(screen.getByRole('list', { name: 'Who stops here' })).
 const row = (name: string) => rows().find((r) => r.textContent?.includes(name)) as HTMLElement
 const more = () => screen.getByRole('button', { name: 'More time' }) as HTMLButtonElement
 const less = () => screen.getByRole('button', { name: 'Less time' }) as HTMLButtonElement
-const value = () => screen.getByRole('group', { name: /Seconds/ }).querySelector('.dm-stepper__number')?.textContent
+const field = () => screen.getByRole('textbox', { name: /^Seconds/ }) as HTMLInputElement
+const value = () => field().value
 
 describe('Pause point card: layout', () => {
   it('sits between the Path card and the Motion panel, in place of the Feel card', () => {
@@ -108,10 +109,12 @@ describe('Pause point card: seconds per object', () => {
     expect(pauseOf(store)?.overrides).toBeUndefined()
   })
 
-  it('stops at 10 seconds', async () => {
+  it('stops at 600 seconds', async () => {
     setup()
-    for (let k = 0; k < 20; k++) if (!more().disabled) await userEvent.click(more())
-    expect(value()).toBe('10')
+    await userEvent.clear(field())
+    await userEvent.type(field(), '599.8{Enter}')
+    await userEvent.click(more())
+    expect(value()).toBe('600')
     expect(more().disabled).toBe(true)
   })
 
@@ -124,7 +127,7 @@ describe('Pause point card: seconds per object', () => {
     expect(normalizePauses([pause], 'photo')[0]?.ms).toBe(1500)
   })
 
-  it('[PBT] any run of +, − and row clicks keeps every hold at 0 or 0.5-10, and chips equal the engine', () => {
+  it('[PBT] any run of +, − and row clicks keeps every hold at 0 or 0.5-600, and chips equal the engine', () => {
     const action = fc.constantFrom('more', 'less', 'photo', 'star', 'sale')
     fc.assert(
       fc.property(fc.array(action, { maxLength: 30 }), (actions) => {
@@ -137,7 +140,7 @@ describe('Pause point card: seconds per object', () => {
         const pause = pauseOf(store)
         for (const object of store.getState().document.objects.filter((o) => o.pathId === 'dev-path')) {
           const h = holdFor(pause as never, object.id)
-          expect(h === 0 || (h >= 0.5 && h <= 10)).toBe(true)
+          expect(h === 0 || (h >= 0.5 && h <= 600)).toBe(true)
           expect((normalizePauses([pause as never], object.id)[0]?.ms ?? 0) / 1000).toBe(h)
         }
         const chips = rows().map((r) => r.querySelector('.dm-chip') !== null)
@@ -150,22 +153,62 @@ describe('Pause point card: seconds per object', () => {
   })
 })
 
-describe('Pause point card: remove', () => {
-  it('the x button removes the pause point, clears the selection and brings the Feel card back, as one undo step', async () => {
+describe('Pause point card: typing the seconds (James, 2026-11-25)', () => {
+  it('the number is a field in the Figma box: typing 200 and Enter sets it, as one undo step', async () => {
     const { store } = setup()
-    await userEvent.click(screen.getByRole('button', { name: 'Remove pause point' }))
-    expect(store.getState().document.paths[0]?.pauses).toHaveLength(0)
-    expect(store.getState().selectedPause).toBeNull()
-    expect(screen.queryByRole('heading', { name: 'Pause point' })).toBeNull()
-    expect(screen.getByRole('heading', { name: 'Feel' })).toBeTruthy()
+    await userEvent.click(row('SALE'))
+    await userEvent.clear(field())
+    await userEvent.type(field(), '200{Enter}')
+    expect(holdFor(pauseOf(store) as never, 'label')).toBe(200)
+    expect(holdFor(pauseOf(store) as never, 'photo')).toBe(1.5)
+    expect(row('SALE').querySelector('.dm-chip')?.textContent).toBe('200s')
     expect(store.getState().undoStack).toHaveLength(1)
-    act(() => store.getState().undo())
-    expect(store.getState().document.paths[0]?.pauses).toHaveLength(1)
+    const css = (await import('../editor.css?raw')).default
+    expect(css).toMatch(/\.dm-stepper__value\s*{[^}]*border:\s*1px solid var\(--dm-stone-600\)[^}]*border-radius:\s*6px[^}]*background:\s*#292524/)
   })
 
-  it('the x button is drawn 16px as in Figma with a 44px click area', async () => {
-    const css = (await import('../editor.css?raw')).default
-    expect(css).toMatch(/\.dm-pause__close\s*{[^}]*width:\s*16px[^}]*height:\s*16px/)
-    expect(css).toMatch(/\.dm-pause__close::after\s*{[^}]*inset:\s*calc\(-14px\s*-\s*var\(--dm-hit-extra\)\)/)
+  it('takes decimals (0.5 and 0,25), applies on leaving the field, and + and − still step from there', async () => {
+    const { store } = setup()
+    await userEvent.clear(field())
+    await userEvent.type(field(), '0.5')
+    expect(store.getState().undoStack).toHaveLength(0) // not yet: only on Enter or leaving
+    await userEvent.tab()
+    expect(holdFor(pauseOf(store) as never, 'photo')).toBe(0.5)
+    await userEvent.clear(field())
+    await userEvent.type(field(), '0,25{Enter}')
+    expect(value()).toBe('0.25')
+    await userEvent.click(more())
+    expect(value()).toBe('0.75')
+    await userEvent.click(less())
+    await userEvent.click(less())
+    expect(value()).toBe('0')
+    expect(store.getState().undoStack).toHaveLength(5)
+  })
+
+  it('0 lets the object pass; above 600 becomes 600; not a number puts the old one back; Escape cancels', async () => {
+    const { store } = setup()
+    await userEvent.click(row('Star'))
+    await userEvent.clear(field())
+    await userEvent.type(field(), '0{Enter}')
+    expect(pauseOf(store)?.overrides).toEqual({ star: { stops: false } })
+    expect(row('Star').className).toContain('dm-pause-row--passes')
+    await userEvent.clear(field())
+    await userEvent.type(field(), '9999{Enter}')
+    expect(value()).toBe('600')
+    const steps = store.getState().undoStack.length
+    await userEvent.clear(field())
+    await userEvent.type(field(), 'abc{Enter}')
+    expect(value()).toBe('600')
+    await userEvent.clear(field())
+    await userEvent.type(field(), '3{Escape}')
+    expect(value()).toBe('600')
+    await userEvent.tab()
+    expect(store.getState().undoStack).toHaveLength(steps)
+  })
+
+  it('has no x in the card header any more: the marker on the canvas removes it', () => {
+    setup()
+    expect(screen.queryByRole('button', { name: /^Remove pause point/ })).toBeNull()
+    expect(document.querySelector('.dm-pause__close')).toBeNull()
   })
 })

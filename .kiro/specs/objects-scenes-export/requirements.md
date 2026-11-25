@@ -29,7 +29,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 ### Requirement 2: Templates
 **User story:** As a seller, I want ready motions, so that I only swap in my product.
 
-1. EACH template SHALL be data only (`src/templates/`): paths (with editable points), objects, feel, motion settings and pauses, for each format.
+1. EACH template SHALL be data only (`src/templates/`): paths (curves drawn as plain paths; no editable points), objects, feel, motion settings and pauses, for each format.
 2. THE pictures in templates SHALL be the Figma pictures, exported from Figma and stored in the app (the sneaker, the price tag, the phone, the logo sun).
 3. A template's motion SHALL fit the chosen format (the paths are laid out for each of Reel, Post and Wide; Custom uses the closest one, scaled to fit).
 4. Opening a template SHALL be one starting document: undo cannot go back past it.
@@ -134,6 +134,14 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 2. EVERY new control SHALL have a name, a visible keyboard focus ring and a 44 px click area; text uses plain words (no "keyframe", "easing", "Bézier", "layer").
 3. THE Pause point card SHALL list the objects of the path once objects can be added (it already does; Spec 3 left it empty for new paths).
 4. NO picture or data leaves the browser.
+
+### Requirement 12: Simpler paths and pause points (James, 2026-11-25, done before task 5)
+1. A selected path SHALL show only its box: move, resize and rotate. No points, no handles, no Add point or Remove point, no Alt-click, no Delete key for points. Screen 07 is parked.
+2. THE sub-tool bar SHALL show only "Pause point" (Figma 11, 137:2556), with its tooltip centred above it.
+3. WHEN the pointer is over a pause marker (or it has keyboard focus), THE SYSTEM SHALL show a round x badge at its top right (Figma 260:5790, Hover); clicking the x SHALL remove that pause point as one undo step. Clicking a marker SHALL only select it. The Pause point card has no x.
+4. A selected marker SHALL be filled #1E1B4B with no ring (260:5790, Selected and Selected + hover).
+5. THE seconds in the Pause point stepper SHALL be a typeable field (Figma 137:2589): decimals allowed, 0 = passes, at most 600; Enter or leaving the field applies it as one undo step; - and + still step by 0.5.
+6. THE Move and Freehand rows SHALL be full width in every state (Figma 25:1186), so a click anywhere on the row picks the tool.
 
 ## Answers from James (2026-11-25)
 1. Shape and Text cards: built from Figma 252:1277 and 252:1420.

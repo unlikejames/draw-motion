@@ -83,7 +83,8 @@ describe('every control has a name and works from the keyboard', () => {
     const { store, view } = setup()
     act(() => store.getState().selectPause({ pathId: 'dev-path', index: 0 }))
     for (const el of Array.from(view.container.querySelectorAll(CONTROLS))) expect(nameOf(el), `${el.tagName} ${el.className}`).not.toBe('')
-    expect(screen.getByRole('button', { name: 'Remove pause point' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Remove pause point 1 of/ })).toBeTruthy() // the x on the marker
+    expect(screen.getByRole('textbox', { name: /^Seconds for/ })).toBeTruthy()
   })
 
   it('uses plain words everywhere, in the markup and in the spoken names', () => {
@@ -132,7 +133,7 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
     expect(css).toMatch(/\.dm-switch::after\s*{[^}]*inset:\s*calc\(-10px\s*-\s*var\(--dm-hit-extra\)\) calc\(-3px\s*-\s*var\(--dm-hit-extra\)\)/)
     expect(css).toMatch(/\.dm-zoom__fit::after\s*{[^}]*inset:\s*calc\(-4px\s*-\s*var\(--dm-hit-extra\)\)/)
     expect(css).toMatch(/\.dm-stepper__button::after\s*{[^}]*inset:\s*calc\(-4px\s*-\s*var\(--dm-hit-extra\)\)/)
-    expect(css).toMatch(/\.dm-pause__close::after\s*{[^}]*inset:\s*calc\(-14px\s*-\s*var\(--dm-hit-extra\)\)/)
+    expect(css).toMatch(/\.dm-stepper__value::after\s*{[^}]*inset:\s*calc\(-9px\s*-\s*var\(--dm-hit-extra\)\) 0/)
   })
 
   it('decorative motion stops for reduced motion, and the user\'s own preview does not', () => {

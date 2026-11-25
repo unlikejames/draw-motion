@@ -13,6 +13,7 @@ After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (an
 
 ## Phase 2: Store
 - [x] 4. Project and scenes. `Project`, scene ids and names, `currentSceneId`, history per scene, `switchScene`, `addScene`. The editor store API keeps working on the current scene. **[PBT]** edits in one scene never change another; undo all in a scene gives its first state. R8.1, R8.5, R8.6.
+- [x] 4b. Simpler paths and pause points (James, 2026-11-25) **[UI]**: no editable points (box only), sub-tool bar with Pause point only, x badge on a hovered marker removes it, selected marker #1E1B4B with no ring, typeable seconds 0-600 with decimals, full-width tool rows. Tests updated and added. R12.
 - [ ] 5. Objects in the store: `addObject` (end of the train, selected), `removeObject`, `updateObject` (clamped), `selectedObjectId`. One undo step each. R3.5, R3.6, R4.1.
 
 ## Phase 3: Editor UI

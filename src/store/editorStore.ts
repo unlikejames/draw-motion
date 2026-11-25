@@ -9,13 +9,7 @@ import { pushHistory, redoHistory, undoHistory } from './history'
 export type ToolId = 'move' | 'freehand'
 
 /** The sub-tools of a selected path. Any other name can be added by a tool's own list (see editor/tools/subTools.ts). */
-export type SubToolId = 'addPoint' | 'removePoint' | 'pausePoint' | (string & Record<never, never>)
-
-/** A point (anchor) of a path's curve. `index` is its place in `source.anchors`. */
-export interface PointSelection {
-  pathId: string
-  index: number
-}
+export type SubToolId = 'pausePoint' | (string & Record<never, never>)
 
 /** The line being drawn with Freehand. Never in undo. `straight` while Shift is held. */
 export interface Draft {
@@ -49,8 +43,6 @@ export interface ViewState {
   view: View | null
   draft: Draft | null
   subTool: SubToolId | null
-  /** The selected point of the selected path (Move tool, editing points). */
-  selectedPoint: PointSelection | null
   toast: Toast | null
 }
 
@@ -103,13 +95,12 @@ export interface EditorActions {
   setView(view: View | null): void
   /**
    * A finished path (Freehand release, shape button) goes on top of the Motion Stack and becomes the selected path in the same
-   * action; the tool becomes Move so its points can be edited at once. One undo step.
+   * action; the tool becomes Move so it can be moved, resized and turned at once. One undo step.
    */
   addFinishedPath(path: Path, objects?: readonly MotionObject[]): void
   setDraft(draft: Draft | null): void
   /** Turns a sub-tool on, or off with null. Choosing the one that is on turns it off. */
   setSubTool(id: SubToolId | null): void
-  selectPoint(selection: PointSelection | null): void
   /** Shows a toast in place of any other one. Returns its id. */
   showToast(kind: Toast['kind'], text: string): number
   /** Closes the toast with this id (a later toast is left alone). */
@@ -135,13 +126,7 @@ function firstObjectId(scene: Scene, pathId: string): string | null {
   return objectsOnPath(scene, pathId)[0]?.id ?? null
 }
 
-type SelectionFields = Pick<ViewState, 'selectedPathId' | 'selectedPause' | 'selectedPauseObjectId' | 'selectedPoint'>
-
-function pointStillThere(scene: Scene, point: PointSelection | null, pathId: string | null): PointSelection | null {
-  if (!point || point.pathId !== pathId) return null
-  const path = scene.paths.find((p) => p.id === point.pathId)
-  return path?.source && point.index < path.source.anchors.length ? point : null
-}
+type SelectionFields = Pick<ViewState, 'selectedPathId' | 'selectedPause' | 'selectedPauseObjectId'>
 
 /** Keeps the selection true after the document changed under it (undo, redo). */
 function repairSelection(view: ViewState, scene: Scene): SelectionFields {
@@ -150,7 +135,7 @@ function repairSelection(view: ViewState, scene: Scene): SelectionFields {
   const pause = view.selectedPause
   const path = pause ? scene.paths.find((p) => p.id === pause.pathId) : undefined
   if (!pause || !path || pause.index >= path.pauses.length) {
-    return { selectedPathId: pathId, selectedPause: null, selectedPauseObjectId: null, selectedPoint: pointStillThere(scene, view.selectedPoint, pathId) }
+    return { selectedPathId: pathId, selectedPause: null, selectedPauseObjectId: null }
   }
   const objectId = view.selectedPauseObjectId
   const stillThere = objectId !== null && objectsOnPath(scene, pause.pathId).some((o) => o.id === objectId)
@@ -158,7 +143,6 @@ function repairSelection(view: ViewState, scene: Scene): SelectionFields {
     selectedPathId: pause.pathId,
     selectedPause: pause,
     selectedPauseObjectId: stillThere ? objectId : firstObjectId(scene, pause.pathId),
-    selectedPoint: pointStillThere(scene, view.selectedPoint, pause.pathId),
   }
 }
 
@@ -196,7 +180,6 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       selectedPathId: null,
       selectedPause: null,
       selectedPauseObjectId: null,
-      selectedPoint: null,
       subTool: null,
       draft: null,
       view: null,
@@ -217,7 +200,6 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       view: null,
       draft: null,
       subTool: null,
-      selectedPoint: null,
       toast: null,
 
       edit: (change) => {
@@ -268,7 +250,7 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
           set({ selectedPause: null, selectedPauseObjectId: null })
           return
         }
-        set({ selectedPathId: id, selectedPause: null, selectedPauseObjectId: null, selectedPoint: null, subTool: null })
+        set({ selectedPathId: id, selectedPause: null, selectedPauseObjectId: null, subTool: null })
       },
 
       selectPause: (selection) => {
@@ -285,7 +267,7 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
 
       selectPauseObject: (id) => set({ selectedPauseObjectId: id }),
       setTool: (tool) => {
-        if (tool !== get().tool) set({ tool, subTool: null, selectedPoint: null, draft: null })
+        if (tool !== get().tool) set({ tool, subTool: null, draft: null })
       },
 
       toggleHidden: (pathId) => {
@@ -309,8 +291,7 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
           selectedPathId: path.id,
           selectedPause: null,
           selectedPauseObjectId: null,
-          selectedPoint: null,
-          subTool: null,
+              subTool: null,
           draft: null,
           tool: 'move',
         })
@@ -320,10 +301,8 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
 
       setSubTool: (id) => {
         const next = id === get().subTool ? null : id
-        set({ subTool: next, selectedPoint: next === null ? get().selectedPoint : null })
+        set({ subTool: next })
       },
-
-      selectPoint: (selection) => set({ selectedPoint: selection }),
 
       showToast: (kind, text) => {
         toastCount += 1

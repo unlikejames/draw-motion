@@ -50,18 +50,35 @@ describe('PreviewCanvas', () => {
     expect(marker()).not.toBeNull()
   })
 
-  it('clicking a marker selects that pause point; clicking it again removes it with one undo step', () => {
+  it('clicking a marker selects that pause point; clicking it again keeps it (James, 2026-11-25)', () => {
     const store = setup()
     act(() => store.getState().selectPath('sample-wave'))
     fireEvent.click(marker() as Element)
     expect(store.getState().selectedPause).toEqual({ pathId: 'dev-path', index: 0 })
     expect(store.getState().selectedPathId).toBe('dev-path')
     fireEvent.click(marker() as Element)
+    fireEvent.click(document.querySelector('.dm-marker__body') as Element)
+    expect(store.getState().document.paths[0]?.pauses).toHaveLength(1)
+    expect(store.getState().selectedPause).toEqual({ pathId: 'dev-path', index: 0 })
+    expect(store.getState().undoStack).toHaveLength(0)
+  })
+
+  it('the marker\'s x badge removes that pause point, as one undo step', () => {
+    const store = setup()
+    fireEvent.click(marker() as Element)
+    const x = screen.getByRole('button', { name: 'Remove pause point 1 of 1 on Path 1' })
+    fireEvent.click(x)
     expect(store.getState().document.paths[0]?.pauses).toHaveLength(0)
     expect(store.getState().selectedPause).toBeNull()
     expect(store.getState().undoStack).toHaveLength(1)
     act(() => store.getState().undo())
     expect(store.getState().document.paths[0]?.pauses).toHaveLength(1)
+  })
+
+  it('pressing Enter on the x removes it too', () => {
+    const store = setup()
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Remove pause point 1 of 1 on Path 1' }), { key: 'Enter' })
+    expect(store.getState().document.paths[0]?.pauses).toHaveLength(0)
   })
 
   it('pressing Enter on a marker selects it', () => {

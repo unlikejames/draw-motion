@@ -32,13 +32,14 @@ describe('values copied from Figma', () => {
     expect(r).toMatch(/gap:\s*24px/)
   })
 
-  it('tool row 25:1186: 6px and 8px padding, 8px gap, 10px corners, 16/24 medium text; the chosen row is a full-width pill', () => {
+  it('tool row 25:1186: 6px and 8px padding, 8px gap, 10px corners, 16/24 medium text; every row is full width (the whole row picks the tool), the chosen one a pill', () => {
     const r = rule('.dm-tool')
     expect(r).toMatch(/padding:\s*6px 8px/)
     expect(r).toMatch(/gap:\s*8px/)
     expect(r).toMatch(/border-radius:\s*10px/)
     expect(r).toMatch(/font:\s*500 16px\/24px/)
-    expect(rule('.dm-tool--active')).toMatch(/align-self:\s*stretch/)
+    expect(r).toMatch(/align-self:\s*stretch/)
+    expect(r).not.toMatch(/flex-start/)
     expect(rule('.dm-tool--freehand.dm-tool--active')).toMatch(/border-color:\s*var\(--dm-accent-pressed\)/)
     expect(css).toMatch(/--dm-accent:\s*#6366f1/i)
     expect(css).toMatch(/--dm-accent-pressed:\s*#4f46e5/i)

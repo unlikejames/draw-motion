@@ -5,7 +5,7 @@ import type { PauseOverride, PausePoint } from '../engine'
 import { makePath } from '../engine/testHelpers'
 import type { Scene } from '../render/scene'
 import { setPauseSeconds } from './documentEdits'
-import { HOLD_STEP, MAX_HOLD_SECONDS, holdFor, roundHold, setHold } from './pauseHolds'
+import { HOLD_PRECISION, MAX_HOLD_SECONDS, formatSeconds, holdFor, parseHold, roundHold, setHold } from './pauseHolds'
 import { makeTestScene } from './testScene'
 
 const IDS = ['a', 'b', 'c']
@@ -56,10 +56,14 @@ describe('holdFor and setHold', () => {
     expect(setHold(pause, 'a', 2).overrides).toEqual({ a: { stops: true, seconds: 2 }, b: { stops: false } })
   })
 
-  it('rounds to half seconds and stays within 0-10', () => {
-    expect(roundHold(1.3)).toBe(1.5)
+  it('keeps decimals to hundredths and stays within 0-600 (James, 2026-11-25)', () => {
+    expect(MAX_HOLD_SECONDS).toBe(600)
+    expect(roundHold(1.3)).toBe(1.3)
+    expect(roundHold(0.1 + 0.2)).toBe(0.3)
+    expect(roundHold(200)).toBe(200)
+    expect(roundHold(600.4)).toBe(600)
     expect(roundHold(-4)).toBe(0)
-    expect(roundHold(99)).toBe(MAX_HOLD_SECONDS)
+    expect(roundHold(9999)).toBe(MAX_HOLD_SECONDS)
   })
 
   it('a pause with a default of 0: everybody passes until given seconds', () => {
@@ -70,11 +74,12 @@ describe('holdFor and setHold', () => {
 
   it('[PBT] the hold read back is the rounded, clamped value', () => {
     fc.assert(
-      fc.property(pauseArb, fc.constantFrom(...IDS), fc.double({ min: -5, max: 20, noNaN: true }), (pause, id, seconds) => {
+      fc.property(pauseArb, fc.constantFrom(...IDS), fc.double({ min: -5, max: 700, noNaN: true }), (pause, id, seconds) => {
         const next = setHold(pause, id, seconds)
         expect(holdFor(next, id)).toBe(roundHold(seconds))
         const h = holdFor(next, id)
-        expect(h === 0 || (h >= HOLD_STEP && h <= MAX_HOLD_SECONDS)).toBe(true)
+        expect(h >= 0 && h <= MAX_HOLD_SECONDS).toBe(true)
+        expect(Number.isInteger(Math.round(h * HOLD_PRECISION * 1e6) / 1e6)).toBe(true)
       }),
     )
   })
@@ -151,5 +156,38 @@ describe('setPauseSeconds', () => {
     expect(setPauseSeconds('zz', 0, 'a', 3)(scene)).toBe(scene)
     expect(setPauseSeconds('p1', 4, 'a', 3)(scene)).toBe(scene)
     expect(setPauseSeconds('p1', 0, 'a', 1.5)(scene)).toBe(scene)
+  })
+})
+
+describe('typing the seconds', () => {
+  it('reads whole numbers, decimals with a point or a comma, and clamps to 0-600', () => {
+    expect(parseHold('200')).toBe(200)
+    expect(parseHold(' 0.5 ')).toBe(0.5)
+    expect(parseHold('0,25')).toBe(0.25)
+    expect(parseHold('.5')).toBe(0.5)
+    expect(parseHold('3.')).toBe(3)
+    expect(parseHold('0')).toBe(0)
+    expect(parseHold('9999')).toBe(600)
+    expect(parseHold('1.234')).toBe(1.23)
+  })
+
+  it('ignores anything that is not a plain number', () => {
+    for (const text of ['', ' ', 'abc', '-1', '1e3', '1.2.3', '2s', 'NaN', 'Infinity']) expect(parseHold(text)).toBeNull()
+  })
+
+  it('shows at most two decimals and no trailing zeros', () => {
+    expect(formatSeconds(3)).toBe('3')
+    expect(formatSeconds(1.5)).toBe('1.5')
+    expect(formatSeconds(0.25)).toBe('0.25')
+    expect(formatSeconds(0.1 + 0.2)).toBe('0.3')
+  })
+
+  it('[PBT] what is shown reads back as the same hold', () => {
+    fc.assert(
+      fc.property(fc.double({ min: 0, max: 600, noNaN: true }), (seconds) => {
+        const hold = roundHold(seconds)
+        expect(parseHold(formatSeconds(hold))).toBe(hold)
+      }),
+    )
   })
 })
