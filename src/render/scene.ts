@@ -4,14 +4,19 @@ interface ObjectBase {
   id: string
   /** The path this object rides on. */
   pathId: string
+  /** Extra turn in degrees, on top of the motion (Image, Shape and Text cards). Absent means 0. */
+  rotation?: number
+  /** True: turns along the path as it moves; false: stays upright. Absent: the path's own setting (older scenes). */
+  faceDirection?: boolean
 }
 
-export type ShapeKind = 'circle' | 'square' | 'star'
+export type ShapeKind = 'circle' | 'square' | 'star' | 'triangle'
 
 /** What moves along a path. Its order among the objects of one path is its slot in the train. */
 export type MotionObject =
   | (ObjectBase & { kind: 'image'; imageId: string; width: number; height: number })
-  | (ObjectBase & { kind: 'shape'; shape: ShapeKind; size: number; fill: string })
+  /** `size` is the width; `height` absent means as high as wide. A circle with another height is an oval. */
+  | (ObjectBase & { kind: 'shape'; shape: ShapeKind; size: number; height?: number; fill: string })
   | (ObjectBase & { kind: 'text'; text: string; fontSize: number; fontWeight: number; fill: string })
 
 /** Scene size is the real pixel size of the exported video. */

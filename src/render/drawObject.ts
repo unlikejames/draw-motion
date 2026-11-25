@@ -48,14 +48,26 @@ function drawBody(ctx: Ctx2D, object: MotionObject, images: ImageStore): void {
     }
     case 'shape': {
       ctx.fillStyle = object.fill
+      const w = object.size
+      const h = object.height ?? object.size
       if (object.shape === 'circle') {
         ctx.beginPath()
-        ctx.arc(0, 0, object.size / 2, 0, Math.PI * 2)
+        // a circle as before; another height makes an oval
+        if (h === w) ctx.arc(0, 0, w / 2, 0, Math.PI * 2)
+        else ctx.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2)
         ctx.fill()
       } else if (object.shape === 'square') {
-        ctx.fillRect(-object.size / 2, -object.size / 2, object.size, object.size)
+        ctx.fillRect(-w / 2, -h / 2, w, h)
+      } else if (object.shape === 'triangle') {
+        ctx.beginPath()
+        ctx.moveTo(0, -h / 2)
+        ctx.lineTo(w / 2, h / 2)
+        ctx.lineTo(-w / 2, h / 2)
+        ctx.closePath()
+        ctx.fill()
       } else {
-        starPath(ctx, object.size)
+        if (h !== w) ctx.scale(1, h / w)
+        starPath(ctx, w)
         ctx.fill()
       }
       return
@@ -71,12 +83,22 @@ function drawBody(ctx: Ctx2D, object: MotionObject, images: ImageStore): void {
   }
 }
 
-/** Draws one object, centred on its pose and turned by its angle. Never throws. */
-export function drawObject(ctx: Ctx2D, object: MotionObject, pose: Pose, images: ImageStore): void {
+/** The object's own extra turn, in radians (0 when it has none or a bad number). */
+export function objectTurn(object: MotionObject): number {
+  const deg = object.rotation ?? 0
+  return Number.isFinite(deg) ? (deg * Math.PI) / 180 : 0
+}
+
+/**
+ * Draws one object, centred on its pose. It turns along the path when it faces its direction (its own setting, or the
+ * path's when it has none: `facing`), plus its own Rotate. Never throws.
+ */
+export function drawObject(ctx: Ctx2D, object: MotionObject, pose: Pose, images: ImageStore, facing = true): void {
   ctx.save()
   try {
     ctx.translate(pose.x, pose.y)
-    ctx.rotate(pose.angle)
+    const turn = (facing ? pose.angle : 0) + objectTurn(object)
+    ctx.rotate(turn)
     drawBody(ctx, object, images)
   } catch {
     // A bad object must not stop the rest of the frame.

@@ -46,6 +46,10 @@ MotionSettings += { direction?: 'forward' | 'backward' } // absent = forward
 - Templates are functions `(format) => Scene`, so each format gets its own layout. Custom: the closest of the three formats, scaled to fit, centred.
 - Hover preview: a small canvas per card drawn with `renderScene` (no paths shown) while hovered; reduced motion shows frame 0.
 
+## 4b. Colour picker
+
+`src/editor/colour/`: pure `hsv.ts` (hex to and from hue, saturation and brightness; `parseHex` for 3 or 6 digits) and `ColourPicker.tsx` (popover beside the card, focus moves into it and back to the swatch when it closes). While it is open the store's gesture is on (`beginGesture`), so every live change lands in one undo step at `endGesture` when it closes. Recent colours live on the `Project` (`recentColours: string[]`, newest first, at most 5), so autosave keeps them.
+
 ## 5. Autosave
 
 A small `ProjectStorage` interface (`loadProject`, `saveProject`, `loadImage`, `saveImage`) with an IndexedDB version for the app and an in-memory version for tests. The store is watched and the project JSON (without view state or history) is written at most once a second (trailing debounce, plus on `pagehide`). Pictures are saved once when added, keyed by their image id. On load the app reads the project and its pictures before showing the editor. Storage errors are caught; one toast says the work can't be saved.

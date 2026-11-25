@@ -113,7 +113,10 @@ export function scaleObject(o: MotionObject, s: number): MotionObject {
     const f = k(Math.min(o.width, o.height))
     return { ...o, width: o.width * f, height: o.height * f }
   }
-  if (o.kind === 'shape') return { ...o, size: o.size * k(o.size) }
+  if (o.kind === 'shape') {
+    const f = k(Math.min(o.size, o.height ?? o.size))
+    return o.height === undefined ? { ...o, size: o.size * f } : { ...o, size: o.size * f, height: o.height * f }
+  }
   return { ...o, fontSize: o.fontSize * k(o.fontSize) }
 }
 
