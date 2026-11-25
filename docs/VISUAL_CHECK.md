@@ -288,3 +288,4 @@ Not matched (not asked for): Figma 03 shows the selected path's line in a darker
 | Row click area | 18 px rows, 12 px apart | whole row, 30 px high (6 px each side). Below the 44 px rule, to keep Figma's spacing: James to decide |
 | Undo/Redo greyed out | not drawn | icon at 35% (as before) |
 Not checked: the 1430 x 757 size (the browser window was 1280 x 657).
+- 2026-11-25 (James): the Export popover's 30 px rows are kept. The rule is now: clickable rows and buttons at least 24 x 24 px (WCAG 2.2 AA), 44 px for main buttons.

@@ -14,7 +14,7 @@ Figma file `S7xg55ZnXUHVwIZBs4BHq8` decides how the UI looks. This section outra
 - Every UI task starts by reading the exact values for each component from its Figma node with `get_design_context` (and `get_screenshot`): sizes, spacing, radius, colours, font size and weight, icons and states. Copy the numbers. Do not guess, round or redraw from memory.
 - Icons and images are exported from Figma (`get_design_context` asset URLs or `download_assets`) and saved in `src/editor/assets/`. Never draw a replacement icon by hand.
 - Every UI task ends with a side-by-side screenshot check against the Figma frame, at 1440 x 1024 and at a shorter window (about 1430 x 757). Keep going until they match.
-- Any intentional difference (for example the 44px minimum target) is listed in `docs/VISUAL_CHECK.md` with the reason. A difference that is not listed is a bug.
+- Any intentional difference (for example a larger click area than drawn) is listed in `docs/VISUAL_CHECK.md` with the reason. A difference that is not listed is a bug.
 - Where Figma and the rules below disagree, tell James before choosing.
 
 ## Look
@@ -48,5 +48,5 @@ Figma file `S7xg55ZnXUHVwIZBs4BHq8` decides how the UI looks. This section outra
 - Pause points (screen 11): an indigo (#6366F1) marker with pause bars on the path. No text label on the canvas. Clicking a marker opens a small popover under it in one step (276:2511): "Pause here", an "All objects" row ("–" when the times differ; typing gives everyone that time), then one row per object with a small typeable stepper (0 to 600, decimals, 0 s = passes). One object or none: just the single stepper. More than 5 objects scroll. No second view, no back arrow, no "Use the same time for all". No Pause card in the right panel; Escape or a press outside closes the popover. There are no quick-pick buttons. Hovering a marker shows a round x badge at its top right that removes it; clicking a marker only selects it. A selected marker is filled #1E1B4B with no ring (component "Pause point marker" 260:5790). No position text, no Remove link, no stop/pass toggle.
 - Danger (from Figma, Image card "Remove from path"): button #FCA5A5 with text #7F1D1D. Not used yet.
 - Path lines are indigo (#6366F1), the same as the pause markers.
-- Every control has a visible focus ring and a 44px minimum target.
+- Every control has a visible focus ring. Clickable rows and buttons are at least 24 x 24 px (WCAG 2.2 AA target size); main buttons should be 44 px (James, 2026-11-25). Example: the Export popover's scene rows are 30 px high.
 - Respect prefers-reduced-motion for decorative animation (not for the user's own motion preview).

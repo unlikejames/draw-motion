@@ -8,7 +8,7 @@ import { pushHistory, redoHistory, undoHistory } from './history'
 
 export type ToolId = 'move' | 'freehand'
 
-/** The sub-tools of a selected path. Any other name can be added by a tool's own list (see editor/tools/subTools.ts). */
+/** The modes of a selected path. 'pausePoint' is pause mode ("Add a pause" in the Path panel); there is no sub-tool bar. */
 export type SubToolId = 'pausePoint' | (string & Record<never, never>)
 
 /** The line being drawn with Freehand. Never in undo. `straight` while Shift is held. */

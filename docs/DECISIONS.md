@@ -354,3 +354,7 @@
 - Escape on the popover is caught first, so it does not also unselect the path.
 - Rows keep Figma's 12 px spacing (30 px click area) instead of the 44 px rule; flagged to James.
 - The old top-bar files `top-checkbox.svg`, `top-caret.svg`, `top-divider.svg` are no longer used; not deleted (waiting for James).
+
+## 2026-11-25 Target size rule (James)
+- Options: 44 px for every control (old rule), or WCAG 2.2 AA 24 x 24 px with 44 px for main buttons. Chosen: 24 x 24 minimum, 44 preferred for main buttons, so the Export popover keeps Figma's 30 px rows. `design.md` and R10.2 updated.
+- Deleted with James's approval (nothing imported them): `SubToolBar.tsx`, `SubToolBar.test.tsx`, `tools/subTools.ts`, `subtool-pause-point.svg`, `top-checkbox.svg`, `top-caret.svg`, `top-divider.svg`.
