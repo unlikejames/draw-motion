@@ -234,3 +234,11 @@ Intentional differences: the marker's x also shows on keyboard focus (so it can 
 | Each object | 263:3877: 298 wide; rows 272 wide #292524, 8 px corners; 28 px buttons, 56 x 28 value | Same, plus the hint James asked for. `docs/figma/build-pause-each-object-1440x1024.png` |
 
 Intentional differences: the header summary and the two hints are shown although some Figma frames hide them (James asked for them); the 28 px steppers, the link rows and the back arrow have 44 px click areas.
+
+## Selection box (2026-11-25, Figma 03 18:5177-18:5181)
+| What | Figma | Build |
+|---|---|---|
+| Box | Rounded rectangle, 1.5 px #6B3FD8, 6 px corners | Same (was dashed indigo, 1 px). `docs/figma/build-selection-box-1440x1024.png` |
+| Handles | Four 9 x 9, #17121F fill, 1.5 px #6B3FD8, 2 px corners, centred on the corners | Same (was one white 10 px handle) |
+
+Intentional difference: only the bottom-right handle resizes (James kept the old behaviour); the other three show where the corners are and sit inside the rotate zone.

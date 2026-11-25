@@ -14,8 +14,11 @@ import type { View } from './view'
 
 /** A drag only starts after the pointer moved this far (screen pixels), so a click never moves anything. */
 export const DRAG_START_PX = 3
-/** The resize handle at the box's bottom-right corner, in screen pixels. */
-export const CORNER_PX = 10
+/** The corner handles of the box (Figma 03, 18:5178): 9 x 9 screen pixels, 2 px corners. */
+export const CORNER_PX = 9
+export const CORNER_RADIUS = 2
+/** The box itself (Figma 03 "Selection" 18:5177): 6 px corners. */
+export const BOX_RADIUS = 6
 
 type Drag =
   | { kind: 'move'; original: Path; start: Point; startScreen: Point; started: boolean }
@@ -205,12 +208,31 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
               y={tl.y}
               width={Math.max(0, br.x - tl.x)}
               height={Math.max(0, br.y - tl.y)}
+              rx={BOX_RADIUS}
               tabIndex={0}
               role="button"
               aria-label={`Path ${pathNumber}: arrow keys move it, Shift for bigger steps`}
               onKeyDown={onBoxKey}
             />
-            <rect className="dm-box__corner" data-testid="resize-handle" x={br.x - CORNER_PX / 2} y={br.y - CORNER_PX / 2} width={CORNER_PX} height={CORNER_PX} />
+            {/* Four corner handles (Figma 03, 18:5178-18:5181), centred on the corners. The bottom-right one resizes; dragging
+                just outside any corner rotates. */}
+            {[
+              { id: 'top-left', x: tl.x, y: tl.y },
+              { id: 'top-right', x: br.x, y: tl.y },
+              { id: 'bottom-left', x: tl.x, y: br.y },
+              { id: 'bottom-right', x: br.x, y: br.y },
+            ].map((h) => (
+              <rect
+                key={h.id}
+                className="dm-box__corner"
+                data-testid={h.id === 'bottom-right' ? 'resize-handle' : `corner-${h.id}`}
+                x={h.x - CORNER_PX / 2}
+                y={h.y - CORNER_PX / 2}
+                width={CORNER_PX}
+                height={CORNER_PX}
+                rx={CORNER_RADIUS}
+              />
+            ))}
           </g>
         </svg>
       )}

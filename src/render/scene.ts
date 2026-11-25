@@ -9,6 +9,11 @@ interface ObjectBase {
   rotation?: number
   /** True: turns along the path as it moves; false: stays upright. Absent: the path's own setting (older scenes). */
   faceDirection?: boolean
+  /**
+   * Its name in the editor, set when it is added (James, 2026-11-25): a picture's cleaned-up file name, or a shape's type
+   * with a number ("Star 2"). A text is named by its own words. Absent (older scenes): what it is. Never drawn.
+   */
+  name?: string
 }
 
 export type ShapeKind = 'circle' | 'square' | 'star' | 'triangle'

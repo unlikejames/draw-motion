@@ -127,14 +127,16 @@ export function samePauseForAll(pathId: string, index: number): SceneEdit {
 
 /**
  * Swaps the picture of an image object. The object keeps its place in the train (same id, same path, same order) and all
- * its settings (size). Same scene when the object is not a picture, is unknown, or already has that picture.
+ * its settings (size). `name` (the new file's cleaned-up name) renames it. Same scene when the object is not a picture, is
+ * unknown, or already has that picture and name.
  */
-export function replaceObjectImage(objectId: string, imageId: string): SceneEdit {
+export function replaceObjectImage(objectId: string, imageId: string, name?: string): SceneEdit {
   return (scene) => {
     const index = scene.objects.findIndex((o) => o.id === objectId)
     const old = scene.objects[index]
-    if (!old || old.kind !== 'image' || old.imageId === imageId) return scene
-    return { ...scene, objects: scene.objects.map((o, k) => (k === index ? { ...old, imageId } : o)) }
+    if (!old || old.kind !== 'image' || (old.imageId === imageId && (name === undefined || old.name === name))) return scene
+    const next = name === undefined ? { ...old, imageId } : { ...old, imageId, name }
+    return { ...scene, objects: scene.objects.map((o, k) => (k === index ? next : o)) }
   }
 }
 

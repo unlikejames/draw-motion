@@ -107,6 +107,13 @@ describe('Path panel (Figma 262:3967): one panel about the selected path', () =>
     expect(screen.getByText(/^1 object · plays for/)).toBeTruthy()
   })
 
+  it('object tiles are named automatically, with no tooltip showing the name', () => {
+    const { store, view } = setup()
+    act(() => store.getState().edit((s) => ({ ...s, objects: [...s.objects, { id: 'n', pathId: 'dev-path', kind: 'shape', shape: 'star', size: 40, fill: '#000' }] })))
+    expect(tiles()).toEqual(['Image', 'Shape', 'Text', 'Photo', 'Star', 'SALE', 'Star 2'])
+    for (const li of view.container.querySelectorAll('.dm-tile[aria-label]')) expect(li.getAttribute('title')).toBeNull()
+  })
+
   it('shows no Path panel when no path is selected', () => {
     const { store } = setup()
     act(() => store.getState().selectPath(null))

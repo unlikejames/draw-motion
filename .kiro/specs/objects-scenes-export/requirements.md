@@ -154,6 +154,11 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 7. THE "Click a point on the path to pause there" tooltip SHALL show only while the pointer is on the Pause point button or it has keyboard focus.
 8. The hover x on markers and the dark selected marker (R12.3, R12.4) stay.
 
+### Requirement 14: Selection box and object names (James, 2026-11-25)
+1. THE selection box of a path SHALL match Figma 03 (18:5177-18:5181): a rounded rectangle, 1.5 px #6B3FD8 line, 6 px corners, and four 9 x 9 corner handles filled #17121F with a 1.5 px #6B3FD8 line (2 px corners). Scale and rotate work as before (bottom-right resizes; just outside any corner rotates). The object box of task 7 uses the same look.
+2. EVERY object SHALL be named automatically: a picture by its file name, cleaned up ("sneaker-orange.png" becomes "Sneaker orange"; replacing the picture renames it); a shape by its type, numbered ("Star", then "Star 2"); a text by its own words.
+3. A long name SHALL be cut short with "..." on one line. No tooltip shows the full name (screen readers still hear it).
+
 ## Answers from James (2026-11-25)
 1. Shape and Text cards: built from Figma 252:1277 and 252:1420.
 2. Undo per scene.

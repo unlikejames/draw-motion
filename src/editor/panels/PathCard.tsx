@@ -13,6 +13,7 @@ import moreUp from '../assets/figma/more-chevron-up.svg'
 import { FeelSection } from './FeelCard'
 import { MoreOptions } from './MotionPanel'
 import { ObjectTile } from './ObjectTile'
+import { objectNames } from '../objectLabel'
 
 export const MORE_OPTIONS_SUMMARY = 'Spacing, smoothness, direction, loop'
 
@@ -40,6 +41,7 @@ export function PathPanel({ pathId }: { pathId: string }) {
   const index = scene.paths.findIndex((p) => p.id === pathId)
   const path = scene.paths[index]
   const objects = useMemo(() => objectsOnPath(scene, pathId), [scene, pathId])
+  const names = useMemo(() => objectNames(scene.objects), [scene.objects])
   if (!path) return null
 
   return (
@@ -70,7 +72,7 @@ export function PathPanel({ pathId }: { pathId: string }) {
               </li>
             ))}
             {objects.map((object) => (
-              <ObjectTile key={object.id} object={object} />
+              <ObjectTile key={object.id} object={object} name={names.get(object.id)} />
             ))}
           </ul>
         </div>

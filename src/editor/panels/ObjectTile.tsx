@@ -5,7 +5,7 @@ import { replaceObjectImage } from '../../store/documentEdits'
 import { useEditorStoreApi } from '../../store/StoreContext'
 import { figma } from '../figma'
 import { useImageLibrary } from '../imageLibrary'
-import { objectLabel } from '../objectLabel'
+import { nameFromFileName, objectLabel } from '../objectLabel'
 import { COMING_SOON } from '../TopBar'
 import { ObjectPicture } from './ObjectPicture'
 
@@ -21,12 +21,11 @@ export function canReplace(object: MotionObject): boolean {
  * One added object in the Path card's tray (Figma 36:1634). Hovering or focusing a picture shows the "replace" overlay
  * (Figma "Hover on added objects", 193:18316). The remove mark stays on top of it.
  */
-export function ObjectTile({ object }: { object: MotionObject }) {
+export function ObjectTile({ object, name = objectLabel(object) }: { object: MotionObject; name?: string }) {
   const store = useEditorStoreApi()
   const library = useImageLibrary()
   const input = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState('')
-  const name = objectLabel(object)
 
   const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -34,7 +33,7 @@ export function ObjectTile({ object }: { object: MotionObject }) {
     if (!file) return
     try {
       const imageId = await library.addFile(file)
-      store.getState().edit(replaceObjectImage(object.id, imageId))
+      store.getState().edit(replaceObjectImage(object.id, imageId, nameFromFileName(file.name)))
       setMessage(`${name} now has your new picture.`)
     } catch {
       setMessage('That file is not a picture. Please choose a PNG, JPG, GIF or WebP file.')
