@@ -23,12 +23,12 @@ Figma file `S7xg55ZnXUHVwIZBs4BHq8` decides how the UI looks. This section outra
 - Panels: #1C1917, 20px corners, soft panel shadow. Controls inside panels: #404040.
 - Text on dark: #FFFFFF for headings, #A8A29E for secondary text.
 - Accent: indigo #6366F1 (selected states, primary buttons, paths). Pressed border #4F46E5.
-- Pen tool active colour: Figma accent/pumpkin #F26B1D with a #B45309 border (Tools component set 25:1186). Older notes said #F97316; Figma wins.
+- Active tool colour: primary purple #6B3FD8 (Figma "Left panel — simplified, dark (25 Nov)" 271:2605). There is no Pen tool.
 - Light surfaces where used (canvas, cards): #FFFFFF and #EFE9E1.
 - Corners: 12px small controls, 18-20px panels and cards, 24px windows.
 
 ## Layout (editor, desktop 1440 wide)
-- Left: Tools panel (Move, Freehand, Pen, shapes) above Motion Stack.
+- Left (Figma 271:2605, 240 wide): no "Tools" heading; Move (V) and "Draw a path" (P) as full-width rows with the key letter on the right; "Or start from a ready-made path" above the square, circle, star and spiral buttons (tooltips "Square path" and so on, on hover or focus only); a line; then "Paths".
 - Top centre: undo, redo (default #EFE9E1, hover #A7A19D, pressed #857F7B, black icons), Export button, scene picker.
 - Centre: the scene canvas with a "Scene 1" label above it.
 - Right: one panel about one thing (James, 2026-11-25; Figma page "Right panel — simplification proposal (25 Nov)" 262:598). Path selected: ONE Path panel (name only, Objects, Feel, Speed, then a closed "More options" with Spacing, Smoothness, Direction, Loop, Back and forth, Show line while editing). Object selected: its card (Image, Shape or Text: no size or rotate fields, a "Turn with the path" switch; sizing and turning happen on the scene), with a separate "‹ Path n" button 8 px above it. Cards: "Object cards — simplified, dark (25 Nov)" 269:2428. Nothing selected: the Scene card.
@@ -41,9 +41,9 @@ Figma file `S7xg55ZnXUHVwIZBs4BHq8` decides how the UI looks. This section outra
 
 ## Interaction
 - Clicking a template card opens it; hovering plays its motion.
-- Pen: hint bar under the canvas with shortcuts; floating edit toolbar when editing a path (Corner, Smooth, Add point, Remove point, Close path, Done). This is separate from the sub-tool bar below. "Remove point" is the one label used everywhere.
+- No hint bars and no floating edit toolbar: paths have no editable points (James, 2026-11-24 and 2026-11-25).
 - A new path is selected as soon as it is drawn, and the right panels show it straight away.
-- Motion Stack row: each row has an eye toggle for the layer (Layer = Visible / Hidden). Visible shows an eye icon. Hidden shows an outline "eye-closed" icon (not an eye-slash), and only the little path drawing in the row goes to 15% opacity; the row keeps its normal colour. Hiding hides the whole layer on the canvas (path line, pause markers and the objects on that path) and leaves it out of the export, until it is shown again. The toggle has an accessible name ("Hide path" / "Show path") and a 44px click area. The only outline on a Motion Stack row is the 2px indigo (#6366F1) border on the selected row; keyboard focus shows a ring with `:focus-visible` only, never on a mouse click.
+- Paths row (271:2637): a 44 x 32 picture of the line in a rounded box, then the name ("Path 1", or the name given by double-clicking it); no list of objects; long names end with "..." on one line, no hover pop-up. The drag dots and the eye show only on hover or keyboard focus; a hidden path stays faded with its closed eye always showing. The selected row has a purple tint and a 1.5 px #8B6CF0 outline. Hiding a path hides its line, markers and objects on the canvas and leaves it out of the export. The eye has an accessible name ("Hide path" / "Show path") and a 44 px click area; keyboard focus shows a ring with :focus-visible only. No paths yet: the ghost sticker card "No paths yet" (273:5764).
 - Sub-tool bar: a small dark pill (#1C1917, 14px corners, panel shadow) floating just above the wooden bottom bar, showing the selected path's sub-tools as icon-and-label buttons. Since 2026-11-25 (James) it holds only Pause point (screen 11, 137:2556); paths have no editable points. The active sub-tool is orange #F97316. Its tooltip, centred above it, shows only on hover or keyboard focus.
 - Pause points (screen 11): an indigo (#6366F1) marker with pause bars on the path. No text label on the canvas. Clicking a marker opens a small popover under it (262:4654): "Pause here" with a −/+ seconds stepper whose number is a typeable field (0 to 600, decimals allowed, "sec" after it; Enter or leaving applies it) and "Different time for each object ›", which opens the "Each object" view (263:1973: one small typeable stepper per object, 0 s = passes, "Use the same time for all"). No Pause card in the right panel; Escape or a press outside closes the popover. There are no quick-pick buttons. Hovering a marker shows a round x badge at its top right that removes it; clicking a marker only selects it. A selected marker is filled #1E1B4B with no ring (component "Pause point marker" 260:5790). No position text, no Remove link, no stop/pass toggle.
 - Danger (from Figma, Image card "Remove from path"): button #FCA5A5 with text #7F1D1D. Not used yet.

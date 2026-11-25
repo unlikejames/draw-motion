@@ -242,3 +242,14 @@ Intentional differences: the header summary and the two hints are shown although
 | Handles | Four 9 x 9, #17121F fill, 1.5 px #6B3FD8, 2 px corners, centred on the corners | Same (was one white 10 px handle) |
 
 Intentional difference: only the bottom-right handle resizes (James kept the old behaviour); the other three show where the corners are and sit inside the rotate zone.
+
+## Simpler left panel (2026-11-25, Figma 271:2605, 273:5764)
+| What | Figma | Build |
+|---|---|---|
+| Panel | 240 wide, 12 padding, 14 between parts, #1C1917, 20 px corners | Same (was 225, 24 apart). `docs/figma/build-left-panel-1440x1024.png` |
+| Tool rows | 216 x 40, 12 px sides, 10 px gap, 15 px medium; active #6B3FD8; key 12 px, 70% white on the active row, #A8A29E otherwise | Same |
+| Ready-made | 12 px #A8A29E line, four 45 px high #EFE9E1 buttons 12 apart | Same, plus tooltips on hover or focus |
+| Paths rows | 48 high, 6/10 sides, 8 gap; 44 x 32 picture, line #17121F (#6B3FD8 selected); hover #3C3835; selected 28% purple with a 1.5 px #8B6CF0 outline; hidden picture 40%, name 50% | Same |
+| Empty | Mesh picture card, sticker at 10, -33, "No paths yet" 14 px bold, text box #EFE9E1 | Same (the mesh picture is scaled down to 480 px to keep the app small) |
+
+Intentional differences: the drag dots and eye also show on keyboard focus; the rename field (no Figma frame) is a 28 px box with the #8B6CF0 line.

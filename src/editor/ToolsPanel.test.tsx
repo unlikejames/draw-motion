@@ -23,21 +23,28 @@ function setup() {
 
 const tool = (name: string) => screen.getByRole('radio', { name })
 const checked = () => screen.getAllByRole('radio').filter((r) => r.getAttribute('aria-checked') === 'true')
+const label = (r: Element) => r.querySelector('.dm-tool__label')?.textContent
 
 describe('ToolsPanel', () => {
-  it('lists Move and Freehand (no Pen), with Move active at the start', () => {
+  it('lists Move (V) and "Draw a path" (P, was Freehand), with Move active at the start; no Tools heading', () => {
     setup()
-    expect(screen.getAllByRole('radio').map((r) => r.textContent)).toEqual(['Move', 'Freehand'])
-    expect(checked().map((r) => r.textContent)).toEqual(['Move'])
+    expect(screen.getAllByRole('radio').map(label)).toEqual(['Move', 'Draw a path'])
+    expect(screen.getAllByRole('radio').map((r) => r.querySelector('kbd')?.textContent)).toEqual(['V', 'P'])
+    expect(screen.getAllByRole('radio').map((r) => r.getAttribute('aria-keyshortcuts'))).toEqual(['V', 'P'])
+    expect(checked().map(label)).toEqual(['Move'])
+    expect(screen.queryByRole('heading', { name: 'Tools' })).toBeNull()
+    expect(screen.getByText('Or start from a ready-made path')).toBeTruthy()
   })
 
-  it('marks the chosen tool, and each tool has its own colour class (white, indigo)', async () => {
+  it('marks the chosen tool, and the active one is primary purple', async () => {
     const store = setup()
     expect(tool('Move').className).toContain('dm-tool--move')
-    await userEvent.click(tool('Freehand'))
+    await userEvent.click(tool('Draw a path'))
     expect(store.getState().tool).toBe('freehand')
-    expect(tool('Freehand').className).toContain('dm-tool--active')
-    expect(tool('Freehand').className).toContain('dm-tool--freehand')
+    expect(tool('Draw a path').className).toContain('dm-tool--active')
+    expect(tool('Draw a path').className).toContain('dm-tool--freehand')
+    const css = (await import('./editor.css?raw')).default
+    expect(css).toMatch(/\.dm-tool--active,\s*\.dm-tool--active:hover\s*{[^}]*background:\s*#6b3fd8/)
     expect(tool('Move').className).not.toContain('dm-tool--active')
     expect(screen.queryByRole('radio', { name: 'Pen' })).toBeNull()
   })
@@ -47,7 +54,7 @@ describe('ToolsPanel', () => {
     expect(screen.getAllByRole('radio').filter((r) => r.getAttribute('tabindex') === '0')).toHaveLength(1)
     fireEvent.keyDown(tool('Move'), { key: 'ArrowDown' })
     expect(store.getState().tool).toBe('freehand')
-    fireEvent.keyDown(tool('Freehand'), { key: 'ArrowDown' })
+    fireEvent.keyDown(tool('Draw a path'), { key: 'ArrowDown' })
     expect(store.getState().tool).toBe('move')
     fireEvent.keyDown(tool('Move'), { key: 'ArrowUp' })
     expect(store.getState().tool).toBe('freehand')
@@ -57,7 +64,7 @@ describe('ToolsPanel', () => {
     const store = setup()
     const { width, height } = store.getState().document
     const sizes: Record<string, number> = {}
-    for (const name of ['Square', 'Circle', 'Star', 'Spiral']) {
+    for (const name of ['Square path', 'Circle path', 'Star path', 'Spiral path']) {
       store.getState().setTool('freehand')
       const before = store.getState()
       await userEvent.click(screen.getByRole('button', { name }))
@@ -75,27 +82,30 @@ describe('ToolsPanel', () => {
       const cy = (Math.min(...ys) + Math.max(...ys)) / 2
       expect(Math.abs(cx - width / 2)).toBeLessThan(0.05 * Math.min(width, height))
       expect(Math.abs(cy - height / 2)).toBeLessThan(0.05 * Math.min(width, height))
-      sizes[name] = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))
+      sizes[name.split(' ')[0] ?? name] = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))
     }
     expect(sizes.Square).toBeCloseTo(0.4 * Math.min(width, height), 6)
     expect(sizes.Circle).toBeCloseTo(0.4 * Math.min(width, height), 0)
     expect(new Set(store.getState().document.paths.map((p) => p.id)).size).toBe(store.getState().document.paths.length)
   })
 
-  it('the shape buttons have a name, a tooltip, no disabled look, and a 44px click area', () => {
+  it('the ready-made path buttons have a name and a tooltip that shows on hover or keyboard focus only', async () => {
     setup()
-    for (const name of ['Square', 'Circle', 'Star', 'Spiral']) {
+    for (const name of ['Square path', 'Circle path', 'Star path', 'Spiral path']) {
       const button = screen.getByRole('button', { name })
       expect(button.getAttribute('aria-disabled')).toBeNull()
-      expect(button.getAttribute('title')).toBe(`Add a ${name.toLowerCase()} path`)
-      expect(button.className).toContain('dm-hit')
+      expect(button.getAttribute('title')).toBeNull()
+      expect(button.parentElement?.querySelector('[role="tooltip"]')?.textContent).toBe(name)
     }
+    const css = (await import('./editor.css?raw')).default
+    expect(css).toMatch(/\.dm-shape__tip\s*{[^}]*display:\s*none/)
+    expect(css).toMatch(/\.dm-shape__slot:hover \.dm-shape__tip,\s*\.dm-shape__slot:has\(\.dm-shape:focus-visible\) \.dm-shape__tip\s*{\s*display:\s*block/)
   })
 
   it('undo takes the shape away again and the selection goes back to a path that is there', async () => {
     const store = setup()
     const before = store.getState().document
-    await userEvent.click(screen.getByRole('button', { name: 'Star' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Star path' }))
     store.getState().undo()
     expect(store.getState().document).toBe(before)
     expect(before.paths.some((p) => p.id === store.getState().selectedPathId)).toBe(true)
@@ -105,19 +115,19 @@ describe('ToolsPanel', () => {
     const store = setup()
     store.getState().edit(withBackground('#111111'))
     const { document, undoStack } = store.getState()
-    await userEvent.click(tool('Freehand'))
+    await userEvent.click(tool('Draw a path'))
     expect(store.getState().document).toBe(document)
     expect(store.getState().undoStack).toBe(undoStack)
   })
 
   it('[PBT] after any run of choices exactly one tool is active and history is unchanged', () => {
     fc.assert(
-      fc.property(fc.array(fc.constantFrom('Move', 'Freehand'), { minLength: 1, maxLength: 12 }), (names) => {
+      fc.property(fc.array(fc.constantFrom('Move', 'Draw a path'), { minLength: 1, maxLength: 12 }), (names) => {
         const store = setup()
         const { document, undoStack, redoStack } = store.getState()
         for (const name of names) fireEvent.click(tool(name))
         expect(checked()).toHaveLength(1)
-        expect(checked()[0]?.textContent).toBe(names[names.length - 1])
+        expect(label(checked()[0] as Element)).toBe(names[names.length - 1])
         expect(within(screen.getByRole('radiogroup')).getAllByRole('radio')).toHaveLength(2)
         const after = store.getState()
         expect(after.document).toBe(document)

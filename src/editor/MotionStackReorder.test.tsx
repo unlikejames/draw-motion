@@ -42,11 +42,11 @@ const handle = (n: number) => screen.getByRole('button', { name: new RegExp(`^Mo
 const rows = () => Array.from(document.querySelectorAll('li[data-path-id]')).map((li) => li.getAttribute('data-path-id'))
 
 describe('drag handle', () => {
-  it('the four dots are a button with a name that explains the keys, and a 44px click area', () => {
+  it('the drag dots are a button with a name that explains the keys, and a 44px click area', () => {
     setup()
-    expect(handle(1).querySelectorAll('i')).toHaveLength(4)
+    expect(handle(1).querySelector('img')?.getAttribute('width')).toBe('6')
     expect(handle(1).getAttribute('aria-label')).toContain('Alt or Option')
-    expect(editorCss).toMatch(/\.dm-handle::after\s*{[^}]*inset:\s*calc\(-6px\s*-\s*var\(--dm-hit-extra\)\) calc\(-16px\s*-\s*var\(--dm-hit-extra\)\)/)
+    expect(editorCss).toMatch(/\.dm-handle::after\s*{[^}]*inset:\s*calc\(-6px\s*-\s*var\(--dm-hit-extra\)\) calc\(-19px\s*-\s*var\(--dm-hit-extra\)\)/)
   })
 
   it('dragging a row below the last one moves it to the bottom, keeps it selected, and is one undo step', () => {

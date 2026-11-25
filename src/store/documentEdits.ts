@@ -59,6 +59,33 @@ export function setDirection(pathId: string, direction: 'forward' | 'backward'):
     })
 }
 
+/** The longest path name the Paths list keeps. */
+export const MAX_PATH_NAME = 40
+
+/** "Path 3" for the third row, or the name the user gave it. */
+export function pathName(path: Pick<Path, 'name'>, index: number): string {
+  return path.name?.trim() || `Path ${index + 1}`
+}
+
+/**
+ * Renames a path (double-click in the Paths list). Spaces at the ends go, at most 40 letters. An empty name, or the default
+ * "Path <n>", removes the field so the row is numbered again. Same scene when nothing changes.
+ */
+export function renamePath(pathId: string, name: string): SceneEdit {
+  return (scene) => {
+    const index = scene.paths.findIndex((p) => p.id === pathId)
+    const clean = name.replace(/\s+/g, ' ').trim().slice(0, MAX_PATH_NAME)
+    const keep = clean !== '' && clean !== `Path ${index + 1}`
+    return updatePath(scene, pathId, (path) => {
+      if (keep ? path.name === clean : path.name === undefined) return path
+      if (keep) return { ...path, name: clean }
+      const { name: _old, ...rest } = path
+      void _old
+      return rest
+    })
+  }
+}
+
 /** Shows or hides one path's line and pause markers on the canvas. Absent means shown; showing it again removes the field. */
 export function setShowLine(pathId: string, show: boolean): SceneEdit {
   return (scene) =>

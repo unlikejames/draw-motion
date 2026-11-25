@@ -73,6 +73,8 @@ export interface Path {
    * Absent means 0. The engine ignores it: the points are already turned.
    */
   rotation?: number
+  /** Editor only: the name the user gave it in the Paths list (double-click to rename). Absent means "Path <its place>". */
+  name?: string
   /** Editor only: how the path was drawn and, for curves, its anchors. Absent means plain points. The engine ignores it. */
   source?: PathSource
 }

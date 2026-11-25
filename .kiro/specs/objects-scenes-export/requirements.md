@@ -159,6 +159,14 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 2. EVERY object SHALL be named automatically: a picture by its file name, cleaned up ("sneaker-orange.png" becomes "Sneaker orange"; replacing the picture renames it); a shape by its type, numbered ("Star", then "Star 2"); a text by its own words.
 3. A long name SHALL be cut short with "..." on one line. No tooltip shows the full name (screen readers still hear it).
 
+### Requirement 15: The simpler left panel (James, 2026-11-25; Figma "Left panel — simplified, dark (25 Nov)" 271:2516, AFTER 271:2605, empty 273:5764)
+1. THE left panel SHALL have no "Tools" heading. Move and "Draw a path" (was Freehand) are full-width rows with their key on the right (V, P); the active one is primary purple #6B3FD8. Pressing V or P picks the tool (not while typing or with Cmd or Ctrl).
+2. "Or start from a ready-made path" SHALL sit above the square, circle, star and spiral buttons; each has a tooltip on hover or keyboard focus ("Square path", "Circle path", "Star path", "Spiral path").
+3. "Motion Stack" SHALL become "Paths" (no count). Each row: the drag dots, a 44 x 32 picture of the line in a rounded box, the name ("Path 1"...), the eye. No list of objects. Long names end with "..." on one line, no hover pop-up.
+4. Double-clicking the name (or F2) SHALL rename the path: Enter or leaving the field keeps it, Escape cancels, an empty name goes back to "Path n". One undo step. The Path panel shows the same name.
+5. THE drag dots and the eye SHALL show only on hover or keyboard focus. A hidden path stays faded (picture 40%, name 50%) with its closed eye always showing. The selected row has a purple tint and a 1.5 px #8B6CF0 outline.
+6. With no paths yet, THE list SHALL show the ghost sticker card: "No paths yet" and "Pick “Draw a path”, then drag across the scene. Your paths will show up here."
+
 ## Answers from James (2026-11-25)
 1. Shape and Text cards: built from Figma 252:1277 and 252:1420.
 2. Undo per scene.

@@ -110,14 +110,13 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
       ['undo and redo (40, -2)', 40, -2],
       ['Export (42, -2)', 42, -2],
       ['scene picker (40, -2)', 40, -2],
-      ['tool row (36, -4)', 36, -4],
-      ['shape button (40, -2)', 40, -2],
-      ['row handle width (12, -16)', 12, -16],
+      ['tool row (40, -2)', 40, -2],
+      ['ready-made path button (45, 0)', 45, 0],
+      ['row handle width (6, -19)', 6, -19],
       ['row handle height (32, -6)', 32, -6],
       ['eye width (20, -12)', 20, -12],
       ['eye height (28, -8)', 28, -8],
       ['pause row (40, -2)', 40, -2],
-      ['pause close (16, -14)', 16, -14],
       ['stepper button (36, -4)', 36, -4],
       ['switch width (39, -3)', 39, -3],
       ['switch height (24, -10)', 24, -10],
@@ -128,7 +127,7 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
     // inside the scaled chrome every ::after grows by --dm-hit-extra more, so the area is still 44px on screen
     for (const [name, picture, inset] of rows) expect((hit(picture, inset) + 2 * hitExtra()) * UI_SCALE, name).toBeGreaterThanOrEqual(44 - 1e-9)
     // and the stylesheet really has those growths
-    expect(css).toMatch(/\.dm-handle::after\s*{[^}]*inset:\s*calc\(-6px\s*-\s*var\(--dm-hit-extra\)\) calc\(-16px\s*-\s*var\(--dm-hit-extra\)\)/)
+    expect(css).toMatch(/\.dm-handle::after\s*{[^}]*inset:\s*calc\(-6px\s*-\s*var\(--dm-hit-extra\)\) calc\(-19px\s*-\s*var\(--dm-hit-extra\)\)/)
     expect(css).toMatch(/\.dm-eye::after\s*{[^}]*inset:\s*calc\(-8px\s*-\s*var\(--dm-hit-extra\)\) calc\(-12px\s*-\s*var\(--dm-hit-extra\)\)/)
     expect(css).toMatch(/\.dm-switch::after\s*{[^}]*inset:\s*calc\(-10px\s*-\s*var\(--dm-hit-extra\)\) calc\(-3px\s*-\s*var\(--dm-hit-extra\)\)/)
     expect(css).toMatch(/\.dm-zoom__fit::after\s*{[^}]*inset:\s*calc\(-4px\s*-\s*var\(--dm-hit-extra\)\)/)

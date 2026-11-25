@@ -7,6 +7,10 @@ import barTwig1 from './assets/figma/bar-twig-1.png'
 import barTwig2 from './assets/figma/bar-twig-2.png'
 import eyeClosed from './assets/figma/eye-closed.svg'
 import eyeOpen from './assets/figma/eye-open.svg'
+import eyeOpenMuted from './assets/figma/eye-open-muted.svg'
+import eyeClosedMuted from './assets/figma/eye-closed-muted.svg'
+import spookySticker from './assets/figma/spooky-sticker.svg'
+import emptyPathsBg from './assets/figma/empty-paths-bg.jpg'
 import feelBounce from './assets/figma/feel-bounce.svg'
 import feelGlide from './assets/figma/feel-glide.svg'
 import feelSteady from './assets/figma/feel-steady.svg'
@@ -45,7 +49,9 @@ import topUndo from './assets/figma/top-undo.svg'
 
 export const figma = {
   bar: { filmstrip: barFilmstrip, log: barLog, play: barPlay, twig1: barTwig1, twig2: barTwig2 },
-  eye: { open: eyeOpen, closed: eyeClosed },
+  eye: { open: eyeOpen, closed: eyeClosed, openMuted: eyeOpenMuted, closedMuted: eyeClosedMuted },
+  spookySticker,
+  emptyPathsBg,
   feel: { glide: feelGlide, bounce: feelBounce, zip: feelZip, steady: feelSteady },
   motion: { reel: motionReel, switchOn, switchOff },
   pause: { badge: pauseBadge, chipBars: pauseChipBars },

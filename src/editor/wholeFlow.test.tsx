@@ -150,10 +150,10 @@ describe('the new controls in the full editor', () => {
         <Editor loadImages={() => Promise.resolve()} />
       </EditorStoreProvider>,
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Circle' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Circle path' }))
     expect(screen.queryAllByRole('button', { name: /^Point \d/ })).toHaveLength(0)
     expect(screen.getByRole('button', { name: /arrow keys move it, Shift for bigger steps/ })).toBeTruthy()
-    for (const name of ['Pause point', 'Square', 'Circle', 'Star', 'Spiral']) expect(screen.getByRole('button', { name })).toBeTruthy()
+    for (const name of ['Pause point', 'Square path', 'Circle path', 'Star path', 'Spiral path']) expect(screen.getByRole('button', { name })).toBeTruthy()
     act(() => void store.getState().showToast('hint', 'hello'))
     expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy()
   })
