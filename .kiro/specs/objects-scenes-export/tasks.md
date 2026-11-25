@@ -18,6 +18,7 @@ After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (an
 - [x] 4d. Selection box from Figma 03 (18:5177-18:5181) **[UI]**: rounded 6 px, 1.5 px #6B3FD8, four 9 x 9 #17121F corner handles; scale and rotate unchanged. R14.1.
 - [x] 4e. Object names **[UI]**: `name` on objects; `nameFromFileName`, `nextShapeName`, `textName`, `objectNames` in `editor/objectLabel.ts`; replacing a picture renames it; one line with "...", no tooltip. Tests incl. property tests. R14.2, R14.3.
 - [x] 4f. Fewer words **[UI]** (James, 2026-11-25): no "0 s means it passes without stopping" in the pause popover; no "3 objects · plays for 6 s" under the path name. R13.1, R13.4.
+- [x] 4g. Simpler left panel **[UI]** (Figma 271:2605, 273:5764): tool rows with V and P (keys work), "Or start from a ready-made path" with tooltips, "Paths" list with thumbnails, names, rename by double-click or F2 (`Path.name`, `renamePath`), dots and eye on hover, hidden and selected looks, the "No paths yet" card. product.md and design.md updated. R15.
 - [ ] 5. Objects in the store: `addObject` (end of the train, selected, named with `nameFromFileName` or `nextShapeName`), `removeObject`, `updateObject` (clamped), `selectedObjectId`. One undo step each. R3.5, R3.6, R4.1.
 
 ## Phase 3: Editor UI

@@ -297,3 +297,11 @@
 - No Width, Height or Rotate fields: sizing and turning happen on the scene, on the object's box (task 7). Keyboard users still need a way: task 7 should give the box arrow keys for moving and a key for turning, to be agreed with James.
 - Weight (Regular / Bold) became one B button; it is disabled for a font with one weight.
 - The Figma notes also mention renaming by double-click and opening a card from a row of the pause popover's "Each object" list. James did not ask for these, so they are not in the spec yet.
+
+## 2026-11-25 Simpler left panel (James; Figma 271:2605)
+- The rows show V and P, so the keys work now. This replaces the 2026-11-24 rule "no key chooses a tool". They do nothing while typing or with Cmd or Ctrl (Cmd+P stays the browser's print).
+- Path names are stored on the path (`Path.name`, editor only, never drawn). An empty name or "Path n" removes the field, so unnamed rows keep their number when the order changes.
+- F2 also starts renaming, so the keyboard can do it too.
+- The row picture keeps the path's proportions (Figma shows a wave as a flat 38 x 11 drawing), so lines and shapes use one rule.
+- The drag dots' click area is 44 x 44 (6 px picture plus 19 px each side), so it reaches over the edge of the picture, like the old handle.
+- The 4 unused SVGs stay (James).

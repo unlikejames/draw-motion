@@ -161,53 +161,51 @@
   inset: calc(var(--dm-hit-y, -2px) - var(--dm-hit-extra)) calc(var(--dm-hit-x, -2px) - var(--dm-hit-extra));
 }
 
-/* ---------- Left panel (Figma 60:5820): 225 wide, 12 padding, 24 between sections ---------- */
+/* ---------- Left panel (Figma "Left panel — simplified, dark (25 Nov)", AFTER 271:2605): 240 wide, 12 padding, 14 apart ---------- */
 .dm-left {
   z-index: 3;
   position: absolute;
   top: 10px;
   left: 10px;
-  width: 225px;
+  width: 240px;
   padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 14px;
 }
 .dm-divider {
   width: 100%;
   height: 1px;
   margin: 0;
   border: 0;
-  background: rgb(237 235 234 / 15%);
+  background: rgb(255 255 255 / 12%);
 }
 .dm-tools,
 .dm-stack {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 14px;
 }
 .dm-tools__list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 4px;
-  border-radius: 14px;
+  gap: 14px;
 }
+/* Tool rows (271:2606, 271:2611): 40 high, 12 px sides, 10 px gap, 10 px corners; the key letter on the right */
 .dm-tool {
-  --dm-hit-y: -4px;
-  --dm-hit-x: -4px;
   position: relative;
   display: flex;
   align-items: center;
-  align-self: stretch; /* full width in every state (Figma 25:1186): the whole row picks the tool */
-  gap: 8px;
-  padding: 6px 8px;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
   box-sizing: border-box;
   border: 0;
   border-radius: 10px;
   background: transparent;
   color: var(--dm-white);
-  font: 500 16px/24px Inter, system-ui, sans-serif;
+  font: 500 15px/normal Inter, system-ui, sans-serif;
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
@@ -215,45 +213,73 @@
 .dm-tool::after {
   content: '';
   position: absolute;
-  inset: calc(-4px - var(--dm-hit-extra));
+  inset: calc(-2px - var(--dm-hit-extra)) 0;
+}
+.dm-tool:hover {
+  background: #3c3835;
 }
 .dm-tool img {
   display: block;
+  flex: none;
   width: 24px;
   height: 24px;
 }
-.dm-tool--active {
-  border: 1px solid;
-  box-shadow: var(--dm-shadow-button);
+.dm-tool__label {
+  flex: 1;
+  min-width: 0;
 }
-.dm-tool--move.dm-tool--active {
-  border-color: #000000;
-  background: var(--dm-white);
-  color: #000000;
+.dm-tool__key {
+  color: var(--dm-panel-muted);
+  font: 500 12px/normal Inter, system-ui, sans-serif;
 }
-.dm-tool--freehand.dm-tool--active {
-  border-color: var(--dm-accent-pressed);
-  background: var(--dm-accent);
+/* The active tool: primary purple (#6B3FD8) */
+.dm-tool--active,
+.dm-tool--active:hover {
+  background: #6b3fd8;
+}
+.dm-tool--active .dm-tool__key {
+  color: rgb(255 255 255 / 70%);
+}
+/* Ready-made paths (271:2617) */
+.dm-ready {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dm-ready__label {
+  margin: 0;
+  color: var(--dm-panel-muted);
+  font: 400 12px/normal Inter, system-ui, sans-serif;
 }
 .dm-shapes {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 12px 4px 0;
+  gap: 12px;
+  height: 45px;
+}
+.dm-shape__slot {
+  position: relative;
+  display: flex;
+  flex: 1;
+  height: 100%;
 }
 .dm-shape {
-  --dm-hit-x: -2px;
-  --dm-hit-y: -2px;
   position: relative;
   display: grid;
   place-items: center;
+  flex: 1;
   padding: 8px;
   border: 0;
   border-radius: 10px;
   background: var(--dm-cream);
   cursor: pointer;
 }
-/* Same hover and pressed colours as undo and redo (design.md); Figma has no separate states for the shape buttons */
+.dm-shape::after {
+  content: '';
+  position: absolute;
+  inset: calc(0px - var(--dm-hit-extra));
+}
+/* Same hover and pressed colours as undo and redo (design.md) */
 .dm-shape:hover {
   background: #a7a19d;
 }
@@ -265,9 +291,35 @@
   width: 24px;
   height: 24px;
 }
+/* "Square path" and the others: on hover or keyboard focus only, like the sub-tool tooltip (137:2574) */
+.dm-shape__tip {
+  z-index: 5;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  display: none;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--dm-white);
+  color: var(--dm-panel);
+  font: 500 12px/normal Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.dm-shape__slot:hover .dm-shape__tip,
+.dm-shape__slot:has(.dm-shape:focus-visible) .dm-shape__tip {
+  display: block;
+}
 
-/* Motion Stack rows (Figma 153:5153 and 60:5820) */
+/* Paths list (271:2633, 271:2636) */
+.dm-stack__title {
+  margin: 0;
+  color: var(--dm-white);
+  font: 700 16px/normal Inter, system-ui, sans-serif;
+}
 .dm-stack__list {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -275,72 +327,155 @@
   padding: 0;
   list-style: none;
 }
+/* A row: 48 high, 6 px left and 10 px right, 8 px gap, 10 px corners */
 .dm-row {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 16px;
+  gap: 8px;
+  height: 48px;
+  padding: 0 10px 0 6px;
   box-sizing: border-box;
+  border: 1.5px solid transparent;
   border-radius: 10px;
-  background: #857f7b;
-  --dm-handle: var(--dm-stone-700);
+  background: transparent;
 }
-.dm-row--selected {
-  border: 2px solid var(--dm-accent);
-  background: var(--dm-white);
-  --dm-handle: var(--dm-stone-500);
+.dm-row:hover,
+.dm-row--lifted {
+  background: #3c3835;
+}
+/* The selected row: a purple tint and outline (271:2650) */
+.dm-row--selected,
+.dm-row--selected:hover {
+  border-color: #8b6cf0;
+  background: rgb(107 63 216 / 28%);
 }
 .dm-row__select {
   position: relative;
   display: flex;
   flex: 1;
   align-items: center;
-  justify-content: center;
+  gap: 8px;
   min-width: 0;
   height: 32px;
   padding: 0;
   border: 0;
   background: transparent;
+  color: var(--dm-white);
+  text-align: left;
   cursor: pointer;
 }
 .dm-row__select::after {
   content: '';
   position: absolute;
-  inset: calc(-8px - var(--dm-hit-extra)) calc(-12px - var(--dm-hit-extra));
+  inset: calc(-8px - var(--dm-hit-extra)) 0;
 }
-/* The four dots are a drag handle (Figma 153:5153): a 12 x 12 picture with a 44 x 44 click area. */
+.dm-row__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--dm-white);
+  font: 500 14px/normal Inter, system-ui, sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dm-row--hidden .dm-row__name {
+  opacity: 0.5;
+}
+.dm-row__rename {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border: 1.5px solid #8b6cf0;
+  border-radius: 6px;
+  background: var(--dm-panel);
+  color: var(--dm-white);
+  font: 500 14px/normal Inter, system-ui, sans-serif;
+  outline: none;
+}
+/* The thumbnail (271:2642): 44 x 32, 8 px corners, cream; white on the selected row; 40% on a hidden row */
+.dm-thumb {
+  display: block;
+  flex: none;
+  width: 44px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--dm-cream);
+}
+.dm-thumb--selected {
+  background: var(--dm-white);
+}
+.dm-thumb--faded {
+  opacity: 0.4;
+}
+.dm-path-icon {
+  display: block;
+  width: 44px;
+  height: 32px;
+}
+/* The drag dots (6 x 14) and the eye show only on hover or keyboard focus; a hidden path keeps its closed eye */
 .dm-handle {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 4px 4px;
-  gap: 4px;
+  place-items: center;
   flex: none;
-  align-content: center;
-  width: 12px;
+  width: 6px;
   height: 32px;
   padding: 0;
   border: 0;
   background: transparent;
+  opacity: 0;
   cursor: grab;
 }
 .dm-handle::after {
   content: '';
   position: absolute;
-  inset: calc(-6px - var(--dm-hit-extra)) calc(-16px - var(--dm-hit-extra));
+  inset: calc(-6px - var(--dm-hit-extra)) calc(-19px - var(--dm-hit-extra));
 }
-.dm-handle i {
-  width: 4px;
-  height: 4px;
-  border-radius: 200px;
-  background: var(--dm-handle);
+.dm-handle img {
+  display: block;
+  width: 6px;
+  height: 14px;
 }
 .dm-eye {
-  z-index: 1;
-}
-.dm-stack__list {
   position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 28px;
+  padding: 0;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  opacity: 0;
+  cursor: pointer;
+}
+/* 44 x 44 click area around the 20 x 28 eye */
+.dm-eye::after {
+  content: '';
+  position: absolute;
+  inset: calc(-8px - var(--dm-hit-extra)) calc(-12px - var(--dm-hit-extra));
+}
+.dm-eye img {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+.dm-row:hover .dm-handle,
+.dm-row:hover .dm-eye,
+.dm-row:focus-within .dm-handle,
+.dm-row:focus-within .dm-eye,
+.dm-row--lifted .dm-handle,
+.dm-row--lifted .dm-eye,
+.dm-row--hidden .dm-eye {
+  opacity: 1;
 }
 /* Reordering (James's prototype, 2026-11-24): the row's own place stays as an empty slot, the other rows slide to make room,
    and a lifted copy follows the pointer. */
@@ -381,51 +516,46 @@
     transition: none;
   }
 }
-.dm-path-icon {
-  display: block;
-  flex: 1;
-  min-width: 0;
-  height: 32px;
-  overflow: visible;
-}
-.dm-path-icon--faded {
-  opacity: 0.15;
-}
-.dm-eye {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 20px;
-  height: 28px;
-  padding: 0;
-  box-sizing: border-box;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  cursor: pointer;
-}
-/* 44 x 44 click area around the 20 x 28 eye */
-.dm-eye::after {
-  content: '';
-  position: absolute;
-  inset: calc(-8px - var(--dm-hit-extra)) calc(-12px - var(--dm-hit-extra));
-}
-.dm-eye img {
-  display: block;
-  width: 20px;
-  height: 20px;
-}
+/* No paths yet (273:5764): the ghost sticker card on its mesh picture */
 .dm-empty {
-  padding: 14px;
-  border-radius: 14px;
-  background: var(--dm-cream);
-  color: var(--dm-panel);
-  font-size: 13px;
-  line-height: 18px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 32px;
+  padding: 8px 4px 4px;
+  border-radius: 10px;
+  background-position: center;
+  background-size: cover;
 }
-.dm-empty p {
-  margin: 6px 0 0;
+.dm-empty__sticker {
+  position: absolute;
+  top: -33px;
+  left: 10px;
+  display: block;
+  width: 82px;
+  height: 82px;
+}
+.dm-empty__title {
+  display: block;
+  width: 100%;
+  padding-left: 78px;
+  box-sizing: border-box;
+  color: #000000;
+  font: 700 14px/18px Inter, system-ui, sans-serif;
+  text-align: center;
+}
+.dm-empty__text {
+  width: 100%;
+  margin: 0;
+  padding: 8px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--dm-cream);
+  color: #000000;
+  font: 500 14px/22px Inter, system-ui, sans-serif;
+  text-align: center;
 }
 
 /* ---------- Top bar (Figma 26:1194) ---------- */

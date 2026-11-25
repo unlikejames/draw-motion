@@ -3,6 +3,8 @@
   "colours": {
     "#000000": "Figma: Move tool border and text (25:1186); path drawing line (153:5153)",
     "#1c1917": "design.md: panels (Figma Stone/900)",
+    "#3c3835": "Figma 271:2681: Paths row and tool row under the pointer",
+    "#8b6cf0": "Figma 271:2650: selected Paths row outline",
     "#6b3fd8": "Figma 03: selection box and its corner handles' line (18:5177-18:5181, accent/ecto)",
     "#17121f": "Figma 03: selection corner handles' fill (18:5178, text/primary)",
     "#292524": "Figma: Pause point seconds box (137:2589, Stone/800)",

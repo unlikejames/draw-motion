@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { KeyboardEvent, MouseEvent as ReactMouseEvent } from 'react'
 import type { Path } from '../engine'
-import { gapForPointer, movePath, targetIndexForGap } from '../store/documentEdits'
+import { MAX_PATH_NAME, gapForPointer, movePath, pathName, renamePath, targetIndexForGap } from '../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../store/StoreContext'
 import { figma } from './figma'
 import { PathPreviewIcon } from './PathPreviewIcon'
+import dragDots from './assets/figma/drag-dots-muted.svg'
 
 interface RowProps {
   path: Path
@@ -20,19 +21,29 @@ interface RowProps {
   onToggleEye: () => void
   onGrab: (event: ReactMouseEvent) => void
   onKeyMove: (step: -1 | 1) => void
+  onRename: (name: string) => void
 }
 
-/** One path in the Motion Stack: grab it by the dots to reorder, select it, or hide and show it with the eye. */
-export function MotionRow({ path, number, count, selected, hidden, dragging, slide = 0, onSelect, onToggleEye, onGrab, onKeyMove }: RowProps) {
-  const name = `Path ${number}`
+/**
+ * One path in the Paths list (Figma 271:2637): the drag dots, a small picture of the line and the name, and the eye.
+ * The dots and the eye show on hover or keyboard focus; a hidden path keeps its closed eye showing. Double-click the name
+ * (or press F2) to rename it: Enter or leaving the field keeps the name, Escape cancels.
+ */
+export function MotionRow({ path, number, count, selected, hidden, dragging, slide = 0, onSelect, onToggleEye, onGrab, onKeyMove, onRename }: RowProps) {
+  const name = pathName(path, number - 1)
+  const [renaming, setRenaming] = useState(false)
   const onHandleKey = (e: KeyboardEvent) => {
     if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
     e.preventDefault()
     onKeyMove(e.key === 'ArrowUp' ? -1 : 1)
   }
+  const finish = (value: string | null) => {
+    setRenaming(false)
+    if (value !== null) onRename(value)
+  }
   return (
     <li
-      className={['dm-row', selected ? 'dm-row--selected' : '', dragging ? 'dm-row--dragging' : ''].filter(Boolean).join(' ')}
+      className={['dm-row', selected ? 'dm-row--selected' : '', hidden ? 'dm-row--hidden' : '', dragging ? 'dm-row--dragging' : ''].filter(Boolean).join(' ')}
       data-path-id={path.id}
       style={slide ? { transform: `translateY(${slide}px)` } : undefined}
     >
@@ -40,38 +51,68 @@ export function MotionRow({ path, number, count, selected, hidden, dragging, sli
         type="button"
         className="dm-handle"
         aria-label={`Move ${name} (place ${number} of ${count}). Hold Alt or Option and press the up or down arrow to move it.`}
-        title="Drag to change the order"
         onMouseDown={onGrab}
         onKeyDown={onHandleKey}
       >
-        <i />
-        <i />
-        <i />
-        <i />
+        <img src={dragDots} alt="" width={6} height={14} />
       </button>
-      <button type="button" className="dm-row__select" aria-label={name} aria-current={selected ? 'true' : undefined} onClick={onSelect}>
-        <PathPreviewIcon points={path.points} faded={hidden} />
-      </button>
-      <button
-        type="button"
-        className="dm-eye"
-        aria-label={hidden ? 'Show path' : 'Hide path'}
-        aria-pressed={hidden}
-        title={hidden ? 'Show path' : 'Hide path'}
-        onClick={onToggleEye}
-      >
-        <img src={hidden ? figma.eye.closed : figma.eye.open} alt="" width={20} height={20} />
+      {renaming ? (
+        <span className="dm-row__select dm-row__select--renaming">
+          <PathPreviewIcon points={path.points} faded={hidden} selected={selected} />
+          <input
+            className="dm-row__rename"
+            aria-label={`New name for ${name}`}
+            defaultValue={name}
+            maxLength={MAX_PATH_NAME}
+            autoFocus
+            onFocus={(e) => e.currentTarget.select()}
+            onBlur={(e) => finish(e.currentTarget.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                e.currentTarget.blur()
+              } else if (e.key === 'Escape') {
+                e.preventDefault()
+                e.stopPropagation()
+                finish(null)
+              }
+            }}
+          />
+        </span>
+      ) : (
+        <button
+          type="button"
+          className="dm-row__select"
+          aria-label={name}
+          aria-current={selected ? 'true' : undefined}
+          aria-description="Double-click or press F2 to rename"
+          onClick={onSelect}
+          onDoubleClick={() => setRenaming(true)}
+          onKeyDown={(e) => {
+            if (e.key === 'F2') {
+              e.preventDefault()
+              setRenaming(true)
+            }
+          }}
+        >
+          <PathPreviewIcon points={path.points} faded={hidden} selected={selected} />
+          <span className="dm-row__name">{name}</span>
+        </button>
+      )}
+      <button type="button" className="dm-eye" aria-label={hidden ? 'Show path' : 'Hide path'} aria-pressed={hidden} onClick={onToggleEye}>
+        <img src={hidden ? figma.eye.closedMuted : figma.eye.openMuted} alt="" width={20} height={20} />
       </button>
     </li>
   )
 }
 
-/** The empty card shown when the scene has no paths. */
+/** The card shown when the scene has no paths yet (Figma 273:5764). */
 function EmptyStack() {
   return (
-    <div className="dm-empty">
-      <strong>Um... nothing is moving yet!</strong>
-      <p>Draw a motion path, then attach a motion object to create your first motion.</p>
+    <div className="dm-empty" style={{ backgroundImage: `url(${figma.emptyPathsBg})` }}>
+      <img className="dm-empty__sticker" src={figma.spookySticker} alt="" width={82} height={82} />
+      <strong className="dm-empty__title">No paths yet</strong>
+      <p className="dm-empty__text">Pick “Draw a path”, then drag across the scene. Your paths will show up here.</p>
     </div>
   )
 }
@@ -128,7 +169,7 @@ export function slideFor(index: number, from: number, to: number): number {
 }
 
 /** The floating copy of a row: drawn above everything at the pointer, lifted (scale and tilt), with a deep shadow. */
-function LiftedRow({ path, selected, hidden, box, lifted, settling }: { path: Path; selected: boolean; hidden: boolean; box: Box; lifted: boolean; settling: boolean }) {
+function LiftedRow({ path, name, selected, hidden, box, lifted, settling }: { path: Path; name: string; selected: boolean; hidden: boolean; box: Box; lifted: boolean; settling: boolean }) {
   const transform = lifted ? `scale(${LIFT_SCALE}) rotate(${LIFT_TILT_DEG}deg)` : 'none'
   const root = (typeof document !== 'undefined' && document.querySelector('.dm-editor')) || document.body
   return createPortal(
@@ -138,18 +179,16 @@ function LiftedRow({ path, selected, hidden, box, lifted, settling }: { path: Pa
       aria-hidden="true"
       style={{ left: box.left, top: box.top, width: box.width, height: box.height, transform }}
     >
-      <div className={['dm-row', 'dm-lifted__row', selected ? 'dm-row--selected' : ''].filter(Boolean).join(' ')}>
+      <div className={['dm-row', 'dm-row--lifted', 'dm-lifted__row', selected ? 'dm-row--selected' : '', hidden ? 'dm-row--hidden' : ''].filter(Boolean).join(' ')}>
         <span className="dm-handle">
-          <i />
-          <i />
-          <i />
-          <i />
+          <img src={dragDots} alt="" width={6} height={14} />
         </span>
         <span className="dm-row__select">
-          <PathPreviewIcon points={path.points} faded={hidden} />
+          <PathPreviewIcon points={path.points} faded={hidden} selected={selected} />
+          <span className="dm-row__name">{name}</span>
         </span>
         <span className="dm-eye">
-          <img src={hidden ? figma.eye.closed : figma.eye.open} alt="" width={20} height={20} />
+          <img src={hidden ? figma.eye.closedMuted : figma.eye.openMuted} alt="" width={20} height={20} />
         </span>
       </div>
     </div>,
@@ -157,7 +196,7 @@ function LiftedRow({ path, selected, hidden, box, lifted, settling }: { path: Pa
   )
 }
 
-/** The Motion Stack: every path of the scene, in layer order (the top row draws on top). */
+/** The Paths list (was the Motion Stack): every path of the scene, in layer order (the top row draws on top). */
 export function MotionStack() {
   const store = useEditorStoreApi()
   const paths = useEditor((s) => s.document.paths)
@@ -255,8 +294,8 @@ export function MotionStack() {
 
   return (
     <section className="dm-stack" aria-labelledby="dm-stack-title">
-      <h2 id="dm-stack-title" className="dm-panel__title">
-        Motion Stack
+      <h2 id="dm-stack-title" className="dm-stack__title">
+        Paths
       </h2>
       {paths.length === 0 ? (
         <EmptyStack />
@@ -276,12 +315,13 @@ export function MotionStack() {
               onToggleEye={() => store.getState().toggleHidden(path.id)}
               onGrab={(e) => grab(path, index, e)}
               onKeyMove={(step) => keyMove(path, index, step)}
+              onRename={(name) => store.getState().edit(renamePath(path.id, name))}
             />
           ))}
         </ul>
       )}
       {liftedPath && liftedBox ? (
-        <LiftedRow path={liftedPath} selected={liftedPath.id === selectedPathId} hidden={hiddenPathIds.has(liftedPath.id)} box={liftedBox} lifted={drag !== null && !reduced} settling={settle !== null} />
+        <LiftedRow path={liftedPath} name={pathName(liftedPath, paths.indexOf(liftedPath))} selected={liftedPath.id === selectedPathId} hidden={hiddenPathIds.has(liftedPath.id)} box={liftedBox} lifted={drag !== null && !reduced} settling={settle !== null} />
       ) : null}
       <div role="status" aria-live="polite" className="dm-visually-hidden">
         {announcement}

@@ -38,7 +38,26 @@ const rows = () => screen.getAllByRole('listitem')
 const rowOf = (n: number) => rows()[n - 1] as HTMLElement
 const eye = (n: number) => within(rowOf(n)).getByRole('button', { name: /path$/ })
 
-describe('Motion Stack rows', () => {
+describe('Paths list (Figma 271:2636)', () => {
+  it('is headed "Paths" (no count); each row has a thumbnail and the name, and no list of objects', () => {
+    setupStack()
+    expect(screen.getByRole('heading', { name: 'Paths' }).textContent).toBe('Paths')
+    expect(screen.queryByRole('heading', { name: 'Motion Stack' })).toBeNull()
+    expect(rows().map((r) => r.querySelector('.dm-row__name')?.textContent)).toEqual(['Path 1', 'Path 2', 'Path 3'])
+    for (const r of rows()) {
+      expect(r.querySelector('.dm-thumb')).not.toBeNull()
+      expect(r.querySelector('.dm-tile, .dm-object')).toBeNull()
+      expect(r.querySelector('[title]')).toBeNull() // no hover pop-up with the name
+    }
+    expect(editorCss).toMatch(/\.dm-row__name\s*{[^}]*overflow:\s*hidden;[^}]*text-overflow:\s*ellipsis;[^}]*white-space:\s*nowrap/)
+  })
+
+  it('the drag dots and the eye show only on hover or keyboard focus; a hidden path keeps its closed eye', () => {
+    expect(editorCss).toMatch(/\.dm-handle\s*{[^}]*opacity:\s*0;/)
+    expect(editorCss).toMatch(/\.dm-eye\s*{[^}]*opacity:\s*0;/)
+    expect(editorCss).toMatch(/\.dm-row:hover \.dm-handle,\s*\.dm-row:hover \.dm-eye,\s*\.dm-row:focus-within \.dm-handle,\s*\.dm-row:focus-within \.dm-eye,[^{]*\.dm-row--hidden \.dm-eye\s*{\s*opacity:\s*1/)
+  })
+
   it('has one row per path, in scene order, each with a select button and an eye', () => {
     setupStack()
     expect(rows().map((r) => r.getAttribute('data-path-id'))).toEqual(['dev-path', 'sample-wave', 'sample-diagonal'])
@@ -46,7 +65,7 @@ describe('Motion Stack rows', () => {
     expect(eye(1).getAttribute('aria-label')).toBe('Hide path')
   })
 
-  it('clicking a row selects its path; the selected row is the white one', async () => {
+  it('clicking a row selects its path; the selected row has the purple tint', async () => {
     const store = setupStack()
     expect(rowOf(1).className).toContain('dm-row--selected')
     await userEvent.click(screen.getByRole('button', { name: 'Path 3' }))
@@ -58,26 +77,28 @@ describe('Motion Stack rows', () => {
 
   it('shows the empty card when there are no paths', () => {
     setupStack({ ...makeSampleScene(), paths: [], objects: [] })
-    expect(screen.getByText('Um... nothing is moving yet!')).toBeTruthy()
+    expect(screen.getByText('No paths yet')).toBeTruthy()
+    expect(screen.getByText('Pick “Draw a path”, then drag across the scene. Your paths will show up here.')).toBeTruthy()
+    expect(document.querySelector('.dm-empty__sticker')?.getAttribute('src')).toBeTruthy()
+    expect((document.querySelector('.dm-empty') as HTMLElement).style.backgroundImage).toContain('url(')
     expect(screen.queryAllByRole('listitem')).toHaveLength(0)
   })
 })
 
 describe('eye toggle', () => {
-  it('flips between Hide path and Show path, with a pressed state, and fades the row drawing to 15%', async () => {
+  it('flips between Hide path and Show path, with a pressed state; the thumbnail goes to 40% and its line to 15%, the name to 50%', async () => {
     const store = setupStack()
-    const drawing = () => rowOf(1).querySelector('.dm-path-icon') as Element
+    const drawing = () => rowOf(1).querySelector('.dm-thumb') as Element
     expect(eye(1).getAttribute('aria-pressed')).toBe('false')
     expect(drawing().getAttribute('class')).not.toContain('faded')
     await userEvent.click(eye(1))
     expect(store.getState().hiddenPathIds.has('dev-path')).toBe(true)
     const hiddenEye = within(rowOf(1)).getByRole('button', { name: 'Show path' })
     expect(hiddenEye.getAttribute('aria-pressed')).toBe('true')
-    expect(drawing().getAttribute('class')).toContain('dm-path-icon--faded')
-    expect(editorCss).toMatch(/\.dm-path-icon--faded\s*{[^}]*opacity:\s*0\.15/)
-    // the row keeps its normal colour: only the drawing and the eye change
-    expect(rowOf(1).className).toBe('dm-row dm-row--selected')
-    expect(editorCss).not.toMatch(/\.dm-row--hidden/)
+    expect(drawing().getAttribute('class')).toContain('dm-thumb--faded')
+    expect(rowOf(1).querySelector('path')?.getAttribute('stroke-opacity')).toBe('0.15')
+    expect(rowOf(1).className).toContain('dm-row--hidden')
+    expect(editorCss).toMatch(/\.dm-row--hidden \.dm-row__name\s*{[^}]*opacity:\s*0\.5/)
   })
 
   it('swaps the open eye for the outline eye-closed picture', async () => {
@@ -89,15 +110,15 @@ describe('eye toggle', () => {
     expect(src()).toContain('eye-closed')
   })
 
-  it('has no outline or border on the rows or their buttons except the 2px indigo border on the selected row', () => {
-    const rowRules = ['.dm-row', '.dm-row__select', '.dm-eye', '.dm-handle']
+  it('has no outline or shadow on the rows or their buttons; only the selected row shows its 1.5px purple outline', () => {
+    const rowRules = ['.dm-row__select', '.dm-eye', '.dm-handle']
     for (const sel of rowRules) {
       const body = new RegExp(`\\n${sel.replace('.', '\\.')}\\s*{([^}]*)}`).exec(editorCss)?.[1] ?? ''
       expect(body).not.toMatch(/outline|box-shadow/)
       expect(body).not.toMatch(/border:\s*[1-9]/)
     }
+    expect(editorCss).toMatch(/\n\.dm-row\s*{[^}]*border:\s*1\.5px solid transparent/)
     expect(editorCss).not.toMatch(/\.dm-eye\[aria-pressed/)
-    expect(editorCss).toMatch(/\.dm-row--selected\s*{[^}]*border:\s*2px solid var\(--dm-accent\)/)
   })
 
   it('has a 44px click area and keyboard focus only (no ring on a mouse click) in the stylesheet', () => {

@@ -23,31 +23,32 @@ describe('values copied from Figma', () => {
     expect(css.indexOf('.dm-grid {')).toBeLessThan(css.indexOf('.dm-graveyard {'))
   })
 
-  it('left panel 60:5820: 225 wide, 10 from the corner, 12 padding, 24 between sections', () => {
+  it('left panel 271:2605: 240 wide, 10 from the corner, 12 padding, 14 between sections', () => {
     const r = rule('.dm-left')
     expect(r).toMatch(/top:\s*10px/)
     expect(r).toMatch(/left:\s*10px/)
-    expect(r).toMatch(/width:\s*225px/)
+    expect(r).toMatch(/width:\s*240px/)
     expect(r).toMatch(/padding:\s*12px/)
-    expect(r).toMatch(/gap:\s*24px/)
+    expect(r).toMatch(/gap:\s*14px/)
+    expect(rule('.dm-divider')).toMatch(/background:\s*rgb\(255 255 255 \/ 12%\)/)
   })
 
-  it('tool row 25:1186: 6px and 8px padding, 8px gap, 10px corners, 16/24 medium text; every row is full width (the whole row picks the tool), the chosen one a pill', () => {
+  it('tool row 271:2606: 40 high, 12px sides, 10px gap, 10px corners, 15px medium, full width; active #6b3fd8; the key 12px', () => {
     const r = rule('.dm-tool')
-    expect(r).toMatch(/padding:\s*6px 8px/)
-    expect(r).toMatch(/gap:\s*8px/)
+    expect(r).toMatch(/gap:\s*10px/)
+    expect(r).toMatch(/width:\s*100%/)
+    expect(r).toMatch(/height:\s*40px/)
+    expect(r).toMatch(/padding:\s*0 12px/)
     expect(r).toMatch(/border-radius:\s*10px/)
-    expect(r).toMatch(/font:\s*500 16px\/24px/)
-    expect(r).toMatch(/align-self:\s*stretch/)
-    expect(r).not.toMatch(/flex-start/)
-    expect(rule('.dm-tool--freehand.dm-tool--active')).toMatch(/border-color:\s*var\(--dm-accent-pressed\)/)
+    expect(r).toMatch(/font:\s*500 15px\/normal/)
+    expect(rule('.dm-tool__key')).toMatch(/color:\s*var\(--dm-panel-muted\);[^}]*font:\s*500 12px/)
+    expect(rule('.dm-tool--active .dm-tool__key')).toMatch(/rgb\(255 255 255 \/ 70%\)/)
     expect(css).toMatch(/--dm-accent:\s*#6366f1/i)
-    expect(css).toMatch(/--dm-accent-pressed:\s*#4f46e5/i)
-    expect(css).toMatch(/--dm-pen:\s*#f26b1d/i)
-    expect(css).toMatch(/--dm-pen-border:\s*#b45309/i)
   })
 
-  it('shape button 25:1186: 24px icon in 8px padding on #efe9e1, 10px corners', () => {
+  it('ready-made path buttons 271:2619: 45 high, 12 apart, 24px icon in 8px padding on #efe9e1, 10px corners', () => {
+    expect(rule('.dm-shapes')).toMatch(/gap:\s*12px;[^}]*height:\s*45px/)
+    expect(rule('.dm-ready__label')).toMatch(/font:\s*400 12px/)
     const r = rule('.dm-shape')
     expect(r).toMatch(/padding:\s*8px/)
     expect(r).toMatch(/border-radius:\s*10px/)
@@ -55,17 +56,18 @@ describe('values copied from Figma', () => {
     expect(css).toMatch(/--dm-cream:\s*#efe9e1/i)
   })
 
-  it('Motion Stack row 60:5820: grey #857f7b or white, 10px corners, 16 and 8 padding, 12 gap, 32px drawing, 4px between rows', () => {
+  it('Paths row 271:2637: 48 high, 6 and 10 sides, 8 gap, 10px corners; selected tint and #8b6cf0 outline; hover #3c3835; 44 x 32 thumbnail', () => {
     const r = rule('.dm-row')
-    expect(r).toMatch(/background:\s*#857f7b/i)
-    expect(r).toMatch(/padding:\s*8px 16px/)
-    expect(r).toMatch(/gap:\s*12px/)
+    expect(r).toMatch(/gap:\s*8px/)
+    expect(r).toMatch(/height:\s*48px/)
+    expect(r).toMatch(/padding:\s*0 10px 0 6px/)
     expect(r).toMatch(/border-radius:\s*10px/)
-    expect(rule('.dm-row--selected')).toMatch(/background:\s*var\(--dm-white\)/)
-    expect(rule('.dm-row--selected')).toMatch(/border:\s*2px solid var\(--dm-accent\)/)
-    expect(rule('.dm-path-icon')).toMatch(/height:\s*32px/)
+    expect(css).toMatch(/\.dm-row--selected,\s*\.dm-row--selected:hover\s*{[^}]*border-color:\s*#8b6cf0;[^}]*background:\s*rgb\(107 63 216 \/ 28%\)/)
+    expect(css).toMatch(/\.dm-row:hover,\s*\.dm-row--lifted\s*{[^}]*background:\s*#3c3835/)
+    expect(rule('.dm-thumb')).toMatch(/width:\s*44px;[^}]*height:\s*32px;[^}]*border-radius:\s*8px;[^}]*background:\s*var\(--dm-cream\)/)
+    expect(rule('.dm-thumb--faded')).toMatch(/opacity:\s*0\.4/)
     expect(rule('.dm-stack__list')).toMatch(/gap:\s*4px/)
-    expect(rule('.dm-path-icon--faded')).toMatch(/opacity:\s*0\.15/)
+    expect(rule('.dm-stack__title')).toMatch(/font:\s*700 16px/)
   })
 
   it('top bar 26:1194: 22px gap, 8 and 10 padding, 20px corners; 40px #efe9e1 buttons with 12px corners', () => {

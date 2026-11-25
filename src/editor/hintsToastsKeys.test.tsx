@@ -56,7 +56,7 @@ describe('no hint bars (James, 2026-11-24: hidden on Figma 07 and 11)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Pause point' }))
     expect(screen.queryByRole('note')).toBeNull()
     expect(document.body.textContent ?? '').not.toContain('Click again to remove')
-    const tip = screen.getByRole('tooltip')
+    const tip = document.getElementById('dm-subtool-tip-pausePoint') as HTMLElement
     expect(tip.textContent).toBe('Click a point on the path to pause there')
     expect(bannedWordsIn(tip.textContent ?? '')).toEqual([])
   })
@@ -83,8 +83,19 @@ describe('toasts', () => {
 })
 
 describe('keys', () => {
-  it('no key chooses a tool', () => {
-    for (const key of ['v', 'f', 'p', 'm']) expect(keyAction(press(key))).toBeNull()
+  it('V picks Move and P picks "Draw a path" (James, 2026-11-25); no other letter picks a tool', () => {
+    expect(keyAction(press('v'))).toBe('toolMove')
+    expect(keyAction(press('V'))).toBe('toolMove')
+    expect(keyAction(press('p'))).toBe('toolDraw')
+    for (const key of ['f', 'm', 'd']) expect(keyAction(press(key))).toBeNull()
+    expect(keyAction({ ...press('p'), metaKey: true })).toBeNull() // Cmd+P stays the browser's
+    expect(keyAction({ ...press('v'), target: { tagName: 'INPUT', type: 'text' } })).toBeNull() // typing a v
+    const store = createEditorStore(sceneWithSquare())
+    runKeyAction('toolDraw', store)
+    expect(store.getState().tool).toBe('freehand')
+    runKeyAction('toolMove', store)
+    expect(store.getState().tool).toBe('move')
+    expect(store.getState().undoStack).toHaveLength(0)
   })
 
   it('Escape steps back one thing at a time: the line being drawn, the sub-tool, the toast, the selected path', () => {

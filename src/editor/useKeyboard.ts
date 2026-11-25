@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import type { EditorStoreApi } from '../store/editorStore'
 import { useEditorStoreApi } from '../store/StoreContext'
 
-export type KeyAction = 'undo' | 'redo' | 'escape' | null
+export type KeyAction = 'undo' | 'redo' | 'escape' | 'toolMove' | 'toolDraw' | null
 
 export interface KeyInfo {
   key: string
@@ -23,7 +23,7 @@ export function isTyping(target: KeyInfo['target']): boolean {
 }
 
 /**
- * What a key press means in the editor: Cmd or Ctrl + Z undoes, with Shift it redoes; Escape steps back. No key chooses a tool (James, 2026-11-24). Space and the zoom keys belong to the workspace.
+ * What a key press means in the editor: Cmd or Ctrl + Z undoes, with Shift it redoes; Escape steps back. V picks Move and P picks "Draw a path" (James, 2026-11-25; the letters show on the tool rows). Space and the zoom keys belong to the workspace.
  */
 export function keyAction(e: KeyInfo): KeyAction {
   if (isTyping(e.target)) return null
@@ -33,6 +33,9 @@ export function keyAction(e: KeyInfo): KeyAction {
   if (mod && key === 'y') return 'redo'
   if (mod) return null
   if (key === 'escape') return 'escape'
+  if (e.shiftKey) return null
+  if (key === 'v') return 'toolMove'
+  if (key === 'p') return 'toolDraw'
   return null
 }
 
@@ -57,6 +60,9 @@ export function runKeyAction(action: KeyAction, store: EditorStoreApi): boolean 
     else if (state.toast) state.dismissToast(state.toast.id)
     else if (state.selectedPathId !== null && !somethingDragged(store)) state.selectPath(null)
     else return false
+  } else if (action === 'toolMove' || action === 'toolDraw') {
+    if (somethingDragged(store)) return false
+    state.setTool(action === 'toolMove' ? 'move' : 'freehand')
   } else return false
   return true
 }

@@ -18,7 +18,7 @@ afterEach(() => {
 })
 
 describe('shape paths in the rest of the editor', () => {
-  it('a new shape gets its own row at the top of the Motion Stack with a drawing of its shape, selected', async () => {
+  it('a new shape gets its own row at the top of the Paths list with a drawing of its shape, selected', async () => {
     const store = createEditorStore(makeSampleScene())
     render(
       <EditorStoreProvider store={store}>
@@ -26,7 +26,7 @@ describe('shape paths in the rest of the editor', () => {
       </EditorStoreProvider>,
     )
     const rowsBefore = screen.getAllByRole('button', { name: /^Path \d+$/ }).length
-    await userEvent.click(screen.getByRole('button', { name: 'Circle' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Circle path' }))
     const rows = screen.getAllByRole('button', { name: /^Path \d+$/ })
     expect(rows).toHaveLength(rowsBefore + 1)
     const first = rows[0].closest('li') ?? rows[0].parentElement
@@ -42,7 +42,7 @@ describe('shape paths in the rest of the editor', () => {
 })
 
 describe('row drawings of shapes', () => {
-  it('a shape keeps its proportions in the row drawing; a line still fills the box', async () => {
+  it('every path keeps its proportions in the row drawing, scaled to fit the 44 x 32 thumbnail (Figma 271:2643)', async () => {
     const { previewPath, looksLikeShape, ICON_WIDTH, ICON_HEIGHT } = await import('./PathPreviewIcon')
     const { shapeForScene } = await import('./draw/shapes')
     const { flatten } = await import('./draw/bezier')
@@ -67,6 +67,8 @@ describe('row drawings of shapes', () => {
     }
     const wave = Array.from({ length: 30 }, (_, k) => ({ x: k * 20, y: Math.sin(k / 3) * 100 }))
     expect(looksLikeShape(wave)).toBe(false)
-    expect(box(previewPath(wave)).w).toBeCloseTo(ICON_WIDTH - 4, 0)
+    expect(box(previewPath(wave)).w).toBeCloseTo(ICON_WIDTH - 6, 0)
+    const b = box(previewPath(wave))
+    expect(b.w / b.h).toBeCloseTo(580 / (Math.max(...wave.map((p) => p.y)) - Math.min(...wave.map((p) => p.y))), 1)
   })
 })

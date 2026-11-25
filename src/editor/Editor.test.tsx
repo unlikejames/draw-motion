@@ -91,8 +91,8 @@ describe('Editor stylesheet', () => {
     expect(editorCss).toMatch(/\.dm-editor\s*{[^}]*background:\s*var\(--dm-page\)/)
   })
 
-  it('puts the panels at the Figma positions (10px from the edges, 225 and 320 wide)', () => {
-    expect(editorCss).toMatch(/\.dm-left\s*{[^}]*left:\s*10px[^}]*width:\s*225px/)
+  it('puts the panels at the Figma positions (10px from the edges, 240 and 320 wide)', () => {
+    expect(editorCss).toMatch(/\.dm-left\s*{[^}]*left:\s*10px[^}]*width:\s*240px/)
     expect(editorCss).toMatch(/\.dm-right\s*{[^}]*right:\s*10px[^}]*width:\s*320px/)
   })
 
