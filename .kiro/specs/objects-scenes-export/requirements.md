@@ -50,7 +50,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 
 1. WHEN the user clicks an object on the canvas (Move tool) or its tile, THE SYSTEM SHALL select it: a box with four corner handles round it (Figma 03), and the right panel shows its card in place of the Path panel.
 2. THE Image card SHALL show only "Replace Image", the "Turn with the path" switch ("Faces the way it moves") and "Remove from path" (Figma danger colours #FCA5A5 and #7F1D1D). No Width, Height or Rotate fields and no "More options" (James, 2026-11-25).
-3. Size is changed on the scene only: dragging a corner handle of the object's box resizes it (a picture keeps its proportions; 8 to 4096 px).
+3. Size is changed on the scene only: dragging a corner handle of the object's box resizes it (a picture keeps its proportions; 8 to 4096 px). An object rides its path at its centre, so it grows from the centre: the dragged corner follows the pointer and the opposite corner moves the same amount (task 7). While a corner or the turn ring is held, the preview holds still and plays again on release.
 4. Turning is done on the scene only: moving the pointer just outside a corner of the object's box and dragging rotates it on top of its motion (Shift: 15 degree steps), like the path box. It is stored as the object's `rotation`.
 5. "Turn with the path" on SHALL turn the object along the path as it moves; off keeps it upright (the old "Face Direction"). It is per object (James, 2026-11-25); a path's old setting is the default for objects that have none.
 6. Each resize or rotate drag SHALL be one undo step. The object box looks like the path box (R14.1).

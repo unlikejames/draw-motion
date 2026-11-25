@@ -365,3 +365,9 @@
 - Bad files show a toast (the app's one place for errors) instead of a hidden status line; the replace overlay keeps its own status line.
 - Text uses the app font until the Font menu (task 9) adds Poppins.
 - 2026-11-25 (James): new text is #17121F (already in the palette: Figma text/primary), not white. The tile outline for light colours is gone.
+
+## 2026-11-25 Task 7 object box
+- Resize from the centre, not from the opposite corner: an object's place is set by its path, so a fixed opposite corner would need to move the object off its path. The dragged corner still follows the pointer. R4.3 notes it.
+- The preview holds still while a corner or the turn ring is held (playback paused, then resumed), so the object does not run away from the pointer. Options were: follow the moving object (hard to grab), or stop playback for good (surprising). Chosen: hold only during the drag.
+- A press on an object selects it even where a line runs under it (objects draw on top). A path is still moved by its line or box space.
+- The selected tile gets a 2 px #6366F1 ring (design.md accent for selected states); Figma has no selected tile.

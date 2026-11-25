@@ -2,14 +2,17 @@ import { useEffect } from 'react'
 import type { EditorStoreApi } from '../store/editorStore'
 import { useEditorStoreApi } from '../store/StoreContext'
 import { removePause, removePaths } from '../store/documentEdits'
+import { nudgeObject, objectKeyFor } from './draw/objectKeys'
+import type { ObjectKey } from './draw/objectKeys'
 
-export type KeyAction = 'undo' | 'redo' | 'escape' | 'toolMove' | 'toolDraw' | 'delete' | 'selectAll' | null
+export type KeyAction = 'undo' | 'redo' | 'escape' | 'toolMove' | 'toolDraw' | 'delete' | 'selectAll' | ObjectKey | null
 
 export interface KeyInfo {
   key: string
   metaKey: boolean
   ctrlKey: boolean
   shiftKey: boolean
+  altKey?: boolean
   /** The element that has focus. */
   target: Pick<Element, 'tagName'> & { type?: string; isContentEditable?: boolean; getAttribute?: (name: string) => string | null }
 }
@@ -37,6 +40,9 @@ export function keyAction(e: KeyInfo): KeyAction {
   if (mod) return null
   if (key === 'escape') return 'escape'
   if (key === 'delete' || key === 'backspace') return 'delete'
+  // + - [ ] size and turn the selected object (R4.8); Shift is needed for + on most keyboards
+  const objectKey = objectKeyFor({ key: e.key, metaKey: e.metaKey, ctrlKey: e.ctrlKey, altKey: e.altKey })
+  if (objectKey) return objectKey
   if (e.shiftKey) return null
   if (key === 'v') return 'toolMove'
   if (key === 'p') return 'toolDraw'
@@ -76,6 +82,9 @@ export function runKeyAction(action: KeyAction, store: EditorStoreApi): boolean 
       state.edit(removePaths(state.selectedPathIds))
       state.selectPath(null)
     } else return false
+  } else if (action === 'bigger' || action === 'smaller' || action === 'turnLeft' || action === 'turnRight') {
+    if (state.selectedObjectId === null || somethingDragged(store)) return false
+    state.edit(nudgeObject(state.selectedObjectId, action))
   } else if (action === 'selectAll') {
     if (somethingDragged(store)) return false
     state.selectAllPaths()
@@ -92,7 +101,7 @@ export function useKeyboard(): void {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target instanceof Element ? e.target : document.body
-      const action = keyAction({ key: e.key, metaKey: e.metaKey, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, target: target as KeyInfo['target'] })
+      const action = keyAction({ key: e.key, metaKey: e.metaKey, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, target: target as KeyInfo['target'] })
       if (!action) return
       if (runKeyAction(action, store)) e.preventDefault()
     }

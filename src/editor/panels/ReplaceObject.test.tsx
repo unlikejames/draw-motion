@@ -61,9 +61,9 @@ describe('the replace overlay (Figma 193:18316)', () => {
     expect(z('.dm-tile__remove')).toBeGreaterThan(z('.dm-tile__hover'))
   })
 
-  it('the 16px button has a click area of at least 44px', () => {
-    expect(css).toMatch(/\.dm-tile__replace::after\s*{[^}]*inset:\s*calc\(-14px\s*-\s*var\(--dm-hit-extra\)\) calc\(-3px\s*-\s*var\(--dm-hit-extra\)\)/)
-    expect(16 + 14 * 2).toBeGreaterThanOrEqual(44)
+  it('the 16px button has a click area of at least 24px (WCAG 2.2 AA), so the rest of the tile selects the object', () => {
+    expect(css).toMatch(/\.dm-tile__replace::after\s*{[^}]*inset:\s*calc\(-4px\s*-\s*var\(--dm-hit-extra\)\) calc\(-3px\s*-\s*var\(--dm-hit-extra\)\)/)
+    expect(16 + 4 * 2).toBeGreaterThanOrEqual(24)
   })
 
   it('a picture tile has the overlay and the button the screen reader can find', () => {

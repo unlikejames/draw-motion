@@ -298,3 +298,10 @@ Not checked: the 1430 x 757 size (the browser window was 1280 x 657).
 | Full path (12) | not drawn | add tiles at 45%, tooltip "A path holds up to 12 objects" |
 | Light object on the white tile | not drawn | thin #A8A29E outline (new white text would be invisible) |
 - 2026-11-25: the "light object on the white tile" outline is removed; new text is #17121F, so it shows on the tile and the scene.
+
+## 2026-11-25 Object box (task 7; Figma 03)
+| Part | Figma | Build |
+|---|---|---|
+| Object box | Figma 03 selection look | same `.dm-box` and 7 x 7 handles, turned with the object. `docs/figma/build-object-box.png` |
+| Selected tile | not drawn | 2 px #6366F1 ring |
+| Replace click area | 16 px button | 24 px (was 44), so the rest of the tile selects |
