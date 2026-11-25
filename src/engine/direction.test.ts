@@ -54,7 +54,9 @@ describe('Direction (Spec 4)', () => {
         for (let t = 0; t < lap; t += 97) {
           const f1 = timelineAt(back, 0, t).f
           const f2 = timelineAt(back, 0, t + 200).f
-          if (Math.abs(f1 - f2) < 1e-12 && f1 > 1e-9 && f1 < 1 - 1e-9) {
+          // (the middle moment too: at a back-and-forth turn the object is at the same place before and after, but moving)
+          const mid = timelineAt(back, 0, t + 100).f
+          if (Math.abs(f1 - f2) < 1e-12 && Math.abs(f1 - mid) < 1e-12 && f1 > 1e-9 && f1 < 1 - 1e-9) {
             const here = pointAt(prepared, f1)
             expect(marks.some((m) => Math.hypot(m.x - here.x, m.y - here.y) < 1e-6)).toBe(true)
           }

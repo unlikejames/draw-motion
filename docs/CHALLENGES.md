@@ -100,3 +100,7 @@
 ## 2026-11-24 Two bugs only the browser check found (Spec 3 task 14)
 - A new pause point was unselected straight away, so its card never showed. All tests passed, because tests fire pointer events but not the click that follows. In a real browser the click ended on the marker that had just appeared under the pointer, so it went to the workspace, whose old click handler cleared the selection. Fix: removed that handler; a test now fires the click too.
 - At 1430 x 757 the hint bar and the sub-tool tooltip overlapped. Fit only kept 48 px above the wooden bar and did not know about the sub-tool bar. Fix: Fit keeps room for the hint, the sub-tool bar and its tooltip.
+
+## 2026-11-25 Spec 4 Task 1: a property test that was wrong, and a commit made too early
+- The "pauses hold at the same places" property test failed on a back-and-forth path: at the turn the object is at the same place 100 ms before and after, so the test took the turn for a pause. Fixed the test (it now checks the middle moment too). The engine was right.
+- My shell line committed even though `npm run check` had failed, because the pipe into `grep` hid the exit code. Commit 418d824 has the wrong test; the next commit fixes it. I now check the exit code of `npm run check` before committing.
