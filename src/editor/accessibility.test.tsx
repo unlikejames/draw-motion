@@ -84,7 +84,8 @@ describe('every control has a name and works from the keyboard', () => {
     act(() => store.getState().selectPause({ pathId: 'dev-path', index: 0 }))
     for (const el of Array.from(view.container.querySelectorAll(CONTROLS))) expect(nameOf(el), `${el.tagName} ${el.className}`).not.toBe('')
     expect(screen.getByRole('button', { name: /^Remove pause point 1 of/ })).toBeTruthy() // the x on the marker
-    expect(screen.getByRole('textbox', { name: /^Seconds for/ })).toBeTruthy()
+    expect(screen.getByRole('textbox', { name: 'Seconds for all objects' })).toBeTruthy()
+    expect(screen.getAllByRole('textbox', { name: /^Seconds for/ }).length).toBeGreaterThan(1)
   })
 
   it('uses plain words everywhere, in the markup and in the spoken names', () => {

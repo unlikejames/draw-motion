@@ -253,3 +253,10 @@ Intentional difference: only the bottom-right handle resizes (James kept the old
 | Empty | Mesh picture card, sticker at 10, -33, "No paths yet" 14 px bold, text box #EFE9E1 | Same (the mesh picture is scaled down to 480 px to keep the app small) |
 
 Intentional differences: the drag dots and eye also show on keyboard focus; the rename field (no Figma frame) is a 28 px box with the #8B6CF0 line.
+
+## Pause popover in one step (2026-11-25, Figma 276:2511)
+| What | Figma | Build |
+|---|---|---|
+| List | 298 wide; "All objects" row (14 px semibold) with the small stepper; 1 px 10% white divider 272 wide; rows 272 wide #292524 | Same. `docs/figma/build-pause-one-step-1440x1024.png` |
+| One object | The 248 px stepper only, popover 274 wide | Same |
+| Different times | "–" in the value box, no unit | Same |

@@ -305,3 +305,10 @@
 - The row picture keeps the path's proportions (Figma shows a wave as a flat 38 x 11 drawing), so lines and shapes use one rule.
 - The drag dots' click area is 44 x 44 (6 px picture plus 19 px each side), so it reaches over the edge of the picture, like the old handle.
 - The 4 unused SVGs stay (James).
+
+## 2026-11-25 Pause popover in one step (James; Figma 276:2511)
+- "All objects" is a real setting: it gives every object the time and drops their own times (`setPauseAll`). While the times differ it shows "–" with no unit; − and + then step from the pause point's own time.
+- With one object (or none, on a new path) there is nothing to tell apart, so only the single big stepper shows; it sets the same `setPauseAll`.
+- More than 5 rows scroll in a 240 px list (5 rows of 40 and 4 gaps of 10).
+- James: double-clicking a path or object name renames it (R14.4); a row in the pause list only sets times and never opens the object's card.
+- Unused now: `popover-back.svg` and `popover-chevron-right.svg` (kept until James says to delete them).

@@ -58,6 +58,7 @@ export function ToolsPanel() {
               type="button"
               role="radio"
               aria-checked={isActive}
+              aria-label={tool.label}
               aria-keyshortcuts={tool.key}
               tabIndex={isActive ? 0 : -1}
               className={`dm-tool dm-tool--${tool.id}${isActive ? ' dm-tool--active' : ''}`}
