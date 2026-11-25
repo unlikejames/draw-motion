@@ -66,6 +66,11 @@ export interface Path {
    * The engine ignores it, and an exported video never shows a path line anyway.
    */
   showLine?: boolean
+  /**
+   * Editor only: how far the path has been turned with the Move box, in radians. The Move box is drawn at this angle.
+   * Absent means 0. The engine ignores it: the points are already turned.
+   */
+  rotation?: number
   /** Editor only: how the path was drawn and, for curves, its anchors. Absent means plain points. The engine ignores it. */
   source?: PathSource
 }

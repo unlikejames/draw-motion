@@ -1,5 +1,5 @@
 import type { Anchor, Path, Point } from '../../engine'
-import type { Scene } from '../../render/scene'
+import type { MotionObject, Scene } from '../../render/scene'
 import { updatePath } from '../../store/documentEdits'
 import type { SceneEdit } from '../../store/documentEdits'
 
@@ -100,11 +100,138 @@ export function movePathFrom(original: Path, d: Point): SceneEdit {
   }
 }
 
-/** Resize edit: the path as it was at the start of the drag, scaled about its top-left corner for a corner drag of `d`. */
-export function resizePathFrom(original: Path, d: Point): SceneEdit {
+/** The smallest an object may get when its path is resized, in scene units (shorter side; font size for text). */
+export const MIN_OBJECT_SIZE = 8
+
+/**
+ * An object scaled by `s` with its path. It never goes below MIN_OBJECT_SIZE; one that is already smaller is not made
+ * smaller (and not made bigger either). An image keeps its proportions.
+ */
+export function scaleObject(o: MotionObject, s: number): MotionObject {
+  const k = (side: number) => (side > 0 ? Math.max(s, Math.min(1, MIN_OBJECT_SIZE / side)) : 1)
+  if (o.kind === 'image') {
+    const f = k(Math.min(o.width, o.height))
+    return { ...o, width: o.width * f, height: o.height * f }
+  }
+  if (o.kind === 'shape') return { ...o, size: o.size * k(o.size) }
+  return { ...o, fontSize: o.fontSize * k(o.fontSize) }
+}
+
+/** Turns a vector by `a` radians. */
+export function turn(p: Point, a: number): Point {
+  const c = Math.cos(a)
+  const s = Math.sin(a)
+  return { x: p.x * c - p.y * s, y: p.x * s + p.y * c }
+}
+
+/** The box of the points in the path's own turned frame (the points turned back by `angle`). */
+export function localBounds(points: readonly Point[], angle: number): Bounds | null {
+  return boundsOf(angle === 0 ? points : points.map((p) => turn(p, -angle)))
+}
+
+/** The Move box: centre (scene units), half width and half height in the turned frame, and its angle. */
+export interface OrientedBox {
+  center: Point
+  hw: number
+  hh: number
+  angle: number
+}
+
+/** The Move box of a path turned by `angle`, `pad` scene units outside its points on every side. */
+export function orientedBox(points: readonly Point[], angle: number, pad = 0): OrientedBox | null {
+  const b = localBounds(points, angle)
+  if (!b) return null
+  const local = { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 }
+  return { center: turn(local, angle), hw: (b.right - b.left) / 2 + pad, hh: (b.bottom - b.top) / 2 + pad, angle }
+}
+
+/** The four corners of the box: top-left, top-right, bottom-right, bottom-left (in the turned frame). */
+export function boxCorners(box: OrientedBox): Point[] {
+  return [
+    { x: -box.hw, y: -box.hh },
+    { x: box.hw, y: -box.hh },
+    { x: box.hw, y: box.hh },
+    { x: -box.hw, y: box.hh },
+  ].map((c) => {
+    const t = turn(c, box.angle)
+    return { x: box.center.x + t.x, y: box.center.y + t.y }
+  })
+}
+
+/** A point in the box's own frame, measured from its centre. */
+export function toBoxFrame(box: OrientedBox, p: Point): Point {
+  return turn({ x: p.x - box.center.x, y: p.y - box.center.y }, -box.angle)
+}
+
+/** An angle in (-PI, PI]. */
+export function normalizeAngle(a: number): number {
+  let x = a % (2 * Math.PI)
+  if (x <= -Math.PI) x += 2 * Math.PI
+  if (x > Math.PI) x -= 2 * Math.PI
+  return x
+}
+
+/**
+ * The whole path turned by `a` radians about `center`: points, curve points and handles. Pause points keep their
+ * fractions (the path keeps its length). `rotation` remembers the total turn, so the Move box turns with the path.
+ */
+export function rotatePath(path: Path, center: Point, a: number): Path {
+  const turned = mapPath(
+    path,
+    (p) => {
+      const t = turn({ x: p.x - center.x, y: p.y - center.y }, a)
+      return { x: center.x + t.x, y: center.y + t.y }
+    },
+    (h) => turn(h, a),
+  )
+  const r = normalizeAngle((path.rotation ?? 0) + a)
+  if (Math.abs(r) < 1e-12) {
+    const rest = { ...turned }
+    delete rest.rotation
+    return rest
+  }
+  return { ...turned, rotation: r }
+}
+
+/** Shift snaps the path's total turn to steps of this many degrees. */
+export const SNAP_DEG = 15
+
+/** The turn to apply to a path already turned by `from` for a drag of `delta` radians; with `snap` the result lands on 15 degrees. */
+export function turnFor(from: number, delta: number, snap: boolean): number {
+  if (!snap) return delta
+  const step = (SNAP_DEG * Math.PI) / 180
+  return Math.round((from + delta) / step) * step - from
+}
+
+/** Rotate edit: the path as it was at the start of the drag, turned by `delta` about `center` (snapped with Shift). */
+export function rotatePathFrom(original: Path, center: Point, delta: number, snap = false): SceneEdit {
   return (scene) => {
-    const box = boundsOf(original.points)
+    if (!Number.isFinite(delta) || !Number.isFinite(center.x) || !Number.isFinite(center.y)) return scene
+    return replaceWith(rotatePath(original, center, turnFor(original.rotation ?? 0, delta, snap)))(scene)
+  }
+}
+
+/**
+ * Resize edit: the path as it was at the start of the drag, scaled about the top-left corner of its (turned) box for a
+ * corner drag of `d`, proportions kept. Its objects (as they were at the start of the drag) scale by the same factor.
+ */
+export function resizePathFrom(original: Path, d: Point, objects: readonly MotionObject[] = []): SceneEdit {
+  return (scene) => {
+    const a = original.rotation ?? 0
+    const box = localBounds(original.points, a)
     if (!box || !Number.isFinite(d.x) || !Number.isFinite(d.y)) return scene
-    return replaceWith(scalePath(original, { x: box.left, y: box.top }, scaleForCornerDrag(box, d)))(scene)
+    const s = scaleForCornerDrag(box, turn(d, -a))
+    const origin = turn({ x: box.left, y: box.top }, a)
+    const next = replaceWith(scalePath(original, origin, s))(scene)
+    if (objects.length === 0) return next
+    const scaled = new Map(objects.map((o) => [o.id, scaleObject(o, s)]))
+    let changed = false
+    const list = next.objects.map((o) => {
+      const n = scaled.get(o.id)
+      if (!n || JSON.stringify(n) === JSON.stringify(o)) return o
+      changed = true
+      return n
+    })
+    return changed ? { ...next, objects: list } : next
   }
 }

@@ -206,3 +206,11 @@ Not built from these frames (Spec 4): the Text tile, the Direction control, the 
 Update 2026-11-24: the Figma 07 hint bar is gone (James hid it on screen 07). Only the Pause point hint (Figma 11) is left. The screenshots `build-07-editing-points-1440x1024.png` and `build-edit-points.png` were taken before and still show it.
 
 Update 2026-11-24: the Pause point hint (Figma 11) is gone too; there are no hint bars. The Spec 3 screenshots of frames 07 and 11 were taken before and still show them.
+
+## Move box: objects scale with the path, and rotate (2026-11-25)
+| What | Figma | Build |
+|---|---|---|
+| Resize | — | The bottom-right handle scales the path and its objects by the same factor (never below 8 scene units). Screenshot `docs/figma/build-resize-objects.png` (Path 1 made smaller: shoe, star and SALE are smaller too) |
+| Rotate | Figma's own rotate: a zone just outside each corner | A ring up to 14.4 px (16 x the 0.9 UI scale) outside each of the four corners shows a rotate cursor; on the bottom-right handle it stays the resize cursor. The box turns with the path. Screenshot `docs/figma/build-rotate-path.png` (Path 1 turned 30 degrees) |
+
+Intentional difference: the rotate cursor is a small curved arrow drawn in code (`ROTATE_CURSOR` in `MoveLayer.tsx`). CSS has no rotate cursor and the Figma file has none to export.

@@ -249,3 +249,8 @@
 - With the Move tool, a click on empty scene or the empty workspace unselects the path; Escape does too when nothing is dragged. Clicks in panels and bars never unselect. Not an undo step.
 - My choice inside that: a click on a moving object selects that object's path (it is "on the path", so it should not unselect). Objects are found at the preview's current moment with an unturned box around each.
 - With nothing selected the right panel shows the Spec 2 placeholder "Pick a path to change how it moves." Figma frame 01 shows a Scene card there (Width, Height, px, Color swatches); it is not built yet (listed for Spec 4).
+
+## 2026-11-25 Move box: objects scale with the path, and rotate (James)
+- Resize scales the path's objects by the same factor; minimum object size 8 scene units (shorter side, font size for text). An object already under 8 is left as it is.
+- Rotate: a ring just outside each corner (up to 16 px x UI scale), about the box centre, Shift snaps the total turn to 15 degrees. The turn is kept on the path as `rotation` (editor only, like `showLine`), so the box stays turned with the path and resize works in the turned frame. Pause points keep their fractions. Objects are not turned (Face Direction already turns them along the path).
+- Not done: keyboard rotate. Arrow keys still move the box.
