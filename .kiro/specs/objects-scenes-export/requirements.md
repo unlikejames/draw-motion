@@ -40,7 +40,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 1. THE Objects section of the Path panel SHALL show the add tiles Image, Shape and Text (Figma 262:3972) in place of the disabled ones (they are on screen since R13, still disabled).
 2. Image SHALL open the browser's file picker (PNG, JPEG, WebP, SVG; up to 20 MB) and add the picture to the selected path at its picture's proportions, 25% of the scene's shorter side on its longer side. The picture never leaves the browser.
 3. Shape SHALL add a square shape in Blue #6366F1 (the user changes it in the Shape card, Requirement 5).
-4. Text SHALL add the word "Text" in Poppins Bold, white, 48 px, which the user changes in the Text card (Requirement 5).
+4. Text SHALL add the word "Text" in Poppins Bold, dark #17121F (James, 2026-11-25: was white, which vanished on a white scene), 48 px, which the user changes in the Text card (Requirement 5).
 5. EACH new object SHALL go to the end of the path's train (its place in the spacing order), be selected, and its card shows. One undo step.
 6. THE x on a tile SHALL remove that object. One undo step. The tiles' disabled look and "Coming soon" go.
 7. A path may carry up to 12 objects (the Objects section shows them in rows of four, Figma 262:3972).

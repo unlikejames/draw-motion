@@ -15,7 +15,7 @@ export const MAX_TEXT_LENGTH = 40
 export const NEW_IMAGE_SHARE = 0.25
 /** New shapes and texts (R3.3, R3.4). */
 export const NEW_SHAPE_FILL = '#6366F1'
-export const NEW_TEXT = { text: 'Text', fontSize: 48, fontWeight: 700, fill: '#FFFFFF' } as const
+export const NEW_TEXT = { text: 'Text', fontSize: 48, fontWeight: 700, fill: '#17121F' } as const
 
 const clamp = (v: number, lo: number, hi: number) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo)
 
@@ -124,7 +124,7 @@ export function newShapeObject(scene: Scene, pathId: string, id: string): Motion
   return clampObject({ id, pathId, kind: 'shape', shape: 'square', size, fill: NEW_SHAPE_FILL, name: nextShapeName(scene.objects, 'square') })
 }
 
-/** A new text "Text", bold, white, 48 (R3.4). */
+/** A new text "Text", bold, dark #17121F, 48 (R3.4), so it shows on a white scene at once. */
 export function newTextObject(pathId: string, id: string): MotionObject {
   return { id, pathId, kind: 'text', ...NEW_TEXT }
 }

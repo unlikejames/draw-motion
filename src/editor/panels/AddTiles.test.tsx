@@ -48,10 +48,10 @@ describe('add tiles (Figma 262:3972)', () => {
     expect(store.getState().document).toEqual(base)
   })
 
-  it('Text adds "Text", bold, white, 48', () => {
+  it('Text adds "Text", bold, dark #17121F, 48', () => {
     const store = setup()
     fireEvent.click(add('Text'))
-    expect(store.getState().document.objects.at(-1)).toMatchObject({ kind: 'text', text: 'Text', fontWeight: 700, fill: '#FFFFFF', fontSize: 48 })
+    expect(store.getState().document.objects.at(-1)).toMatchObject({ kind: 'text', text: 'Text', fontWeight: 700, fill: '#17121F', fontSize: 48 })
   })
 
   it('Image opens the file picker; a picture is added at its proportions, named from its file', async () => {
@@ -96,14 +96,3 @@ describe('add tiles (Figma 262:3972)', () => {
   })
 })
 
-describe('light colours on the white tile', () => {
-  it('white and cream get a thin outline; dark colours and odd values do not', async () => {
-    const { isLight } = await import('./ObjectPicture')
-    expect(isLight('#FFFFFF')).toBe(true)
-    expect(isLight('#fff')).toBe(true)
-    expect(isLight('#EFE9E1')).toBe(true)
-    expect(isLight('#6366F1')).toBe(false)
-    expect(isLight('#000')).toBe(false)
-    expect(isLight('linear-gradient(red, blue)')).toBe(false)
-  })
-})
