@@ -8,6 +8,10 @@ import { createEditorStore } from '../store/editorStore'
 import { withBackground } from '../store/testScene'
 import { makeSampleScene } from './sampleScene'
 import { ToolsPanel } from './ToolsPanel'
+import presetArc from './assets/figma/preset-arc.svg'
+import presetCircle from './assets/figma/preset-circle.svg'
+import presetLine from './assets/figma/preset-line.svg'
+import shapeSpiral from './assets/figma/shape-spiral.svg'
 
 afterEach(cleanup)
 
@@ -91,6 +95,14 @@ describe('ToolsPanel', () => {
     expect(sizes.Arc).toBeCloseTo(0.4 * Math.min(width, height), 6)
     expect(sizes.Circle).toBeCloseTo(0.4 * Math.min(width, height), 0)
     expect(new Set(store.getState().document.paths.map((p) => p.id)).size).toBe(store.getState().document.paths.length)
+  })
+
+  it('the preset icons are the ones exported from Figma 279:21981 (thin outline line, arc and ring; the spiral)', () => {
+    setup()
+    const srcs = ['Line path', 'Arc path', 'Circle path', 'Spiral path'].map((name) => screen.getByRole('button', { name }).querySelector('img')?.getAttribute('src') ?? '')
+    expect(srcs).toEqual([presetLine, presetArc, presetCircle, shapeSpiral])
+    expect(decodeURIComponent(presetLine)).toMatch(/stroke-width=.2\.75/)
+    expect(decodeURIComponent(presetCircle)).toMatch(/stroke-width=.5\.5/) // a ring (an inside stroke), not a filled dot
   })
 
   it('each preset tile has its name under it and the full name in a tooltip that shows on hover or keyboard focus only', async () => {
