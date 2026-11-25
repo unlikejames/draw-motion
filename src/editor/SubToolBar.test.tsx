@@ -10,9 +10,8 @@ import { makePath } from '../engine/testHelpers'
 import { addPause, pauseIndexFor } from '../store/documentEdits'
 import { PreviewCanvas } from './canvas/PreviewCanvas'
 import { pathFromCurve } from './draw/newPath'
-import { nearestOnPolyline } from './draw/bezier'
 import { SubToolBar } from './SubToolBar'
-import { NEEDS_POINTS_TIP, SUB_TOOLS } from './tools/subTools'
+import { SUB_TOOLS } from './tools/subTools'
 import editorCss from './editor.css?raw'
 
 beforeEach(() => {
@@ -51,12 +50,14 @@ const button = (name: string) => screen.getByRole('button', { name })
 const anchors = (store: EditorStoreApi) => store.getState().document.paths[0].source?.anchors ?? []
 
 describe('sub-tool bar (Figma 11)', () => {
-  it('shows Add point, Remove point and Pause point with their Figma icons while a path is selected', () => {
+  it('shows only Pause point, with its Figma icon and label, while a path is selected (137:2556)', () => {
     setup()
-    expect(screen.getByRole('toolbar', { name: 'Path tools' })).toBeTruthy()
-    expect(screen.getAllByRole('button', { pressed: false }).map((b) => b.textContent)).toEqual(expect.arrayContaining(['Add point', 'Remove point', 'Pause point']))
-    expect(new Set(SUB_TOOLS.map((t) => t.icon)).size).toBe(3)
-    for (const img of screen.getByRole('toolbar').querySelectorAll('img')) expect(img.getAttribute('src')).toBeTruthy()
+    const bar = screen.getByRole('toolbar', { name: 'Path tools' })
+    expect(Array.from(bar.querySelectorAll('button')).map((b) => b.textContent)).toEqual(['Pause point'])
+    expect(screen.queryByRole('button', { name: 'Add point' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Remove point' })).toBeNull()
+    expect(SUB_TOOLS.map((t) => t.id)).toEqual(['pausePoint'])
+    expect(bar.querySelector('img')?.getAttribute('src')).toBeTruthy()
   })
 
   it('there is no bar with no path selected, with a hidden path, or while drawing', () => {
@@ -75,7 +76,7 @@ describe('sub-tool bar (Figma 11)', () => {
     expect(screen.queryByRole('toolbar')).toBeNull()
   })
 
-  it('the one that is on is orange with its tooltip above it; pressing it again turns it off', () => {
+  it('the one that is on is orange with its tooltip centred above it; pressing it again turns it off', () => {
     const store = setup()
     fireEvent.click(button('Pause point'))
     expect(store.getState().subTool).toBe('pausePoint')
@@ -83,53 +84,19 @@ describe('sub-tool bar (Figma 11)', () => {
     expect(screen.getByRole('tooltip').textContent).toBe('Click a point on the path to pause there')
     expect(screen.getByRole('tooltip').textContent).not.toMatch(/\bP\b/) // no key badge
     expect(editorCss).toMatch(/\.dm-subtool--on,\s*\.dm-subtool--on:hover\s*{[^}]*background:\s*#f97316/)
+    expect(editorCss).toMatch(/\.dm-subtool__tip\s*{[^}]*left:\s*50%;[^}]*transform:\s*translateX\(-50%\)/)
     fireEvent.click(button('Pause point'))
     expect(store.getState().subTool).toBeNull()
     expect(screen.queryByRole('tooltip')).toBeNull()
     expect(store.getState().undoStack).toHaveLength(0)
   })
 
-  it('Add point and Remove point are off for a path with no editable points; Pause point still works', () => {
+  it('Pause point works on a plain path too', () => {
     const store = setup()
     act(() => store.getState().selectPath('plain'))
-    expect(button('Add point').getAttribute('aria-disabled')).toBe('true')
-    expect(button('Add point').getAttribute('title')).toBe(NEEDS_POINTS_TIP)
-    fireEvent.click(button('Add point'))
-    expect(store.getState().subTool).toBeNull()
     fireEvent.click(button('Pause point'))
     click(300, 900)
     expect(store.getState().document.paths[1].pauses).toHaveLength(1)
-  })
-
-  it('Add point: a ghost point follows the line, and a click adds a point there without changing the shape', () => {
-    const store = setup()
-    fireEvent.click(button('Add point'))
-    fireEvent.pointerMove(layer(), { pointerId: 1, ...at(300, 503) })
-    expect(screen.getByTestId('add-point-ghost')).toBeTruthy()
-    fireEvent.pointerMove(layer(), { pointerId: 1, ...at(300, 700) })
-    expect(screen.queryByTestId('add-point-ghost')).toBeNull()
-    const before = store.getState().document.paths[0].points
-    click(300, 503)
-    const pts = anchors(store).map((a) => a.p)
-    expect(pts).toHaveLength(3)
-    expect(pts[1].x).toBeCloseTo(300, 3)
-    expect(pts[1].y).toBeCloseTo(500, 9)
-    for (const p of before) expect(nearestOnPolyline(store.getState().document.paths[0].points, p)?.distance).toBeLessThan(1e-9)
-    expect(store.getState().undoStack).toHaveLength(1)
-    click(300, 800) // away from the line: nothing
-    expect(store.getState().undoStack).toHaveLength(1)
-  })
-
-  it('Remove point: a click on a point removes it, never below the minimum', () => {
-    const store = setup()
-    fireEvent.click(button('Add point'))
-    click(500, 500)
-    fireEvent.click(button('Remove point'))
-    click(500, 500)
-    expect(anchors(store)).toHaveLength(2)
-    click(100, 500)
-    expect(anchors(store)).toHaveLength(2)
-    expect(store.getState().undoStack).toHaveLength(2)
   })
 
   it('Pause point: a click on the path adds a 1 s pause there, kept in order, selected so the Pause card shows', () => {
@@ -150,7 +117,7 @@ describe('sub-tool bar (Figma 11)', () => {
     expect(store.getState().selectedPause).toEqual({ pathId: 'c', index: 0 })
   })
 
-  it('while a sub-tool is on, dragging a point, a handle or the box does nothing', () => {
+  it('while a sub-tool is on, dragging the box does nothing', () => {
     const store = setup()
     fireEvent.click(button('Pause point'))
     fireEvent.pointerDown(layer(), { button: 0, pointerId: 1, ...at(900, 500) })
@@ -167,11 +134,11 @@ describe('sub-tool bar (Figma 11)', () => {
     expect(store.getState().subTool).toBeNull()
   })
 
-  it('a fourth sub-tool in the list shows up with no change to the bar', () => {
+  it('a second sub-tool in the list shows up with no change to the bar', () => {
     const store = createEditorStore(base)
     render(
       <EditorStoreProvider store={store}>
-        <SubToolBar list={[...SUB_TOOLS, { id: 'smoothAll', label: 'Smooth all', icon: SUB_TOOLS[0].icon, tooltip: 'Make every point smooth', needsPoints: true }]} />
+        <SubToolBar list={[...SUB_TOOLS, { id: 'smoothAll', label: 'Smooth all', icon: SUB_TOOLS[0].icon, tooltip: 'Make the path smooth' }]} />
       </EditorStoreProvider>,
     )
     fireEvent.click(screen.getByRole('button', { name: 'Smooth all' }))

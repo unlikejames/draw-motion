@@ -1,9 +1,11 @@
 import type { PauseOverride, PausePoint } from '../engine'
 
-/** The longest hold the Pause point card allows, in seconds. */
-export const MAX_HOLD_SECONDS = 10
-/** The stepper moves in half seconds. */
+/** The longest hold the Pause point card allows, in seconds (James, 2026-11-25: up to 600, typed or stepped). */
+export const MAX_HOLD_SECONDS = 600
+/** The + and - buttons move by half a second. Typed values keep their decimals. */
 export const HOLD_STEP = 0.5
+/** Holds are kept to hundredths of a second, so 0.1 + 0.2 never shows as 0.30000000000000004. */
+export const HOLD_PRECISION = 100
 
 function hasOverride(pause: PausePoint, objectId: string): boolean {
   return pause.overrides !== undefined && Object.prototype.hasOwnProperty.call(pause.overrides, objectId)
@@ -20,9 +22,20 @@ export function holdFor(pause: PausePoint, objectId: string): number {
   return override.seconds ?? pause.seconds
 }
 
-/** Clamps to 0-10 and rounds to half seconds. */
+/** Clamps to 0-600 and rounds to hundredths of a second. */
 export function roundHold(seconds: number): number {
-  return Math.round(Math.min(MAX_HOLD_SECONDS, Math.max(0, seconds)) / HOLD_STEP) * HOLD_STEP
+  return Math.round(Math.min(MAX_HOLD_SECONDS, Math.max(0, seconds)) * HOLD_PRECISION) / HOLD_PRECISION
+}
+
+/**
+ * What the user typed in the seconds field, as seconds (0-600, hundredths), or null when it is not a number. A comma works as
+ * the decimal mark too ("0,5").
+ */
+export function parseHold(text: string): number | null {
+  const clean = text.trim().replace(',', '.')
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(clean)) return null
+  const n = Number(clean)
+  return Number.isFinite(n) ? roundHold(n) : null
 }
 
 function withOverride(pause: PausePoint, objectId: string, override: PauseOverride | null): PausePoint {
@@ -47,4 +60,9 @@ export function setHold(pause: PausePoint, objectId: string, seconds: number): P
   if (hold === pause.seconds) return withOverride(pause, objectId, null)
   if (hold === 0) return withOverride(pause, objectId, { stops: false })
   return withOverride(pause, objectId, { stops: true, seconds: hold })
+}
+
+/** "1.5", "0.25" and "3": whole seconds show no decimal; at most two decimals. */
+export function formatSeconds(seconds: number): string {
+  return String(Math.round(seconds * HOLD_PRECISION) / HOLD_PRECISION)
 }

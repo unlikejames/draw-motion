@@ -87,18 +87,14 @@ describe('keys', () => {
     for (const key of ['v', 'f', 'p', 'm']) expect(keyAction(press(key))).toBeNull()
   })
 
-  it('Escape steps back one thing at a time: the line being drawn, the point, the sub-tool, the toast, the selected path', () => {
+  it('Escape steps back one thing at a time: the line being drawn, the sub-tool, the toast, the selected path', () => {
     const store = createEditorStore(sceneWithSquare())
     const s = () => store.getState()
     s().showToast('hint', 'hi')
     s().setSubTool('pausePoint')
-    s().selectPoint({ pathId: 'sq', index: 1 })
     s().setDraft({ points: [{ x: 1, y: 1 }], straight: false })
     runKeyAction('escape', store)
     expect(s().draft).toBeNull()
-    expect(s().selectedPoint).not.toBeNull()
-    runKeyAction('escape', store)
-    expect(s().selectedPoint).toBeNull()
     expect(s().subTool).toBe('pausePoint')
     runKeyAction('escape', store)
     expect(s().subTool).toBeNull()
@@ -112,17 +108,9 @@ describe('keys', () => {
     expect(s().undoStack).toHaveLength(0)
   })
 
-  it('Delete and Backspace remove the selected point in one undo step, and do nothing without one', () => {
-    const store = createEditorStore(sceneWithSquare())
-    const s = () => store.getState()
-    expect(keyAction(press('Delete'))).toBe('removePoint')
-    expect(keyAction(press('Backspace'))).toBe('removePoint')
-    expect(runKeyAction('removePoint', store)).toBe(false)
-    s().selectPoint({ pathId: 'sq', index: 0 })
-    runKeyAction('removePoint', store)
-    expect(s().document.paths[0].source?.anchors).toHaveLength(3)
-    expect(s().undoStack).toHaveLength(1)
-    expect(s().selectedPoint).toBeNull()
+  it('Delete and Backspace do nothing: paths have no editable points (James, 2026-11-25)', () => {
+    expect(keyAction(press('Delete'))).toBeNull()
+    expect(keyAction(press('Backspace'))).toBeNull()
   })
 
   it('keys are left alone while typing', () => {

@@ -214,3 +214,13 @@ Update 2026-11-24: the Pause point hint (Figma 11) is gone too; there are no hin
 | Rotate | Figma's own rotate: a zone just outside each corner | A ring up to 14.4 px (16 x the 0.9 UI scale) outside each of the four corners shows a rotate cursor; on the bottom-right handle it stays the resize cursor. The box turns with the path. Screenshot `docs/figma/build-rotate-path.png` (Path 1 turned 30 degrees) |
 
 Intentional difference: the rotate cursor is a small curved arrow drawn in code (`ROTATE_CURSOR` in `MoveLayer.tsx`). CSS has no rotate cursor and the Figma file has none to export.
+
+## Simpler paths and pause points (2026-11-25)
+| What | Figma | Build |
+|---|---|---|
+| Sub-tool bar | 137:2556: one "Pause point" button, tooltip 137:2574 centred above | Same; the label is white as in Figma (was 85%). Screenshots `docs/figma/build-pause-marker-1440x1024.png`, `docs/figma/build-pause-1430x757.png`, Figma `docs/figma/11-pause-point-2026-11-25.png` |
+| Pause marker | 260:5790: 30 px disc #6366F1, 2.5 px white rim, 3 x 12 bars; Selected #1E1B4B, no ring; Hover adds a 16 px x at 24, 0 of the 40 px frame | Disc drawn on the canvas with those numbers (rim was 2 px, bars 3.5 px; fixed); the x is the exported `marker-remove-x.svg` at +12, -12 from the centre |
+| Seconds box | 137:2589: #292524, 1 px #57534e border, 6 px corners, 20 px bold number, 13 px "sec" | Same, the number is a text field |
+| Tool rows | 25:1186: Move and Freehand are full width in every state | Same |
+
+Intentional differences: the marker's x also shows on keyboard focus (so it can be reached without a mouse); the x and the seconds box have 44 px click areas; the bars have square corners (Figma rounds them by 1 px, too small to see at 12 px).

@@ -21,6 +21,8 @@ export interface PreviewPaint {
   cache: PoseCache
   /** The path being drawn: the other lines fade to 20% (Spec 3 sets it). */
   focusPathId?: string
+  /** The selected pause point: its marker is drawn dark. */
+  selectedPause?: { pathId: string; index: number } | null
 }
 
 /** Draws one moment of the preview: the same render function as export, with path lines on except for hidden paths. */
@@ -38,5 +40,6 @@ export function paintPreview(ctx: Ctx2D, p: PreviewPaint): void {
     images: p.images,
     cache: p.cache,
     focusPathId: p.focusPathId,
+    selectedPause: p.selectedPause,
   })
 }

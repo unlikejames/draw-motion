@@ -12,9 +12,9 @@ import { createFakeCtx } from '../render/testCtx'
 import { EditorStoreProvider } from '../store/StoreContext'
 import { createEditorStore } from '../store/editorStore'
 import type { EditorStoreApi } from '../store/editorStore'
-import { addPause } from '../store/documentEdits'
-import { addAnchorNear, moveAnchor, moveHandle, removeAnchor, setSmooth } from './draw/anchorEdits'
-import { movePathFrom, resizePathFrom } from './draw/transformPath'
+import { addPause, removePause } from '../store/documentEdits'
+import { movePathFrom, resizePathFrom, rotatePathFrom } from './draw/transformPath'
+import { moveBox } from './draw/hitTest'
 import { Editor } from './Editor'
 import { addShapePath } from './ToolsPanel'
 import { finishDraft } from './tools/freehandTool'
@@ -38,16 +38,17 @@ function runFlow(store: EditorStoreApi) {
   if (!drawn) throw new Error('nothing drawn')
   s().addFinishedPath(drawn) // freehand
   addShapePath(store, 'star') // a shape
-  const star = s().document.paths[0]
-  const a = star.source?.anchors[0]
-  if (!a) throw new Error('no point')
-  s().edit(moveAnchor(star.id, 0, { x: a.p.x + 30, y: a.p.y - 20 })) // drag a point
-  s().edit(setSmooth(star.id, 1, true)) // Alt-click
-  s().edit(moveHandle(star.id, 1, 'out', { x: 40, y: 10 })) // bend
   const line = s().document.paths[1]
-  s().edit(addAnchorNear(line.id, line.points[30])) // Add point
-  s().edit(removeAnchor(line.id, 1)) // Remove point
   s().edit(addPause(line.id, 0.4, 1)) // Pause point
+  s().edit(addPause(line.id, 0.7, 1)) // another one
+  s().edit((scene) => ({ ...scene, paths: scene.paths.map((p) => (p.id === line.id ? { ...p, pauses: p.pauses.map((q, k) => (k === 0 ? { ...q, seconds: 2.5 } : q)) } : p)) })) // typed seconds
+  s().edit(removePause(line.id, 1)) // the x on a marker
+  const star = s().document.paths[0]
+  const box = moveBox(star, 1)
+  if (!box) throw new Error('no box')
+  s().beginGesture() // rotate the star (one drag)
+  for (let k = 1; k <= 5; k++) s().edit(rotatePathFrom(star, box.center, k * 0.1, false))
+  s().endGesture()
   s().beginGesture() // move the star (one drag)
   const before = s().document.paths[0]
   for (let k = 1; k <= 5; k++) s().edit(movePathFrom(before, { x: k * 10, y: k * 5 }))
@@ -59,12 +60,12 @@ function runFlow(store: EditorStoreApi) {
 }
 
 describe('the whole flow', () => {
-  it('draw, add a shape, edit points, add and remove a point, pause, move, resize: undo all gives the first document, redo all the last', () => {
+  it('draw, add a shape, pause points (add, set seconds, remove), rotate, move, resize: undo all gives the first document, redo all the last', () => {
     const store = createEditorStore(empty)
     runFlow(store)
     const last = store.getState().document
     const steps = store.getState().undoStack.length
-    expect(steps).toBe(10) // one undo step per action
+    expect(steps).toBe(9) // one undo step per action
     for (let k = 0; k < steps; k++) store.getState().undo()
     expect(store.getState().document).toEqual(empty)
     for (let k = 0; k < steps; k++) store.getState().redo()
@@ -75,14 +76,14 @@ describe('the whole flow', () => {
     type Op = (s: EditorStoreApi) => void
     const op: fc.Arbitrary<Op> = fc.oneof(
       fc.constantFrom('square', 'circle', 'star', 'spiral' as const).map((k): Op => (s) => addShapePath(s, k)),
-      fc.tuple(fc.nat(9), fc.integer({ min: -50, max: 50 })).map(([i, d]): Op => (s) => {
+      fc.double({ min: -3, max: 3, noNaN: true }).map((turn): Op => (s) => {
         const p = s.getState().document.paths[0]
-        const a = p?.source?.anchors[i % (p.source.anchors.length || 1)]
-        if (p && a) s.getState().edit(moveAnchor(p.id, i % p.source!.anchors.length, { x: a.p.x + d, y: a.p.y - d }))
+        const b = p ? moveBox(p, 1) : null
+        if (p && b) s.getState().edit(rotatePathFrom(p, b.center, turn, false))
       }),
       fc.nat(9).map((i): Op => (s) => {
         const p = s.getState().document.paths[0]
-        if (p?.source) s.getState().edit(removeAnchor(p.id, i % p.source.anchors.length))
+        if (p && p.pauses.length > 0) s.getState().edit(removePause(p.id, i % p.pauses.length))
       }),
       fc.double({ min: 0, max: 1, noNaN: true }).map((at): Op => (s) => {
         const p = s.getState().document.paths[0]
@@ -120,7 +121,7 @@ describe('editing data never reaches the video', () => {
     }),
   })
 
-  it('a scene with editable points draws exactly the same frames as the same scene without them, and has the same export size and length', () => {
+  it('a scene with editor-only data (curve, turn) draws exactly the same frames as the same scene without them, and has the same export size and length', () => {
     const store = createEditorStore({ ...empty, objects: [] })
     runFlow(store)
     const scene: Scene = {
@@ -142,7 +143,7 @@ describe('editing data never reaches the video', () => {
 })
 
 describe('the new controls in the full editor', () => {
-  it('every new control has a name, and points and the box can be reached by keyboard', () => {
+  it('every new control has a name, and the box can be reached by keyboard; there are no point buttons', () => {
     const store = createEditorStore(empty)
     render(
       <EditorStoreProvider store={store}>
@@ -150,11 +151,9 @@ describe('the new controls in the full editor', () => {
       </EditorStoreProvider>,
     )
     fireEvent.click(screen.getByRole('button', { name: 'Circle' }))
-    const points = screen.getAllByRole('button', { name: /^Point \d of 4/ })
-    expect(points).toHaveLength(4)
-    for (const p of points) expect(p.getAttribute('tabindex')).toBe('0')
+    expect(screen.queryAllByRole('button', { name: /^Point \d/ })).toHaveLength(0)
     expect(screen.getByRole('button', { name: /arrow keys move it, Shift for bigger steps/ })).toBeTruthy()
-    for (const name of ['Add point', 'Remove point', 'Pause point', 'Square', 'Circle', 'Star', 'Spiral']) expect(screen.getByRole('button', { name })).toBeTruthy()
+    for (const name of ['Pause point', 'Square', 'Circle', 'Star', 'Spiral']) expect(screen.getByRole('button', { name })).toBeTruthy()
     act(() => void store.getState().showToast('hint', 'hello'))
     expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy()
   })

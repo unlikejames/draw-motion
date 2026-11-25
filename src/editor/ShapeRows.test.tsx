@@ -34,8 +34,9 @@ describe('shape paths in the rest of the editor', () => {
     expect(first.className).toContain('dm-row--selected')
     const drawing = within(first as HTMLElement).getByText((_, el) => el?.tagName.toLowerCase() === 'path' && !!el.getAttribute('d'))
     expect(drawing.getAttribute('d')?.length ?? 0).toBeGreaterThan(20)
-    // its points show at once, with no hint bar (James removed it)
-    expect(screen.getAllByRole('button', { name: /^Point \d of 4/ })).toHaveLength(4)
+    // its box shows at once (no editable points, James 2026-11-25), with no hint bar
+    expect(screen.getByTestId('move-box')).toBeTruthy()
+    expect(screen.queryAllByRole('button', { name: /^Point \d/ })).toHaveLength(0)
     expect(screen.queryByRole('note')).toBeNull()
   })
 })

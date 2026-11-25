@@ -3,6 +3,8 @@
   "colours": {
     "#000000": "Figma: Move tool border and text (25:1186); path drawing line (153:5153)",
     "#1c1917": "design.md: panels (Figma Stone/900)",
+    "#292524": "Figma: Pause point seconds box (137:2589, Stone/800)",
+    "#1e1b4b": "Figma: selected Pause point marker (260:5790, Primary 950)",
     "#404040": "design.md: page and controls",
     "#44403c": "Figma: Stone/700 (handle dots, divider)",
     "#4f46e5": "design.md: pressed border; Figma Primary/600",

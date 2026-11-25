@@ -8,9 +8,10 @@ import { createEditorStore } from '../../store/editorStore'
 import type { EditorStoreApi } from '../../store/editorStore'
 import { pathFromCurve } from '../draw/newPath'
 import { shapeCurve } from '../draw/shapes'
-import { runKeyAction } from '../useKeyboard'
+import { keyAction } from '../useKeyboard'
 import { PreviewCanvas } from './PreviewCanvas'
-import { HANDLE_R, POINT_PX } from './MoveLayer'
+
+// James, 2026-11-25: paths have no editable points. Selecting one shows only its box (move, resize, rotate).
 
 beforeEach(() => {
   const { ctx } = createFakeCtx()
@@ -59,123 +60,56 @@ const click = (x: number, y: number, alt = false) => {
 }
 const anchors = (store: EditorStoreApi, id = 'c') => store.getState().document.paths.find((p) => p.id === id)?.source?.anchors ?? []
 
-describe('editing points (Figma 07)', () => {
-  it('shows the selected path\'s points as 10px squares, and the handles of the selected point only', () => {
+describe('no editable points (James, 2026-11-25)', () => {
+  it('a selected path shows its box and resize corner, but no points and no handles', () => {
     const store = setup()
-    expect(screen.getAllByTestId(/^point-/)).toHaveLength(3)
-    const p = screen.getByTestId('point-1')
-    expect(Number(p.getAttribute('width'))).toBe(POINT_PX)
-    expect(Number(p.getAttribute('x')) + POINT_PX / 2).toBe(VIEW.x + 400 * VIEW.scale)
-    expect(screen.queryByTestId('handle-out')).toBeNull()
+    expect(store.getState().selectedPathId).toBe('c')
+    expect(screen.getByTestId('move-box')).toBeTruthy()
+    expect(screen.getByTestId('resize-handle')).toBeTruthy()
+    expect(screen.queryAllByTestId(/^point-/)).toHaveLength(0)
+    expect(screen.queryAllByTestId(/^handle-/)).toHaveLength(0)
+    expect(screen.queryByTestId('add-point-ghost')).toBeNull()
     click(400, 300)
-    expect(store.getState().selectedPoint).toEqual({ pathId: 'c', index: 1 })
-    expect(screen.getByTestId('point-1').getAttribute('class')).toContain('dm-point--selected')
-    const dot = screen.getByTestId('handle-out').querySelector('circle')
-    expect(Number(dot?.getAttribute('r'))).toBe(HANDLE_R)
-    expect(Number(dot?.getAttribute('cx'))).toBe(VIEW.x + 500 * VIEW.scale)
+    expect(screen.queryAllByTestId(/^handle-/)).toHaveLength(0)
   })
 
-  it('dragging a point moves it with its handles, in one undo step; pause fractions stay', () => {
+  it('dragging where a point is moves the whole path, in one undo step; pause fractions stay', () => {
     const store = setup()
     drag([400, 300], [420, 250])
-    const a = anchors(store)[1]
-    expect(a.p).toEqual({ x: 420, y: 250 })
-    expect(a.out).toEqual({ x: 100, y: 0 })
+    expect(anchors(store).map((a) => a.p)).toEqual([
+      { x: 120, y: 450 },
+      { x: 420, y: 250 },
+      { x: 720, y: 450 },
+    ])
+    expect(anchors(store)[1].out).toEqual({ x: 100, y: 0 })
     expect(store.getState().document.paths[0].pauses).toEqual(withPause.pauses)
     expect(store.getState().undoStack).toHaveLength(1)
-    expect(store.getState().document.paths[0].points[0]).toEqual({ x: 100, y: 500 })
   })
 
-  it('dragging a handle of a smooth point bends the curve and turns the other handle to stay in line', () => {
+  it('Alt-click no longer switches a point between corner and smooth', () => {
     const store = setup()
-    click(400, 300)
-    drag([500, 300], [500, 400])
-    const a = anchors(store)[1]
-    expect(a.out).toEqual({ x: 100, y: 100 })
-    expect(a.in?.x).toBeCloseTo(-100 / Math.SQRT2, 6)
-    expect(a.in?.y).toBeCloseTo(-100 / Math.SQRT2, 6)
-    expect(a.smooth).toBe(true)
-    expect(store.getState().undoStack).toHaveLength(1)
-  })
-
-  it('Alt-dragging a handle breaks the pair: the other handle stays and the point becomes a corner', () => {
-    const store = setup()
-    click(400, 300)
-    drag([500, 300], [500, 400], { alt: true })
-    const a = anchors(store)[1]
-    expect(a.out).toEqual({ x: 100, y: 100 })
-    expect(a.in).toEqual({ x: -100, y: 0 })
-    expect(a.smooth).toBe(false)
-  })
-
-  it('Alt-clicking a point switches it between corner and smooth, one undo step each', () => {
-    const store = setup()
-    click(100, 500, true)
-    expect(anchors(store)[0].smooth).toBe(true)
     click(100, 500, true)
     expect(anchors(store)[0].smooth).toBe(false)
-    expect(store.getState().undoStack).toHaveLength(2)
+    expect(store.getState().undoStack).toHaveLength(0)
   })
 
-  it('Delete removes the selected point, Escape clears the point but keeps the path', () => {
-    const store = setup()
-    click(400, 300)
-    act(() => void runKeyAction('removePoint', store))
-    expect(anchors(store)).toHaveLength(2)
-    click(700, 500)
-    act(() => void runKeyAction('escape', store))
-    expect(store.getState().selectedPoint).toBeNull()
-    expect(store.getState().selectedPathId).toBe('c')
+  it('Delete and Backspace do nothing on the canvas', () => {
+    const target = { tagName: 'BODY' }
+    for (const key of ['Delete', 'Backspace']) expect(keyAction({ key, metaKey: false, ctrlKey: false, shiftKey: false, target })).toBeNull()
   })
 
-  it('a path never goes below its minimum number of points', () => {
+  it('shapes move as a whole too', () => {
     const store = setup()
-    click(400, 300)
-    act(() => void runKeyAction('removePoint', store))
-    click(100, 500)
-    act(() => void runKeyAction('removePoint', store))
-    expect(anchors(store)).toHaveLength(2)
-  })
-
-  it('points are reached by keyboard: Tab focuses a point and selects it, arrows move it 1, or 10 with Shift', () => {
-    const store = setup()
-    const p = screen.getByTestId('point-2')
-    expect(p.getAttribute('tabindex')).toBe('0')
-    expect(p.getAttribute('aria-label')).toBe('Point 3 of 3, corner: arrow keys move it')
-    act(() => p.focus())
-    expect(store.getState().selectedPoint).toEqual({ pathId: 'c', index: 2 })
-    fireEvent.keyDown(p, { key: 'ArrowLeft' })
-    fireEvent.keyDown(p, { key: 'ArrowUp', shiftKey: true })
-    expect(anchors(store)[2].p).toEqual({ x: 699, y: 490 })
-    expect(store.getState().undoStack).toHaveLength(2)
-  })
-
-  it('the point selection survives undo when the point is still there', () => {
-    const store = setup()
-    drag([400, 300], [420, 250])
-    act(() => store.getState().undo())
-    expect(store.getState().selectedPoint).toEqual({ pathId: 'c', index: 1 })
-    expect(anchors(store)[1].p).toEqual({ x: 400, y: 300 })
-  })
-
-  it('shapes edit the same way', () => {
-    const store = setup()
-    click(500, 750) // the square's top line (not on a point)
+    click(500, 750) // the square's top line
     expect(store.getState().selectedPathId).toBe('sq')
+    const before = anchors(store, 'sq').map((a) => a.p)
     drag([450, 750], [430, 700])
-    expect(anchors(store, 'sq')[0].p).toEqual({ x: 430, y: 700 })
+    expect(anchors(store, 'sq').map((a) => a.p)).toEqual(before.map((p) => ({ x: p.x - 20, y: p.y - 50 })))
   })
 
-  it('a hidden path shows no points and no box', () => {
+  it('a hidden path shows no box', () => {
     const store = setup()
     act(() => store.getState().toggleHidden('c'))
-    expect(screen.queryAllByTestId(/^point-/)).toHaveLength(0)
     expect(screen.queryByTestId('move-box')).toBeNull()
-  })
-
-  it('with "Show line" off the points still show while the path is selected', () => {
-    const store = setup()
-    act(() => store.getState().edit((s) => ({ ...s, paths: s.paths.map((p) => (p.id === 'c' ? { ...p, showLine: false } : p)) })))
-    expect(screen.getAllByTestId(/^point-/)).toHaveLength(3)
   })
 })

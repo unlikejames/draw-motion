@@ -24,6 +24,8 @@ export interface RenderOptions {
    * path are drawn at 20% opacity so the new line stands out. Objects are never faded.
    */
   focusPathId?: string
+  /** The selected pause point (preview only): its marker is filled with the darkest primary shade (Figma 260:5790 "Selected"). */
+  selectedPause?: { pathId: string; index: number } | null
   /** Optional. Pass one for playback or export so smoothing only runs the new steps. */
   cache?: PoseCache
 }
@@ -32,12 +34,15 @@ export interface RenderOptions {
 export const GUIDE_FADE = 0.2
 const GUIDE_COLOR = '#6366F1'
 const GUIDE_RIM = '#FFFFFF'
+/** A selected pause marker: Primary 950 (Figma "Pause point marker" 260:5790, Selected), no ring. */
+export const MARKER_SELECTED = '#1E1B4B'
 
 /**
  * Draws one path's guide: the line, a hollow ring at the start, a dot at the end, and a marker for each
- * pause point. No text. Sizes are in screen pixels (`unit` = 1 / scale), so the guide looks the same at any preview size.
+ * pause point (Figma 260:5790: a 26px disc with a 2.5px white rim and two 3 x 12 bars; the selected one is #1E1B4B).
+ * No text. Sizes are in screen pixels (`unit` = 1 / scale), so the guide looks the same at any preview size.
  */
-function drawPathGuide(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: number, alpha = 1): void {
+function drawPathGuide(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: number, alpha = 1, selectedPauseIndex: number | null = null): void {
   if (path.points.length < 2) return
   const first = path.points[0]
   const last = path.points[path.points.length - 1]
@@ -63,18 +68,20 @@ function drawPathGuide(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: num
     ctx.arc(last.x, last.y, 6 * unit, 0, Math.PI * 2)
     ctx.fill()
   }
+  const selectedPause = selectedPauseIndex === null ? undefined : path.pauses[selectedPauseIndex]
+  const selectedAt = selectedPause ? Math.min(1, Math.max(0, selectedPause.at)) : null
   for (const stop of normalizePauses(path.pauses)) {
     const { x, y } = pointAt(prepared, stop.at)
-    ctx.fillStyle = GUIDE_COLOR
+    ctx.fillStyle = stop.at === selectedAt ? MARKER_SELECTED : GUIDE_COLOR
     ctx.strokeStyle = GUIDE_RIM
-    ctx.lineWidth = 2 * unit
+    ctx.lineWidth = 2.5 * unit
     ctx.beginPath()
     ctx.arc(x, y, 13 * unit, 0, Math.PI * 2)
     ctx.fill()
     ctx.stroke()
     ctx.fillStyle = GUIDE_RIM
-    ctx.fillRect(x - 5 * unit, y - 6 * unit, 3.5 * unit, 12 * unit)
-    ctx.fillRect(x + 1.5 * unit, y - 6 * unit, 3.5 * unit, 12 * unit)
+    ctx.fillRect(x - 4.5 * unit, y - 6 * unit, 3 * unit, 12 * unit)
+    ctx.fillRect(x + 1.5 * unit, y - 6 * unit, 3 * unit, 12 * unit)
   }
   ctx.restore()
 }
@@ -97,7 +104,7 @@ export function facingVersion(path: Path): Path {
  * Never throws: a missing image becomes a placeholder.
  */
 export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: RenderOptions): void {
-  const { scale, showPaths, images, cache, hiddenPathIds, guideScale, focusPathId, origin } = options
+  const { scale, showPaths, images, cache, hiddenPathIds, guideScale, focusPathId, origin, selectedPause } = options
   // A hidden layer is left out completely: its line, its pause markers and its objects.
   const scene = withoutHidden(fullScene, hiddenPathIds)
   const guide = guideScale ?? scale
@@ -118,7 +125,7 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
   for (const path of [...scene.paths].reverse()) {
     const prepared = preparePath(path.points)
     // "Show line" off hides just this path's line and pause markers; the objects below still move.
-    if (showPaths && path.showLine !== false) drawPathGuide(ctx, path, prepared, unit, focusPathId === undefined || focusPathId === path.id ? 1 : GUIDE_FADE)
+    if (showPaths && path.showLine !== false) drawPathGuide(ctx, path, prepared, unit, focusPathId === undefined || focusPathId === path.id ? 1 : GUIDE_FADE, selectedPause?.pathId === path.id ? selectedPause.index : null)
     // Face direction is per object (Spec 4). The pose is always worked out facing the path (the same path object every
     // frame, so the smoothing cache keeps running); an object that stays upright just leaves the angle out.
     const facingPath = facingVersion(path)

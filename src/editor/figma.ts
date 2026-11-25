@@ -14,7 +14,6 @@ import feelZip from './assets/figma/feel-zip.svg'
 import motionReel from './assets/figma/motion-reel.svg'
 import pauseBadge from './assets/figma/pause-badge.svg'
 import pauseChipBars from './assets/figma/pause-chip-bars.svg'
-import pauseX from './assets/figma/pause-x.svg'
 import plusImage from './assets/figma/plus-image.svg'
 import plusShape from './assets/figma/plus-shape.svg'
 import reelHollow from './assets/figma/reel-hollow.svg'
@@ -48,7 +47,7 @@ export const figma = {
   eye: { open: eyeOpen, closed: eyeClosed },
   feel: { glide: feelGlide, bounce: feelBounce, zip: feelZip, steady: feelSteady },
   motion: { reel: motionReel, switchOn, switchOff },
-  pause: { badge: pauseBadge, chipBars: pauseChipBars, x: pauseX },
+  pause: { badge: pauseBadge, chipBars: pauseChipBars },
   plus: { image: plusImage, shape: plusShape },
   reel: { hollow: reelHollow, twig: reelTwig, web: reelVector1, webSmall: reelVector2, ring: reelWoodRing },
   rowPathDrawing,

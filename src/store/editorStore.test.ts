@@ -134,8 +134,7 @@ describe('editor store: view state stays out of history', () => {
     fc.constantFrom<string | null>('p1', 'p2', 'p3', null).map((id): Op => (s) => s.getState().selectPath(id)),
     fc.boolean().map((b): Op => (s) => s.getState().setPlaying(b)),
     fc.constant<Op>((s) => s.getState().selectPause({ pathId: 'p1', index: 0 })),
-    fc.constantFrom<SubToolId | null>('addPoint', 'removePoint', 'pausePoint', null).map((id): Op => (s) => s.getState().setSubTool(id)),
-    fc.option(fc.nat(5), { nil: null }).map((i): Op => (s) => s.getState().selectPoint(i === null ? null : { pathId: 'p1', index: i })),
+    fc.constantFrom<SubToolId | null>('pausePoint', null).map((id): Op => (s) => s.getState().setSubTool(id)),
     fc.boolean().map((b): Op => (s) => s.getState().setDraft(b ? { points: [{ x: 1, y: 2 }], straight: false } : null)),
     fc.constantFrom<'error' | 'hint'>('error', 'hint').map((k): Op => (s) => s.getState().showToast(k, 'Hello')),
     fc.nat(5).map((id): Op => (s) => s.getState().dismissToast(id)),
@@ -243,31 +242,6 @@ describe('editor store: sub-tools, points and toasts', () => {
     store.getState().setSubTool('pausePoint')
     store.getState().setTool('freehand')
     expect(store.getState().subTool).toBeNull()
-  })
-
-  it('clicking the already selected path keeps its point selection; another path clears it', () => {
-    const store = createEditorStore(makeTestScene(2))
-    store.getState().selectPath('p1')
-    store.getState().selectPoint({ pathId: 'p1', index: 1 })
-    store.getState().selectPath('p1')
-    expect(store.getState().selectedPoint).toEqual({ pathId: 'p1', index: 1 })
-    store.getState().selectPath('p2')
-    expect(store.getState().selectedPoint).toBeNull()
-  })
-
-  it('undo drops a point selection whose point is gone', () => {
-    const curve = { kind: 'curve' as const, closed: false, anchors: [{ p: { x: 0, y: 0 }, smooth: false }, { p: { x: 5, y: 0 }, smooth: false }, { p: { x: 9, y: 0 }, smooth: false }] }
-    const two = { kind: 'curve' as const, closed: false, anchors: curve.anchors.slice(0, 2) }
-    const base: Scene = { ...makeTestScene(1), paths: [makePath({ id: 'p1', source: two })] }
-    const store = createEditorStore(base)
-    store.getState().edit((s) => ({ ...s, paths: [makePath({ id: 'p1', source: curve })] }))
-    store.getState().selectPoint({ pathId: 'p1', index: 2 })
-    store.getState().undo()
-    expect(store.getState().selectedPoint).toBeNull()
-    store.getState().redo()
-    store.getState().selectPoint({ pathId: 'p1', index: 1 })
-    store.getState().undo()
-    expect(store.getState().selectedPoint).toEqual({ pathId: 'p1', index: 1 })
   })
 
   it('a new toast replaces the old one, and closing an old id leaves the new toast alone', () => {

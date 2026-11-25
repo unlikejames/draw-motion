@@ -1,19 +1,18 @@
 import { objectsOnPath } from '../../render/scene'
-import { removePause, setPauseSeconds } from '../../store/documentEdits'
-import { HOLD_STEP, MAX_HOLD_SECONDS, holdFor } from '../../store/pauseHolds'
+import { setPauseSeconds } from '../../store/documentEdits'
+import { HOLD_STEP, MAX_HOLD_SECONDS, formatSeconds, holdFor } from '../../store/pauseHolds'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { objectLabel } from '../objectLabel'
 import { figma } from '../figma'
 import { ObjectPicture } from './ObjectPicture'
+import { SecondsField } from './SecondsField'
 
-/** "1.5" and "3": whole seconds show no decimal. */
-export function formatSeconds(seconds: number): string {
-  return Number.isInteger(seconds) ? String(seconds) : seconds.toFixed(1)
-}
+export { formatSeconds } from '../../store/pauseHolds'
 
 /**
  * The Pause point card: who stops here and for how long. Each object has its own seconds.
- * 0 seconds means the object passes through: its chip hides and its row fades.
+ * 0 seconds means the object passes through: its chip hides and its row fades. The seconds can be typed (0-600, decimals) or
+ * stepped with - and +. There is no remove button here: the x badge on the marker removes it (James, 2026-11-25).
  */
 export function PauseCard({ pathId, pauseIndex }: { pathId: string; pauseIndex: number }) {
   const store = useEditorStoreApi()
@@ -29,10 +28,6 @@ export function PauseCard({ pathId, pauseIndex }: { pathId: string; pauseIndex: 
   const change = (seconds: number) => {
     if (selected) store.getState().edit(setPauseSeconds(pathId, pauseIndex, selected.id, seconds))
   }
-  const remove = () => {
-    store.getState().edit(removePause(pathId, pauseIndex))
-    store.getState().selectPause(null)
-  }
 
   return (
     <section className="dm-panel dm-card dm-card--pause" aria-labelledby="dm-pause-title">
@@ -41,9 +36,6 @@ export function PauseCard({ pathId, pauseIndex }: { pathId: string; pauseIndex: 
         <h2 id="dm-pause-title" className="dm-panel__title dm-panel__title--bold dm-pause__title">
           Pause point
         </h2>
-        <button type="button" className="dm-pause__close" aria-label="Remove pause point" title="Remove pause point" onClick={remove}>
-          <img src={figma.pause.x} alt="" />
-        </button>
       </header>
 
       <ul className="dm-pause__rows" aria-label="Who stops here">
@@ -74,10 +66,7 @@ export function PauseCard({ pathId, pauseIndex }: { pathId: string; pauseIndex: 
         <button type="button" className="dm-stepper__button" aria-label="Less time" disabled={!selected || hold <= 0} onClick={() => change(hold - HOLD_STEP)}>
           −
         </button>
-        <output className="dm-stepper__value" aria-live="polite">
-          <span className="dm-stepper__number">{formatSeconds(hold)}</span>
-          <span className="dm-stepper__unit">sec</span>
-        </output>
+        <SecondsField key={`${pathId}:${pauseIndex}:${selected?.id ?? ''}`} value={hold} disabled={!selected} label={selected ? `Seconds for ${objectLabel(selected)}` : 'Seconds'} onChange={change} />
         <button type="button" className="dm-stepper__button" aria-label="More time" disabled={!selected || hold >= MAX_HOLD_SECONDS} onClick={() => change(hold + HOLD_STEP)}>
           +
         </button>
