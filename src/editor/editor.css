@@ -2638,6 +2638,11 @@
   font: 400 15px/normal Inter, system-ui, sans-serif;
   text-align: left;
   cursor: pointer;
+  /* the row keeps its 34 px when a name swaps from Inter to its own look, so nothing jumps */
+  flex: none;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .dm-fontmenu__row--popular {
   height: 40px;
