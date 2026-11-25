@@ -1749,7 +1749,7 @@
   cursor: pointer;
 }
 .dm-groupcard__delete:hover {
-  background: #f87171;
+  filter: brightness(0.92); /* danger hover: no new colour (Figma has no hover) */
 }
 .dm-groupcard__delete:focus-visible {
   outline: 2px solid var(--dm-pen);
@@ -2152,4 +2152,172 @@
   font: 500 12px/normal Inter, system-ui, sans-serif;
   white-space: nowrap;
   pointer-events: none;
+}
+
+/* ---------- Spec 4 task 8: object panel (Figma "AFTER · Image" 272:2511) ---------- */
+.dm-objpanel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+/* "‹ Path n" (269:2547) */
+.dm-backbtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 24px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 12px;
+  background: var(--dm-panel);
+  box-shadow: var(--dm-shadow-panel);
+  color: var(--dm-white);
+  font: 600 14px/normal Inter, system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.dm-backbtn:hover {
+  background: #3c3835;
+}
+.dm-backbtn:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+.dm-backbtn img {
+  display: block;
+  flex: none;
+}
+/* The card on its drawer (269:2509): #565252, 20 px corners; the card itself (269:2510) #1C1917, 18 px, padding 12, gap 8 */
+.dm-objcard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  border-radius: 20px;
+  background: #565252;
+}
+.dm-objcard__body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--dm-panel);
+  border-radius: 18px;
+  background: var(--dm-panel);
+  box-shadow: var(--dm-shadow-panel);
+}
+.dm-objcard__head {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 4px 0;
+}
+.dm-objcard__title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--dm-white);
+  font: 800 18px/28px Inter, system-ui, sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  outline: none;
+}
+.dm-objcard__title:focus-visible {
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px var(--dm-white);
+}
+.dm-objcard__rename {
+  width: 100%;
+  height: 28px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border: 1px solid var(--dm-accent);
+  border-radius: 6px;
+  background: var(--dm-control);
+  color: var(--dm-white);
+  font: 800 18px/28px Inter, system-ui, sans-serif;
+}
+.dm-objcard__content {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+/* Replace Image (269:2514): #D6D3D1, padding 10, gap 10, 10 px corners, Inter Semi Bold 16/24 black */
+.dm-objcard__replace {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: #d6d3d1;
+  color: #000000;
+  font: 600 16px/24px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-objcard__replace:hover {
+  background: #a7a19d;
+}
+.dm-objcard__replace:active {
+  background: #857f7b;
+}
+.dm-objcard__replace:focus-visible,
+.dm-objcard__remove:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+/* Turn with the path (269:2552): 44 high, label Medium 14 white, hint Regular 12 #A8A29E, switch 40 x 24 */
+.dm-objcard__switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+}
+.dm-objcard__switch-label {
+  display: block;
+  color: var(--dm-white);
+  font: 500 14px/normal Inter, system-ui, sans-serif;
+}
+.dm-objcard__switch-hint {
+  display: block;
+  margin-top: 2px;
+  color: var(--dm-panel-muted);
+  font: 400 12px/normal Inter, system-ui, sans-serif;
+}
+.dm-objcard__toggle {
+  width: 40px;
+}
+/* Remove from path (269:2542, 269:2543): on the drawer, padding 16/12; #FCA5A5, 10 px corners, Semi Bold 16/24 #7F1D1D */
+.dm-objcard__foot {
+  display: flex;
+  width: 100%;
+  padding: 16px 12px;
+  box-sizing: border-box;
+}
+.dm-objcard__remove {
+  display: flex;
+  flex: 1 0 0;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: #fca5a5;
+  color: #7f1d1d;
+  font: 600 16px/24px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-objcard__remove:hover {
+  filter: brightness(0.92); /* danger hover: no new colour (Figma has no hover) */
 }

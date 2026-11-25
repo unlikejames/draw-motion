@@ -1,0 +1,167 @@
+import { useState } from 'react'
+import type { MotionObject } from '../../render/scene'
+import { pathName } from '../../store/documentEdits'
+import { updateObject } from '../../store/objectEdits'
+import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
+import backIcon from '../assets/figma/card-back.svg'
+import imageIcon from '../assets/figma/card-image.svg'
+import switchOn from '../assets/figma/card-switch-on.svg'
+import trashIcon from '../assets/figma/card-trash.svg'
+import { figma } from '../figma'
+import { objectNames } from '../objectLabel'
+import { useReplacePicture } from './useReplacePicture'
+
+/** The longest object name. */
+export const MAX_OBJECT_NAME = 40
+
+/** "‹ Path n" (Figma 269:2547), 8 px above the card: back to the path's panel (R13.5). */
+function BackToPath({ pathId }: { pathId: string }) {
+  const store = useEditorStoreApi()
+  const label = useEditor((s) => {
+    const index = s.document.paths.findIndex((p) => p.id === pathId)
+    const path = s.document.paths[index]
+    return path ? pathName(path, index) : ''
+  })
+  return (
+    <button type="button" className="dm-backbtn" aria-label={`Back to ${label}`} onClick={() => store.getState().selectObject(null)}>
+      <img src={backIcon} alt="" width={16} height={16} />
+      {label}
+    </button>
+  )
+}
+
+/** The card's title: the object's name; double-click or F2 renames it (R14.4). Enter or leaving keeps, Escape cancels; empty goes back to the automatic name. */
+function ObjectTitle({ object, name }: { object: MotionObject; name: string }) {
+  const store = useEditorStoreApi()
+  const [renaming, setRenaming] = useState(false)
+  const finish = (value: string | null) => {
+    setRenaming(false)
+    if (value === null) return
+    const clean = value.replace(/\s+/g, ' ').trim().slice(0, MAX_OBJECT_NAME)
+    store.getState().edit(updateObject(object.id, { name: clean === '' ? undefined : clean }))
+  }
+  if (renaming) {
+    return (
+      <input
+        className="dm-objcard__rename"
+        aria-label={`New name for ${name}`}
+        defaultValue={name}
+        maxLength={MAX_OBJECT_NAME}
+        autoFocus
+        onFocus={(e) => e.currentTarget.select()}
+        onBlur={(e) => finish(e.currentTarget.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault()
+            e.currentTarget.blur()
+          } else if (e.key === 'Escape') {
+            e.preventDefault()
+            e.stopPropagation()
+            finish(null)
+          }
+        }}
+      />
+    )
+  }
+  return (
+    <h2
+      id="dm-objcard-title"
+      className="dm-objcard__title"
+      tabIndex={0}
+      aria-description="Double-click or press F2 to rename"
+      onDoubleClick={() => setRenaming(true)}
+      onKeyDown={(e) => {
+        if (e.key === 'F2') {
+          e.preventDefault()
+          setRenaming(true)
+        }
+      }}
+    >
+      {name}
+    </h2>
+  )
+}
+
+/** "Turn with the path" (Figma 269:2552): on turns the object along the path; off keeps it upright (R4.5). One undo step. */
+function TurnWithPath({ object }: { object: MotionObject }) {
+  const store = useEditorStoreApi()
+  const pathFacing = useEditor((s) => s.document.paths.find((p) => p.id === object.pathId)?.motion.faceDirection ?? true)
+  const on = object.faceDirection ?? pathFacing
+  return (
+    <div className="dm-objcard__switch">
+      <span className="dm-switch-row__text">
+        <span id="dm-turn-label" className="dm-objcard__switch-label">
+          Turn with the path
+        </span>
+        <span id="dm-turn-hint" className="dm-objcard__switch-hint">
+          Faces the way it moves
+        </span>
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-labelledby="dm-turn-label"
+        aria-describedby="dm-turn-hint"
+        className="dm-switch dm-objcard__toggle"
+        onClick={() => store.getState().edit(updateObject(object.id, { faceDirection: !on }))}
+      >
+        <img src={on ? switchOn : figma.motion.switchOff} alt="" width={40} height={24} />
+      </button>
+    </div>
+  )
+}
+
+/** The Image card (Figma "AFTER · Image" 272:2511): name, Replace Image, Turn with the path, then Remove from path. */
+function ImageCard({ object, name }: { object: MotionObject; name: string }) {
+  const store = useEditorStoreApi()
+  const replace = useReplacePicture(object.id, name)
+  return (
+    <section className="dm-objcard" aria-labelledby="dm-objcard-title">
+      <div className="dm-objcard__body">
+        <div className="dm-objcard__head">
+          <ObjectTitle object={object} name={name} />
+        </div>
+        <div className="dm-objcard__content">
+          <button type="button" className="dm-objcard__replace" onClick={replace.open}>
+            <img src={imageIcon} alt="" width={24} height={24} />
+            Replace Image
+          </button>
+          <input ref={replace.input} className="dm-visually-hidden" type="file" accept="image/*" tabIndex={-1} aria-label={`Choose a new picture for ${name}`} onChange={replace.onFile} />
+          <span role="status" className="dm-visually-hidden">
+            {replace.message}
+          </span>
+          <TurnWithPath object={object} />
+        </div>
+      </div>
+      <div className="dm-objcard__foot">
+        <button type="button" className="dm-objcard__remove" onClick={() => store.getState().removeObject(object.id)}>
+          <img src={trashIcon} alt="" width={24} height={24} />
+          Remove from path
+        </button>
+      </div>
+    </section>
+  )
+}
+
+/**
+ * The right column with an object selected (R13.5): the "‹ Path n" button, then the object's card. Null when the object has
+ * no card yet (shapes and texts get theirs in task 9; until then the Path panel stays).
+ */
+export function ObjectPanel({ objectId }: { objectId: string }) {
+  const object = useEditor((s) => s.document.objects.find((o) => o.id === objectId))
+  const names = useEditor((s) => s.document.objects)
+  if (!object || object.kind !== 'image') return null
+  const name = objectNames(names).get(object.id) ?? 'Photo'
+  return (
+    <div className="dm-objpanel">
+      <BackToPath pathId={object.pathId} />
+      <ImageCard object={object} name={name} />
+    </div>
+  )
+}
+
+/** True when the object has its own card (task 8: pictures). */
+export function hasCard(object: MotionObject | undefined): boolean {
+  return object?.kind === 'image'
+}

@@ -305,3 +305,13 @@ Not checked: the 1430 x 757 size (the browser window was 1280 x 657).
 | Object box | Figma 03 selection look | same `.dm-box` and 7 x 7 handles, turned with the object. `docs/figma/build-object-box.png` |
 | Selected tile | not drawn | 2 px #6366F1 ring |
 | Replace click area | 16 px button | 24 px (was 44), so the rest of the tile selects |
+
+## 2026-11-25 Image card (Figma 272:2511, 269:2547)
+| Part | Figma | Build |
+|---|---|---|
+| Back button | #1C1917, 12 px corners, 10/12 padding, chevron 16, Semi Bold 14 | Same, plus the panel shadow so it reads as a button. `docs/figma/build-image-card.png` |
+| Title | "Image", Extra Bold 18/28 | the object's name (R14.4), same type |
+| Drawer, card, Replace, switch row, Remove | sizes and colours as in the frame | Same |
+| Switch off | not drawn in this frame | the existing 39 x 24 off switch next to the 40 x 24 on switch |
+| Hovers | not drawn | Replace: undo hover/pressed colours; Remove and back: brightness or #3C3835 |
+| Tile select vs replace | replace button in the tile's middle | the replace button keeps its 24 px area; the rest of the tile selects |
