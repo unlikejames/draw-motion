@@ -31,7 +31,7 @@ Figma file `S7xg55ZnXUHVwIZBs4BHq8` decides how the UI looks. This section outra
 - Left: Tools panel (Move, Freehand, Pen, shapes) above Motion Stack.
 - Top centre: undo, redo (default #EFE9E1, hover #A7A19D, pressed #857F7B, black icons), Export button, scene picker.
 - Centre: the scene canvas with a "Scene 1" label above it.
-- Right: one panel about one thing (James, 2026-11-25; Figma page "Right panel — simplification proposal (25 Nov)" 262:598). Path selected: ONE Path panel (name, "3 objects · plays for 6 s", Objects, Feel, Speed, then a closed "More options" with Spacing, Smoothness, Direction, Loop, Back and forth, Show line while editing). Object selected: its card with a "‹ Path n" row above. Nothing selected: the Scene card.
+- Right: one panel about one thing (James, 2026-11-25; Figma page "Right panel — simplification proposal (25 Nov)" 262:598). Path selected: ONE Path panel (name only, Objects, Feel, Speed, then a closed "More options" with Spacing, Smoothness, Direction, Loop, Back and forth, Show line while editing). Object selected: its card (Image, Shape or Text: no size or rotate fields, a "Turn with the path" switch; sizing and turning happen on the scene), with a separate "‹ Path n" button 8 px above it. Cards: "Object cards — simplified, dark (25 Nov)" 269:2428. Nothing selected: the Scene card.
 - Bottom centre: crooked wood bar with web reels, "Create new scene" and play.
 
 ## Halloween touches (keep them functional, not noisy)

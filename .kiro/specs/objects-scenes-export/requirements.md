@@ -45,27 +45,27 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 6. THE x on a tile SHALL remove that object. One undo step. The tiles' disabled look and "Coming soon" go.
 7. A path may carry up to 12 objects (the Objects section shows them in rows of four, Figma 262:3972).
 
-### Requirement 4: Selecting an object and the Image card (Figma 03)
+### Requirement 4: Selecting an object and the Image card (Figma 03; card simplified 2026-11-25, "Object cards — simplified, dark" 269:2428, Image 272:2511)
 **User story:** As a user, I want to click my photo and change it.
 
-1. WHEN the user clicks an object on the canvas (Move tool) or its tile, THE SYSTEM SHALL select it: a box with four corner handles round it (Figma 03), and the right panel shows its card in place of the Path, Feel and Motion cards.
-2. THE Image card SHALL show "Replace Image", Width and Height with a px button, Rotate (degrees), Face Direction Yes / No and "Remove from path" (Figma danger colours #FCA5A5 and #7F1D1D).
-3. Width and Height SHALL keep the picture's proportions (changing one changes the other), 8 to 4096 px.
-4. Rotate SHALL turn the object by that many degrees on top of its motion (-360 to 360).
-5. Face Direction Yes SHALL turn the object along the path as it moves; No keeps it upright. It is per object (James, 2026-11-25); a path's old setting is the default for objects that have none.
-6. Dragging an object's corner handle on the canvas SHALL resize it (proportions kept). One undo step per drag.
-7. Clicking away, Escape, the path's line, or the "‹ Path n" row above the card (R13.5) SHALL go back to the Path panel (Spec 3 rules).
+1. WHEN the user clicks an object on the canvas (Move tool) or its tile, THE SYSTEM SHALL select it: a box with four corner handles round it (Figma 03), and the right panel shows its card in place of the Path panel.
+2. THE Image card SHALL show only "Replace Image", the "Turn with the path" switch ("Faces the way it moves") and "Remove from path" (Figma danger colours #FCA5A5 and #7F1D1D). No Width, Height or Rotate fields and no "More options" (James, 2026-11-25).
+3. Size is changed on the scene only: dragging a corner handle of the object's box resizes it (a picture keeps its proportions; 8 to 4096 px).
+4. Turning is done on the scene only: moving the pointer just outside a corner of the object's box and dragging rotates it on top of its motion (Shift: 15 degree steps), like the path box. It is stored as the object's `rotation`.
+5. "Turn with the path" on SHALL turn the object along the path as it moves; off keeps it upright (the old "Face Direction"). It is per object (James, 2026-11-25); a path's old setting is the default for objects that have none.
+6. Each resize or rotate drag SHALL be one undo step. The object box looks like the path box (R14.1).
+7. Clicking away, Escape, the path's line, or the "‹ Path n" button above the card (R13.5) SHALL go back to the Path panel (Spec 3 rules).
 
-### Requirement 5: Shape card and Text card (Figma "Right Panel/Shape" 252:1277, "Right Panel/Text" 252:1420, dark mode)
+### Requirement 5: Shape card and Text card (Figma "Object cards — simplified, dark (25 Nov)" 269:2428: Shape 272:2512, Text 272:2513; was 252:1277 and 252:1420)
 **User story:** As a user, I want to change a shape or a word.
 
-1. THE Shape card SHALL show: Shape (Square, Circle, Star, Triangle, the chosen one indigo), Color (the swatches: White, Black, Blue #6366F1, Golden Yellow #F59E0B, Pink #D946EF, Green #22C55E, and the Custom colour swatch, Requirement 7b, in place of Violet), Width and Height with a px button, Rotate (degrees), Face Direction Yes / No, and Remove from path.
-2. A shape's Width and Height SHALL be set separately (a circle can become an oval), 8 to 4096 px each.
-3. THE Text card SHALL show: Text (the words, one line, up to 40 letters), Font (under the words), Font size (8 to 400), Weight (Regular / Bold), Color (the same swatches, with Custom colour), Rotate, Face Direction Yes / No, and Remove from path.
+1. THE Shape card SHALL show: Shape (Square, Circle, Star, Triangle, the chosen one indigo), Color (the swatches: White, Black, Blue #6366F1, Golden Yellow #F59E0B, Pink #D946EF, Green #22C55E, and the Custom colour swatch, Requirement 7b, in place of Violet), "Turn with the path", and Remove from path. No Width, Height or Rotate fields and no "More options"; choosing another shape keeps the spot, size and timing.
+2. A shape is resized on the scene by its corner handles; width and height change apart (a circle can become an oval), 8 to 4096 px each. It is rotated on the scene like a picture (R4.4).
+3. THE Text card SHALL show: Text (the words, one line, up to 40 letters; the scene changes as you type), then "Font and size" on ONE row: the Font field (170 px), the size field (64 px, 8 to 400, arrow keys step it) and a B button (44 px, indigo when bold), then Color (the same swatches, with Custom colour), "Turn with the path", and Remove from path. Text is rotated on the scene like a picture.
 6. **Font menu** (James, 2026-11-25; Figma "Font menu" 258:5828): the Font field opens a menu with a search box "Search all Google Fonts", a Popular section with Inter, Poppins, Bebas Neue, Playfair Display and Pacifico, each shown in its own typeface (the chosen one indigo with a tick), then "All fonts": every Google Fonts family, alphabetical, filtered by the search.
 7. THE list of families SHALL be bundled with the app (no API key). A font is loaded from Google Fonts only when it is chosen or shown in the menu; until it has loaded its name shows in Inter.
 8. New text SHALL default to Poppins Bold.
-9. Weight SHALL only offer the weights the font has; for a single-weight font (Bebas Neue, Pacifico) the other option is disabled.
+9. B SHALL switch bold on and off (one undo step). For a font with only one weight (Bebas Neue, Pacifico) B is disabled.
 10. THE export SHALL wait until every font used in the scene has loaded, so the video uses it. IF a font cannot load (offline), THEN the text is drawn in Inter and the export window says which font fell back.
 11. THE chosen font SHALL be saved with the project (autosave).
 4. Triangle is a new shape: it points up and is drawn by the render code like the others.
@@ -145,11 +145,11 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 6. THE Move and Freehand rows SHALL be full width in every state (Figma 25:1186), so a click anywhere on the row picks the tool.
 
 ### Requirement 13: One panel about one thing (James, 2026-11-25; Figma page "Right panel — simplification proposal (25 Nov)" 262:598, notes 262:8395)
-1. WITH a path selected, THE right column SHALL show ONE "Path" panel (Figma 262:2171, 262:3967) in place of the Path, Feel and Motion Panel cards. Header: the path's name ("Path 2") and "3 objects · plays for 6 s" (one lap, the longest of its objects). Visible: Objects (add tiles and object tiles), Feel (four tiles), Speed (slider).
+1. WITH a path selected, THE right column SHALL show ONE "Path" panel (Figma 262:2171, 262:3967) in place of the Path, Feel and Motion Panel cards. Header: the path's name only ("Path 2"); there is no "3 objects · plays for 6 s" line (James, 2026-11-25: the Objects grid shows what is on the path). Visible: Objects (add tiles and object tiles), Feel (four tiles), Speed (slider).
 2. Under a divider, a closed "More options" row ("Spacing, smoothness, direction, loop", chevron) SHALL open to Spacing, Smoothness, Direction (Forward / Backward), Loop and Back and forth, and "Show line while editing" ("Never shows in your video") (Figma 262:4060). Open or closed is kept for the whole project (all scenes) and saved with it; it is not an undo step.
 3. Pause point (Figma 262:4654): there is no Pause card in the right panel. Clicking a marker SHALL select it and open a small popover under it with a pointer up to the marker: "Pause here", the typeable seconds stepper (the time for every object without its own) and a "Different time for each object ›" row. The panel stays on the path.
-4. That row SHALL open the "Each object" view in the same popover (Figma 263:1973): a back arrow, the hint "0 s means it passes without stopping", one row per object with its picture, name and a small typeable stepper (0-600, decimals), and "Use the same time for all" (drops every own time). Escape or a press outside closes the popover; each change is one undo step.
-5. Object selected (Figma 262:6603): its own card (Image, Shape or Text) with a small "‹ Path 2 · Shoe is on this path" row above it that goes back to the path (Requirement 4.7).
+4. That row SHALL open the "Each object" view in the same popover (Figma 263:1973): a back arrow, one row per object (no hint line; James removed "0 s means it passes without stopping") with its picture, name and a small typeable stepper (0-600, decimals), and "Use the same time for all" (drops every own time). Escape or a press outside closes the popover; each change is one undo step.
+5. Object selected (Figma 262:6603, 269:2547): its own card (Image, Shape or Text), and above it, 8 px apart, a separate "‹ Path 2" button (#1C1917, 12 px corners, 10/12 px padding, 14 px semibold) with nothing else in it. It goes back to the path (Requirement 4.7).
 6. Nothing selected: the Scene card, unchanged (Requirement 7).
 7. THE "Click a point on the path to pause there" tooltip SHALL show only while the pointer is on the Pause point button or it has keyboard focus.
 8. The hover x on markers and the dark selected marker (R12.3, R12.4) stay.

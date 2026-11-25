@@ -15,7 +15,7 @@ import editorCss from '../editor.css?raw'
 import { makeSampleScene } from '../sampleScene'
 import { runKeyAction } from '../useKeyboard'
 import { bannedWordsIn } from '../words'
-import { EACH_HINT, POINTER_GAP, POPOVER_WIDTH, popoverPlace } from './PauseCard'
+import { POINTER_GAP, POPOVER_WIDTH, popoverPlace } from './PauseCard'
 import { RightPanel } from './RightPanel'
 
 beforeEach(() => {
@@ -72,7 +72,7 @@ describe('Pause point popover (Figma 262:4654)', () => {
     openEach()
     expect(popover().getAttribute('aria-label')).toBe('Pause point: each object')
     expect(within(popover()).getByRole('button', { name: 'Back to Pause here' }).textContent).toContain('Each object')
-    expect(within(popover()).getByText(EACH_HINT).textContent).toBe('0 s means it passes without stopping')
+    expect(within(popover()).queryByText(/passes without stopping/)).toBeNull() // no hint line (James, 2026-11-25)
     const rows = within(within(popover()).getByRole('list', { name: 'Each object' })).getAllByRole('listitem')
     expect(rows.map((r) => r.querySelector('.dm-each-row__name')?.textContent)).toEqual(['Photo', 'Star', 'SALE'])
     for (const r of rows) expect(r.querySelector('.dm-each-row__thumb')).not.toBeNull()
