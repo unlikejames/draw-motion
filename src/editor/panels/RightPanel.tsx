@@ -2,6 +2,7 @@ import { removePaths } from '../../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { PathPanel } from './PathCard'
 import { ObjectPanel, hasCard } from './ObjectCard'
+import { SceneCard } from './SceneCard'
 
 /** The title of the group card. */
 export function groupTitle(count: number): string {
@@ -49,9 +50,7 @@ export function RightPanel() {
       ) : selectedPathId !== null && exists ? (
         <PathPanel pathId={selectedPathId} />
       ) : (
-        <section className="dm-panel dm-card">
-          <p className="dm-card__label">Pick a path to change how it moves.</p>
-        </section>
+        <SceneCard />
       )}
     </aside>
   )

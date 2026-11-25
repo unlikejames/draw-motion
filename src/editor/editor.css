@@ -2664,3 +2664,65 @@
   color: #78716c;
   font: 400 12px/normal Inter, system-ui, sans-serif;
 }
+
+/* ---------- Spec 4 task 11: Scene card (Figma 01 "Right Panel/Scene" 36:1576) ---------- */
+/* #1C1917, 1 px #1C1917, 20 px corners, padding 12, gap 8, 320 wide (the right column) */
+.dm-scenecard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--dm-panel);
+  border-radius: 20px;
+  background: var(--dm-panel);
+  box-shadow: var(--dm-shadow-panel);
+}
+/* Width, Height, px (36:1580): 12 apart */
+.dm-scenecard__size {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.dm-scenecard__side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dm-scenecard__label {
+  line-height: 20px;
+}
+/* 116 x 40, #404040, padding 8, 10 px corners, Inter Semi Bold 14/20 white */
+.dm-scenecard__input {
+  width: 116px;
+  height: 40px;
+  padding: 8px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 10px;
+  background: var(--dm-control);
+  color: var(--dm-white);
+  font: 600 14px/20px Inter, system-ui, sans-serif;
+}
+.dm-scenecard__input:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+/* px (36:1590): 40 x 40, white, 1 px #D6D3D1, 10 px corners, button shadow, Semi Bold 14 black */
+.dm-scenecard__unit {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  border: 1px solid #d6d3d1;
+  border-radius: 10px;
+  background: var(--dm-white);
+  box-shadow: var(--dm-shadow-button);
+  color: #000000;
+  font: 600 14px/20px Inter, system-ui, sans-serif;
+}

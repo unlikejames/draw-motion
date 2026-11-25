@@ -1,6 +1,7 @@
 import { MAX_SMOOTHNESS } from '../engine'
 import type { Feel, MotionSettings, Path, PausePoint } from '../engine'
 import type { Scene } from '../render/scene'
+import { sameFill } from '../render/fill'
 import { MAX_HOLD_SECONDS, roundHold, setHold } from './pauseHolds'
 
 /** A change to the document: a pure function. It returns the same scene when nothing changes. */
@@ -216,4 +217,28 @@ export function targetIndexForGap(from: number, gap: number): number {
 export function gapForPointer(pointerY: number, rows: readonly { top: number; height: number }[]): number {
   const found = rows.findIndex((r) => pointerY < r.top + r.height / 2)
   return found < 0 ? rows.length : found
+}
+
+/** The smallest and largest scene side, in px (R7.2). */
+export const MIN_SCENE_SIDE = 16
+export const MAX_SCENE_SIDE = 4096
+
+/** A scene side kept in 16-4096 and whole. Not a number: null. */
+export function clampSceneSide(n: number): number | null {
+  if (!Number.isFinite(n)) return null
+  return Math.min(MAX_SCENE_SIDE, Math.max(MIN_SCENE_SIDE, Math.round(n)))
+}
+
+/** The Scene card's Width and Height (R7.2): paths and objects keep their scene positions. Same scene when nothing changes. */
+export function setSceneSize(width: number, height: number): SceneEdit {
+  return (scene) => {
+    const w = clampSceneSide(width) ?? scene.width
+    const h = clampSceneSide(height) ?? scene.height
+    return w === scene.width && h === scene.height ? scene : { ...scene, width: w, height: h }
+  }
+}
+
+/** The Scene card's background swatches (R7.3). Same scene when it is already that fill. */
+export function setBackground(fill: Scene['background']): SceneEdit {
+  return (scene) => (sameFill(scene.background, fill) ? scene : { ...scene, background: fill })
 }

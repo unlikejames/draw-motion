@@ -336,3 +336,12 @@ Not checked: the 1430 x 757 size (the browser window was 1280 x 657).
 | Hex row, Recent | 36 px preview and field; 24 px chips, 6 apart | Same; "Recent" hides while empty |
 | Place | left of the card | 8 px left of the card, top 30 px above the swatch row |
 - 2026-11-25 (James): picture tiles no longer show the Figma "Hover on added objects" overlay (193:18316). The tile is one select button; "Replace Image" in the Image card replaces the picture. This replaces the task 8 "Tile select vs replace" row.
+
+## 2026-11-26 Scene card (Figma 01, 36:1576)
+| Part | Figma | Build |
+|---|---|---|
+| Card | 320, #1C1917, 20 px corners, padding 12, gap 8 | Same |
+| Width, Height | 116 x 40, #404040, 10 px corners, Semi Bold 14 | Same, typeable |
+| px | 40 x 40 white, 1 px #D6D3D1 | Same; a label, not a button (only px exists) |
+| Swatches | 7 solid incl. Custom colour, 7 gradients | Same; ring on the one in use |
+Not checked side by side at 1440: the browser window was 1280 wide. `docs/figma/build-scene-card.png`.

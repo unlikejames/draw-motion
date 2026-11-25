@@ -38,7 +38,7 @@ After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (an
 - [x] 9b. Font menu "All fonts" names in their own look (James, 2026-11-26): rows in view load 10 at a time with Google Fonts `text=` (letters only), Inter until they arrive, fixed 34 px rows, fast-scrolled rows skipped, cached, Inter when offline; the full font still loads only when picked. `FontPreviews`, `useRowPreviews`. R5.12.
 - [x] 10. Direction and "Back and forth": built in task 4c, in "More options" of the Path panel (Figma 262:4060). R6.1, R6.4.
 - [x] 10b. Custom colour picker **[UI]** (Figma 256:5707, 256:5780): the Custom colour swatch (rainbow with a + badge, 36 x 36 like the others) in place of Violet in every colour row; the popover with the saturation and brightness square, hue slider, preview and hex input, and up to 5 recent colours; live updates and one undo step when it closes; Escape or a click outside closes it; arrow keys on the square and the slider; recent colours per project. Tests: hex parsing (3 and 6 digits, with or without #, bad input ignored), colour maths round trip (hex to hue/saturation/brightness and back), one undo step, keyboard, recent list. R7b.
-- [ ] 11. Scene card **[UI]** (Figma 01): Width, Height, px, the 14 swatches; shown with nothing selected. Unchanged by R13 (R13.6). R7.
+- [x] 11. Scene card **[UI]** (Figma 01): Width, Height, px, the 14 swatches; shown with nothing selected. Unchanged by R13 (R13.6). R7.
 
 ## Phase 4: Scenes, start screen, templates
 - [ ] 12. Templates as data: Blank, Product reveal, Price-tag drop, Phone slide-in, Logo pop, for Reel, Post and Wide, pictures exported from Figma. **[PBT]** every template x format is a valid scene with everything inside it. R2.

@@ -112,9 +112,9 @@ describe('clicking away unselects', () => {
     expect(store.getState().undoStack).toHaveLength(steps)
   })
 
-  it('with nothing selected the right panel says to pick a path', () => {
+  it('with nothing selected the right panel shows the Scene card', () => {
     const store = setup()
     act(() => store.getState().selectPath(null))
-    expect(screen.getByText('Pick a path to change how it moves.')).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: 'Scene' })).toBeTruthy()
   })
 })
