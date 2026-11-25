@@ -585,10 +585,9 @@
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 16px;
   padding: 8px 10px;
   box-sizing: border-box;
-  border: 1px solid var(--dm-panel);
   border-radius: var(--dm-radius-panel);
   background: var(--dm-panel);
   box-shadow: var(--dm-shadow-panel);
@@ -626,29 +625,124 @@
 .dm-round-button:disabled img {
   opacity: 0.35;
 }
+/* Figma 287:4719: a 1 x 24 line, white at 15% */
 .dm-topbar__divider {
-  /* Figma: a 0-wide, 24px high line with exactly 22px (the bar's gap) on each side, centred in the bar. */
-  position: relative;
   flex: none;
-  width: 0;
+  width: 1px;
   height: 24px;
+  background: rgb(255 255 255 / 15%);
 }
-.dm-topbar__divider img {
+.dm-topbar__slot {
+  position: relative;
+  display: block;
+}
+/* Undo and Redo tooltips with their shortcuts: on hover or keyboard focus only, the same look as the preset tooltips */
+.dm-topbar__tip {
+  z-index: 5;
   position: absolute;
-  top: 50%;
+  top: calc(100% + 8px);
   left: 50%;
-  width: 24px;
-  height: 1px;
-  max-width: none;
-  transform: translate(-50%, -50%) rotate(-90deg);
+  display: none;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--dm-white);
+  color: var(--dm-panel);
+  font: 500 12px/normal Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
 }
-.dm-topbar__group {
+.dm-topbar__slot:hover .dm-topbar__tip,
+.dm-topbar__slot:has(.dm-round-button:focus-visible) .dm-topbar__tip {
+  display: block;
+}
+
+/* ---------- Export popover (Figma 287:6527): 300 wide, 8 px under the bar, centred on it (and so on the scene) ---------- */
+.dm-exportpop {
+  z-index: 6;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+  width: 300px;
+  padding: 16px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: var(--dm-panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+}
+.dm-exportpop__title {
+  margin: 0;
+  color: var(--dm-white);
+  font: 700 16px/normal Inter, system-ui, sans-serif;
+}
+.dm-exportpop__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dm-exportpop__row {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--dm-control);
+  gap: 10px;
+  color: var(--dm-white);
+  font: 500 14px/normal Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* The whole row is the click area, 6 px above and below (half the 12 px gap), so rows never overlap */
+.dm-exportpop__row::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+.dm-exportpop__row--all {
+  font-weight: 600;
+}
+.dm-exportpop__input {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+/* Unticked: an empty 18 x 18 box with the tick box's 5 px corners (not drawn in Figma) */
+.dm-exportpop__box {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border: 1.5px solid #a8a29e;
+  border-radius: 5px;
+}
+.dm-exportpop__box:has(img) {
+  border: 0;
+}
+.dm-exportpop__box img {
+  display: block;
+}
+.dm-exportpop__input:focus-visible + .dm-exportpop__box {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+.dm-exportpop__line {
+  height: 1px;
+  background: rgb(255 255 255 / 12%);
+}
+.dm-exportpop__go {
+  justify-content: center;
+  width: 100%;
+  cursor: pointer;
+}
+.dm-exportpop__go:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 .dm-export {
   display: flex;
@@ -664,33 +758,10 @@
   font: 500 18px/28px Inter, system-ui, sans-serif;
   cursor: default;
 }
-.dm-scene-picker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--dm-white);
-  font: 500 16px/24px Inter, system-ui, sans-serif;
-  cursor: default;
-}
-.dm-scene-picker__name {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.dm-export img,
-.dm-scene-picker__name img {
+.dm-export img {
   display: block;
   width: 24px;
   height: 24px;
-}
-.dm-scene-picker > img {
-  display: block;
-  width: 20px;
-  height: 20px;
 }
 
 /* ---------- Bottom bar (Figma 50:1793): 476 x 100 ---------- */

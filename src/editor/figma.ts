@@ -37,9 +37,7 @@ import toolFreehandDefault from './assets/figma/tool-freehand-default.svg'
 import toolFreehandWhenMove from './assets/figma/tool-freehand-when-move.svg'
 import toolMoveActive from './assets/figma/tool-move-active.svg'
 import toolMoveDefault from './assets/figma/tool-move-default.svg'
-import topCaret from './assets/figma/top-caret.svg'
-import topCheckbox from './assets/figma/top-checkbox.svg'
-import topDivider from './assets/figma/top-divider.svg'
+import exportCheck from './assets/figma/export-check.svg'
 import topRedo from './assets/figma/top-redo.svg'
 import topRocket from './assets/figma/top-rocket.svg'
 import topUndo from './assets/figma/top-undo.svg'
@@ -62,5 +60,5 @@ export const figma = {
     move: { default: toolMoveDefault, active: toolMoveActive },
     freehand: { default: toolFreehandDefault, whenMove: toolFreehandWhenMove, active: toolFreehandActive },
   },
-  top: { undo: topUndo, redo: topRedo, rocket: topRocket, checkbox: topCheckbox, caret: topCaret, divider: topDivider },
+  top: { undo: topUndo, redo: topRedo, rocket: topRocket, check: exportCheck },
 } as const

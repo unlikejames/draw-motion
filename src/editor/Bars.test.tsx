@@ -12,6 +12,8 @@ import { withBackground } from '../store/testScene'
 import { Editor } from './Editor'
 import { makeSampleScene } from './sampleScene'
 import { keyAction } from './useKeyboard'
+import { TopBar, historyTips, modKey } from './TopBar'
+import { exportButtonLabel, sceneRowLabel, toggleAll } from './ExportPopover'
 import type { KeyInfo } from './useKeyboard'
 
 let fake = createFakeCtx()
@@ -37,10 +39,28 @@ function renderEditor(scene: Scene = makeSampleScene()) {
 }
 
 describe('top bar', () => {
-  it('shows Undo, Redo, Export and Scene 1, in that order', () => {
+  it('shows Undo, Redo, a thin line, then Export; no scene picker (Figma 287:4718)', () => {
     renderEditor()
     const names = within(screen.getByRole('banner')).map((el) => el.getAttribute('aria-label') ?? el.textContent?.trim())
-    expect(names).toEqual(['Undo', 'Redo', 'Export', 'Scene 1'])
+    expect(names).toEqual(['Undo', 'Redo', 'Export'])
+    const bar = screen.getByRole('banner')
+    const parts = Array.from(bar.children).map((el) => el.className)
+    expect(parts).toEqual(['dm-topbar__actions', 'dm-topbar__divider', 'dm-export dm-hit'])
+  })
+
+  it('Undo and Redo have tooltips with their shortcuts', () => {
+    renderEditor()
+    expect(historyTips('Cmd')).toEqual({ undo: 'Undo (Cmd+Z)', redo: 'Redo (Shift+Cmd+Z)' })
+    expect(historyTips('Ctrl')).toEqual({ undo: 'Undo (Ctrl+Z)', redo: 'Redo (Shift+Ctrl+Z)' })
+    expect(modKey('MacIntel')).toBe('Cmd')
+    expect(modKey('Win32')).toBe('Ctrl')
+    for (const name of ['Undo', 'Redo']) {
+      const button = screen.getByRole('button', { name })
+      const tip = document.getElementById(button.getAttribute('aria-describedby') ?? '')
+      expect(tip?.getAttribute('role')).toBe('tooltip')
+      expect(tip?.textContent).toMatch(new RegExp(`^${name} \\((Cmd|Ctrl)\\+Z|^${name} \\(Shift\\+(Cmd|Ctrl)\\+Z`))
+      expect(button.getAttribute('title')).toBeNull() // no second, browser tooltip
+    }
   })
 
   it('Undo and Redo are disabled until there is something to undo or redo', async () => {
@@ -58,16 +78,96 @@ describe('top bar', () => {
     expect(store.getState().document.background).toBe('#111111')
   })
 
-  it('Export and the scene picker are shown, say "Coming soon" and do nothing', async () => {
+})
+
+describe('Export popover (Figma 287:6527)', () => {
+  function threeScenes() {
     const store = renderEditor()
-    const before = store.getState()
-    for (const name of ['Export', 'Scene 1']) {
-      const button = screen.getByRole('button', { name })
-      expect(button.getAttribute('aria-disabled')).toBe('true')
-      expect(button.getAttribute('title')).toBe('Coming soon')
-      await userEvent.click(button)
-    }
-    expect(store.getState().document).toBe(before.document)
+    act(() => {
+      store.getState().addScene(makeSampleScene(), 'Sale')
+      store.getState().addScene(makeSampleScene(), 'Ending')
+      store.getState().renameScene('scene-1', 'Intro')
+    })
+    return store
+  }
+  const openExport = () => userEvent.click(screen.getByRole('button', { name: 'Export' }))
+  const box = (name: string) => screen.getByRole('checkbox', { name }) as HTMLInputElement
+
+  it('opens under the bar: "Export video", All, a line, one ticked row per scene, and "Export 3 scenes"', async () => {
+    threeScenes()
+    const button = screen.getByRole('button', { name: 'Export' })
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    await openExport()
+    expect(button.getAttribute('aria-expanded')).toBe('true')
+    const dialog = screen.getByRole('dialog', { name: 'Export video' })
+    expect(dialog.parentElement).toBe(screen.getByRole('banner'))
+    const rows = Array.from(dialog.querySelectorAll('label')).map((l) => l.textContent)
+    expect(rows).toEqual(['All', 'Scene 1 · Intro', 'Scene 2 · Sale', 'Scene 3 · Ending'])
+    expect(dialog.querySelector('.dm-exportpop__line')).toBeTruthy()
+    for (const name of rows as string[]) expect(box(name).checked).toBe(true)
+    expect(dialog.querySelectorAll('.dm-exportpop__box img')).toHaveLength(4) // the Figma tick (export-check.svg)
+    expect(screen.getByRole('button', { name: 'Export 3 scenes' })).toBeTruthy()
+  })
+
+  it('the button counts the ticked scenes and is off with none; All ticks or unticks every scene', async () => {
+    threeScenes()
+    await openExport()
+    await userEvent.click(box('Scene 2 · Sale'))
+    expect(box('All').checked).toBe(false)
+    expect(screen.getByRole('button', { name: 'Export 2 scenes' })).toBeTruthy()
+    await userEvent.click(box('Scene 3 · Ending'))
+    expect(screen.getByRole('button', { name: 'Export 1 scene' })).toBeTruthy()
+    await userEvent.click(box('All'))
+    expect(box('All').checked).toBe(true)
+    expect(box('Scene 2 · Sale').checked).toBe(true)
+    await userEvent.click(box('All'))
+    expect(box('Scene 1 · Intro').checked).toBe(false)
+    expect((screen.getByRole('button', { name: 'Export 0 scenes' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('the button hands over the ticked scenes in order and closes the popover', async () => {
+    const store = createEditorStore(makeSampleScene())
+    act(() => {
+      store.getState().addScene(makeSampleScene())
+    })
+    const onExport = vi.fn()
+    render(
+      <EditorStoreProvider store={store}>
+        <TopBar onExport={onExport} />
+      </EditorStoreProvider>,
+    )
+    await openExport()
+    expect(box('Scene 1').checked).toBe(true) // no name of its own: just the number
+    await userEvent.click(box('Scene 1'))
+    await userEvent.click(screen.getByRole('button', { name: 'Export 1 scene' }))
+    expect(onExport).toHaveBeenCalledWith([store.getState().scenes[1]?.id])
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('Escape or a press outside closes it, and Escape leaves the selection alone', async () => {
+    const store = threeScenes()
+    act(() => store.getState().selectPath(store.getState().document.paths[0]?.id ?? null))
+    const selected = store.getState().selectedPathId
+    await openExport()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(store.getState().selectedPathId).toBe(selected)
+    await openExport()
+    fireEvent.pointerDown(document.body)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await openExport()
+    await openExport() // a second click on Export closes it too
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('labels: number and name, and the button words', () => {
+    expect(sceneRowLabel(0, 'Intro')).toBe('Scene 1 · Intro')
+    expect(sceneRowLabel(1, 'Scene 2')).toBe('Scene 2')
+    expect(sceneRowLabel(2, '  ')).toBe('Scene 3')
+    expect(exportButtonLabel(1)).toBe('Export 1 scene')
+    expect(exportButtonLabel(3)).toBe('Export 3 scenes')
+    expect([...toggleAll(new Set(['a']), ['a', 'b'])]).toEqual(['a', 'b'])
+    expect([...toggleAll(new Set(['a', 'b']), ['a', 'b'])]).toEqual([])
   })
 })
 

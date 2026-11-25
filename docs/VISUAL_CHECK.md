@@ -276,3 +276,15 @@ Not matched (not asked for): Figma 03 shows the selected path's line in a darker
 | Selection rectangle | thin black outline, light grey fill | 1 px #000000, fill rgba(168,162,158,0.18), square corners |
 | Group box | one black box round them all, same square handles | same `.dm-box` and 7 x 7 handles, never turned |
 | Group card | "3 paths selected" and a "Delete" button | Path panel title style; full-width 44 px button in the Figma danger colours #FCA5A5 / #7F1D1D, 12 px corners |
+
+## 2026-11-25 Top bar and Export popover (Figma 287:4718, 287:6527)
+| Part | Figma | Build |
+|---|---|---|
+| Bar | 248 x 58, padding 10/8, gaps 16, line 1 x 24 white 15% | Same (shown at the 0.9 UI scale). `docs/figma/build-export-popover.png` |
+| Popover | 300 wide, 8 px under the bar, centre x 720 = bar = scene | Same, centred on the bar and the scene |
+| Rows, title, button | Bold 16 title; All semibold 14; scenes medium 14; gaps 12; tick 18 x 18 #6B3FD8 | Same; tick is the exported Figma SVG |
+| Unticked box | not drawn | 18 x 18 empty box, 1.5 px #A8A29E, 5 px corners |
+| Button off | not drawn | the Export button at 45% |
+| Row click area | 18 px rows, 12 px apart | whole row, 30 px high (6 px each side). Below the 44 px rule, to keep Figma's spacing: James to decide |
+| Undo/Redo greyed out | not drawn | icon at 35% (as before) |
+Not checked: the 1430 x 757 size (the browser window was 1280 x 657).

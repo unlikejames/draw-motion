@@ -27,6 +27,7 @@ After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (an
 - [x] 4m. Stretch a path from its box's edge lines **[UI]**: left and right (ew-resize) or top and bottom (ns-resize), opposite edge fixed, objects keep their size, one undo step per drag (`stretchPathFrom`, `edgeAt`, `Hit.edge`). Tests incl. a property test on turned paths. R14.1.
 - [x] 4n. Square selection box and handles (radius 0, handles centred on the corners); "Add a pause" in the Path panel with pause mode (purple button, faded marker and hint on the canvas, one pause per click, Escape or a second click cancels); the sub-tool bar is no longer shown; shape-square.svg, shape-star.svg and shape-circle.svg deleted (approved). R13.9, R14.1.
 - [x] 4o. Delete or Backspace removes the selected pause or path(s) with their objects (not while typing), one undo step; several paths at once: selection rectangle from empty scene, Shift-click on canvas or Paths list, Cmd/Ctrl+A, one group box (move, resize, stretch, rotate, arrow keys), purple tint on every selected row, "N paths selected" card with Delete. `selectedPathIds` in the store, `removePaths`, `groupTransform.ts`, `marquee.ts`. Deleting a selected object follows in task 5. R16.
+- [x] 4p. Top bar from Figma 287:4718: Undo, Redo, a line, Export (the scene picker is gone); the Export popover (287:6527, `ExportPopover.tsx`) with All, one row per scene, and "Export N scenes" (off with none), Escape or outside closes; Undo and Redo tooltips with shortcuts. The button hands the ticked scene ids to `TopBar`'s `onExport` (task 16 wires the window). R17.
 - [ ] 5. Objects in the store: `addObject` (end of the train, selected, named with `nameFromFileName` or `nextShapeName`), `removeObject`, `updateObject` (clamped), `selectedObjectId`. One undo step each. Delete or Backspace removes a selected object (R16.1). R3.5, R3.6, R4.1, R16.1.
 
 ## Phase 3: Editor UI
@@ -41,12 +42,12 @@ After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (an
 ## Phase 4: Scenes, start screen, templates
 - [ ] 12. Templates as data: Blank, Product reveal, Price-tag drop, Phone slide-in, Logo pop, for Reel, Post and Wide, pictures exported from Figma. **[PBT]** every template x format is a valid scene with everything inside it. R2.
 - [ ] 13. Start screen **[UI]** (Figma 00): formats, Custom size, template cards with hover preview, open a template. R1.
-- [ ] 14. New scene window and the Scene picker **[UI]** (Figma 05, 79:7603): create, name, switch; the label above the canvas shows the name. R8.2-R8.4.
+- [ ] 14. New scene window and switching scenes **[UI]** (Figma 05, 79:7603): create, name, switch (next to "Create new scene" at the bottom, not in the top bar, R17.1); the label above the canvas shows the name. R8.2-R8.4.
 
 - [ ] 15. Autosave: `ProjectStorage` (IndexedDB and in-memory), save at most once a second and on page hide, restore on load (scene on the canvas, pictures), "More options" open or closed (R11.7), new project replaces it, storage failure toast. Tests with the in-memory storage. R11.
 
 ## Phase 5: Export
-- [ ] 16. Export window **[UI]** (Figma 09, 09b, 09c): settings, GIF fallback, rendering with the cauldron, progress and cancel, done and download; exports the current scene. Tests with fake encoders. R9.
+- [ ] 16. Export window **[UI]** (Figma 09, 09b, 09c): settings, GIF fallback, rendering with the cauldron, progress and cancel, done and download; opened from the Export popover with the ticked scenes (R17.4, `TopBar` `onExport`). Tests with fake encoders. R9.
 
 ## Phase 6: Finish
 - [ ] 17. The demo story end to end (Reel, Product reveal, swap the shoe, export MP4) as a test; accessibility extended to the new controls; side-by-side check of every new screen; docs (`VISUAL_CHECK`, `DECISIONS`, `SPEC3_NOTES` -> what is left, `KIRO_USAGE`, `BUILD_LOG`); decide the 11 unused files with James. R10.

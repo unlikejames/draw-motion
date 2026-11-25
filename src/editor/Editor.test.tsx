@@ -36,7 +36,7 @@ describe('Editor shell', () => {
     expect(screen.getByRole('main', { name: 'Scene' })).toBeTruthy()
     expect(screen.getByLabelText('Settings for the selected path')).toBeTruthy()
     expect(screen.getByRole('contentinfo', { name: 'Playback' })).toBeTruthy()
-    expect(screen.getAllByText('Scene 1')).toHaveLength(2) // the label above the scene and the picker
+    expect(screen.getAllByText('Scene 1')).toHaveLength(1) // the label above the scene (no picker in the top bar)
   })
 
   it('has the dot grid behind everything, outside the scene and the canvas', () => {

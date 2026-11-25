@@ -104,10 +104,10 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 1. ONLY ONE scene SHALL be on the canvas at a time. Several scenes never sit side by side.
 2. "Create new scene" SHALL open the New scene window (Figma 05, 79:7603): format tabs (Reel 9:16, Post 1:1, Wide 16:9, + Custom size), the templates, a preview of the chosen template with its name, a line about it and its size, the Scene name ("Scene 2"), Cancel and Create scene.
 3. "Create scene" SHALL make the scene, put it after the current one and switch the canvas to it.
-4. THE Scene picker in the top bar ("Scene 1" with the arrow) SHALL list the scenes by name and switch between them. The label above the canvas shows the current scene's name.
+4. Switching scenes SHALL live with "Create new scene" at the bottom, not in the top bar (R17). It lists the scenes by name and switches between them. The label above the canvas shows the current scene's name.
 5. EACH scene SHALL keep its own selection-free state; switching scenes clears the selection, the sub-tool and the zoom (Fit).
 6. Undo and redo SHALL work in the current scene only: each scene has its own history (James, 2026-11-25).
-7. Export SHALL export the scene on the canvas.
+7. Export SHALL export the scenes ticked in the Export popover (R17).
 
 ### Requirement 9: Export window (Figma 09, 09b, 09c)
 **User story:** As Mary, I want an MP4 to post.
@@ -177,6 +177,13 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 4. With two or more paths selected, ONE black box (not turned) SHALL surround them all, with the same square handles. Move, resize from any corner, stretch from the sides and rotate act on the whole group, each path's objects going along (resize scales them; stretch does not). Arrow keys on the focused box move the group.
 5. THE Paths list SHALL give every selected row the purple tint. THE right panel SHALL show a card "N paths selected" with a "Delete" button.
 6. Each group move, resize, stretch, rotate or delete SHALL be one undo step. Selection is never an undo step; undo keeps a group selected.
+
+### Requirement 17: Top bar and Export popover (James, 2026-11-25; Figma 287:2913, 287:4720, popover 287:6527, "Notes — Top bar" 287:6550)
+1. THE top bar SHALL read Undo, Redo, a thin line (1 x 24, white at 15%), then Export (Figma "Top bar (new)" 287:4718: 10/8 padding, 16 px gaps). No "Scenes to export" picker. It stays centred on the canvas.
+2. Export SHALL open a popover 8 px under the bar, centred on it and on the scene: 300 wide, #1C1917, 16 px corners, 16 px padding, 20 px gaps, soft shadow. Inside: "Export video" (Inter Bold 16); an "All" row with the purple #6B3FD8 tick box; a thin line; one row per scene ("Scene 1 · Intro", just "Scene 1" when it has no name of its own), all ticked when it opens; then the full-width Export button.
+3. THE button SHALL say what will happen ("Export 3 scenes", "Export 1 scene") and be off when nothing is ticked. "All" ticks or unticks every scene and shows ticked only when all are.
+4. THE button SHALL start the export with the ticked scenes, in scene order, and close the popover. Until the Export window exists (task 16) it shows the hint "Export is coming soon". Escape, a press outside or a second click on Export closes it; Escape there does not unselect anything.
+5. Undo and Redo SHALL show tooltips with their shortcuts ("Undo (Cmd+Z)", "Redo (Shift+Cmd+Z)"; Ctrl off a Mac) on hover or keyboard focus, and look greyed out (icon at 35%) when there is nothing to undo or redo.
 
 ## Answers from James (2026-11-25)
 1. Shape and Text cards: built from Figma 252:1277 and 252:1420.
