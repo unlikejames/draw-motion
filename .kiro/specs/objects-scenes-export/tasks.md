@@ -7,7 +7,7 @@ Marks: **[PBT]** property tests; **[UI]** read the Figma nodes first, export pic
 After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (and KIRO_USAGE, DECISIONS, CHALLENGES when they apply), commit locally. James answered the open questions on 2026-11-25 (see `requirements.md`).
 
 ## Phase 1: Engine and render
-- [ ] 1. Direction. `MotionSettings.direction`; backward runs from the end, pauses keep their places. **[PBT]** backward equals forward on the reversed path; pauses hold at the same points; forward is unchanged (all Spec 1 tests pass). R6.2, R6.3.
+- [x] 1. Direction. `MotionSettings.direction`; backward runs from the end, pauses keep their places. **[PBT]** backward equals forward on the reversed path; pauses hold at the same points; forward is unchanged (all Spec 1 tests pass). R6.2, R6.3.
 - [ ] 2. Per-object rotation and face direction, and the new shapes. `MotionObject.rotation`, `.faceDirection`; shape `height` (oval, rectangle) and Triangle; drawn in `drawObject`; old scenes unchanged. Render tests. R4.4, R4.5, R5.2, R5.4.
 - [ ] 3. Scene background fill: colours and linear gradients, drawn by `renderScene`. **[PBT]** preview and export draw the same; a plain colour draws as before. R7.3.
 

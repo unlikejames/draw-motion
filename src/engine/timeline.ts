@@ -162,6 +162,12 @@ export interface TimelinePoint {
  * pauses (hold or moving stretch), feel on the stretch.
  */
 export function timelineAt(path: Path, i: number, t: number, objectId?: string): TimelinePoint {
+  // Direction backward: the same timing on the path read from its end, so the pauses (mirrored here) keep their places.
+  if (path.motion.direction === 'backward') {
+    const mirror: Path = { ...path, pauses: path.pauses.map((p) => ({ ...p, at: 1 - p.at })), motion: { ...path.motion, direction: 'forward' } }
+    const r = timelineAt(mirror, i, t, objectId)
+    return { ...r, f: 1 - r.f, backward: !r.backward }
+  }
   const state = lapState(path, i, t, objectId)
   return { f: fractionAtLapTime(path, state.u, objectId), backward: state.backward, state }
 }

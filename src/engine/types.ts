@@ -30,6 +30,8 @@ export interface MotionSettings {
   loop: boolean
   reverse: boolean
   faceDirection: boolean
+  /** Forward runs from the path's start to its end; backward from its end to its start. Absent means forward. */
+  direction?: 'forward' | 'backward'
   /** 0-1 */
   smoothness: number
 }
