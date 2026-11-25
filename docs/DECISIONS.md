@@ -364,3 +364,4 @@
 - New text keeps the spec's white (R3.4), so on a white scene it is hard to see. The tile outlines light colours; the canvas does not. Flagged to James.
 - Bad files show a toast (the app's one place for errors) instead of a hidden status line; the replace overlay keeps its own status line.
 - Text uses the app font until the Font menu (task 9) adds Poppins.
+- 2026-11-25 (James): new text is #17121F (already in the palette: Figma text/primary), not white. The tile outline for light colours is gone.

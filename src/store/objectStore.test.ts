@@ -81,11 +81,11 @@ describe('object edits', () => {
     )
   })
 
-  it('new objects: blue square named in turn, "Text" bold white 48, picture a quarter of the shorter side', () => {
+  it('new objects: blue square named in turn, "Text" bold dark #17121F 48, picture a quarter of the shorter side', () => {
     expect(newShapeObject(scene, 'a', 'q')).toMatchObject({ kind: 'shape', shape: 'square', fill: '#6366F1', name: 'Square', size: 216 })
     const two = { ...scene, objects: [...scene.objects, newShapeObject(scene, 'a', 'q')] }
     expect(newShapeObject(two, 'a', 'r').name).toBe('Square 2')
-    expect(newTextObject('a', 't')).toMatchObject({ text: 'Text', fontWeight: 700, fill: '#FFFFFF', fontSize: 48 })
+    expect(newTextObject('a', 't')).toMatchObject({ text: 'Text', fontWeight: 700, fill: '#17121F', fontSize: 48 })
     const img = newImageObject(scene, 'a', 'i', { imageId: 'img', width: 400, height: 200, fileName: 'sneaker-orange.png' })
     expect(img).toMatchObject({ width: 270, height: 135, name: 'Sneaker orange' })
     expect(freeObjectId(scene)).toBe('obj-4')
