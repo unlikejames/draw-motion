@@ -70,6 +70,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 9. B SHALL switch bold on and off (one undo step). For a font with only one weight (Bebas Neue, Pacifico) B is disabled.
 10. THE export SHALL wait until every font used in the scene has loaded, so the video uses it. IF a font cannot load (offline), THEN the text is drawn in Inter and the export window says which font fell back.
 11. THE chosen font SHALL be saved with the project (autosave).
+12. **All fonts in their own look** (James, 2026-11-26): each "All fonts" name SHALL show in its own typeface as it scrolls into view. Rows in view (IntersectionObserver) load 10 at a time, one Google Fonts request per batch, using `text=` so only the letters of the names are fetched. A row shows in Inter until its look arrives, then swaps; its height stays 34 px so nothing jumps. A row that leaves view within 150 ms is skipped. A name is asked for once (cached); offline or a failure keeps it in Inter. These looks are separate from the real font: a font is fully loaded only when it is picked (or used in the scene).
 4. Triangle is a new shape: it points up and is drawn by the render code like the others.
 5. Each change SHALL be one undo step (typing in a field: one step when the field loses focus or Enter is pressed).
 

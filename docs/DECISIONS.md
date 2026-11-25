@@ -380,3 +380,9 @@
 - B: bold is 700 when the family has it, else its heaviest weight; plain is 400 or the nearest above.
 - A text's name (rename on the card) now wins over its words, so renaming works for all three kinds.
 - 2026-11-25 (James): no "replace" on tiles. Options were keeping the overlay (the middle of a picture tile replaced instead of selecting) or one action per tile. Chosen: the whole tile selects; replacing lives in the Image card only.
+
+## 2026-11-26 "All fonts" previews (James)
+- One request per batch of 10 with one `text=` for all their letters (Google Fonts applies `text` to every family in the request). Options were one request per font (10x the requests) or the full fonts (large files).
+- Each look is registered under its own name ("DM Preview Abel") with the FontFace API, from the stylesheet text, instead of a `<link>`: a letters-only face under the real name could hide letters when the full font is picked later.
+- Settle time 150 ms before a row counts as "in view", so a fast scroll does not fire requests.
+- A failed name is not asked again in this session; it stays in Inter.

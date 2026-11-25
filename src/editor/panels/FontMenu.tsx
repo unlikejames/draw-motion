@@ -4,7 +4,8 @@ import { UI_SCALE } from '../uiScale'
 import checkIcon from '../assets/figma/font-check.svg'
 import searchIcon from '../assets/figma/font-search.svg'
 import { useFontLibrary, useFontVersion } from '../fonts/FontContext'
-import { POPULAR_FONTS, findWeights, loadFamilyList, searchFamilies } from '../fonts/fonts'
+import { POPULAR_FONTS, findWeights, loadFamilyList, previewFamily, searchFamilies } from '../fonts/fonts'
+import { useRowPreviews } from './useRowPreviews'
 import type { FontFamily } from '../fonts/fonts'
 
 /** The weights of a family once known (null while the list loads). Inter, the default, is known at once. */
@@ -68,16 +69,25 @@ export function FontMenu({ value, onPick, onClose, anchor }: { value: string; on
   const popular = useMemo(() => searchFamilies(POPULAR_FONTS, query), [query])
   const rest = useMemo(() => (all ? searchFamilies(all, query) : []), [all, query])
 
+  const scrollRef = useRef<HTMLDivElement>(null)
+  useRowPreviews(fonts.previews, scrollRef, rest)
+
   const row = ([name, weights]: FontFamily, big: boolean) => {
     const on = name === value
+    const look = big
+      ? { fontFamily: stack(name), fontWeight: weights.includes(700) ? 700 : weights[0] }
+      : fonts.previews.isReady(name)
+        ? { fontFamily: `"${previewFamily(name)}", Inter, sans-serif` }
+        : undefined
     return (
       <li key={`${big ? 'p' : 'a'}-${name}`}>
         <button
           type="button"
           role="option"
           aria-selected={on}
+          data-font-row={big ? undefined : name}
           className={['dm-fontmenu__row', big ? 'dm-fontmenu__row--popular' : '', on ? 'dm-fontmenu__row--on' : ''].filter(Boolean).join(' ')}
-          style={big ? { fontFamily: stack(name), fontWeight: weights.includes(700) ? 700 : weights[0] } : undefined}
+          style={look}
           onClick={() => onPick(name, weights)}
         >
           {name}
@@ -97,7 +107,7 @@ export function FontMenu({ value, onPick, onClose, anchor }: { value: string; on
         <img src={searchIcon} alt="" width={16} height={16} />
         <input type="search" placeholder="Search all Google Fonts" aria-label="Search all Google Fonts" value={query} autoFocus onChange={(e) => setQuery(e.target.value)} />
       </label>
-      <div className="dm-fontmenu__scroll">
+      <div className="dm-fontmenu__scroll" ref={scrollRef}>
         {popular.length > 0 ? (
           <>
             <p className="dm-fontmenu__head">Popular</p>
@@ -109,6 +119,7 @@ export function FontMenu({ value, onPick, onClose, anchor }: { value: string; on
         ) : null}
         <p className="dm-fontmenu__head">All fonts</p>
         {all === null ? <p className="dm-fontmenu__note">Loading fonts…</p> : null}
+        {/* Each name shows in Inter until its own look arrives (10 at a time, letters only), then swaps. */}
         <ul className="dm-fontmenu__list" role="listbox" aria-label="All fonts">
           {rest.map((f) => row(f, false))}
         </ul>
