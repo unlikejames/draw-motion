@@ -34,16 +34,16 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 3. A template's motion SHALL fit the chosen format (the paths are laid out for each of Reel, Post and Wide; Custom uses the closest one, scaled to fit).
 4. Opening a template SHALL be one starting document: undo cannot go back past it.
 
-### Requirement 3: Adding and removing objects (Path card)
+### Requirement 3: Adding and removing objects (Objects section of the Path panel, R13)
 **User story:** As a user, I want to put my photo, a shape or a word on a path.
 
-1. THE Path card SHALL show the add tiles Image, Shape and Text (Figma 07, 11) in place of the disabled ones.
+1. THE Objects section of the Path panel SHALL show the add tiles Image, Shape and Text (Figma 262:3972) in place of the disabled ones (they are on screen since R13, still disabled).
 2. Image SHALL open the browser's file picker (PNG, JPEG, WebP, SVG; up to 20 MB) and add the picture to the selected path at its picture's proportions, 25% of the scene's shorter side on its longer side. The picture never leaves the browser.
 3. Shape SHALL add a square shape in Blue #6366F1 (the user changes it in the Shape card, Requirement 5).
 4. Text SHALL add the word "Text" in Poppins Bold, white, 48 px, which the user changes in the Text card (Requirement 5).
 5. EACH new object SHALL go to the end of the path's train (its place in the spacing order), be selected, and its card shows. One undo step.
 6. THE x on a tile SHALL remove that object. One undo step. The tiles' disabled look and "Coming soon" go.
-7. A path may carry up to 12 objects (the Path card shows them in rows of four, Figma 11).
+7. A path may carry up to 12 objects (the Objects section shows them in rows of four, Figma 262:3972).
 
 ### Requirement 4: Selecting an object and the Image card (Figma 03)
 **User story:** As a user, I want to click my photo and change it.
@@ -54,7 +54,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 4. Rotate SHALL turn the object by that many degrees on top of its motion (-360 to 360).
 5. Face Direction Yes SHALL turn the object along the path as it moves; No keeps it upright. It is per object (James, 2026-11-25); a path's old setting is the default for objects that have none.
 6. Dragging an object's corner handle on the canvas SHALL resize it (proportions kept). One undo step per drag.
-7. Clicking away, Escape, or the path's line SHALL go back to the path's cards (Spec 3 rules).
+7. Clicking away, Escape, the path's line, or the "‹ Path n" row above the card (R13.5) SHALL go back to the Path panel (Spec 3 rules).
 
 ### Requirement 5: Shape card and Text card (Figma "Right Panel/Shape" 252:1277, "Right Panel/Text" 252:1420, dark mode)
 **User story:** As a user, I want to change a shape or a word.
@@ -71,10 +71,10 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 4. Triangle is a new shape: it points up and is drawn by the render code like the others.
 5. Each change SHALL be one undo step (typing in a field: one step when the field loses focus or Enter is pressed).
 
-### Requirement 6: Direction and "Back and forth" (Figma 07, 11, Motion Panel 36:1723)
+### Requirement 6: Direction and "Back and forth" (Figma 262:4060; done with R13)
 **User story:** As a user, I want objects to go the other way along my path without redrawing it.
 
-1. THE Motion panel SHALL show Direction with Forward (default) and Backward (Figma 07 and 11).
+1. "More options" in the Path panel SHALL show Direction with Forward (default) and Backward (Figma 262:4164).
 2. Backward SHALL run the objects from the path's end to its start. Pause points stay at their places. Loop and Back and forth work as before, from the other end.
 3. Direction SHALL be part of the path's motion settings, one undo step, and the same in the preview and the export.
 4. THE "Reverse" switch SHALL be renamed "Back and forth" (Figma 36:1723) everywhere on screen. It still plays the path to the end and back again (the engine's `reverse`). Both Direction and Back and forth stay (James, 2026-11-25).
@@ -128,11 +128,12 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 4. Starting a new project from the start screen SHALL replace the saved one (the start screen is reached with the Draw Motion logo).
 5. IF storage is not available or full, THEN THE SYSTEM SHALL keep working and show a toast once: "Your work can't be saved in this browser".
 6. Undo history, selection and zoom are not saved.
+7. Whether "More options" in the Path panel is open SHALL be saved with the project (R13.2).
 
 ### Requirement 10: Everything else
 1. EVERY action SHALL be one undo step, except selection, tool, scene switching and the windows, which are not in undo.
 2. EVERY new control SHALL have a name, a visible keyboard focus ring and a 44 px click area; text uses plain words (no "keyframe", "easing", "Bézier", "layer").
-3. THE Pause point card SHALL list the objects of the path once objects can be added (it already does; Spec 3 left it empty for new paths).
+3. THE pause point popover's "Each object" view SHALL list the objects of the path once objects can be added (it already does; a new path has none).
 4. NO picture or data leaves the browser.
 
 ### Requirement 12: Simpler paths and pause points (James, 2026-11-25, done before task 5)
@@ -142,6 +143,16 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 4. A selected marker SHALL be filled #1E1B4B with no ring (260:5790, Selected and Selected + hover).
 5. THE seconds in the Pause point stepper SHALL be a typeable field (Figma 137:2589): decimals allowed, 0 = passes, at most 600; Enter or leaving the field applies it as one undo step; - and + still step by 0.5.
 6. THE Move and Freehand rows SHALL be full width in every state (Figma 25:1186), so a click anywhere on the row picks the tool.
+
+### Requirement 13: One panel about one thing (James, 2026-11-25; Figma page "Right panel — simplification proposal (25 Nov)" 262:598, notes 262:8395)
+1. WITH a path selected, THE right column SHALL show ONE "Path" panel (Figma 262:2171, 262:3967) in place of the Path, Feel and Motion Panel cards. Header: the path's name ("Path 2") and "3 objects · plays for 6 s" (one lap, the longest of its objects). Visible: Objects (add tiles and object tiles), Feel (four tiles), Speed (slider).
+2. Under a divider, a closed "More options" row ("Spacing, smoothness, direction, loop", chevron) SHALL open to Spacing, Smoothness, Direction (Forward / Backward), Loop and Back and forth, and "Show line while editing" ("Never shows in your video") (Figma 262:4060). Open or closed is kept for the whole project (all scenes) and saved with it; it is not an undo step.
+3. Pause point (Figma 262:4654): there is no Pause card in the right panel. Clicking a marker SHALL select it and open a small popover under it with a pointer up to the marker: "Pause here", the typeable seconds stepper (the time for every object without its own) and a "Different time for each object ›" row. The panel stays on the path.
+4. That row SHALL open the "Each object" view in the same popover (Figma 263:1973): a back arrow, the hint "0 s means it passes without stopping", one row per object with its picture, name and a small typeable stepper (0-600, decimals), and "Use the same time for all" (drops every own time). Escape or a press outside closes the popover; each change is one undo step.
+5. Object selected (Figma 262:6603): its own card (Image, Shape or Text) with a small "‹ Path 2 · Shoe is on this path" row above it that goes back to the path (Requirement 4.7).
+6. Nothing selected: the Scene card, unchanged (Requirement 7).
+7. THE "Click a point on the path to pause there" tooltip SHALL show only while the pointer is on the Pause point button or it has keyboard focus.
+8. The hover x on markers and the dark selected marker (R12.3, R12.4) stay.
 
 ## Answers from James (2026-11-25)
 1. Shape and Text cards: built from Figma 252:1277 and 252:1420.

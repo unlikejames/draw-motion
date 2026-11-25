@@ -1,7 +1,7 @@
 import { MAX_SMOOTHNESS } from '../engine'
 import type { Feel, MotionSettings, Path } from '../engine'
 import type { Scene } from '../render/scene'
-import { setHold } from './pauseHolds'
+import { MAX_HOLD_SECONDS, roundHold, setHold } from './pauseHolds'
 
 /** A change to the document: a pure function. It returns the same scene when nothing changes. */
 export type SceneEdit = (scene: Scene) => Scene
@@ -48,6 +48,17 @@ export function setReverse(pathId: string, reverse: boolean): SceneEdit {
   return setMotion(pathId, 'reverse', reverse)
 }
 
+/** Forward (from the start of the path) or backward (from its end). Forward is the default and is stored as no field. */
+export function setDirection(pathId: string, direction: 'forward' | 'backward'): SceneEdit {
+  return (scene) =>
+    updatePath(scene, pathId, (path) => {
+      if ((path.motion.direction ?? 'forward') === direction) return path
+      const { direction: _old, ...rest } = path.motion
+      void _old
+      return { ...path, motion: direction === 'forward' ? rest : { ...rest, direction } }
+    })
+}
+
 /** Shows or hides one path's line and pause markers on the canvas. Absent means shown; showing it again removes the field. */
 export function setShowLine(pathId: string, show: boolean): SceneEdit {
   return (scene) =>
@@ -74,6 +85,43 @@ export function setPauseSeconds(pathId: string, index: number, objectId: string,
       if (!pause) return path
       const next = setHold(pause, objectId, seconds)
       return next === pause ? path : { ...path, pauses: path.pauses.map((p, k) => (k === index ? next : p)) }
+    })
+}
+
+/**
+ * Sets a pause point's own seconds: the time for every object without its own (the "Pause here" stepper). Objects with
+ * their own time keep it, unless it now equals the new time (then the override is dropped). 0-600, hundredths.
+ */
+export function setPauseDefault(pathId: string, index: number, seconds: number): SceneEdit {
+  return (scene) =>
+    updatePath(scene, pathId, (path) => {
+      const pause = path.pauses[index]
+      if (!pause || !Number.isFinite(seconds)) return path
+      const value = roundHold(seconds)
+      if (value === pause.seconds) return path
+      const overrides: NonNullable<typeof pause.overrides> = {}
+      for (const [id, o] of Object.entries(pause.overrides ?? {})) {
+        // "stops" with no seconds of its own follows the pause point's time, so it is not needed any more
+        if (o.stops && o.seconds === undefined) continue
+        const own = o.stops ? (o.seconds ?? 0) : 0
+        if (own !== value) overrides[id] = o
+      }
+      const { overrides: _old, ...bare } = pause
+      void _old
+      const next = Object.keys(overrides).length > 0 ? { ...bare, seconds: value, overrides } : { ...bare, seconds: value }
+      return { ...path, pauses: path.pauses.map((p, k) => (k === index ? next : p)) }
+    })
+}
+
+/** "Use the same time for all": every object holds for the pause point's own seconds again (all overrides go). */
+export function samePauseForAll(pathId: string, index: number): SceneEdit {
+  return (scene) =>
+    updatePath(scene, pathId, (path) => {
+      const pause = path.pauses[index]
+      if (!pause?.overrides) return path
+      const { overrides: _old, ...bare } = pause
+      void _old
+      return { ...path, pauses: path.pauses.map((p, k) => (k === index ? bare : p)) }
     })
 }
 
@@ -115,7 +163,7 @@ export function addPause(pathId: string, at: number, seconds = 1): SceneEdit {
       const f = clamp(at, 0, 1)
       if (path.pauses.some((p) => Math.abs(p.at - f) < 0.001)) return path
       const pauses = [...path.pauses]
-      pauses.splice(pauseIndexFor(pauses, f), 0, { at: f, seconds: clamp(seconds, 0, 10) })
+      pauses.splice(pauseIndexFor(pauses, f), 0, { at: f, seconds: clamp(seconds, 0, MAX_HOLD_SECONDS) })
       return { ...path, pauses }
     })
 }

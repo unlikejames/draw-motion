@@ -278,3 +278,12 @@
 - The x badge has a 44 px click area that overlaps the marker's; the marker's own 30 px disc is drawn on top, so a click on the marker always selects and never removes.
 - Removing a marker that is not selected keeps the selection on the same marker (its index shifts down when an earlier one goes).
 - Typed seconds: kept to hundredths; a comma works as the decimal mark; above 600 becomes 600; text that is not a number puts the old value back; Escape cancels. + and - still step by 0.5 from the current value.
+
+## 2026-11-25 One panel about one thing (James approved; Figma 262:598)
+- The Path, Feel and Motion Panel cards became one Path panel; rare settings sit in "More options". The old files were reused (PathCard.tsx holds PathPanel, FeelCard.tsx the Feel section, MotionPanel.tsx More options, PauseCard.tsx the pause popover) instead of new files, so nothing had to be deleted. Renaming them is a later choice for James.
+- "More options" open or closed is project view state in the store (`moreOptionsOpen`), the same for every scene, not in undo; autosave (task 15) saves it.
+- The summary and "Never shows in your video" are hidden layers in some Figma frames; James asked for both, so they show (as in the pause-point frames 262:6464 and 263:3479).
+- "Pause here" sets the pause point's own seconds; objects with their own time keep it unless it now equals the new time. "Use the same time for all" drops every own time. Each is one undo step.
+- The popover is chrome, so it is drawn at the 0.9 UI scale like the panels, centred under the marker and kept 8 px inside the workspace; its pointer always points at the marker.
+- A press outside closes it; a press on another marker selects that one instead (the popover moves). Escape inside a field first cancels the typing, then closes.
+- The tooltip uses `:has(:focus-visible)` so a mouse click does not leave it showing.

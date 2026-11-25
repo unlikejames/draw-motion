@@ -88,6 +88,7 @@ describe('clicking away unselects', () => {
   it('clicks in the panels and bars never unselect, so the selected path can still be changed there', () => {
     const store = setup()
     fireEvent.click(screen.getByRole('radio', { name: /Steady/ }))
+    fireEvent.click(screen.getByRole('button', { name: /More options/ }))
     fireEvent.click(screen.getByRole('switch', { name: 'Loop' }))
     fireEvent.pointerDown(screen.getByRole('banner', { name: 'Top bar' }))
     fireEvent.pointerDown(screen.getByRole('contentinfo', { name: 'Playback' }))

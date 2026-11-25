@@ -44,6 +44,8 @@ export interface ViewState {
   draft: Draft | null
   subTool: SubToolId | null
   toast: Toast | null
+  /** The Path panel's "More options" section is open. Kept for the whole project (all scenes), saved with it; not in undo. */
+  moreOptionsOpen: boolean
 }
 
 /**
@@ -101,6 +103,7 @@ export interface EditorActions {
   setDraft(draft: Draft | null): void
   /** Turns a sub-tool on, or off with null. Choosing the one that is on turns it off. */
   setSubTool(id: SubToolId | null): void
+  setMoreOptionsOpen(open: boolean): void
   /** Shows a toast in place of any other one. Returns its id. */
   showToast(kind: Toast['kind'], text: string): number
   /** Closes the toast with this id (a later toast is left alone). */
@@ -201,6 +204,7 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       draft: null,
       subTool: null,
       toast: null,
+      moreOptionsOpen: false,
 
       edit: (change) => {
         const { document, gestureStart, undoStack, redoStack } = get()
@@ -298,6 +302,8 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       },
 
       setDraft: (draft) => set({ draft }),
+
+      setMoreOptionsOpen: (open) => set({ moreOptionsOpen: open }),
 
       setSubTool: (id) => {
         const next = id === get().subTool ? null : id

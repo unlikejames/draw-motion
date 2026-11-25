@@ -224,3 +224,13 @@ Intentional difference: the rotate cursor is a small curved arrow drawn in code 
 | Tool rows | 25:1186: Move and Freehand are full width in every state | Same |
 
 Intentional differences: the marker's x also shows on keyboard focus (so it can be reached without a mouse); the x and the seconds box have 44 px click areas; the bars have square corners (Figma rounds them by 1 px, too small to see at 12 px).
+
+## One panel about one thing (2026-11-25, Figma page 262:598)
+| What | Figma | Build |
+|---|---|---|
+| Path panel | 262:3967: 12 px padding, 16 px between sections, 8 px under 14 px #A8A29E labels, 66 px tiles, #36312C divider, "More options" 14/12 px with a 20 px chevron | Same. Screenshot `docs/figma/build-path-panel-more-1440x1024.png` (More options open, next to 262:4060) |
+| More options | 262:4060: Spacing, Smoothness, Direction segmented (#404040, 3 px padding, 8 px corners; Forward #6366F1), Loop / Back and forth, Show line while editing | Same, plus the "Never shows in your video" line James asked for |
+| Pause popover | 262:6583: 274 wide, 12 px padding, 10 px gap, #36312C border, 14 px corners, shadow 0 10 24 35%; stepper 248 wide; pointer 262:6601 | Same. `docs/figma/build-pause-popover-1440x1024.png` |
+| Each object | 263:3877: 298 wide; rows 272 wide #292524, 8 px corners; 28 px buttons, 56 x 28 value | Same, plus the hint James asked for. `docs/figma/build-pause-each-object-1440x1024.png` |
+
+Intentional differences: the header summary and the two hints are shown although some Figma frames hide them (James asked for them); the 28 px steppers, the link rows and the back arrow have 44 px click areas.
