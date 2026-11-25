@@ -7,22 +7,27 @@ import { figma } from '../figma'
 import { COMING_SOON } from '../TopBar'
 import moreDown from '../assets/figma/more-chevron-down.svg'
 import moreUp from '../assets/figma/more-chevron-up.svg'
+import pauseBadgeOn from '../assets/figma/pause-badge-on.svg'
 import { FeelSection } from './FeelCard'
 import { MoreOptions } from './MotionPanel'
 import { ObjectTile } from './ObjectTile'
 import { objectNames } from '../objectLabel'
 
 export const MORE_OPTIONS_SUMMARY = 'Spacing, smoothness, direction, loop'
+/** The "Add a pause" button while pause mode is on (Figma 278:9897). */
+export const PAUSE_MODE_LABEL = 'Pick a spot on the path'
 
 /**
  * The Path panel (Figma 262:2171, 262:3967): one panel about the selected path, in place of the old Path, Feel and Motion
- * cards. Header: the path's name only (James, 2026-11-25: the Objects grid shows what is on it). Visible: Objects, Feel and Speed. The rest sits in "More options", closed
+ * cards. Header: the path's name only (James, 2026-11-25: the Objects grid shows what is on it). Visible: Objects, Feel, Speed and "Add a pause" (Figma 278:6218; pause mode 278:8060). The rest sits in "More options", closed
  * at first (262:4060 open); open or closed is kept for the whole project.
  */
 export function PathPanel({ pathId }: { pathId: string }) {
   const store = useEditorStoreApi()
   const scene = useEditor((s) => s.document)
   const open = useEditor((s) => s.moreOptionsOpen)
+  const pauseMode = useEditor((s) => s.subTool === 'pausePoint')
+  const hidden = useEditor((s) => s.hiddenPathIds.has(pathId))
   const index = scene.paths.findIndex((p) => p.id === pathId)
   const path = scene.paths[index]
   const objects = useMemo(() => objectsOnPath(scene, pathId), [scene, pathId])
@@ -77,6 +82,17 @@ export function PathPanel({ pathId }: { pathId: string }) {
           onGestureEnd={() => store.getState().endGesture()}
         />
       </div>
+
+      <button
+        type="button"
+        className={pauseMode ? 'dm-add-pause dm-add-pause--on' : 'dm-add-pause'}
+        aria-pressed={pauseMode}
+        disabled={hidden}
+        onClick={() => store.getState().setSubTool('pausePoint')}
+      >
+        <img src={pauseMode ? pauseBadgeOn : figma.pause.badge} alt="" width={22} height={22} />
+        {pauseMode ? PAUSE_MODE_LABEL : 'Add a pause'}
+      </button>
 
       <div className="dm-pathpanel__divider" aria-hidden="true" />
 

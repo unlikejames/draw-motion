@@ -333,3 +333,9 @@
 - Slack is HIT_PX (8 px on screen) either side of the edge line. The path's own line is checked first: otherwise a path could not be grabbed where it touches its box (its top, bottom or sides are exactly 8 px inside the box).
 - A flat side (a straight line has no height) does not stretch; a stretch never goes below MIN_PATH_SIZE.
 - Pause points keep their fractions; after a stretch they may sit at a slightly different spot, because the length along the path changes unevenly.
+
+## 2026-11-25 "Add a pause" in the Path panel (James; Figma 278:6218, 278:8060)
+- Pause mode reuses the store's `subTool: 'pausePoint'` state, so Escape, picking another path or another tool still turn it off as before.
+- One pause per click: after adding, pause mode turns off and the new pause's popover opens.
+- The faded marker is the exported Figma marker (`pause-marker.svg`) at 55%; the hint is chrome (drawn at the UI scale) centred 30 px above the marker's centre, as in the frame.
+- Not deleted yet (waiting for James): `SubToolBar.tsx`, `SubToolBar.test.tsx`, `tools/subTools.ts`, `subtool-pause-point.svg`. The bar is no longer shown anywhere.

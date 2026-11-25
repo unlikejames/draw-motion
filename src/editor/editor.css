@@ -1578,6 +1578,7 @@
 .dm-stage__label,
 .dm-subtoolbar,
 .dm-pause-popover,
+.dm-canvas-hint,
 .dm-sky,
 .dm-graveyard {
   zoom: var(--dm-ui-scale);
@@ -1593,7 +1594,7 @@
   overflow: visible;
   pointer-events: none;
 }
-/* The selection box (Figma 03 "Selection" 18:5177): a solid 1.5px black line, 6px corners */
+/* The selection box (Figma 03 "Selection" 18:5177): a solid 1.5px black line, square corners */
 .dm-box {
   fill: none;
   stroke: #000000;
@@ -1604,7 +1605,7 @@
   stroke-width: 2px;
   stroke: var(--dm-pen);
 }
-/* Its four corner handles (18:5178-18:5181): 7 x 7, black with a 1.5px black line, 2px corners */
+/* Its four corner handles (18:5178-18:5181): 7 x 7, black with a 1.5px black line, square, centred on the corners */
 .dm-box__corner {
   fill: #000000;
   stroke: #000000;
@@ -1944,4 +1945,67 @@
 }
 .dm-stepper__value--zero .dm-stepper__number {
   color: var(--dm-panel-muted);
+}
+
+/* "Add a pause" in the Path panel (Figma 278:8055; pause mode on 278:9897): 296 x 40, 10 px corners */
+.dm-add-pause {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 10px;
+  background: var(--dm-control);
+  color: var(--dm-white);
+  font: 600 14px/normal Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-add-pause::after {
+  content: '';
+  position: absolute;
+  inset: calc(-2px - var(--dm-hit-extra)) 0;
+}
+.dm-add-pause img {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+.dm-add-pause:hover {
+  background: #3c3835;
+}
+/* Pause mode on: brand purple (not orange) */
+.dm-add-pause--on,
+.dm-add-pause--on:hover {
+  background: #6b3fd8;
+}
+.dm-add-pause:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+/* Pause mode on the canvas: the faded marker under the pointer (278:9902, 55%) and the dark hint above it (278:9907) */
+.dm-pause-ghost {
+  position: absolute;
+  display: block;
+  width: 30px;
+  height: 30px;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.dm-canvas-hint {
+  z-index: 4;
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--dm-panel);
+  color: var(--dm-white);
+  font: 500 12px/normal Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
 }

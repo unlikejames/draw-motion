@@ -11,21 +11,40 @@ import type { MotionObject } from '../../render/scene'
 import { nearestOnPolyline } from '../draw/bezier'
 import { addPause } from '../../store/documentEdits'
 import { sceneToScreen, screenToScene } from './view'
+import pauseMarker from '../assets/figma/pause-marker.svg'
+import { UI_SCALE } from '../uiScale'
 import type { View } from './view'
 
 /** A drag only starts after the pointer moved this far (screen pixels), so a click never moves anything. */
 export const DRAG_START_PX = 3
-/** The corner handles of the box (Figma 03, 18:5178): 7 x 7 screen pixels, 2 px corners, black. */
+/** The corner handles of the box (Figma 03, 18:5178): 7 x 7 screen pixels, square, black. */
 export const CORNER_PX = 7
-export const CORNER_RADIUS = 2
-/** The box itself (Figma 03 "Selection" 18:5177): 6 px corners. */
-export const BOX_RADIUS = 6
+export const CORNER_RADIUS = 0
+/** The box itself (Figma 03 "Selection" 18:5177, 2026-11-25): square corners; each handle is centred on its corner. */
+export const BOX_RADIUS = 0
 
 type Drag =
   | { kind: 'move'; original: Path; start: Point; startScreen: Point; started: boolean }
   | { kind: 'resize'; original: Path; objects: MotionObject[]; corner: BoxCorner; start: Point; startScreen: Point; started: boolean }
   | { kind: 'rotate'; original: Path; center: Point; startAngle: number; start: Point; startScreen: Point; started: boolean }
   | { kind: 'stretch'; original: Path; side: BoxSide; start: Point; startScreen: Point; started: boolean }
+
+/** The pause-mode hint above the faded marker (Figma 278:9907). */
+export const PAUSE_HINT = 'Click where the objects should stop for a moment · Esc to cancel'
+/** The hint's bottom sits this far above the marker's centre (Figma: marker centre y 578, hint bottom 548). */
+export const PAUSE_HINT_GAP = 30
+
+/** Pause mode (Figma 278:8060): a faded pause marker (55%) at the spot on the path under the pointer, and the hint above it. */
+function PauseGhost({ at }: { at: Point }) {
+  return (
+    <>
+      <img className="dm-pause-ghost" data-testid="pause-ghost" src={pauseMarker} alt="" width={30} height={30} style={{ left: at.x - 15, top: at.y - 15 }} />
+      <div className="dm-canvas-hint" role="status" style={{ left: at.x / UI_SCALE, top: (at.y - PAUSE_HINT_GAP * UI_SCALE) / UI_SCALE }}>
+        {PAUSE_HINT}
+      </div>
+    </>
+  )
+}
 
 /**
  * The rotate cursor: a curved arrow, black with a white edge so it shows on the scene and on the dark workspace. CSS has no
@@ -58,6 +77,9 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
   const hidden = useEditor((s) => s.hiddenPathIds)
   const drag = useRef<Drag | null>(null)
   const [cursor, setCursor] = useState('default')
+  const pauseMode = useEditor((s) => s.subTool === 'pausePoint')
+  // Pause mode: the faded marker that follows the pointer along the selected path (Figma 278:9902), in scene units
+  const [ghost, setGhost] = useState<Point | null>(null)
   const viewRef = useRef(view)
   viewRef.current = view
 
@@ -136,6 +158,9 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
     if (!near) return
     const before = s.document
     s.edit(addPause(path.id, near.at, 1))
+    // One pause per click: pause mode turns off, and the new pause's popover opens
+    s.setSubTool(null)
+    setGhost(null)
     const after = store.getState()
     if (after.document !== before) {
       const pauses = after.document.paths.find((q) => q.id === path.id)?.pauses ?? []
@@ -148,7 +173,14 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
     const d = drag.current
     if (!d) {
       const s = store.getState()
-      setCursor(s.subTool !== null ? (hitAt(screen).kind === 'empty' ? 'default' : 'pointer') : cursorFor(hitAt(screen)))
+      if (s.subTool === 'pausePoint') {
+        const near = onSelectedLine(screenToScene(viewRef.current, screen))
+        setGhost(near ? near.point : null)
+        setCursor(near ? 'pointer' : 'default')
+        return
+      }
+      if (ghost) setGhost(null)
+      setCursor(cursorFor(hitAt(screen)))
       return
     }
     if (!d.started) {
@@ -243,6 +275,7 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
           </g>
         </svg>
       )}
+      {pauseMode && ghost ? <PauseGhost at={sceneToScreen(view, ghost)} /> : null}
     </div>
   )
 }
