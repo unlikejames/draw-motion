@@ -1794,7 +1794,7 @@
   color: var(--dm-white);
 }
 
-/* Pause point popover (262:6583; Each object 263:3877) with its pointer (262:6601) */
+/* Pause point popover in one step (276:2511; 262:6583 for the single stepper) with its pointer (262:6601) */
 .dm-pause-popover {
   z-index: 4;
   position: absolute;
@@ -1811,7 +1811,7 @@
   box-shadow: 0 10px 24px 0 rgb(0 0 0 / 35%);
   cursor: default;
 }
-.dm-pause-popover--each {
+.dm-pause-popover--list {
   width: 298px;
 }
 .dm-pause-popover__pointer {
@@ -1821,28 +1821,12 @@
   width: 16px;
   height: 8px;
 }
-.dm-pause-popover__header,
-.dm-pause-popover__back {
+.dm-pause-popover__header {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.dm-pause-popover__back {
-  position: relative;
-  gap: 6px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-.dm-pause-popover__back::after {
-  content: '';
-  position: absolute;
-  inset: calc(-12px - var(--dm-hit-extra)) calc(-6px - var(--dm-hit-extra));
-}
-.dm-pause-popover__header img,
-.dm-pause-popover__back img,
-.dm-pause-popover__link img {
+.dm-pause-popover__header img {
   display: block;
 }
 .dm-pause-popover__title {
@@ -1855,24 +1839,6 @@
   width: 248px;
   box-sizing: border-box;
 }
-.dm-pause-popover__link {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--dm-panel-muted);
-  font: 500 13px/normal Inter, system-ui, sans-serif;
-  cursor: pointer;
-}
-.dm-pause-popover__link::after {
-  content: '';
-  position: absolute;
-  inset: calc(-14px - var(--dm-hit-extra)) 0;
-}
 .dm-pause-popover__rows {
   display: flex;
   flex-direction: column;
@@ -1880,6 +1846,21 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+/* More than 5 objects: the list scrolls inside (5 rows of 40 and 4 gaps of 10) */
+.dm-pause-popover__rows--scroll {
+  max-height: 240px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.dm-pause-popover__divider {
+  flex: none;
+  width: 272px;
+  height: 1px;
+  background: rgb(255 255 255 / 10%);
+}
+.dm-each-row__name--all {
+  font-weight: 600;
 }
 .dm-each-row {
   display: flex;
@@ -1945,22 +1926,4 @@
 }
 .dm-stepper__value--zero .dm-stepper__number {
   color: var(--dm-panel-muted);
-}
-.dm-pause-popover__same {
-  position: relative;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #818cf8;
-  font: 600 13px/normal Inter, system-ui, sans-serif;
-  cursor: pointer;
-}
-.dm-pause-popover__same::after {
-  content: '';
-  position: absolute;
-  inset: calc(-14px - var(--dm-hit-extra)) 0;
-}
-.dm-pause-popover__same:disabled {
-  opacity: 0.5;
-  cursor: default;
 }

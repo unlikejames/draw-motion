@@ -1,5 +1,5 @@
 import { MAX_SMOOTHNESS } from '../engine'
-import type { Feel, MotionSettings, Path } from '../engine'
+import type { Feel, MotionSettings, Path, PausePoint } from '../engine'
 import type { Scene } from '../render/scene'
 import { MAX_HOLD_SECONDS, roundHold, setHold } from './pauseHolds'
 
@@ -116,39 +116,19 @@ export function setPauseSeconds(pathId: string, index: number, objectId: string,
 }
 
 /**
- * Sets a pause point's own seconds: the time for every object without its own (the "Pause here" stepper). Objects with
- * their own time keep it, unless it now equals the new time (then the override is dropped). 0-600, hundredths.
+ * "All objects" in the pause popover (Figma 276:2511): every object of the path holds for `seconds` at this pause point (its
+ * own times go). 0-600, hundredths. Same scene when nothing changes. Changing one object afterwards (setPauseSeconds) only
+ * changes that object.
  */
-export function setPauseDefault(pathId: string, index: number, seconds: number): SceneEdit {
+export function setPauseAll(pathId: string, index: number, seconds: number): SceneEdit {
   return (scene) =>
     updatePath(scene, pathId, (path) => {
       const pause = path.pauses[index]
       if (!pause || !Number.isFinite(seconds)) return path
       const value = roundHold(seconds)
-      if (value === pause.seconds) return path
-      const overrides: NonNullable<typeof pause.overrides> = {}
-      for (const [id, o] of Object.entries(pause.overrides ?? {})) {
-        // "stops" with no seconds of its own follows the pause point's time, so it is not needed any more
-        if (o.stops && o.seconds === undefined) continue
-        const own = o.stops ? (o.seconds ?? 0) : 0
-        if (own !== value) overrides[id] = o
-      }
-      const { overrides: _old, ...bare } = pause
-      void _old
-      const next = Object.keys(overrides).length > 0 ? { ...bare, seconds: value, overrides } : { ...bare, seconds: value }
+      if (value === pause.seconds && !pause.overrides) return path
+      const next: PausePoint = { at: pause.at, seconds: value }
       return { ...path, pauses: path.pauses.map((p, k) => (k === index ? next : p)) }
-    })
-}
-
-/** "Use the same time for all": every object holds for the pause point's own seconds again (all overrides go). */
-export function samePauseForAll(pathId: string, index: number): SceneEdit {
-  return (scene) =>
-    updatePath(scene, pathId, (path) => {
-      const pause = path.pauses[index]
-      if (!pause?.overrides) return path
-      const { overrides: _old, ...bare } = pause
-      void _old
-      return { ...path, pauses: path.pauses.map((p, k) => (k === index ? bare : p)) }
     })
 }
 

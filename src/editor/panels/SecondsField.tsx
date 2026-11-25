@@ -1,8 +1,12 @@
 import { useId, useState } from 'react'
 import { MAX_HOLD_SECONDS, formatSeconds, parseHold } from '../../store/pauseHolds'
 
+/** What "All objects" shows while the objects have different times (Figma 276:2578). */
+export const MIXED = '–'
+
 export interface SecondsFieldProps {
-  value: number
+  /** null: the objects have different times; the field shows "â" (Figma 276:2577) and typing gives everyone the number. */
+  value: number | null
   disabled?: boolean
   label: string
   onChange: (seconds: number) => void
@@ -21,7 +25,8 @@ export function SecondsField({ value, disabled = false, label, onChange, unit = 
   // What is typed while the field is being edited; null shows the stored value.
   const [draft, setDraft] = useState<string | null>(null)
   const rangeId = useId()
-  const shown = draft ?? formatSeconds(value)
+  const mixed = value === null && draft === null
+  const shown = draft ?? (value === null ? MIXED : formatSeconds(value))
 
   const apply = () => {
     if (draft === null) return
@@ -57,7 +62,7 @@ export function SecondsField({ value, disabled = false, label, onChange, unit = 
           }
         }}
       />
-      <span className="dm-stepper__unit">{unit}</span>
+      {mixed ? null : <span className="dm-stepper__unit">{unit}</span>}
       <span id={rangeId} className="dm-visually-hidden">
         0 to {MAX_HOLD_SECONDS} seconds; 0 lets it pass
       </span>
