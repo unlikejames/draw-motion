@@ -54,7 +54,30 @@ export interface ViewState {
   toast: Toast | null
 }
 
+/**
+ * One scene of the project (Spec 4: scenes work like slides). The scene on the canvas lives in `document`, `undoStack`,
+ * `redoStack` and `hiddenPathIds`; its slot is brought up to date whenever the canvas switches to another scene.
+ */
+export interface SceneSlot {
+  id: string
+  name: string
+  document: Scene
+  undo: readonly Scene[]
+  redo: readonly Scene[]
+  hiddenPathIds: ReadonlySet<string>
+}
+
+/** A scene of the project as the app sees it: its id, its name and its data. */
+export interface ProjectScene {
+  id: string
+  name: string
+  scene: Scene
+}
+
 export interface EditorState extends ViewState {
+  /** Every scene of the project, in order. The one on the canvas is `currentSceneId`. */
+  scenes: readonly SceneSlot[]
+  currentSceneId: string
   document: Scene
   /** Snapshots of the document, oldest first, at most 50. */
   undoStack: readonly Scene[]
@@ -91,6 +114,13 @@ export interface EditorActions {
   showToast(kind: Toast['kind'], text: string): number
   /** Closes the toast with this id (a later toast is left alone). */
   dismissToast(id: number): void
+  /** Adds a scene after the one on the canvas and puts it on the canvas. Returns its id. Not an undo step. */
+  addScene(scene: Scene, name?: string): string
+  /** Puts another scene on the canvas: its own history, nothing selected, Fit. Not an undo step. */
+  switchScene(id: string): void
+  renameScene(id: string, name: string): void
+  /** Every scene with its latest data (the one on the canvas included), for autosave and the scene picker. */
+  projectScenes(): ProjectScene[]
 }
 
 export type EditorStore = EditorState & EditorActions
@@ -132,14 +162,48 @@ function repairSelection(view: ViewState, scene: Scene): SelectionFields {
   }
 }
 
-export function createEditorStore(initial: Scene): EditorStoreApi {
+/** The first free "Scene <n>" name. */
+export function nextSceneName(slots: readonly { name: string }[]): string {
+  const used = new Set(slots.map((s) => s.name))
+  let n = slots.length + 1
+  while (used.has(`Scene ${n}`)) n++
+  return `Scene ${n}`
+}
+
+export function createEditorStore(initial: Scene, options: { sceneId?: string; sceneName?: string } = {}): EditorStoreApi {
   let toastCount = 0
+  let sceneCount = 1
+  const firstId = options.sceneId ?? 'scene-1'
   return createStore<EditorStore>()((set, get) => {
     /** Ends a drag first, so undo and redo never act in the middle of one. */
     const settle = () => {
       if (get().gestureStart !== null) get().endGesture()
     }
+    /** The slot list with the scene on the canvas written back into its slot. */
+    const syncedSlots = (): SceneSlot[] => {
+      const st = get()
+      return st.scenes.map((slot) =>
+        slot.id === st.currentSceneId ? { ...slot, document: st.document, undo: st.undoStack, redo: st.redoStack, hiddenPathIds: st.hiddenPathIds } : slot,
+      )
+    }
+    const onCanvas = (slot: SceneSlot) => ({
+      currentSceneId: slot.id,
+      document: slot.document,
+      undoStack: slot.undo,
+      redoStack: slot.redo,
+      hiddenPathIds: slot.hiddenPathIds,
+      gestureStart: null,
+      selectedPathId: null,
+      selectedPause: null,
+      selectedPauseObjectId: null,
+      selectedPoint: null,
+      subTool: null,
+      draft: null,
+      view: null,
+    })
     return {
+      scenes: [{ id: firstId, name: options.sceneName ?? 'Scene 1', document: initial, undo: [], redo: [], hiddenPathIds: new Set<string>() }],
+      currentSceneId: firstId,
       document: initial,
       undoStack: [],
       redoStack: [],
@@ -270,6 +334,39 @@ export function createEditorStore(initial: Scene): EditorStoreApi {
       dismissToast: (id) => {
         if (get().toast?.id === id) set({ toast: null })
       },
+
+      addScene: (scene, name) => {
+        settle()
+        const slots = syncedSlots()
+        const used = new Set(slots.map((s) => s.id))
+        let id = ''
+        do {
+          sceneCount += 1
+          id = `scene-${sceneCount}`
+        } while (used.has(id))
+        const slot: SceneSlot = { id, name: name?.trim() || nextSceneName(slots), document: scene, undo: [], redo: [], hiddenPathIds: new Set<string>() }
+        const at = slots.findIndex((s) => s.id === get().currentSceneId)
+        const next = [...slots.slice(0, at + 1), slot, ...slots.slice(at + 1)]
+        set({ scenes: next, ...onCanvas(slot) })
+        return id
+      },
+
+      switchScene: (id) => {
+        if (id === get().currentSceneId) return
+        settle()
+        const slots = syncedSlots()
+        const slot = slots.find((s) => s.id === id)
+        if (!slot) return
+        set({ scenes: slots, ...onCanvas(slot) })
+      },
+
+      renameScene: (id, name) => {
+        const clean = name.trim().slice(0, 40)
+        if (!clean) return
+        set({ scenes: get().scenes.map((s) => (s.id === id ? { ...s, name: clean } : s)) })
+      },
+
+      projectScenes: () => syncedSlots().map((s) => ({ id: s.id, name: s.name, scene: s.document })),
     }
   })
 }
