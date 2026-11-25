@@ -266,3 +266,8 @@
 ## 2026-11-25 Figma page renamed; colour picker added to Spec 4 (James)
 - The page to read is "Draw Motion — use this" (was "Draw Motion — Light (haunted)"); node ids unchanged; ignore "Draw Motion — Haunted". Updated in steering design.md and the Spec 4 requirements.
 - Custom colour picker (Figma 256:5707, example 256:5780) is Spec 4 Requirement 7b and Task 10b, before the Scene card. It replaces the Violet swatch in every colour row. One undo step per pick (a gesture while the picker is open). Recent colours are kept on the project.
+
+## 2026-11-25 Fonts in the Text card (James)
+- A Font field opens the Font menu (Figma 258:5828): search, Popular (Inter, Poppins, Bebas Neue, Playfair Display, Pacifico), then all Google Fonts. The family list is bundled (no API key); a font is fetched from Google Fonts only when chosen or shown. New text is Poppins Bold. Weight only offers the font's weights. The export waits for the fonts and falls back to Inter (and says so) when one cannot load.
+- Risk to know: fetching a font sends the browser's address to Google's font servers. No pictures or project data leave the browser. Self-hosting the 5 Popular fonts would avoid that for most texts; not planned unless James asks.
+- The Custom colour swatch is 36 x 36 like the others (Figma updated).
