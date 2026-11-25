@@ -1,0 +1,66 @@
+# Design: Objects, scenes, start screen and export (Spec 4)
+
+Implements `requirements.md`. Stack and folders follow `tech.md`. Figma values are read from the nodes at the start of each UI task; this file decides structure only.
+
+## 1. Where things live
+
+```
+src/engine/types.ts        MotionSettings.direction ('forward' | 'backward'); timeline runs backward legs from the end
+src/render/scene.ts        Project, Scene.name, Scene.background as Fill (colour or gradient), MotionObject.rotation?, .faceDirection?
+src/render/drawObject.ts   object rotation and per-object face direction; background gradient
+src/store/                 project store: scenes[], currentSceneId, one history per scene; object selection
+src/templates/             template data per format (blank, productReveal, priceTagDrop, phoneSlideIn, logoPop) + pictures
+src/app/StartScreen.tsx    Figma 00
+src/editor/panels/         ImageCard, ShapeCard, TextCard, SceneCard, the Path card's add tiles, Direction in MotionPanel
+src/editor/windows/        NewSceneWindow (Figma 05), ExportWindow (Figma 09, 09b, 09c), a shared Window (focus trap, Esc)
+src/editor/canvas/         object selection box and corner handles in MoveLayer
+```
+
+## 2. Data
+
+```ts
+type Fill = string | { kind: 'linear'; angle: number; stops: { at: number; color: string }[] }
+interface Scene { id: string; name: string; width: number; height: number; background: Fill; paths: Path[]; objects: MotionObject[] }
+interface Project { scenes: Scene[] }
+MotionObject += { rotation?: number /* degrees */; faceDirection?: boolean }
+MotionSettings += { direction?: 'forward' | 'backward' } // absent = forward
+```
+
+- `Scene` keeps its shape; `id` and `name` are new. The export still takes one `Scene`.
+- **Face direction per object:** the pose angle is used when `object.faceDirection ?? path.motion.faceDirection` is true. Old scenes keep working. The Image card writes the object's own value.
+- **Rotation per object:** added to the pose angle when drawing (degrees to radians). Object box hit-testing turns the box by the same angle.
+- **Direction:** the engine maps the fraction `f` to `1 - f` and pause `at` to `1 - at` for backward, before the existing timeline, so pauses keep their places and every existing property test still holds for forward. New property tests: backward at t equals forward on the reversed points; pauses hold at the same points.
+- **Gradient background:** `renderScene` fills with a canvas linear gradient over the scene rectangle; the GIF and MP4 paths use the same `renderScene`, so they match.
+
+## 3. Store
+
+- `ProjectStore`: `scenes`, `currentSceneId`, and per scene `{ undo, redo }`. The existing editor store API (`document`, `edit`, `undo`, `redo`, gestures) keeps working against the current scene, so Spec 2 and 3 code does not change. `switchScene(id)` saves nothing extra (every edit is already in the scene) and clears selection, sub-tool, draft and view.
+- Object selection: `selectedObjectId` in view state. `selectPath` clears it; `selectObject` sets the path too.
+- Adding objects: `addObject(pathId, object)` puts it at the end of the path's train and selects it (one undo step).
+
+## 4. Start screen and templates
+
+- Route `/` shows `StartScreen`; choosing a template builds a `Project` with one scene from the template for the chosen format and opens the editor (`/editor` keeps the state in memory; reload goes back to the start screen, since autosave is out of scope).
+- Templates are functions `(format) => Scene`, so each format gets its own layout. Custom: the closest of the three formats, scaled to fit, centred.
+- Hover preview: a small canvas per card drawn with `renderScene` (no paths shown) while hovered; reduced motion shows frame 0.
+
+## 5. Windows
+
+One `Window` component: dark panel (Figma 24 px corners), title, x button, backdrop blur as in Figma, focus trap, Escape closes, focus returns to the opener. `NewSceneWindow` reuses the template cards. `ExportWindow` runs `exportMp4` / `exportGif` with `onProgress` and an `AbortController`; the plan comes from `planExport` / `planGif`; the file size estimate from `suggestedBitrate` x duration (MP4) or a GIF estimate.
+
+## 6. Testing
+
+| What | How |
+|---|---|
+| Backward direction: same points as forward on the reversed path; pauses at the same places | engine property tests |
+| Per-object face direction and rotation: draw calls | render tests |
+| Gradient background: preview and export draw the same | render test |
+| Adding, removing, replacing objects; one undo step each | store and component tests |
+| Image card: proportions kept, ranges clamped, Face Direction per object | component tests |
+| Scenes: create, switch, names, picker, undo per scene | store and component tests |
+| Templates: valid scenes for every format, objects inside the scene | property test over templates x formats |
+| Export window: options, progress, cancel, done, GIF fallback | component tests with fake encoders (Spec 1 deps) |
+| Start screen: formats, cards, open a template | component tests |
+| Accessibility: names, focus rings, 44 px, focus trap | extended accessibility test |
+
+Each UI task ends with the side-by-side screenshot check at 1440 x 1024 and about 1430 x 757, differences listed in `docs/VISUAL_CHECK.md`.
