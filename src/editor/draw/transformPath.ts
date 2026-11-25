@@ -214,17 +214,24 @@ export function rotatePathFrom(original: Path, center: Point, delta: number, sna
   }
 }
 
+/** A corner of the box: 0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left (the order of `boxCorners`). */
+export type BoxCorner = 0 | 1 | 2 | 3
+
 /**
- * Resize edit: the path as it was at the start of the drag, scaled about the top-left corner of its (turned) box for a
- * corner drag of `d`, proportions kept. Its objects (as they were at the start of the drag) scale by the same factor.
+ * Resize edit: the path as it was at the start of the drag, scaled for a drag of `d` on `corner` of its (turned) box,
+ * proportions kept; the opposite corner stays where it is (James, 2026-11-25: all four corners resize). Its objects (as
+ * they were at the start of the drag) scale by the same factor.
  */
-export function resizePathFrom(original: Path, d: Point, objects: readonly MotionObject[] = []): SceneEdit {
+export function resizePathFrom(original: Path, d: Point, objects: readonly MotionObject[] = [], corner: BoxCorner = 2): SceneEdit {
   return (scene) => {
     const a = original.rotation ?? 0
     const box = localBounds(original.points, a)
     if (!box || !Number.isFinite(d.x) || !Number.isFinite(d.y)) return scene
-    const s = scaleForCornerDrag(box, turn(d, -a))
-    const origin = turn({ x: box.left, y: box.top }, a)
+    const right = corner === 1 || corner === 2
+    const down = corner === 2 || corner === 3
+    const local = turn(d, -a)
+    const s = scaleForCornerDrag(box, { x: right ? local.x : -local.x, y: down ? local.y : -local.y })
+    const origin = turn({ x: right ? box.left : box.right, y: down ? box.top : box.bottom }, a)
     const next = replaceWith(scalePath(original, origin, s))(scene)
     if (objects.length === 0) return next
     const scaled = new Map(objects.map((o) => [o.id, scaleObject(o, s)]))

@@ -20,7 +20,7 @@ Demo story: Mary sells sneakers on Instagram. She picks Reel 9:16, opens the Pro
 ## Must have (MVP)
 1. Start screen: pick a format (Reel 9:16, Post 1:1, Wide 16:9, Custom) and a template (Blank, Product reveal, Price-tag drop, Phone slide-in, Logo pop). Clicking a template opens it.
 2. Editor with two tools, Move (V) and "Draw a path" (P), plus preset paths (Line, Arc, Circle, Spiral). There is no Pen tool (James, 2026-11-24).
-3. Paths have no editable points (James, 2026-11-25): a selected path shows only its box, which moves, resizes (bottom-right corner) and rotates (just outside a corner).
+3. Paths have no editable points (James, 2026-11-25): a selected path shows only its box, which moves, resizes (any corner handle) and rotates (just outside any corner).
 4. Objects on paths: images, shapes and text, several per path, with spacing.
 5. Motion engine: speed, spacing, loop, reverse, face direction, smoothness.
 6. Feels (easing presets) in the right panel: Glide, Bounce, Zip, Steady.

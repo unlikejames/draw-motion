@@ -86,15 +86,15 @@ describe('Move tool: select', () => {
 })
 
 describe('Move tool: box, move, resize', () => {
-  it('draws the Figma 03 box round the selected path, with the resize handle on its bottom-right corner, in screen pixels', () => {
+  it('draws the Figma 03 box round the selected path, with a resize handle on each corner, in screen pixels', () => {
     setup()
     const box = screen.getByTestId('move-box')
     // 8 screen pixels outside the path, so the corner handle never covers a point
     expect(Number(box.getAttribute('x'))).toBe(VIEW.x + 300 * VIEW.scale - 8)
     expect(Number(box.getAttribute('width'))).toBe(200 * VIEW.scale + 16)
     const corner = screen.getByTestId('resize-handle')
-    expect(Number(corner.getAttribute('x')) + 4.5).toBe(VIEW.x + 500 * VIEW.scale + 8)
-    expect(Number(corner.getAttribute('width'))).toBe(9)
+    expect(Number(corner.getAttribute('x')) + 3.5).toBe(VIEW.x + 500 * VIEW.scale + 8)
+    expect(Number(corner.getAttribute('width'))).toBe(7)
   })
 
   it('dragging inside the box moves the whole path in one undo step; pauses and objects stay', () => {
@@ -123,6 +123,23 @@ describe('Move tool: box, move, resize', () => {
     expect(boundsOf(sq(store)?.points ?? [])).toEqual({ left: 300, top: 300, right: 700, bottom: 700 })
     expect(sq(store)?.pauses).toEqual(square.pauses)
     expect(store.getState().undoStack).toHaveLength(1)
+  })
+
+  it('every corner handle resizes like the bottom-right one; the opposite corner stays fixed (James, 2026-11-25)', () => {
+    const cases: [[number, number], [number, number], { left: number; top: number; right: number; bottom: number }][] = [
+      [[284, 284], [84, 184], { left: 100, top: 100, right: 500, bottom: 500 }], // top-left: bottom-right stays
+      [[516, 284], [716, 184], { left: 300, top: 100, right: 700, bottom: 500 }], // top-right: bottom-left stays
+      [[284, 516], [84, 616], { left: 100, top: 300, right: 500, bottom: 700 }], // bottom-left: top-right stays
+    ]
+    for (const [from, to, want] of cases) {
+      const store = setup()
+      drag(from, to)
+      expect(boundsOf(sq(store)?.points ?? [])).toEqual(want)
+      const dot = store.getState().document.objects.find((o) => o.id === 'o')
+      expect(dot?.kind === 'shape' && dot.size).toBe(160) // its objects scale with it
+      expect(store.getState().undoStack).toHaveLength(1)
+      cleanup()
+    }
   })
 
   it('never resizes below the minimum size', () => {
@@ -175,7 +192,7 @@ describe('Move tool: box, move, resize', () => {
     expect(store.getState().document).toBe(base)
   })
 
-  it('just outside a corner the cursor turns into the rotate cursor; on the corner handle it stays the resize cursor', () => {
+  it('just outside any corner the cursor turns into the rotate cursor; on any corner handle it is the resize cursor', () => {
     setup()
     for (const [x, y] of [
       [528, 272],
@@ -186,8 +203,15 @@ describe('Move tool: box, move, resize', () => {
       fireEvent.pointerMove(layer(), { pointerId: 1, ...at(x, y) })
       expect(layer().style.cursor).toBe(ROTATE_CURSOR)
     }
-    fireEvent.pointerMove(layer(), { pointerId: 1, ...at(516, 516) })
-    expect(layer().style.cursor).toBe('nwse-resize')
+    for (const [x, y, cursor] of [
+      [516, 516, 'nwse-resize'],
+      [284, 284, 'nwse-resize'],
+      [516, 284, 'nesw-resize'],
+      [284, 516, 'nesw-resize'],
+    ] as const) {
+      fireEvent.pointerMove(layer(), { pointerId: 1, ...at(x, y) })
+      expect(layer().style.cursor).toBe(cursor)
+    }
     fireEvent.pointerMove(layer(), { pointerId: 1, ...at(560, 560) }) // too far out
     expect(layer().style.cursor).toBe('default')
   })
@@ -217,7 +241,10 @@ describe('Move tool: box, move, resize', () => {
   })
 
   it('shows the right cursor', () => {
-    expect(cursorFor({ kind: 'corner', pathId: 'a' })).toBe('nwse-resize')
+    expect(cursorFor({ kind: 'corner', pathId: 'a', corner: 2 })).toBe('nwse-resize')
+    expect(cursorFor({ kind: 'corner', pathId: 'a', corner: 0 })).toBe('nwse-resize')
+    expect(cursorFor({ kind: 'corner', pathId: 'a', corner: 1 })).toBe('nesw-resize')
+    expect(cursorFor({ kind: 'corner', pathId: 'a', corner: 3 })).toBe('nesw-resize')
     expect(cursorFor({ kind: 'box', pathId: 'a' })).toBe('move')
     expect(cursorFor({ kind: 'line', pathId: 'a', at: 0 })).toBe('pointer')
     expect(cursorFor({ kind: 'empty' })).toBe('default')

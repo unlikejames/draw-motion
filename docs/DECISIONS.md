@@ -322,3 +322,8 @@
 - Square and Star are gone from the presets. Shape objects (the Shape card's square and star) are not affected.
 - The dots and eye now show on `:has(:focus-visible)`, so clicking the eye with the mouse does not leave them showing.
 - Unused now (kept until James decides): `shape-square.svg`, `shape-star.svg`, `shape-circle.svg` (the Circle tile uses the new ring icon `preset-circle.svg`).
+
+## 2026-11-25 All corners resize, thinner lines, black box (James; Figma 03 and 11)
+- Each corner scales about the opposite one: the drag is turned into the box's own frame and mirrored for the left and top corners, so one scale rule serves all four.
+- Cursor: nwse-resize on top-left and bottom-right, nesw-resize on the other two (not turned with a rotated box; CSS cursors cannot turn).
+- The selected path's line in Figma 03 looks darker purple; James did not ask for that, so the line colour is unchanged (indigo).
