@@ -108,7 +108,8 @@ describe('mergeSegments', () => {
     fc.assert(
       fc.property(anchorsArb, fc.double({ min: 0.05, max: 0.95, noNaN: true }), (anchors, t) => {
         const pair = [anchors[0], anchors[1]]
-        fc.pre(!!pair[0].out && !!pair[1].in)
+        // both handles there and not zero length (a zero handle counts as no handle)
+        fc.pre(!!pair[0].out && !!pair[1].in && Math.hypot(pair[0].out.x, pair[0].out.y) > 0 && Math.hypot(pair[1].in.x, pair[1].in.y) > 0)
         const { a, m, b } = splitSegmentAt(pair, false, 0, t)
         const merged = mergeSegments(a, m, b)
         expect(merged.out?.x).toBeCloseTo(pair[0].out?.x ?? 0, 6)

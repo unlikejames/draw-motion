@@ -104,3 +104,4 @@
 ## 2026-11-25 Spec 4 Task 1: a property test that was wrong, and a commit made too early
 - The "pauses hold at the same places" property test failed on a back-and-forth path: at the turn the object is at the same place 100 ms before and after, so the test took the turn for a pause. Fixed the test (it now checks the middle moment too). The engine was right.
 - My shell line committed even though `npm run check` had failed, because the pipe into `grep` hid the exit code. Commit 418d824 has the wrong test; the next commit fixes it. I now check the exit code of `npm run check` before committing.
+- 2026-11-25: the Spec 3 property test "split then merge gives back exactly the same handles" failed once on a zero-length handle (a zero handle counts as no handle). The test now leaves zero handles out. The code was right.

@@ -5,7 +5,7 @@ Spec 4 finishes the MVP of `product.md`: put things on the paths (pictures, shap
 
 Demo story (`product.md`): Mary picks Reel 9:16, opens Product reveal, swaps in her shoe photo and exports an MP4 in under two minutes.
 
-Figma file `S7xg55ZnXUHVwIZBs4BHq8`, page "Draw Motion — Light (haunted)". Frames: 00 Start screen (78:598); 01 Editor, empty (18:600, Scene card); 03 Image selected (18:3679, Image card); 05 Create new scene (78:830) and the New scene window (79:7603); 07 and 11 (85:2422, 137:598: Text tile in the Path card, Direction in the Motion panel); 09, 09b, 09c Export settings, rendering, done (89:978, 89:2497, 89:3985). Screenshots in `docs/figma/` (`00-start-screen.png`, `01-editor-empty.png`, `03-image-selected.png`, `05-create-new-scene.png`, `09-export-settings.png`, `09b-export-rendering.png`, `09c-export-done.png`). Exact values are read from each node at the start of each UI task.
+Figma file `S7xg55ZnXUHVwIZBs4BHq8`, page "Draw Motion — use this" (the only page to read from; renamed by James on 2026-11-25, node ids unchanged; ignore "Draw Motion — Haunted"). Frames: 00 Start screen (78:598); 01 Editor, empty (18:600, Scene card); 03 Image selected (18:3679, Image card); 05 Create new scene (78:830) and the New scene window (79:7603); 07 and 11 (85:2422, 137:598: Text tile in the Path card, Direction in the Motion panel); 09, 09b, 09c Export settings, rendering, done (89:978, 89:2497, 89:3985). Screenshots in `docs/figma/` (`00-start-screen.png`, `01-editor-empty.png`, `03-image-selected.png`, `05-create-new-scene.png`, `09-export-settings.png`, `09b-export-rendering.png`, `09c-export-done.png`). Exact values are read from each node at the start of each UI task.
 
 Terms: a **motion object** (on screen: "object") is what moves on a path: a picture, a shape or text. A **scene** is one video: its size, background colour, paths and objects. A **project** is all scenes. The **current scene** is the one on the canvas.
 
@@ -59,9 +59,9 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 ### Requirement 5: Shape card and Text card (Figma "Right Panel/Shape" 252:1277, "Right Panel/Text" 252:1420, dark mode)
 **User story:** As a user, I want to change a shape or a word.
 
-1. THE Shape card SHALL show: Shape (Square, Circle, Star, Triangle, the chosen one indigo), Color (the 7 solid swatches: White, Black, Blue #6366F1, Golden Yellow #F59E0B, Pink #D946EF, Green #22C55E, Violet #8B5CF6), Width and Height with a px button, Rotate (degrees), Face Direction Yes / No, and Remove from path.
+1. THE Shape card SHALL show: Shape (Square, Circle, Star, Triangle, the chosen one indigo), Color (the swatches: White, Black, Blue #6366F1, Golden Yellow #F59E0B, Pink #D946EF, Green #22C55E, and the Custom colour swatch, Requirement 7b, in place of Violet), Width and Height with a px button, Rotate (degrees), Face Direction Yes / No, and Remove from path.
 2. A shape's Width and Height SHALL be set separately (a circle can become an oval), 8 to 4096 px each.
-3. THE Text card SHALL show: Text (the words, one line, up to 40 letters), Font size (8 to 400), Weight (Regular / Bold), Color (the same 7 swatches), Rotate, Face Direction Yes / No, and Remove from path. Text is drawn in Inter (bundled, both weights), so the export matches the preview.
+3. THE Text card SHALL show: Text (the words, one line, up to 40 letters), Font size (8 to 400), Weight (Regular / Bold), Color (the same swatches, with Custom colour), Rotate, Face Direction Yes / No, and Remove from path. Text is drawn in Inter (bundled, both weights), so the export matches the preview.
 4. Triangle is a new shape: it points up and is drawn by the render code like the others.
 5. Each change SHALL be one undo step (typing in a field: one step when the field loses focus or Enter is pressed).
 
@@ -76,10 +76,20 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 ### Requirement 7: Scene card (Figma 01)
 **User story:** As a user, I want to set my video's size and background.
 
-1. WITH no path or object selected, THE right panel SHALL show the Scene card (Figma 01, "Right Panel/Scene" 36:1576): Width, Height with a px button, and Color with 14 swatches: the 7 solid colours of Requirement 5 and 7 gradients at 135 degrees, read from Figma 01: #FF5F6D to #FFC371, #FF6E7F to #BFE9FF, #3D7EAA to #FFE47A, #EECDA3 to #EF629F, #FCC500 to #FB4B00, #FF0092 to #6200E1, #C04848 to #480048. It replaces "Pick a path to change how it moves."
+1. WITH no path or object selected, THE right panel SHALL show the Scene card (Figma 01, "Right Panel/Scene" 36:1576): Width, Height with a px button, and Color with the solid swatches of Requirement 5 (ending in Custom colour) and 7 gradients at 135 degrees, read from Figma 01: #FF5F6D to #FFC371, #FF6E7F to #BFE9FF, #3D7EAA to #FFE47A, #EECDA3 to #EF629F, #FCC500 to #FB4B00, #FF0092 to #6200E1, #C04848 to #480048. It replaces "Pick a path to change how it moves."
 2. Changing Width or Height SHALL resize the scene (16 to 4096 px). Paths and objects keep their scene positions; the canvas fits again.
 3. A swatch SHALL set the background. Gradients SHALL be drawn by the render code, so the preview and the export match.
 4. Each change SHALL be one undo step.
+
+### Requirement 7b: Custom colour picker (James, 2026-11-25; Figma "Color picker" 256:5707, example 256:5780)
+**User story:** As a user, I want any colour, not only the presets.
+
+1. IN every colour row (Scene card, Shape card, Text card) THE last swatch SHALL be "Custom colour": a rainbow swatch with a small + badge, in place of Violet.
+2. WHEN the user clicks it, THE SYSTEM SHALL open the "Color picker" popover beside the card (Figma 256:5780): a saturation and brightness square, a hue slider, a preview square with a hex input, and a row of up to 5 recent colours.
+3. Picking or typing a colour SHALL update the object or the scene background live; the whole pick is one undo step, made when the picker closes. Escape or a click outside closes it.
+4. Keyboard: the square and the hue slider move with the arrow keys (Shift for bigger steps); the hex input accepts 3 or 6 digits, with or without "#"; anything else is ignored and the last good colour stays.
+5. WHEN a custom colour is in use, THE Custom swatch SHALL show the white selected ring, like the preset swatches.
+6. Recent colours SHALL be kept per project (newest first, no repeats, at most 5) and saved with autosave.
 
 ### Requirement 8: Scenes like slides (James, 2026-11-24)
 **User story:** As a user, I want several short videos in one project.

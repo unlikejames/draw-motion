@@ -78,6 +78,19 @@ function drawPathGuide(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: num
   ctx.restore()
 }
 
+const facing = new WeakMap<Path, Path>()
+
+/** The path with face direction on, the same object for the same path, so the smoothing cache is not restarted each frame. */
+export function facingVersion(path: Path): Path {
+  if (path.motion.faceDirection) return path
+  let p = facing.get(path)
+  if (!p) {
+    p = { ...path, motion: { ...path.motion, faceDirection: true } }
+    facing.set(path, p)
+  }
+  return p
+}
+
 /**
  * Draws one moment (`t` in ms) of the scene. Used by playback and by export, so both look the same.
  * Never throws: a missing image becomes a placeholder.
@@ -106,9 +119,12 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
     const prepared = preparePath(path.points)
     // "Show line" off hides just this path's line and pause markers; the objects below still move.
     if (showPaths && path.showLine !== false) drawPathGuide(ctx, path, prepared, unit, focusPathId === undefined || focusPathId === path.id ? 1 : GUIDE_FADE)
+    // Face direction is per object (Spec 4). The pose is always worked out facing the path (the same path object every
+    // frame, so the smoothing cache keeps running); an object that stays upright just leaves the angle out.
+    const facingPath = facingVersion(path)
     objectsOnPath(scene, path.id).forEach((object, slot) => {
-      const pose: Pose = cache ? cache.smoothedPose(path, prepared, slot, t, object.id) : smoothedPose(path, prepared, slot, t, object.id)
-      drawObject(ctx, object, pose, images)
+      const pose: Pose = cache ? cache.smoothedPose(facingPath, prepared, slot, t, object.id) : smoothedPose(facingPath, prepared, slot, t, object.id)
+      drawObject(ctx, object, pose, images, object.faceDirection ?? path.motion.faceDirection)
     })
   }
   ctx.restore()

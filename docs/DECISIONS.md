@@ -262,3 +262,7 @@
 - Face Direction per object (the path's setting is the default for objects without one).
 - Scene gradients read from Figma 01 ("Right Panel/Scene" 36:1576): seven 135-degree gradients, listed in Spec 4 Requirement 7.
 - Autosave added: the project and pictures in IndexedDB; reload opens the editor with it; the logo goes back to the start screen, where a new project replaces it.
+
+## 2026-11-25 Figma page renamed; colour picker added to Spec 4 (James)
+- The page to read is "Draw Motion — use this" (was "Draw Motion — Light (haunted)"); node ids unchanged; ignore "Draw Motion — Haunted". Updated in steering design.md and the Spec 4 requirements.
+- Custom colour picker (Figma 256:5707, example 256:5780) is Spec 4 Requirement 7b and Task 10b, before the Scene card. It replaces the Violet swatch in every colour row. One undo step per pick (a gesture while the picker is open). Recent colours are kept on the project.

@@ -8,7 +8,7 @@ After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (an
 
 ## Phase 1: Engine and render
 - [x] 1. Direction. `MotionSettings.direction`; backward runs from the end, pauses keep their places. **[PBT]** backward equals forward on the reversed path; pauses hold at the same points; forward is unchanged (all Spec 1 tests pass). R6.2, R6.3.
-- [ ] 2. Per-object rotation and face direction, and the new shapes. `MotionObject.rotation`, `.faceDirection`; shape `height` (oval, rectangle) and Triangle; drawn in `drawObject`; old scenes unchanged. Render tests. R4.4, R4.5, R5.2, R5.4.
+- [x] 2. Per-object rotation and face direction, and the new shapes. `MotionObject.rotation`, `.faceDirection`; shape `height` (oval, rectangle) and Triangle; drawn in `drawObject`; old scenes unchanged. Render tests. R4.4, R4.5, R5.2, R5.4.
 - [ ] 3. Scene background fill: colours and linear gradients, drawn by `renderScene`. **[PBT]** preview and export draw the same; a plain colour draws as before. R7.3.
 
 ## Phase 2: Store
@@ -21,6 +21,7 @@ After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (an
 - [ ] 8. Image card **[UI]** (Figma 03): Replace Image, Width, Height, px, Rotate, Face Direction, Remove from path. R4.2-R4.5.
 - [ ] 9. Shape card and Text card **[UI]** (Figma 252:1277, 252:1420, dark mode): shape choice with the new Triangle, Width and Height apart, the 7 swatches, Text with Font size and Weight. R5.
 - [ ] 10. Direction in the Motion panel and "Back and forth" in place of "Reverse" **[UI]** (Figma 36:1723). R6.1, R6.4.
+- [ ] 10b. Custom colour picker **[UI]** (Figma 256:5707, 256:5780): the Custom colour swatch (rainbow with a + badge) in place of Violet in every colour row; the popover with the saturation and brightness square, hue slider, preview and hex input, and up to 5 recent colours; live updates and one undo step when it closes; Escape or a click outside closes it; arrow keys on the square and the slider; recent colours per project. Tests: hex parsing (3 and 6 digits, with or without #, bad input ignored), colour maths round trip (hex to hue/saturation/brightness and back), one undo step, keyboard, recent list. R7b.
 - [ ] 11. Scene card **[UI]** (Figma 01): Width, Height, px, the 14 swatches; shown with nothing selected. R7.
 
 ## Phase 4: Scenes, start screen, templates

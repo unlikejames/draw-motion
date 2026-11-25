@@ -6,7 +6,7 @@ import type { MotionObject, Scene } from '../../render/scene'
 /** Half the width and height of an object as it is drawn (text is measured roughly: 0.6 of the font size per letter). */
 export function halfSize(object: MotionObject): { hw: number; hh: number } {
   if (object.kind === 'image') return { hw: object.width / 2, hh: object.height / 2 }
-  if (object.kind === 'shape') return { hw: object.size / 2, hh: object.size / 2 }
+  if (object.kind === 'shape') return { hw: object.size / 2, hh: (object.height ?? object.size) / 2 }
   return { hw: (object.text.length * object.fontSize * 0.6) / 2, hh: object.fontSize / 2 }
 }
 

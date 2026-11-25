@@ -3,7 +3,9 @@ inclusion: fileMatch
 fileMatchPattern: "src/{app,editor,ui,templates}/**"
 ---
 
-# Design rules (from the Figma file "Kiroween", page "Draw Motion -- Light (haunted)")
+# Design rules (from the Figma file "Kiroween", page "Draw Motion -- use this")
+
+Read designs only from the page "Draw Motion -- use this" (renamed by James on 2026-11-25 from "Draw Motion -- Light (haunted)"; node ids are unchanged). Ignore the page "Draw Motion -- Haunted".
 
 Follow the Figma screens 00, 01-03 and 05-11. When unsure, match the closest screen rather than inventing.
 
