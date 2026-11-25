@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 
-/** The webs turn once every 6 seconds at full speed. */
-export const SPIN_DEG_PER_SEC = 60
+/** The webs turn once every 2 seconds at full speed (James, 2026-11-25; was 6 s). */
+export const SPIN_DEG_PER_SEC = 180
 /** How fast the speed eases: about 0.2 s, so the webs coast to a stop in roughly 1 s and ease back up the same way. */
 export const SPIN_EASE_MS = 200
 /** Below this share of full speed the webs count as stopped. */

@@ -92,6 +92,9 @@ describe('reels: ease to a stop and back up', () => {
   })
 
   it('stepSpin: a still reel eases up to full speed, and full speed turns SPIN_DEG_PER_SEC degrees a second', () => {
+    expect(SPIN_DEG_PER_SEC).toBe(180) // one full turn in 2 seconds
+    expect(360 / SPIN_DEG_PER_SEC).toBe(2)
+    expect(SPIN_EASE_MS).toBe(200)
     let s: SpinState = { angle: 0, speed: 0 }
     for (let k = 0; k < 120; k++) s = stepSpin(s, 1, 16)
     expect(s.speed).toBe(1)
