@@ -1593,10 +1593,10 @@
   overflow: visible;
   pointer-events: none;
 }
-/* The selection box (Figma 03 "Selection" 18:5177): a solid 1.5px #6B3FD8 line, 6px corners */
+/* The selection box (Figma 03 "Selection" 18:5177): a solid 1.5px black line, 6px corners */
 .dm-box {
   fill: none;
-  stroke: #6b3fd8;
+  stroke: #000000;
   stroke-width: 1.5px;
   outline: none;
 }
@@ -1604,10 +1604,10 @@
   stroke-width: 2px;
   stroke: var(--dm-pen);
 }
-/* Its four corner handles (18:5178-18:5181): 9 x 9, #17121F with a 1.5px #6B3FD8 line, 2px corners */
+/* Its four corner handles (18:5178-18:5181): 7 x 7, black with a 1.5px black line, 2px corners */
 .dm-box__corner {
-  fill: #17121f;
-  stroke: #6b3fd8;
+  fill: #000000;
+  stroke: #000000;
   stroke-width: 1.5px;
 }
 

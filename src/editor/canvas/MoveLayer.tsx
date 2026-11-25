@@ -6,6 +6,7 @@ import { HIT_PX, hitTest, moveBox } from '../draw/hitTest'
 import { objectAt } from '../draw/objectHit'
 import type { Hit } from '../draw/hitTest'
 import { movePathFrom, resizePathFrom, rotatePathFrom } from '../draw/transformPath'
+import type { BoxCorner } from '../draw/transformPath'
 import type { MotionObject } from '../../render/scene'
 import { nearestOnPolyline } from '../draw/bezier'
 import { addPause } from '../../store/documentEdits'
@@ -14,15 +15,15 @@ import type { View } from './view'
 
 /** A drag only starts after the pointer moved this far (screen pixels), so a click never moves anything. */
 export const DRAG_START_PX = 3
-/** The corner handles of the box (Figma 03, 18:5178): 9 x 9 screen pixels, 2 px corners. */
-export const CORNER_PX = 9
+/** The corner handles of the box (Figma 03, 18:5178): 7 x 7 screen pixels, 2 px corners, black. */
+export const CORNER_PX = 7
 export const CORNER_RADIUS = 2
 /** The box itself (Figma 03 "Selection" 18:5177): 6 px corners. */
 export const BOX_RADIUS = 6
 
 type Drag =
   | { kind: 'move'; original: Path; start: Point; startScreen: Point; started: boolean }
-  | { kind: 'resize'; original: Path; objects: MotionObject[]; start: Point; startScreen: Point; started: boolean }
+  | { kind: 'resize'; original: Path; objects: MotionObject[]; corner: BoxCorner; start: Point; startScreen: Point; started: boolean }
   | { kind: 'rotate'; original: Path; center: Point; startAngle: number; start: Point; startScreen: Point; started: boolean }
 
 /**
@@ -34,7 +35,7 @@ export const ROTATE_CURSOR =
 
 /** The cursor for what is under the pointer. */
 export function cursorFor(hit: Hit): string {
-  if (hit.kind === 'corner') return 'nwse-resize'
+  if (hit.kind === 'corner') return hit.corner === 0 || hit.corner === 2 ? 'nwse-resize' : 'nesw-resize'
   if (hit.kind === 'rotate') return ROTATE_CURSOR
   if (hit.kind === 'box') return 'move'
   if (hit.kind === 'line') return 'pointer'
@@ -43,7 +44,7 @@ export function cursorFor(hit: Hit): string {
 
 /**
  * The Move tool on the canvas: click a line (or a moving object) to select its path, click empty space to unselect; drag inside
- * the selected path's box to move it; drag the bottom-right corner to resize it with its objects (proportions kept); drag just
+ * the selected path's box to move it; drag any corner handle to resize it with its objects (proportions kept, the opposite corner stays); drag just
  * outside any corner to rotate it about the box centre (Shift: 15 degree steps). Each drag is one undo step. A path has no
  * editable points (James, 2026-11-25). The box and its corner are drawn here, in screen pixels, so they keep their size at
  * every zoom. They are never part of an export.
@@ -104,7 +105,7 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
     s.selectPause(null)
     if (hit.kind === 'corner') {
       const objects = s.document.objects.filter((o) => o.pathId === path.id)
-      drag.current = { kind: 'resize', original: path, objects, start, startScreen: screen, started: false }
+      drag.current = { kind: 'resize', original: path, objects, corner: hit.corner, start, startScreen: screen, started: false }
     } else if (hit.kind === 'rotate') {
       const b = moveBox(path, viewRef.current.scale)
       if (!b) return
@@ -157,7 +158,7 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
       d.kind === 'move'
         ? movePathFrom(d.original, delta)
         : d.kind === 'resize'
-          ? resizePathFrom(d.original, delta, d.objects)
+          ? resizePathFrom(d.original, delta, d.objects, d.corner)
           : rotatePathFrom(d.original, d.center, Math.atan2(p.y - d.center.y, p.x - d.center.x) - d.startAngle, e.shiftKey)
     store.getState().edit(edit)
   }
@@ -214,8 +215,8 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
               aria-label={`Path ${pathNumber}: arrow keys move it, Shift for bigger steps`}
               onKeyDown={onBoxKey}
             />
-            {/* Four corner handles (Figma 03, 18:5178-18:5181), centred on the corners. The bottom-right one resizes; dragging
-                just outside any corner rotates. */}
+            {/* Four corner handles (Figma 03, 18:5178-18:5181), centred on the corners. Each one resizes; dragging just
+                outside any corner rotates. */}
             {[
               { id: 'top-left', x: tl.x, y: tl.y },
               { id: 'top-right', x: br.x, y: tl.y },

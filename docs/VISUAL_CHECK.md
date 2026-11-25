@@ -260,3 +260,12 @@ Intentional differences: the drag dots and eye also show on keyboard focus; the 
 | List | 298 wide; "All objects" row (14 px semibold) with the small stepper; 1 px 10% white divider 272 wide; rows 272 wide #292524 | Same. `docs/figma/build-pause-one-step-1440x1024.png` |
 | One object | The 248 px stepper only, popover 274 wide | Same |
 | Different times | "–" in the value box, no unit | Same |
+
+## Canvas: corners, lines, black box (2026-11-25, Figma 03 18:3679, 11 137:598)
+| What | Figma | Build |
+|---|---|---|
+| Box | 1.5 px black, 6 px corners | Same |
+| Handles | 7 x 7, black fill and line, 2 px corners, on all four corners | Same; all four resize |
+| Path line | about 2 px, no start or end dots | 2.1 px, no dots. `docs/figma/build-canvas-1440x1024.png` |
+
+Not matched (not asked for): Figma 03 shows the selected path's line in a darker purple with a soft glow.

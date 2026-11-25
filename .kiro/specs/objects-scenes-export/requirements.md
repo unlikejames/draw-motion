@@ -156,10 +156,11 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 8. The hover x on markers and the dark selected marker (R12.3, R12.4) stay.
 
 ### Requirement 14: Selection box and object names (James, 2026-11-25)
-1. THE selection box of a path SHALL match Figma 03 (18:5177-18:5181): a rounded rectangle, 1.5 px #6B3FD8 line, 6 px corners, and four 9 x 9 corner handles filled #17121F with a 1.5 px #6B3FD8 line (2 px corners). Scale and rotate work as before (bottom-right resizes; just outside any corner rotates). The object box of task 7 uses the same look.
+1. THE selection box of a path or object SHALL match Figma 03 (18:5177-18:5181, updated 2026-11-25): a rounded rectangle with a 1.5 px black (#000000) line and 6 px corners, and four 7 x 7 corner handles, black fill and black line (2 px corners). ALL FOUR corners behave the same, on paths and objects: on a handle the resize cursor shows and a drag scales it, the opposite corner staying fixed (a path's objects scale with it); just outside any corner the rotate cursor shows and a drag rotates it.
 2. EVERY object SHALL be named automatically: a picture by its file name, cleaned up ("sneaker-orange.png" becomes "Sneaker orange"; replacing the picture renames it); a shape by its type, numbered ("Star", then "Star 2"); a text by its own words.
 3. A long name SHALL be cut short with "..." on one line. No tooltip shows the full name (screen readers still hear it).
 4. Double-clicking a path's name (Paths list, R15.4) or an object's name SHALL rename it (James, 2026-11-25). The object's name shows in the title of its card (task 8 and 9); Enter or leaving the field keeps it, Escape cancels, an empty name goes back to the automatic name. One undo step.
+5. Path lines SHALL have no start or end dots (no hollow ring at the start, no filled dot at the end) anywhere they are drawn, and are 2.1 px on screen (30% thinner than 3 px) in every state.
 
 ### Requirement 15: The simpler left panel (James, 2026-11-25; Figma "Left panel — simplified, dark (25 Nov)" 271:2516, AFTER 271:2605, empty 273:5764)
 1. THE left panel SHALL have no "Tools" heading. Move and "Draw a path" (was Freehand) are full-width rows with their key on the right (V, P); the active one is primary purple #6B3FD8. Pressing V or P picks the tool (not while typing or with Cmd or Ctrl).

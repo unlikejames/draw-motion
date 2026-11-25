@@ -97,8 +97,8 @@ describe('the canvas draws the selected marker dark', () => {
       if (name === 'set:fillStyle') fill = String(value)
       if (name === 'arc') atArc.push(fill)
     }
-    // arcs: start ring, end dot, then one disc per pause point
-    return atArc.slice(2)
+    // one disc per pause point (no start or end dots)
+    return atArc
   }
 
   it('Selected: the darkest primary shade #1E1B4B, the others stay indigo', () => {

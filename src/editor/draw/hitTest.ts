@@ -3,7 +3,7 @@ import type { Scene } from '../../render/scene'
 import { UI_SCALE } from '../uiScale'
 import { nearestOnPolyline } from './bezier'
 import { boxCorners, orientedBox, toBoxFrame } from './transformPath'
-import type { OrientedBox } from './transformPath'
+import type { BoxCorner, OrientedBox } from './transformPath'
 
 /** How near (in screen pixels) the pointer must be to the box corner or a line. */
 export const HIT_PX = 8
@@ -11,7 +11,7 @@ export const HIT_PX = 8
 export const BOX_PAD_PX = 8
 /**
  * Just outside each corner of the box, up to this far (screen pixels, at the UI scale), the pointer rotates the path,
- * like Figma. On the bottom-right corner handle itself it still resizes.
+ * like Figma. On a corner handle itself it resizes.
  */
 export const ROTATE_RING_PX = 16 * UI_SCALE
 
@@ -21,7 +21,7 @@ export function moveBox(path: { points: readonly Point[]; rotation?: number }, z
 }
 
 export type Hit =
-  | { kind: 'corner'; pathId: string }
+  | { kind: 'corner'; pathId: string; corner: BoxCorner }
   | { kind: 'rotate'; pathId: string }
   | { kind: 'line'; pathId: string; at: number }
   | { kind: 'box'; pathId: string }
@@ -38,7 +38,7 @@ export interface HitContext {
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 
 /**
- * What is under the pointer `p` (scene units), in this order: the box's bottom-right corner handle (resize), the ring just outside any corner of the box (rotate), any path's line (the
+ * What is under the pointer `p` (scene units), in this order: any of the box's four corner handles (resize), the ring just outside any corner of the box (rotate), any path's line (the
  * top-most path first), inside the selected path's box, empty scene. Hidden paths are skipped.
  */
 export function hitTest(p: Point, ctx: HitContext): Hit {
@@ -50,7 +50,17 @@ export function hitTest(p: Point, ctx: HitContext): Hit {
   let inside = false
   if (selected && box) {
     const corners = boxCorners(box)
-    if (dist(p, corners[2]) <= r) return { kind: 'corner', pathId: selected.id }
+    // Any of the four corner handles resizes (James, 2026-11-25); the nearest one wins.
+    let best = -1
+    let bestD = r
+    corners.forEach((c, k) => {
+      const dd = dist(p, c)
+      if (dd <= bestD) {
+        bestD = dd
+        best = k
+      }
+    })
+    if (best >= 0) return { kind: 'corner', pathId: selected.id, corner: best as BoxCorner }
     const local = toBoxFrame(box, p)
     inside = Math.abs(local.x) <= box.hw && Math.abs(local.y) <= box.hh
     const ring = ROTATE_RING_PX / zoom

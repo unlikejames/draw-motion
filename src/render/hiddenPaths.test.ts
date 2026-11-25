@@ -236,10 +236,10 @@ describe('drawing fade (focus path)', () => {
     renderScene(ctx, threePaths(), 0, { scale: 1, showPaths: true, images, focusPathId: 'p1' })
     const alphas = alphaAtEachCall(calls)
     const strokesWithAlpha = calls.map((c, k) => ({ c, a: alphas[k] })).filter((x) => x.c[0] === 'stroke')
-    // 3 paths x (the line, the start ring, the marker rim) = 9 strokes; 3 belong to the focused path
-    expect(strokesWithAlpha).toHaveLength(9)
-    expect(strokesWithAlpha.filter((x) => x.a === 0.2)).toHaveLength(6)
-    expect(strokesWithAlpha.filter((x) => x.a === 1)).toHaveLength(3)
+    // 3 paths x (the line, the marker rim) = 6 strokes; 2 belong to the focused path
+    expect(strokesWithAlpha).toHaveLength(6)
+    expect(strokesWithAlpha.filter((x) => x.a === 0.2)).toHaveLength(4)
+    expect(strokesWithAlpha.filter((x) => x.a === 1)).toHaveLength(2)
   })
 
   it('never fades objects', () => {

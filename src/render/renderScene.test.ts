@@ -3,7 +3,7 @@ import fc from 'fast-check'
 import { PoseCache, preparePath, rawPose } from '../engine'
 import { makePath } from '../engine/testHelpers'
 import { ImageStore } from './imageStore'
-import { renderScene } from './renderScene'
+import { LINE_WIDTH, renderScene } from './renderScene'
 import type { Scene } from './scene'
 import { callsNamed, createFakeCtx } from './testCtx'
 
@@ -39,12 +39,13 @@ describe('renderScene', () => {
     expect(callsNamed(calls, 'fillText')).toHaveLength(0)
   })
 
-  it('shows the path line, start ring, end dot and pause marker in indigo, with no text', () => {
+  it('shows the path line and pause marker in indigo, with no start or end dot and no text', () => {
     const { ctx, calls } = createFakeCtx()
     renderScene(ctx, sceneWith([circle]), 100, { ...options, showPaths: true })
     expect(callsNamed(calls, 'lineTo')).toHaveLength(1)
-    // the line, the start ring and the pause marker's rim
-    expect(callsNamed(calls, 'stroke')).toHaveLength(3)
+    // the line and the pause marker's rim only (James, 2026-11-25: no start ring or end dot)
+    expect(callsNamed(calls, 'stroke')).toHaveLength(2)
+    expect(callsNamed(calls, 'arc')).toHaveLength(2) // the pause marker's disc and the circle object, no end dots
     expect(callsNamed(calls, 'fillText')).toHaveLength(0)
     expect(calls).toContainEqual(['set:strokeStyle', '#6366F1'])
     expect(calls).toContainEqual(['set:fillStyle', '#6366F1'])
@@ -54,13 +55,13 @@ describe('renderScene', () => {
   it('sizes the guide by guideScale when it is given (a dense screen)', () => {
     const { ctx, calls } = createFakeCtx()
     renderScene(ctx, sceneWith([]), 0, { ...options, showPaths: true, scale: 0.5, guideScale: 0.25 })
-    expect(calls).toContainEqual(['set:lineWidth', 12])
+    expect(calls).toContainEqual(['set:lineWidth', LINE_WIDTH * 4]) // 2.1 px on screen, 30% thinner than 3
   })
 
   it('keeps the guide the same size on screen when the preview is scaled down', () => {
     const { ctx, calls } = createFakeCtx()
     renderScene(ctx, sceneWith([]), 0, { ...options, showPaths: true, scale: 0.25 })
-    expect(calls).toContainEqual(['set:lineWidth', 12])
+    expect(calls).toContainEqual(['set:lineWidth', LINE_WIDTH * 4]) // 2.1 px on screen, 30% thinner than 3
   })
 
   it('moves each object to the engine position and angle', () => {
