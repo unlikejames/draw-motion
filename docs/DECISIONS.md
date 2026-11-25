@@ -254,3 +254,11 @@
 - Resize scales the path's objects by the same factor; minimum object size 8 scene units (shorter side, font size for text). An object already under 8 is left as it is.
 - Rotate: a ring just outside each corner (up to 16 px x UI scale), about the box centre, Shift snaps the total turn to 15 degrees. The turn is kept on the path as `rotation` (editor only, like `showLine`), so the box stays turned with the path and resize works in the turned frame. Pause points keep their fractions. Objects are not turned (Face Direction already turns them along the path).
 - Not done: keyboard rotate. Arrow keys still move the box.
+
+## 2026-11-25 Spec 4 answers (James)
+- Shape and Text cards from Figma "Right Panel/Shape" 252:1277 and "Right Panel/Text" 252:1420 (dark mode, the editor's panels). Shapes get Triangle and separate Width and Height (`height` on shape objects, absent = `size`).
+- Undo per scene.
+- Direction (Forward / Backward) and the switch both stay; the "Reverse" switch is labelled "Back and forth" (Figma 36:1723). The engine keeps the name `reverse`.
+- Face Direction per object (the path's setting is the default for objects without one).
+- Scene gradients read from Figma 01 ("Right Panel/Scene" 36:1576): seven 135-degree gradients, listed in Spec 4 Requirement 7.
+- Autosave added: the project and pictures in IndexedDB; reload opens the editor with it; the logo goes back to the start screen, where a new project replaces it.
