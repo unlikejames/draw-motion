@@ -40,7 +40,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 1. THE Path card SHALL show the add tiles Image, Shape and Text (Figma 07, 11) in place of the disabled ones.
 2. Image SHALL open the browser's file picker (PNG, JPEG, WebP, SVG; up to 20 MB) and add the picture to the selected path at its picture's proportions, 25% of the scene's shorter side on its longer side. The picture never leaves the browser.
 3. Shape SHALL add a square shape in Blue #6366F1 (the user changes it in the Shape card, Requirement 5).
-4. Text SHALL add the word "Text" in Inter Bold, white, 48 px, which the user changes in the Text card (Requirement 5).
+4. Text SHALL add the word "Text" in Poppins Bold, white, 48 px, which the user changes in the Text card (Requirement 5).
 5. EACH new object SHALL go to the end of the path's train (its place in the spacing order), be selected, and its card shows. One undo step.
 6. THE x on a tile SHALL remove that object. One undo step. The tiles' disabled look and "Coming soon" go.
 7. A path may carry up to 12 objects (the Path card shows them in rows of four, Figma 11).
@@ -61,7 +61,13 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 
 1. THE Shape card SHALL show: Shape (Square, Circle, Star, Triangle, the chosen one indigo), Color (the swatches: White, Black, Blue #6366F1, Golden Yellow #F59E0B, Pink #D946EF, Green #22C55E, and the Custom colour swatch, Requirement 7b, in place of Violet), Width and Height with a px button, Rotate (degrees), Face Direction Yes / No, and Remove from path.
 2. A shape's Width and Height SHALL be set separately (a circle can become an oval), 8 to 4096 px each.
-3. THE Text card SHALL show: Text (the words, one line, up to 40 letters), Font size (8 to 400), Weight (Regular / Bold), Color (the same swatches, with Custom colour), Rotate, Face Direction Yes / No, and Remove from path. Text is drawn in Inter (bundled, both weights), so the export matches the preview.
+3. THE Text card SHALL show: Text (the words, one line, up to 40 letters), Font (under the words), Font size (8 to 400), Weight (Regular / Bold), Color (the same swatches, with Custom colour), Rotate, Face Direction Yes / No, and Remove from path.
+6. **Font menu** (James, 2026-11-25; Figma "Font menu" 258:5828): the Font field opens a menu with a search box "Search all Google Fonts", a Popular section with Inter, Poppins, Bebas Neue, Playfair Display and Pacifico, each shown in its own typeface (the chosen one indigo with a tick), then "All fonts": every Google Fonts family, alphabetical, filtered by the search.
+7. THE list of families SHALL be bundled with the app (no API key). A font is loaded from Google Fonts only when it is chosen or shown in the menu; until it has loaded its name shows in Inter.
+8. New text SHALL default to Poppins Bold.
+9. Weight SHALL only offer the weights the font has; for a single-weight font (Bebas Neue, Pacifico) the other option is disabled.
+10. THE export SHALL wait until every font used in the scene has loaded, so the video uses it. IF a font cannot load (offline), THEN the text is drawn in Inter and the export window says which font fell back.
+11. THE chosen font SHALL be saved with the project (autosave).
 4. Triangle is a new shape: it points up and is drawn by the render code like the others.
 5. Each change SHALL be one undo step (typing in a field: one step when the field loses focus or Enter is pressed).
 
@@ -84,7 +90,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 ### Requirement 7b: Custom colour picker (James, 2026-11-25; Figma "Color picker" 256:5707, example 256:5780)
 **User story:** As a user, I want any colour, not only the presets.
 
-1. IN every colour row (Scene card, Shape card, Text card) THE last swatch SHALL be "Custom colour": a rainbow swatch with a small + badge, in place of Violet.
+1. IN every colour row (Scene card, Shape card, Text card) THE last swatch SHALL be "Custom colour": a rainbow swatch with a small + badge, in place of Violet, the same size as the other swatches (36 x 36, Figma updated 2026-11-25).
 2. WHEN the user clicks it, THE SYSTEM SHALL open the "Color picker" popover beside the card (Figma 256:5780): a saturation and brightness square, a hue slider, a preview square with a hex input, and a row of up to 5 recent colours.
 3. Picking or typing a colour SHALL update the object or the scene background live; the whole pick is one undo step, made when the picker closes. Escape or a click outside closes it.
 4. Keyboard: the square and the hue slider move with the arrow keys (Shift for bigger steps); the hex input accepts 3 or 6 digits, with or without "#"; anything else is ignored and the last good colour stays.

@@ -24,7 +24,7 @@ interface Scene { id: string; name: string; width: number; height: number; backg
 interface Project { scenes: Scene[] }
 MotionObject += { rotation?: number /* degrees */; faceDirection?: boolean }
 ShapeKind += 'triangle'; shape objects: size = width, height?: number (absent = size)
-text objects: fontWeight 400 (Regular) or 700 (Bold)
+text objects: fontWeight 400 (Regular) or 700 (Bold); fontFamily?: string (absent = Inter, for older scenes)
 MotionSettings += { direction?: 'forward' | 'backward' } // absent = forward
 ```
 
@@ -50,6 +50,14 @@ MotionSettings += { direction?: 'forward' | 'backward' } // absent = forward
 
 `src/editor/colour/`: pure `hsv.ts` (hex to and from hue, saturation and brightness; `parseHex` for 3 or 6 digits) and `ColourPicker.tsx` (popover beside the card, focus moves into it and back to the swatch when it closes). While it is open the store's gesture is on (`beginGesture`), so every live change lands in one undo step at `endGesture` when it closes. Recent colours live on the `Project` (`recentColours: string[]`, newest first, at most 5), so autosave keeps them.
 
+## 4c. Fonts
+
+- `src/editor/fonts/googleFonts.ts`: the bundled list of Google Fonts families (name, category, weights), made by a script from the public Google Fonts metadata and checked in; no API key at run time.
+- `fontLoader.ts`: `ensureFont(family, weight)` adds a `<link>` to `fonts.googleapis.com/css2?family=...&display=swap` once per family and waits for `document.fonts.load('<weight> 48px "<family>"')` with a timeout (5 s). It returns `loaded` or `fallback`. The menu calls it for the fonts on screen (Popular, and rows as they scroll into view); the Text card for the chosen one.
+- `drawObject` draws text with `"<family>", Inter, sans-serif`, so a font that has not loaded shows in Inter in the preview.
+- Export: before the first frame, `ensureFont` for every text font in the scene; any `fallback` is listed in the export window ("Pacifico could not load, so the video uses Inter"), and those objects draw with Inter.
+- Privacy: loading a font asks Google's font servers for it (they see the address of the browser). No pictures or project data are sent. Noted for James in DECISIONS.
+
 ## 5. Autosave
 
 A small `ProjectStorage` interface (`loadProject`, `saveProject`, `loadImage`, `saveImage`) with an IndexedDB version for the app and an in-memory version for tests. The store is watched and the project JSON (without view state or history) is written at most once a second (trailing debounce, plus on `pagehide`). Pictures are saved once when added, keyed by their image id. On load the app reads the project and its pictures before showing the editor. Storage errors are caught; one toast says the work can't be saved.
@@ -71,6 +79,7 @@ One `Window` component: dark panel (Figma 24 px corners), title, x button, backd
 | Templates: valid scenes for every format, objects inside the scene | property test over templates x formats |
 | Export window: options, progress, cancel, done, GIF fallback | component tests with fake encoders (Spec 1 deps) |
 | Start screen: formats, cards, open a template | component tests |
+| Fonts: search filters the list; weights only the font has; export waits for fonts; a font that does not load falls back to Inter and is reported | unit tests with a fake font loader |
 | Autosave: save after a change, load restores every scene and picture, storage failure keeps working | store tests with the in-memory storage |
 | Accessibility: names, focus rings, 44 px, focus trap | extended accessibility test |
 
