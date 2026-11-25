@@ -315,3 +315,14 @@ Not checked: the 1430 x 757 size (the browser window was 1280 x 657).
 | Switch off | not drawn in this frame | the existing 39 x 24 off switch next to the 40 x 24 on switch |
 | Hovers | not drawn | Replace: undo hover/pressed colours; Remove and back: brightness or #3C3835 |
 | Tile select vs replace | replace button in the tile's middle | the replace button keeps its 24 px area; the rest of the tile selects |
+
+## 2026-11-25 Shape card, Text card, Font menu (Figma 272:2512, 272:2513, 258:5828)
+| Part | Figma | Build |
+|---|---|---|
+| Title | "Shape" / "Text" | the object's name (R14.4) |
+| Shapes, swatches, words, Font + size + B, menu rows | sizes and colours as in the frames | Same. `docs/figma/build-text-card-font-menu.png` |
+| B off | not drawn | the B button at 40% for one-weight fonts |
+| Custom colour | rainbow swatch | shown, not clickable until task 10b |
+| Font menu search focus | not drawn | 2 px white ring (focus rule) |
+| Font menu height | about 530 | at most 420, scrolls |
+- The "Selected tile" ring listed for task 7 is removed in task 9: the card replaces the tiles when an object is selected.

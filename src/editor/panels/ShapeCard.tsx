@@ -1,0 +1,51 @@
+import type { MotionObject, ShapeKind } from '../../render/scene'
+import { updateObject } from '../../store/objectEdits'
+import { useEditorStoreApi } from '../../store/StoreContext'
+import circleIcon from '../assets/figma/card-shape-circle.svg'
+import squareIcon from '../assets/figma/card-shape-square.svg'
+import starIcon from '../assets/figma/card-shape-star.svg'
+import triangleIcon from '../assets/figma/card-shape-triangle.svg'
+import { CardShell } from './ObjectCard'
+import { Swatches } from './Swatches'
+
+/** The four shapes, in the card's order (Figma 269:2817). */
+export const SHAPES: readonly { kind: ShapeKind; name: string; icon: string }[] = [
+  { kind: 'square', name: 'Square', icon: squareIcon },
+  { kind: 'circle', name: 'Circle', icon: circleIcon },
+  { kind: 'star', name: 'Star', icon: starIcon },
+  { kind: 'triangle', name: 'Triangle', icon: triangleIcon },
+]
+
+/**
+ * The Shape card (Figma "AFTER · Shape" 272:2512): the shapes (the chosen one indigo), the colour swatches, Turn with the path,
+ * Remove from path. Choosing another shape keeps its spot, size and timing. One undo step per change (R5.1, R5.5).
+ */
+export function ShapeCard({ object, name }: { object: Extract<MotionObject, { kind: 'shape' }>; name: string }) {
+  const store = useEditorStoreApi()
+  const edit = (patch: Parameters<typeof updateObject>[1]) => store.getState().edit(updateObject(object.id, patch))
+  return (
+    <CardShell object={object} name={name}>
+      <div className="dm-objcard__group">
+        <span id="dm-shape-label" className="dm-objcard__label">
+          Shape
+        </span>
+        <div className="dm-shapes" role="radiogroup" aria-labelledby="dm-shape-label">
+          {SHAPES.map((s) => (
+            <button
+              key={s.kind}
+              type="button"
+              role="radio"
+              aria-checked={object.shape === s.kind}
+              aria-label={s.name}
+              className={object.shape === s.kind ? 'dm-shapepick dm-shapepick--on' : 'dm-shapepick'}
+              onClick={() => edit({ shape: s.kind })}
+            >
+              <img src={s.icon} alt="" width={20} height={20} />
+            </button>
+          ))}
+        </div>
+      </div>
+      <Swatches value={object.fill} onPick={(fill) => edit({ fill })} />
+    </CardShell>
+  )
+}

@@ -126,12 +126,12 @@ describe('selecting an object on the canvas (R4.1)', () => {
     expect(store.getState().selectedPathId).toBeNull()
   })
 
-  it('clicking its tile selects it; the tile shows it is selected', () => {
+  it('clicking its tile selects it, and its card replaces the Path panel', () => {
     const store = setup()
     fireEvent.click(screen.getByRole('button', { name: 'Select Square' }))
     expect(store.getState().selectedObjectId).toBe('sq')
-    expect(screen.getByRole('button', { name: 'Select Square' }).getAttribute('aria-pressed')).toBe('true')
-    expect(screen.getByRole('listitem', { name: 'Square' }).classList.contains('dm-tile--selected')).toBe(true)
+    expect(screen.getByRole('heading', { level: 2, name: 'Square' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'Objects' })).toBeNull()
   })
 })
 

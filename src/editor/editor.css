@@ -1211,12 +1211,7 @@
   outline: 2px solid var(--dm-white);
   outline-offset: 2px;
 }
-/* The selected object's tile: the accent ring of selected states (design.md) */
-.dm-tile--selected {
-  box-shadow:
-    inset 0 0 1px rgb(0 0 0 / 50%),
-    0 0 0 2px var(--dm-accent);
-}
+
 .dm-tile__replace {
   /* the overlay lets clicks through to the tile (select), except on this button */
   pointer-events: auto;
@@ -2320,4 +2315,293 @@
 }
 .dm-objcard__remove:hover {
   filter: brightness(0.92); /* danger hover: no new colour (Figma has no hover) */
+}
+
+/* ---------- Spec 4 task 9: Shape and Text cards (Figma 272:2512, 272:2513) and the Font menu (258:5828) ---------- */
+.dm-objcard__group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.dm-objcard__label {
+  color: var(--dm-panel-muted);
+  font: 500 14px/normal Inter, system-ui, sans-serif;
+}
+/* Shapes (269:2817): four 44 high, 8 apart, #404040, 8 px corners; the chosen one indigo */
+.dm-shapes {
+  display: flex;
+  gap: 8px;
+}
+.dm-shapepick {
+  display: flex;
+  flex: 1 0 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dm-control);
+  cursor: pointer;
+}
+.dm-shapepick:hover:not(.dm-shapepick--on) {
+  background: #3c3835;
+}
+.dm-shapepick--on {
+  background: var(--dm-accent);
+}
+.dm-shapepick:focus-visible,
+.dm-swatch:focus-visible,
+.dm-objcard__font:focus-visible,
+.dm-objcard__bold:focus-visible,
+.dm-objcard__size:focus-visible,
+.dm-objcard__words:focus-visible,
+.dm-fontmenu__row:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+.dm-shapepick img {
+  display: block;
+}
+/* Swatches (269:2833): 36 x 36 spread over the row, 8 px corners; the chosen one has a 2.25 px white ring */
+.dm-swatches {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+}
+.dm-swatch {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+.dm-swatch__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+}
+.dm-swatch[data-colour='Black'] .dm-swatch__fill {
+  border: 1px solid #5a5a5a;
+}
+.dm-swatch--on {
+  border: 2.25px solid var(--dm-white);
+}
+.dm-swatch--on .dm-swatch__fill {
+  inset: 0;
+  margin: auto;
+  width: 28px;
+  height: 28px;
+}
+.dm-swatch--custom {
+  cursor: not-allowed;
+}
+.dm-swatch--custom img {
+  display: block;
+}
+/* The words (269:3043): #404040, 44 high, 12 px sides, 8 px corners, 16 px white in the text's own font */
+.dm-objcard__field {
+  height: 44px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dm-control);
+  color: var(--dm-white);
+  font-size: 16px;
+}
+/* Font, size and B on one row (269:3118), 8 apart */
+.dm-objcard__fontrow {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.dm-objcard__fontslot {
+  position: relative;
+  display: flex;
+  width: 170px;
+  flex: none;
+}
+.dm-objcard__font {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 0 10px 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dm-control);
+  color: var(--dm-white);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dm-objcard__fontname {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dm-objcard__font img {
+  display: block;
+  flex: none;
+}
+/* Size (269:3119): 64 x 40, padding 8, 10 px corners, Inter Semi Bold 14/20 */
+.dm-objcard__size {
+  flex: none;
+  width: 64px;
+  height: 40px;
+  padding: 8px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 10px;
+  background: var(--dm-control);
+  color: var(--dm-white);
+  font: 600 14px/20px Inter, system-ui, sans-serif;
+}
+/* B (269:3121): 44 wide, 6 px corners, Inter Bold 14; indigo when bold */
+.dm-objcard__bold {
+  flex: none;
+  width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--dm-control);
+  color: var(--dm-white);
+  font: 700 14px/normal Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-objcard__bold--on {
+  background: var(--dm-accent);
+}
+.dm-objcard__bold:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* The Font menu (258:5828): #1C1917, 1 px #36312C, 12 px corners, padding 8, gap 4, rows 262 wide */
+.dm-fontmenu {
+  z-index: 7;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 280px;
+  max-height: 420px;
+  padding: 8px;
+  box-sizing: border-box;
+  border: 1px solid #36312c;
+  border-radius: 12px;
+  background: var(--dm-panel);
+  filter: drop-shadow(0 12px 14px rgb(0 0 0 / 35%));
+}
+/* Drawn in the editor root so no panel cuts it off; placed under the Font field, at the chrome's scale */
+.dm-fontmenu--floating {
+  position: fixed;
+  zoom: var(--dm-ui-scale);
+}
+.dm-fontmenu__search input:focus,
+.dm-fontmenu__search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.dm-fontmenu__search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.dm-fontmenu__search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding-left: 10px;
+  border-radius: 8px;
+  background: var(--dm-control);
+}
+.dm-fontmenu__search img {
+  display: block;
+  flex: none;
+}
+.dm-fontmenu__search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dm-white);
+  font: 400 14px/normal Inter, system-ui, sans-serif;
+  outline: none;
+}
+.dm-fontmenu__search input::placeholder {
+  color: var(--dm-panel-muted);
+}
+.dm-fontmenu__search:focus-within {
+  box-shadow: 0 0 0 2px var(--dm-white);
+}
+.dm-fontmenu__scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  margin-top: 4px;
+  overflow-y: auto;
+}
+.dm-fontmenu__head {
+  margin: 0;
+  color: var(--dm-panel-muted);
+  font: 600 12px/normal Inter, system-ui, sans-serif;
+}
+.dm-fontmenu__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dm-fontmenu__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dm-white);
+  font: 400 15px/normal Inter, system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.dm-fontmenu__row--popular {
+  height: 40px;
+  font-size: 18px;
+}
+.dm-fontmenu__row:hover:not(.dm-fontmenu__row--on) {
+  background: #3c3835;
+}
+.dm-fontmenu__row--on {
+  background: var(--dm-accent);
+}
+.dm-fontmenu__line {
+  flex: none;
+  height: 1px;
+  background: #36312c;
+}
+.dm-fontmenu__note {
+  margin: 0;
+  color: #78716c;
+  font: 400 12px/normal Inter, system-ui, sans-serif;
 }

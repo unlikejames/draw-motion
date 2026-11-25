@@ -104,9 +104,9 @@ describe('Image card (Figma 272:2511)', () => {
     expect(screen.getByRole('heading', { name: 'Photo' })).toBeTruthy()
   })
 
-  it('a shape or text keeps the Path panel until its card is built (task 9)', () => {
+  it('a shape shows its own card (task 9)', () => {
     setup('st')
-    expect(screen.getByRole('heading', { name: 'Objects' })).toBeTruthy()
+    expect(screen.getByRole('radio', { name: 'Star' }).getAttribute('aria-checked')).toBe('true')
   })
 
   it('has the Figma sizes and colours', () => {
