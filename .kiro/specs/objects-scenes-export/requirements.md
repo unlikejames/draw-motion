@@ -55,6 +55,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 5. "Turn with the path" on SHALL turn the object along the path as it moves; off keeps it upright (the old "Face Direction"). It is per object (James, 2026-11-25); a path's old setting is the default for objects that have none.
 6. Each resize or rotate drag SHALL be one undo step. The object box looks like the path box (R14.1).
 7. Clicking away, Escape, the path's line, or the "‹ Path n" button above the card (R13.5) SHALL go back to the Path panel (Spec 3 rules).
+8. Keyboard (James, 2026-11-25): with an object selected, + and - SHALL make it 10% bigger or smaller (8 to 4096 px, text 8 to 400) and [ and ] turn it 15 degrees left or right. Each press is one undo step. Cmd or Ctrl with + and - stays the zoom; typing in a field leaves the keys alone. If a shortcuts help is added, it lists them (`OBJECT_SHORTCUTS`).
 
 ### Requirement 5: Shape card and Text card (Figma "Object cards — simplified, dark (25 Nov)" 269:2428: Shape 272:2512, Text 272:2513; was 252:1277 and 252:1420)
 **User story:** As a user, I want to change a shape or a word.
@@ -166,7 +167,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 3. "Motion Stack" SHALL become "Paths" (no count). Each row: the drag dots, a 44 x 32 picture of the line in a rounded box, the name ("Path 1"...), the eye. No list of objects. Long names end with "..." on one line, no hover pop-up.
 4. Double-clicking the name (or F2) SHALL rename the path: Enter or leaving the field keeps it, Escape cancels, an empty name goes back to "Path n". One undo step. The Path panel shows the same name.
 5. THE drag dots and the eye SHALL show only on hover or keyboard focus. A hidden path stays faded (picture 40%, name 50%) with its closed eye always showing. The selected row has a purple tint and a 1.5 px #8B6CF0 outline.
-6. With no paths yet, THE list SHALL show the ghost sticker card: "No paths yet" and "Pick “Draw a path”, then drag across the scene. Your paths will show up here."
+6. With no paths yet, THE list SHALL show the ghost sticker card: "No paths yet" and "Pick “Draw a path”, then drag across the scene. Your paths will show up here." It matches Figma 273:5764: a wrapper with 32 px top padding (the sticker stays inside the panel), a 216 px card with 10 px corners on the gradient picture, padding 8 top and 4 elsewhere, 8 px gap; the title Inter Bold 14/18 black with 88 px left padding; the text box #EFE9E1, 8 px corners, padding 16/8, Inter Medium 14/16, centred; the 82 x 82 sticker at x 10, y -33.
 
 ## Answers from James (2026-11-25)
 1. Shape and Text cards: built from Figma 252:1277 and 252:1420.

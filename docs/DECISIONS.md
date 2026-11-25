@@ -312,3 +312,7 @@
 - More than 5 rows scroll in a 240 px list (5 rows of 40 and 4 gaps of 10).
 - James: double-clicking a path or object name renames it (R14.4); a row in the pause list only sets times and never opens the object's card.
 - Unused now: `popover-back.svg` and `popover-chevron-right.svg` (kept until James says to delete them).
+
+## 2026-11-25 Object keys and the empty card (James)
+- + and - change size by 10% a press (pictures and shapes keep their proportions; 8-4096 px, text 8-400); [ and ] turn by 15 degrees (the Shift step of the pointer). Cmd or Ctrl with + and - stays the zoom. Objects cannot be selected before task 5 and 7, so the edits are built and tested now and wired in task 7.
+- `/?empty=1` (development only, `import.meta.env.DEV`) opens the editor with no paths so the empty card can be checked against Figma. The built app ignores it.

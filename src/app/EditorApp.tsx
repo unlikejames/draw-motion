@@ -24,10 +24,17 @@ function useWindowWidth(): number {
   return width
 }
 
+/** The sample scene. In development, `?empty=1` opens it with no paths, for the visual check of the "No paths yet" card. */
+function startScene() {
+  const scene = makeSampleScene()
+  const empty = import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('empty')
+  return empty ? { ...scene, paths: [], objects: [] } : scene
+}
+
 /** The start address. Shows the editor, or a friendly note on a small screen. */
 export function EditorApp() {
   const width = useWindowWidth()
-  const store = useMemo(() => createEditorStore(makeSampleScene()), [])
+  const store = useMemo(() => createEditorStore(startScene()), [])
   if (width < MIN_EDITOR_WIDTH) return <SmallScreenNote />
   return (
     <EditorStoreProvider store={store}>
