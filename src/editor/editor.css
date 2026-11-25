@@ -2402,11 +2402,115 @@
   width: 28px;
   height: 28px;
 }
-.dm-swatch--custom {
-  cursor: not-allowed;
-}
 .dm-swatch--custom img {
   display: block;
+}
+.dm-swatch--custom.dm-swatch--on img {
+  width: 28px;
+  height: 28px;
+  margin: auto;
+  border-radius: 6px;
+}
+/* ---------- Spec 4 task 10b: Custom colour picker (Figma "Color picker" 256:5707, beside the card 256:5780) ---------- */
+.dm-picker {
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 250px;
+  padding: 12px;
+  box-sizing: border-box;
+  border: 1px solid #36312c;
+  border-radius: 12px;
+  background: var(--dm-panel);
+  filter: drop-shadow(0 12px 14px rgb(0 0 0 / 35%));
+}
+.dm-picker--floating {
+  position: fixed;
+  zoom: var(--dm-ui-scale);
+}
+/* The square: the hue, whitened to the left and darkened to the bottom; 224 x 150 */
+.dm-picker__square {
+  position: relative;
+  width: 224px;
+  height: 150px;
+  border-radius: 6px;
+  background-image: linear-gradient(to top, rgb(0 0 0), transparent), linear-gradient(to right, rgb(255 255 255), transparent);
+  cursor: crosshair;
+  touch-action: none;
+}
+/* The hue bar: 224 x 12, round ends */
+.dm-picker__hue {
+  position: relative;
+  width: 224px;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(to right, rgb(255 0 0), rgb(255 255 0), rgb(0 255 0), rgb(0 255 255), rgb(0 0 255), rgb(255 0 255), rgb(255 0 0));
+  cursor: pointer;
+  touch-action: none;
+}
+.dm-picker__square:focus-visible,
+.dm-picker__hue:focus-visible,
+.dm-picker__hex:focus-visible,
+.dm-picker__chip:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+/* The knobs: a 16 px circle in the colour with a 3 px white ring */
+.dm-picker__knob {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 3px solid var(--dm-white);
+  border-radius: 50%;
+  box-shadow: 0 0 2px rgb(0 0 0 / 50%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.dm-picker__knob--hue {
+  top: 50%;
+}
+.dm-picker__hexrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dm-picker__preview {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+}
+.dm-picker__hex {
+  flex: 1 0 0;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dm-control);
+  color: var(--dm-white);
+  font: 500 14px/normal Inter, system-ui, sans-serif;
+}
+.dm-picker__label {
+  margin: 0;
+  color: var(--dm-panel-muted);
+  font: 500 12px/normal Inter, system-ui, sans-serif;
+}
+.dm-picker__recent {
+  display: flex;
+  gap: 6px;
+}
+.dm-picker__chip {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
 }
 /* The words (269:3043): #404040, 44 high, 12 px sides, 8 px corners, 16 px white in the text's own font */
 .dm-objcard__field {

@@ -326,3 +326,12 @@ Not checked: the 1430 x 757 size (the browser window was 1280 x 657).
 | Font menu search focus | not drawn | 2 px white ring (focus rule) |
 | Font menu height | about 530 | at most 420, scrolls |
 - The "Selected tile" ring listed for task 7 is removed in task 9: the card replaces the tiles when an object is selected.
+
+## 2026-11-25 Colour picker (Figma 256:5707, 256:5780)
+| Part | Figma | Build |
+|---|---|---|
+| Box | #1C1917, 1 px #36312C, 12 px corners, padding 12, gap 12, drop shadow | Same. `docs/figma/build-colour-picker.png` |
+| Square, hue bar | exported pictures, 224 x 150 and 224 x 12 | drawn with CSS gradients (they change with the hue, so a fixed picture cannot be used); same sizes |
+| Knobs | white ring circles | 16 px, 3 px white ring, the colour inside |
+| Hex row, Recent | 36 px preview and field; 24 px chips, 6 apart | Same; "Recent" hides while empty |
+| Place | left of the card | 8 px left of the card, top 30 px above the swatch row |

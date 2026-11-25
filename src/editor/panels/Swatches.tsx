@@ -1,6 +1,10 @@
+import { useCallback, useRef, useState } from 'react'
+import { useEditorStoreApi } from '../../store/StoreContext'
 import customColour from '../assets/figma/card-custom-colour.svg'
+import { parseHex } from '../colour'
+import { ColourPicker } from './ColourPicker'
 
-/** The colour swatches of the Shape and Text cards (Figma 269:2832), in order. Custom colour comes last (task 10b). */
+/** The colour swatches of the Shape and Text cards (Figma 269:2832), in order. Custom colour comes last (R7b). */
 export const SWATCHES: readonly { name: string; value: string }[] = [
   { name: 'White', value: '#FFFFFF' },
   { name: 'Black', value: '#000000' },
@@ -12,8 +16,35 @@ export const SWATCHES: readonly { name: string; value: string }[] = [
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 
-/** The swatch row (269:2833): 36 x 36, 8 px corners, the chosen one ringed in white. One undo step per pick. */
+/** True when the colour is not one of the preset swatches: the Custom swatch shows it is chosen (R7b.5). */
+export function isCustom(value: string): boolean {
+  return !SWATCHES.some((s) => same(s.value, value))
+}
+
+/**
+ * The swatch row (269:2833): 36 x 36, 8 px corners, the chosen one ringed in white; one undo step per pick. The last swatch
+ * opens the Custom colour picker: its changes show at once and the whole pick is one undo step when it closes (R7b.3).
+ */
 export function Swatches({ value, onPick, label = 'Color' }: { value: string; onPick: (colour: string) => void; label?: string }) {
+  const store = useEditorStoreApi()
+  const [open, setOpen] = useState(false)
+  const custom = useRef<HTMLButtonElement>(null)
+  const latest = useRef(value)
+  latest.current = value
+  const start = useRef(value)
+
+  const openPicker = () => {
+    start.current = value
+    store.getState().beginGesture()
+    setOpen(true)
+  }
+  const close = useCallback(() => {
+    setOpen(false)
+    store.getState().endGesture()
+    const hex = parseHex(latest.current)
+    if (hex && !same(hex, start.current)) store.getState().addRecentColour(hex)
+  }, [store])
+
   return (
     <div className="dm-objcard__group">
       <span id="dm-swatch-label" className="dm-objcard__label">
@@ -37,11 +68,21 @@ export function Swatches({ value, onPick, label = 'Color' }: { value: string; on
             </button>
           )
         })}
-        {/* The Custom colour picker is Spec 4 task 10b; until then the swatch shows but does nothing. */}
-        <button type="button" className="dm-swatch dm-swatch--custom" aria-label="Custom colour" aria-disabled="true" title="Coming soon">
+        <button
+          ref={custom}
+          type="button"
+          role="radio"
+          aria-checked={isCustom(value)}
+          aria-label="Custom colour"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          className={isCustom(value) ? 'dm-swatch dm-swatch--custom dm-swatch--on' : 'dm-swatch dm-swatch--custom'}
+          onClick={() => (open ? close() : openPicker())}
+        >
           <img src={customColour} alt="" width={36} height={36} />
         </button>
       </div>
+      {open ? <ColourPicker value={value} onChange={onPick} onClose={close} anchor={custom.current} /> : null}
     </div>
   )
 }
