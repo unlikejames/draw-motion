@@ -138,7 +138,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 4. NO picture or data leaves the browser.
 
 ### Requirement 12: Simpler paths and pause points (James, 2026-11-25, done before task 5)
-1. A selected path SHALL show only its box: move, resize and rotate. No points, no handles, no Add point or Remove point, no Alt-click, no Delete key for points. Screen 07 is parked.
+1. A selected path SHALL show only its box: move, resize and rotate. No points, no handles, no Add point or Remove point, no Alt-click, no Delete key for points (Delete now removes the whole selection, R16.1). Screen 07 is parked.
 2. (Replaced 2026-11-25 by R13.9: there is no sub-tool bar any more; "Add a pause" is in the Path panel.)
 3. WHEN the pointer is over a pause marker (or it has keyboard focus), THE SYSTEM SHALL show a round x badge at its top right (Figma 260:5790, Hover); clicking the x SHALL remove that pause point as one undo step. Clicking a marker SHALL only select it. The Pause point card has no x.
 4. A selected marker SHALL be filled #1E1B4B with no ring (260:5790, Selected and Selected + hover).
@@ -169,6 +169,14 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 4. Double-clicking the name (or F2) SHALL rename the path: Enter or leaving the field keeps it, Escape cancels, an empty name goes back to "Path n". One undo step. The Path panel shows the same name.
 5. THE drag dots and the eye SHALL show only on hover or keyboard focus. The panel: padding 12/12/6/12, 14 px between parts, corners 20 on top and 16 below; the Paths list is 230 wide (7 px into the padding each side); a row is 48 high with 6 and 10 px sides, 4 px after the dots and 8 px between picture, name and eye; only the selected row has a line. A hidden path stays faded (picture 40%, name 50%) with its closed eye always showing. The selected row has a purple tint and a 1.5 px #8B6CF0 outline.
 6. With no paths yet, THE list SHALL show the ghost sticker card: "No paths yet" and "Pick “Draw a path”, then drag across the scene. Your paths will show up here." It matches Figma 273:5764: a wrapper with 32 px top padding (the sticker stays inside the panel), a 216 px card with 10 px corners on the gradient picture, padding 8 top and 4 elsewhere, 8 px gap; the title Inter Bold 14/18 black with 88 px left padding; the text box #EFE9E1, 8 px corners, padding 16/8, Inter Medium 14/16, centred; the 82 x 82 sticker at x 10, y -33.
+
+### Requirement 16: Delete with the keyboard and several paths at once (James, 2026-11-25)
+1. Delete or Backspace SHALL remove what is selected: a pause marker, or the selected path(s) together with every object riding on them (a selected object once objects can be selected, task 5). Not while typing in a field (renaming, text, seconds). One undo step brings it all back. This replaces R12.1's "no Delete key".
+2. With the Move tool, dragging on an empty part of the scene SHALL draw a selection rectangle (thin black outline, light grey fill); every visible path whose line it touches is selected. Shift adds to the selection.
+3. Shift-click on a path (its line or an object on the canvas, or its row in the Paths list) SHALL add it to or take it out of the selection. Cmd/Ctrl+A SHALL select every visible path of the scene. Escape or a click on empty space SHALL clear it.
+4. With two or more paths selected, ONE black box (not turned) SHALL surround them all, with the same square handles. Move, resize from any corner, stretch from the sides and rotate act on the whole group, each path's objects going along (resize scales them; stretch does not). Arrow keys on the focused box move the group.
+5. THE Paths list SHALL give every selected row the purple tint. THE right panel SHALL show a card "N paths selected" with a "Delete" button.
+6. Each group move, resize, stretch, rotate or delete SHALL be one undo step. Selection is never an undo step; undo keeps a group selected.
 
 ## Answers from James (2026-11-25)
 1. Shape and Text cards: built from Figma 252:1277 and 252:1420.

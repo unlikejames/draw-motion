@@ -269,3 +269,10 @@ Intentional differences: the drag dots and eye also show on keyboard focus; the 
 | Path line | about 2 px, no start or end dots | 2.1 px, no dots. `docs/figma/build-canvas-1440x1024.png` |
 
 Not matched (not asked for): Figma 03 shows the selected path's line in a darker purple with a soft glow.
+
+## 2026-11-25 Several paths at once (R16, not in Figma)
+| Part | James's words | Build |
+|---|---|---|
+| Selection rectangle | thin black outline, light grey fill | 1 px #000000, fill rgba(168,162,158,0.18), square corners |
+| Group box | one black box round them all, same square handles | same `.dm-box` and 7 x 7 handles, never turned |
+| Group card | "3 paths selected" and a "Delete" button | Path panel title style; full-width 44 px button in the Figma danger colours #FCA5A5 / #7F1D1D, 12 px corners |

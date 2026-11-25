@@ -86,6 +86,15 @@ export function renamePath(pathId: string, name: string): SceneEdit {
   }
 }
 
+/** Delete or Backspace, and the group card's Delete: removes these paths and every object riding on them. Same scene when none of them is there. */
+export function removePaths(ids: readonly string[]): SceneEdit {
+  return (scene) => {
+    const gone = new Set(ids)
+    if (!scene.paths.some((p) => gone.has(p.id))) return scene
+    return { ...scene, paths: scene.paths.filter((p) => !gone.has(p.id)), objects: scene.objects.filter((o) => !gone.has(o.pathId)) }
+  }
+}
+
 /** Shows or hides one path's line and pause markers on the canvas. Absent means shown; showing it again removes the field. */
 export function setShowLine(pathId: string, show: boolean): SceneEdit {
   return (scene) =>

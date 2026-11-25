@@ -17,7 +17,8 @@ interface RowProps {
   dragging: boolean
   /** How far the row slides (list units) to open the slot for a dragged row. */
   slide?: number
-  onSelect: () => void
+  /** `additive`: Shift was held, so the path is added to (or taken out of) the selection. */
+  onSelect: (additive: boolean) => void
   onToggleEye: () => void
   onGrab: (event: ReactMouseEvent) => void
   onKeyMove: (step: -1 | 1) => void
@@ -86,7 +87,7 @@ export function MotionRow({ path, number, count, selected, hidden, dragging, sli
           aria-label={name}
           aria-current={selected ? 'true' : undefined}
           aria-description="Double-click or press F2 to rename"
-          onClick={onSelect}
+          onClick={(e) => onSelect(e.shiftKey)}
           onDoubleClick={() => setRenaming(true)}
           onKeyDown={(e) => {
             if (e.key === 'F2') {
@@ -202,7 +203,7 @@ function LiftedRow({ path, name, selected, hidden, box, lifted, settling }: { pa
 export function MotionStack() {
   const store = useEditorStoreApi()
   const paths = useEditor((s) => s.document.paths)
-  const selectedPathId = useEditor((s) => s.selectedPathId)
+  const selectedPathIds = useEditor((s) => s.selectedPathIds)
   const hiddenPathIds = useEditor((s) => s.hiddenPathIds)
   const listRef = useRef<HTMLUListElement>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
@@ -309,11 +310,11 @@ export function MotionStack() {
               path={path}
               number={index + 1}
               count={paths.length}
-              selected={path.id === selectedPathId}
+              selected={selectedPathIds.includes(path.id)}
               hidden={hiddenPathIds.has(path.id)}
               dragging={drag?.id === path.id || settle?.id === path.id}
               slide={drag ? slideFor(index, drag.from, to) * drag.pitch : 0}
-              onSelect={() => store.getState().selectPath(path.id)}
+              onSelect={(additive) => (additive ? store.getState().toggleSelectPath(path.id) : store.getState().selectPath(path.id))}
               onToggleEye={() => store.getState().toggleHidden(path.id)}
               onGrab={(e) => grab(path, index, e)}
               onKeyMove={(step) => keyMove(path, index, step)}
@@ -323,7 +324,7 @@ export function MotionStack() {
         </ul>
       )}
       {liftedPath && liftedBox ? (
-        <LiftedRow path={liftedPath} name={pathName(liftedPath, paths.indexOf(liftedPath))} selected={liftedPath.id === selectedPathId} hidden={hiddenPathIds.has(liftedPath.id)} box={liftedBox} lifted={drag !== null && !reduced} settling={settle !== null} />
+        <LiftedRow path={liftedPath} name={pathName(liftedPath, paths.indexOf(liftedPath))} selected={selectedPathIds.includes(liftedPath.id)} hidden={hiddenPathIds.has(liftedPath.id)} box={liftedBox} lifted={drag !== null && !reduced} settling={settle !== null} />
       ) : null}
       <div role="status" aria-live="polite" className="dm-visually-hidden">
         {announcement}

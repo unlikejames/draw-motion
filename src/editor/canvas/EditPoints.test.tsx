@@ -120,9 +120,9 @@ describe('no editable points (James, 2026-11-25)', () => {
     expect(store.getState().undoStack).toHaveLength(0)
   })
 
-  it('Delete and Backspace do nothing on the canvas', () => {
+  it('Delete and Backspace remove the selection, not a point (James, 2026-11-25; see MultiSelect.test.tsx)', () => {
     const target = { tagName: 'BODY' }
-    for (const key of ['Delete', 'Backspace']) expect(keyAction({ key, metaKey: false, ctrlKey: false, shiftKey: false, target })).toBeNull()
+    for (const key of ['Delete', 'Backspace']) expect(keyAction({ key, metaKey: false, ctrlKey: false, shiftKey: false, target })).toBe('delete')
   })
 
   it('shapes move as a whole too', () => {

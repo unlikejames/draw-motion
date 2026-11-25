@@ -1,4 +1,4 @@
-import type { Point } from '../../engine'
+import type { Path, Point } from '../../engine'
 import type { Scene } from '../../render/scene'
 import { UI_SCALE } from '../uiScale'
 import { nearestOnPolyline } from './bezier'
@@ -20,6 +20,21 @@ export function moveBox(path: { points: readonly Point[]; rotation?: number }, z
   return orientedBox(path.points, path.rotation ?? 0, BOX_PAD_PX / (zoom > 0 ? zoom : 1))
 }
 
+/**
+ * The box the Move tool draws round the selection: one path's own (turned) box, or for two or more paths one plain box
+ * round all of them (James, 2026-11-25). Hidden paths are left out. Null when nothing visible is selected.
+ */
+export function selectionBox(scene: Scene, ids: readonly string[], hidden: ReadonlySet<string>, zoom: number): OrientedBox | null {
+  const paths = scene.paths.filter((p) => ids.includes(p.id) && !hidden.has(p.id))
+  if (paths.length === 0) return null
+  if (ids.length === 1 && paths.length === 1) return moveBox(paths[0] as Path, zoom)
+  return orientedBox(
+    paths.flatMap((p) => p.points),
+    0,
+    BOX_PAD_PX / (zoom > 0 ? zoom : 1),
+  )
+}
+
 export type Hit =
   | { kind: 'corner'; pathId: string; corner: BoxCorner }
   | { kind: 'rotate'; pathId: string }
@@ -31,6 +46,8 @@ export type Hit =
 export interface HitContext {
   scene: Scene
   selectedPathId: string | null
+  /** Two or more: the group box is hit instead of one path's box (its hits carry the first id). */
+  selectedPathIds?: readonly string[]
   hiddenPathIds: ReadonlySet<string>
   /** Screen pixels per scene unit. */
   zoom: number
@@ -57,8 +74,9 @@ export function hitTest(p: Point, ctx: HitContext): Hit {
   const zoom = ctx.zoom > 0 ? ctx.zoom : 1
   const r = HIT_PX / zoom
   const visible = ctx.scene.paths.filter((path) => !ctx.hiddenPathIds.has(path.id))
-  const selected = visible.find((path) => path.id === ctx.selectedPathId)
-  const box = selected ? moveBox(selected, zoom) : null
+  const group = ctx.selectedPathIds && ctx.selectedPathIds.length > 1 ? ctx.selectedPathIds : null
+  const selected = group ? visible.find((path) => group.includes(path.id)) : visible.find((path) => path.id === ctx.selectedPathId)
+  const box = group ? selectionBox(ctx.scene, group, ctx.hiddenPathIds, zoom) : selected ? moveBox(selected, zoom) : null
   let inside = false
   if (selected && box) {
     const corners = boxCorners(box)

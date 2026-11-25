@@ -1611,6 +1611,32 @@
   stroke: #000000;
   stroke-width: 1.5px;
 }
+/* The selection rectangle (James, 2026-11-25): a thin black outline with a light grey fill. Not in Figma. */
+.dm-marquee {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid #000000;
+  background: rgba(168, 162, 158, 0.18);
+  pointer-events: none;
+}
+/* The group card (several paths selected) */
+.dm-groupcard__delete {
+  min-height: 44px;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: #fca5a5;
+  color: #7f1d1d;
+  font: 600 14px/1 Inter, sans-serif;
+  cursor: pointer;
+}
+.dm-groupcard__delete:hover {
+  background: #f87171;
+}
+.dm-groupcard__delete:focus-visible {
+  outline: 2px solid var(--dm-pen);
+  outline-offset: 2px;
+}
 
 /* ---------- Spec 3: sub-tool bar (Figma 11 "Sub-tool bar (selected path)" 137:2556, tooltip 137:2574) ---------- */
 .dm-subtoolbar {

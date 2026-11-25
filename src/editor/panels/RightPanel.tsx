@@ -1,16 +1,48 @@
-import { useEditor } from '../../store/StoreContext'
+import { removePaths } from '../../store/documentEdits'
+import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { PathPanel } from './PathCard'
+
+/** The title of the group card. */
+export function groupTitle(count: number): string {
+  return `${count} paths selected`
+}
+
+/** Two or more paths selected (James, 2026-11-25): how many, and one Delete for all of them (one undo step). */
+function GroupCard({ ids }: { ids: readonly string[] }) {
+  const store = useEditorStoreApi()
+  const remove = () => {
+    const s = store.getState()
+    s.edit(removePaths(ids))
+    s.selectPath(null)
+  }
+  return (
+    <section className="dm-panel dm-pathpanel" aria-labelledby="dm-group-title">
+      <div className="dm-pathpanel__header">
+        <h2 id="dm-group-title" className="dm-pathpanel__title">
+          {groupTitle(ids.length)}
+        </h2>
+      </div>
+      <button type="button" className="dm-groupcard__delete" onClick={remove}>
+        Delete
+      </button>
+    </section>
+  )
+}
 
 /**
  * The right column: one panel about one thing (Figma 262:598). A selected path shows the Path panel; a pause point is
- * edited in its popover on the canvas, so the panel stays on the path. Nothing selected: the Scene card (Spec 4 task 11).
+ * edited in its popover on the canvas, so the panel stays on the path. Several paths: the group card. Nothing selected:
+ * the Scene card (Spec 4 task 11).
  */
 export function RightPanel() {
   const selectedPathId = useEditor((s) => s.selectedPathId)
+  const selectedPathIds = useEditor((s) => s.selectedPathIds)
   const exists = useEditor((s) => s.document.paths.some((p) => p.id === s.selectedPathId))
   return (
     <aside className="dm-right" aria-label="Settings for the selected path">
-      {selectedPathId !== null && exists ? (
+      {selectedPathIds.length > 1 ? (
+        <GroupCard ids={selectedPathIds} />
+      ) : selectedPathId !== null && exists ? (
         <PathPanel pathId={selectedPathId} />
       ) : (
         <section className="dm-panel dm-card">
