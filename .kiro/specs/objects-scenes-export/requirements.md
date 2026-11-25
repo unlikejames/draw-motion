@@ -56,6 +56,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 6. Each resize or rotate drag SHALL be one undo step. The object box looks like the path box (R14.1).
 7. Clicking away, Escape, the path's line, or the "‹ Path n" button above the card (R13.5) SHALL go back to the Path panel (Spec 3 rules).
 8. Keyboard (James, 2026-11-25): with an object selected, + and - SHALL make it 10% bigger or smaller (8 to 4096 px, text 8 to 400) and [ and ] turn it 15 degrees left or right. Each press is one undo step. Cmd or Ctrl with + and - stays the zoom; typing in a field leaves the keys alone. If a shortcuts help is added, it lists them (`OBJECT_SHORTCUTS`).
+9. Object tiles (James, 2026-11-25; replaces Spec 2 R18.1): a picture tile SHALL have no "replace" label or overlay. A click anywhere on any tile SHALL select that object: its box shows on the scene and its card opens. A picture SHALL be replaced only with "Replace Image" in the Image card (same place in the train, same settings, one undo step, nothing uploaded; a file that is not a picture changes nothing and says so). The x on the tile still removes the object.
 
 ### Requirement 5: Shape card and Text card (Figma "Object cards — simplified, dark (25 Nov)" 269:2428: Shape 272:2512, Text 272:2513; was 252:1277 and 252:1420)
 **User story:** As a user, I want to change a shape or a word.

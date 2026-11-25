@@ -335,3 +335,4 @@ Not checked: the 1430 x 757 size (the browser window was 1280 x 657).
 | Knobs | white ring circles | 16 px, 3 px white ring, the colour inside |
 | Hex row, Recent | 36 px preview and field; 24 px chips, 6 apart | Same; "Recent" hides while empty |
 | Place | left of the card | 8 px left of the card, top 30 px above the swatch row |
+- 2026-11-25 (James): picture tiles no longer show the Figma "Hover on added objects" overlay (193:18316). The tile is one select button; "Replace Image" in the Image card replaces the picture. This replaces the task 8 "Tile select vs replace" row.
