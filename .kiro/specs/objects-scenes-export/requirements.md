@@ -133,7 +133,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 
 ### Requirement 10: Everything else
 1. EVERY action SHALL be one undo step, except selection, tool, scene switching and the windows, which are not in undo.
-2. EVERY new control SHALL have a name, a visible keyboard focus ring and a 44 px click area; text uses plain words (no "keyframe", "easing", "Bézier", "layer").
+2. EVERY new control SHALL have a name, a visible keyboard focus ring and a click area of at least 24 x 24 px (WCAG 2.2 AA), 44 px for main buttons (James, 2026-11-25); text uses plain words (no "keyframe", "easing", "Bézier", "layer").
 3. THE pause point popover's "Each object" view SHALL list the objects of the path once objects can be added (it already does; a new path has none).
 4. NO picture or data leaves the browser.
 
