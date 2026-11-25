@@ -10,7 +10,7 @@ import { createEditorStore } from '../../store/editorStore'
 import type { EditorStoreApi } from '../../store/editorStore'
 import { makePath } from '../../engine/testHelpers'
 import { pathFromCurve } from '../draw/newPath'
-import { shapeCurve } from '../draw/shapes'
+import { squareCurve } from '../draw/testShapes'
 import { MIN_PATH_SIZE, boundsOf } from '../draw/transformPath'
 import { PreviewCanvas } from './PreviewCanvas'
 import { ROTATE_CURSOR, cursorFor } from './MoveLayer'
@@ -25,7 +25,7 @@ afterEach(() => {
 })
 
 // a square from 300,300 to 500,500 with a pause, on top; a line at y 800 under it
-const square = { ...pathFromCurve('sq', shapeCurve('square', { x: 400, y: 400 }, 200).anchors, true), pauses: [{ at: 0.3, seconds: 1 }] }
+const square = { ...pathFromCurve('sq', squareCurve({ x: 400, y: 400 }, 200).anchors, true), pauses: [{ at: 0.3, seconds: 1 }] }
 const line = makePath({ id: 'line', points: [{ x: 100, y: 800 }, { x: 900, y: 800 }] })
 const base: Scene = {
   width: 1000,

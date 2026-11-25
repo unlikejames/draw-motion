@@ -33,7 +33,8 @@ describe('ToolsPanel', () => {
     expect(screen.getAllByRole('radio').map((r) => r.getAttribute('aria-keyshortcuts'))).toEqual(['V', 'P'])
     expect(checked().map(label)).toEqual(['Move'])
     expect(screen.queryByRole('heading', { name: 'Tools' })).toBeNull()
-    expect(screen.getByText('Or start from a ready-made path')).toBeTruthy()
+    expect(screen.getByText('Preset paths')).toBeTruthy()
+    expect(screen.queryByText('Or start from a ready-made path')).toBeNull()
   })
 
   it('marks the chosen tool, and the active one is primary purple', async () => {
@@ -60,11 +61,13 @@ describe('ToolsPanel', () => {
     expect(store.getState().tool).toBe('freehand')
   })
 
-  it('each shape button adds that shape in the middle of the scene, on top, selected, tool Move, one undo step', async () => {
+  it('each preset (Line, Arc, Circle, Spiral, in that order) adds that path in the middle of the scene, on top, selected, tool Move, one undo step', async () => {
     const store = setup()
     const { width, height } = store.getState().document
     const sizes: Record<string, number> = {}
-    for (const name of ['Square path', 'Circle path', 'Star path', 'Spiral path']) {
+    expect(screen.getAllByRole('button', { name: / path$/ }).map((b) => b.getAttribute('aria-label'))).toEqual(['Line path', 'Arc path', 'Circle path', 'Spiral path'])
+    expect(screen.queryByRole('button', { name: /Square|Star/ })).toBeNull()
+    for (const name of ['Line path', 'Arc path', 'Circle path', 'Spiral path']) {
       store.getState().setTool('freehand')
       const before = store.getState()
       await userEvent.click(screen.getByRole('button', { name }))
@@ -84,15 +87,17 @@ describe('ToolsPanel', () => {
       expect(Math.abs(cy - height / 2)).toBeLessThan(0.05 * Math.min(width, height))
       sizes[name.split(' ')[0] ?? name] = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))
     }
-    expect(sizes.Square).toBeCloseTo(0.4 * Math.min(width, height), 6)
+    expect(sizes.Line).toBeCloseTo(0.4 * Math.min(width, height), 6)
+    expect(sizes.Arc).toBeCloseTo(0.4 * Math.min(width, height), 6)
     expect(sizes.Circle).toBeCloseTo(0.4 * Math.min(width, height), 0)
     expect(new Set(store.getState().document.paths.map((p) => p.id)).size).toBe(store.getState().document.paths.length)
   })
 
-  it('the ready-made path buttons have a name and a tooltip that shows on hover or keyboard focus only', async () => {
+  it('each preset tile has its name under it and the full name in a tooltip that shows on hover or keyboard focus only', async () => {
     setup()
-    for (const name of ['Square path', 'Circle path', 'Star path', 'Spiral path']) {
+    for (const [short, name] of [['Line', 'Line path'], ['Arc', 'Arc path'], ['Circle', 'Circle path'], ['Spiral', 'Spiral path']] as const) {
       const button = screen.getByRole('button', { name })
+      expect(button.parentElement?.querySelector('.dm-shape__name')?.textContent).toBe(short)
       expect(button.getAttribute('aria-disabled')).toBeNull()
       expect(button.getAttribute('title')).toBeNull()
       expect(button.parentElement?.querySelector('[role="tooltip"]')?.textContent).toBe(name)
@@ -105,7 +110,7 @@ describe('ToolsPanel', () => {
   it('undo takes the shape away again and the selection goes back to a path that is there', async () => {
     const store = setup()
     const before = store.getState().document
-    await userEvent.click(screen.getByRole('button', { name: 'Star path' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Arc path' }))
     store.getState().undo()
     expect(store.getState().document).toBe(before)
     expect(before.paths.some((p) => p.id === store.getState().selectedPathId)).toBe(true)

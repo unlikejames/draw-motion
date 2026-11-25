@@ -6,7 +6,7 @@ import type { Scene } from '../render/scene'
 import { EditorStoreProvider } from '../store/StoreContext'
 import { createEditorStore } from '../store/editorStore'
 import { pathFromCurve } from './draw/newPath'
-import { shapeCurve } from './draw/shapes'
+import { squareCurve } from './draw/testShapes'
 import { Editor } from './Editor'
 import { makeSampleScene } from './sampleScene'
 import { TOAST_MS, TOAST_OUTSIDE } from './Toasts'
@@ -23,7 +23,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const square = pathFromCurve('sq', shapeCurve('square', { x: 540, y: 960 }, 400).anchors, true)
+const square = pathFromCurve('sq', squareCurve({ x: 540, y: 960 }, 400).anchors, true)
 function sceneWithSquare(): Scene {
   const base = makeSampleScene()
   return { ...base, paths: [square, ...base.paths] }

@@ -53,7 +53,7 @@ describe('row drawings of shapes', () => {
       const ys = n.filter((_, k) => k % 2 === 1)
       return { w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys), left: Math.min(...xs), top: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys) }
     }
-    for (const kind of ['square', 'circle', 'star', 'spiral'] as const) {
+    for (const kind of ['circle', 'spiral'] as const) {
       const c = shapeForScene(kind, { width: 1080, height: 1920 })
       const pts = flatten(c.anchors, c.closed)
       expect(looksLikeShape(pts)).toBe(true)

@@ -22,6 +22,7 @@ After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (an
 - [x] 4h. No helper line under "Show line while editing" in More options. R13.2.
 - [x] 4i. Pause popover in one step **[UI]** (Figma 276:2511): "All objects" row ("–" when times differ; typing gives everyone that time), a row per object, no second view, back arrow or "Use the same time for all"; one object or none: the single stepper; more than 5 objects scroll. `setPauseAll` replaces `setPauseDefault` and `samePauseForAll`. R13.3, R13.4.
 - [x] 4j. "No paths yet" card matched to Figma 273:5764 (32 px wrapper, 216 wide, title at 88 px, text box 16/8 with 14/16 text); keyboard sizing and turning edits for objects (`editor/draw/objectKeys.ts`, tests); wiring stays in task 7. R4.8, R15.6.
+- [x] 4k. Left panel matched to Figma 275:21401 **[UI]**: padding 12/12/6/12, a line above and below "Preset paths", Paths list 230 wide, row gaps 4 and 8, the selected row's line only when selected; presets Line, Arc, Circle, Spiral with names under the tiles and full-name tooltips; Square and Star presets removed from the code, spec and tests. R15.2, R15.5.
 - [ ] 5. Objects in the store: `addObject` (end of the train, selected, named with `nameFromFileName` or `nextShapeName`), `removeObject`, `updateObject` (clamped), `selectedObjectId`. One undo step each. R3.5, R3.6, R4.1.
 
 ## Phase 3: Editor UI

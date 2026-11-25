@@ -28,10 +28,7 @@ import reelVector2 from './assets/figma/reel-vector-2.svg'
 import reelWoodRing from './assets/figma/reel-wood-ring.png'
 import rowPathDrawing from './assets/figma/row-path-drawing.svg'
 import sceneFilm from './assets/figma/scene-film.svg'
-import shapeCircle from './assets/figma/shape-circle.svg'
 import shapeSpiral from './assets/figma/shape-spiral.svg'
-import shapeSquare from './assets/figma/shape-square.svg'
-import shapeStar from './assets/figma/shape-star.svg'
 import switchOff from './assets/figma/switch-off.svg'
 import switchOn from './assets/figma/switch-on.svg'
 import tileCancel from './assets/figma/tile-cancel.svg'
@@ -59,7 +56,7 @@ export const figma = {
   reel: { hollow: reelHollow, twig: reelTwig, web: reelVector1, webSmall: reelVector2, ring: reelWoodRing },
   rowPathDrawing,
   sceneFilm,
-  shape: { square: shapeSquare, circle: shapeCircle, star: shapeStar, spiral: shapeSpiral },
+  shape: { spiral: shapeSpiral },
   tileCancel,
   tool: {
     move: { default: toolMoveDefault, active: toolMoveActive },

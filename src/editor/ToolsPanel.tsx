@@ -5,6 +5,9 @@ import { figma } from './figma'
 import { nextPathId, pathFromCurve } from './draw/newPath'
 import { shapeForScene } from './draw/shapes'
 import type { ShapeKind } from './draw/shapes'
+import presetArc from './assets/figma/preset-arc.svg'
+import presetCircle from './assets/figma/preset-circle.svg'
+import presetLine from './assets/figma/preset-line.svg'
 
 /** The tool rows (Figma 271:2606, 271:2611): the label and the key that picks it. */
 export const TOOLS: { id: ToolId; label: string; key: string; icon: string }[] = [
@@ -12,12 +15,12 @@ export const TOOLS: { id: ToolId; label: string; key: string; icon: string }[] =
   { id: 'freehand', label: 'Draw a path', key: 'P', icon: figma.tool.freehand.active },
 ]
 
-/** The ready-made paths (Figma 271:2619), each with its tooltip. */
-export const SHAPES: { kind: ShapeKind; label: string; icon: string }[] = [
-  { kind: 'square', label: 'Square path', icon: figma.shape.square },
-  { kind: 'circle', label: 'Circle path', icon: figma.shape.circle },
-  { kind: 'star', label: 'Star path', icon: figma.shape.star },
-  { kind: 'spiral', label: 'Spiral path', icon: figma.shape.spiral },
+/** The preset paths (Figma 275:21416), in order: the short name under the tile and the full name in its tooltip. */
+export const SHAPES: { kind: ShapeKind; name: string; label: string; icon: string }[] = [
+  { kind: 'line', name: 'Line', label: 'Line path', icon: presetLine },
+  { kind: 'arc', name: 'Arc', label: 'Arc path', icon: presetArc },
+  { kind: 'circle', name: 'Circle', label: 'Circle path', icon: presetCircle },
+  { kind: 'spiral', name: 'Spiral', label: 'Spiral path', icon: figma.shape.spiral },
 ]
 
 /** One click: a path of that shape in the middle of the scene, 40% of its shorter side, selected, tool Move. One undo step. */
@@ -28,9 +31,9 @@ export function addShapePath(store: EditorStoreApi, kind: ShapeKind): void {
 }
 
 /**
- * The tools at the top of the left panel (Figma "Left panel — simplified, dark" 271:2605): no heading; Move (V) and
- * "Draw a path" (P) as full-width rows, the active one primary purple; then "Or start from a ready-made path" above the
- * square, circle, star and spiral buttons, each with its tooltip.
+ * The tools at the top of the left panel (Figma "AFTER" 275:21401): no heading; Move (V) and "Draw a path" (P) as
+ * full-width rows, the active one primary purple; a line; then "Preset paths": Line, Arc, Circle and Spiral tiles with their
+ * names under them and the full name in a tooltip. A click adds that path in the middle of the scene, selected.
  */
 export function ToolsPanel() {
   const store = useEditorStoreApi()
@@ -74,14 +77,18 @@ export function ToolsPanel() {
           )
         })}
       </div>
+      <hr className="dm-divider" />
       <div className="dm-ready">
-        <p className="dm-ready__label">Or start from a ready-made path</p>
+        <p className="dm-ready__label">Preset paths</p>
         <div className="dm-shapes">
           {SHAPES.map((shape) => (
             <span key={shape.kind} className="dm-shape__slot">
               <button type="button" className="dm-shape" aria-label={shape.label} onClick={() => addShapePath(store, shape.kind)}>
                 <img src={shape.icon} alt="" width={24} height={24} />
               </button>
+              <span className="dm-shape__name" aria-hidden="true">
+                {shape.name}
+              </span>
               <span className="dm-shape__tip" role="tooltip" id={`dm-shape-tip-${shape.kind}`}>
                 {shape.label}
               </span>

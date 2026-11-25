@@ -6,6 +6,7 @@ import type { MotionObject, Scene } from '../../render/scene'
 import { flatten } from './bezier'
 import { pathFromCurve } from './newPath'
 import { shapeCurve } from './shapes'
+import { squareCurve } from './testShapes'
 import { anchorsArb } from './testArbs'
 import {
   MIN_OBJECT_SIZE,
@@ -20,7 +21,7 @@ import {
 } from './transformPath'
 import { withCurve } from './anchorEdits'
 
-const square = { ...pathFromCurve('sq', shapeCurve('square', { x: 400, y: 400 }, 200).anchors, true), pauses: [{ at: 0.3, seconds: 1 }] }
+const square = { ...pathFromCurve('sq', squareCurve({ x: 400, y: 400 }, 200).anchors, true), pauses: [{ at: 0.3, seconds: 1 }] }
 const objects: MotionObject[] = [
   { id: 'img', pathId: 'sq', kind: 'image', imageId: 'x', width: 120, height: 60 },
   { id: 'dot', pathId: 'sq', kind: 'shape', shape: 'circle', size: 80, fill: '#000' },

@@ -7,7 +7,7 @@ import { FLATNESS, flatten, nearestOnPolyline } from './bezier'
 import { fitTolerance, freehandToCurve, nextPathId, pathFromCurve } from './newPath'
 import { HIT_PX, hitTest } from './hitTest'
 import type { HitContext } from './hitTest'
-import { shapeCurve } from './shapes'
+import { squareCurve } from './testShapes'
 import { pointArb } from './testArbs'
 
 describe('new paths', () => {
@@ -62,7 +62,7 @@ describe('new paths', () => {
 })
 
 describe('hitTest', () => {
-  const square = pathFromCurve('sq', shapeCurve('square', { x: 500, y: 500 }, 200).anchors, true)
+  const square = pathFromCurve('sq', squareCurve({ x: 500, y: 500 }, 200).anchors, true)
   const line = makePath({ id: 'line', points: [{ x: 0, y: 100 }, { x: 1000, y: 100 }] })
   const scene: Scene = { width: 1080, height: 1920, background: '#fff', paths: [line, square], objects: [] }
   const ctx = (over: Partial<HitContext> = {}): HitContext => ({ scene, selectedPathId: 'sq', hiddenPathIds: new Set(), zoom: 1, ...over })

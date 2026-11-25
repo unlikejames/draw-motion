@@ -7,7 +7,7 @@ import { EditorStoreProvider } from '../../store/StoreContext'
 import { createEditorStore } from '../../store/editorStore'
 import type { EditorStoreApi } from '../../store/editorStore'
 import { pathFromCurve } from '../draw/newPath'
-import { shapeCurve } from '../draw/shapes'
+import { squareCurve } from '../draw/testShapes'
 import { keyAction } from '../useKeyboard'
 import { PreviewCanvas } from './PreviewCanvas'
 import { BOX_RADIUS, CORNER_PX, CORNER_RADIUS } from './MoveLayer'
@@ -35,7 +35,7 @@ const curve = pathFromCurve(
   false,
 )
 const withPause = { ...curve, pauses: [{ at: 0.5, seconds: 1 }] }
-const square = pathFromCurve('sq', shapeCurve('square', { x: 500, y: 800 }, 100).anchors, true)
+const square = pathFromCurve('sq', squareCurve({ x: 500, y: 800 }, 100).anchors, true)
 const base: Scene = { width: 1000, height: 1000, background: '#fff', paths: [withPause, square], objects: [] }
 const VIEW = { scale: 0.5, x: 100, y: 50 }
 const at = (x: number, y: number) => ({ clientX: VIEW.x + x * VIEW.scale, clientY: VIEW.y + y * VIEW.scale })
