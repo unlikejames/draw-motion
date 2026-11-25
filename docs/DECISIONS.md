@@ -371,3 +371,11 @@
 - The preview holds still while a corner or the turn ring is held (playback paused, then resumed), so the object does not run away from the pointer. Options were: follow the moving object (hard to grab), or stop playback for good (surprising). Chosen: hold only during the drag.
 - A press on an object selects it even where a line runs under it (objects draw on top). A path is still moved by its line or box space.
 - The selected tile gets a 2 px #6366F1 ring (design.md accent for selected states); Figma has no selected tile.
+
+## 2026-11-25 Task 9 fonts
+- Family list: bundled from fonts.google.com/metadata/fonts (read once, 1,960 families with their upright weights, 62 KB), loaded with a dynamic import the first time the menu opens. Options were a Google Fonts API key (not allowed, R5.7) or a short hand-picked list (not "all fonts").
+- All fonts rows show in Inter, as in Figma 258:5828; only Popular rows load their own typeface. Loading 1,960 typefaces to show a menu would be slow and heavy.
+- The stylesheet asks only for weights the family has, because Google Fonts refuses a request for a missing weight.
+- A font that has not answered in 8 s counts as missing; the canvas draws it in Inter.
+- B: bold is 700 when the family has it, else its heaviest weight; plain is 400 or the nearest above.
+- A text's name (rename on the card) now wins over its words, so renaming works for all three kinds.

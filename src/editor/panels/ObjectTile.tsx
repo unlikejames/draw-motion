@@ -1,5 +1,5 @@
 import type { MotionObject } from '../../render/scene'
-import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
+import { useEditorStoreApi } from '../../store/StoreContext'
 import { figma } from '../figma'
 import { objectLabel } from '../objectLabel'
 import { ObjectPicture } from './ObjectPicture'
@@ -20,12 +20,11 @@ export function canReplace(object: MotionObject): boolean {
 export function ObjectTile({ object, name = objectLabel(object) }: { object: MotionObject; name?: string }) {
   const store = useEditorStoreApi()
   const replace = useReplacePicture(object.id, name)
-  const selected = useEditor((s) => s.selectedObjectId === object.id)
 
   return (
-    <li className={selected ? 'dm-tile dm-tile--selected' : 'dm-tile'} aria-label={name}>
+    <li className="dm-tile" aria-label={name}>
       {/* The whole tile selects the object (R4.1); its box shows on the scene. */}
-      <button type="button" className="dm-tile__select" aria-label={`Select ${name}`} aria-pressed={selected} onClick={() => store.getState().selectObject(object.id)}>
+      <button type="button" className="dm-tile__select" aria-label={`Select ${name}`} onClick={() => store.getState().selectObject(object.id)}>
         <ObjectPicture object={object} size={object.kind === 'image' ? 32 : 34} />
       </button>
       {canReplace(object) ? (

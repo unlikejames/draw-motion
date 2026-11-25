@@ -1,75 +1,106 @@
-import { useCallback, useMemo, useRef } from 'react'
-import type { CSSProperties } from 'react'
-import graveyard from './assets/graveyard.svg'
-import { BottomBar } from './BottomBar'
-import { LeftPanel } from './LeftPanel'
-import { Toasts } from './Toasts'
-import { TopBar } from './TopBar'
-import { PreviewCanvas } from './canvas/PreviewCanvas'
-import type { LoadImages, ViewReport } from './canvas/PreviewCanvas'
-import { gridValues } from './canvas/view'
-import { ImageLibrary, ImageLibraryProvider } from './imageLibrary'
-import { RightPanel } from './panels/RightPanel'
-import { NightSky } from './sky/NightSky'
-import type { Rect } from './sky/shootingStar'
-import { useEditorStoreApi } from '../store/StoreContext'
-import { useKeyboard } from './useKeyboard'
-import { uiScaleStyle } from './uiScale'
+import { useCallback, useMemo, useRef } from "react";
+import type { CSSProperties } from "react";
+import graveyard from "./assets/graveyard.svg";
+import { BottomBar } from "./BottomBar";
+import { LeftPanel } from "./LeftPanel";
+import { Toasts } from "./Toasts";
+import { TopBar } from "./TopBar";
+import { PreviewCanvas } from "./canvas/PreviewCanvas";
+import type { LoadImages, ViewReport } from "./canvas/PreviewCanvas";
+import { gridValues } from "./canvas/view";
+import { ImageLibrary, ImageLibraryProvider } from "./imageLibrary";
+import { FontLibrary } from "./fonts/fonts";
+import { FontLibraryProvider } from "./fonts/FontContext";
+import { RightPanel } from "./panels/RightPanel";
+import { NightSky } from "./sky/NightSky";
+import type { Rect } from "./sky/shootingStar";
+import { useEditorStoreApi } from "../store/StoreContext";
+import { useKeyboard } from "./useKeyboard";
+import { uiScaleStyle } from "./uiScale";
 
 /**
  * The editor screen, laid out as in Figma frame 02 (1440 x 1024): Tools and Motion Stack at the left,
  * the top bar at the top centre, the scene in the middle, the panels at the right, the wooden bar at the bottom.
  * Every panel and bar sits 10px from the window edge. Only the scene and the dot grid's positions zoom and move.
  */
-export function Editor({ loadImages, library: given }: { loadImages?: LoadImages; library?: ImageLibrary }) {
-  useKeyboard()
-  const gridRef = useRef<HTMLDivElement>(null)
-  const library = useMemo(() => given ?? new ImageLibrary(), [given])
-  const store = useEditorStoreApi()
-  const viewRef = useRef<ViewReport | null>(null)
+export function Editor({
+  loadImages,
+  library: given,
+  fonts: givenFonts,
+}: {
+  loadImages?: LoadImages;
+  library?: ImageLibrary;
+  fonts?: FontLibrary;
+}) {
+  useKeyboard();
+  const gridRef = useRef<HTMLDivElement>(null);
+  const library = useMemo(() => given ?? new ImageLibrary(), [given]);
+  const fonts = useMemo(() => givenFonts ?? new FontLibrary(), [givenFonts]);
+  const store = useEditorStoreApi();
+  const viewRef = useRef<ViewReport | null>(null);
 
   // The dot grid follows the workspace view: its spacing and positions zoom and move, the 2px dots do not.
   const onViewChange = useCallback((report: ViewReport) => {
-    const grid = gridRef.current
-    if (!grid) return
-    viewRef.current = report
-    const g = gridValues(report.view, report.fit)
-    grid.style.setProperty('--dm-grid-z', String(g.zoom))
-    grid.style.setProperty('--dm-grid-px', `${g.x}px`)
-    grid.style.setProperty('--dm-grid-py', `${g.y}px`)
-  }, [])
+    const grid = gridRef.current;
+    if (!grid) return;
+    viewRef.current = report;
+    const g = gridValues(report.view, report.fit);
+    grid.style.setProperty("--dm-grid-z", String(g.zoom));
+    grid.style.setProperty("--dm-grid-px", `${g.x}px`);
+    grid.style.setProperty("--dm-grid-py", `${g.y}px`);
+  }, []);
 
   /** Everything a shooting star must not cross: the panels, the top bar, the wooden bar, and the scene with its label. */
   const getObstacles = useCallback((): Rect[] => {
-    const rects: Rect[] = ['.dm-left', '.dm-right', '.dm-topbar', '.dm-bottombar'].flatMap((selector) => {
-      const el = document.querySelector(selector)
-      if (!el) return []
-      const r = el.getBoundingClientRect()
-      return [{ left: r.left, top: r.top, right: r.right, bottom: r.bottom }]
-    })
-    const report = viewRef.current
+    const rects: Rect[] = [
+      ".dm-left",
+      ".dm-right",
+      ".dm-topbar",
+      ".dm-bottombar",
+    ].flatMap((selector) => {
+      const el = document.querySelector(selector);
+      if (!el) return [];
+      const r = el.getBoundingClientRect();
+      return [{ left: r.left, top: r.top, right: r.right, bottom: r.bottom }];
+    });
+    const report = viewRef.current;
     if (report) {
-      const { document: scene } = store.getState()
-      rects.push({ left: report.view.x, top: report.view.y - 23, right: report.view.x + scene.width * report.view.scale, bottom: report.view.y + scene.height * report.view.scale })
+      const { document: scene } = store.getState();
+      rects.push({
+        left: report.view.x,
+        top: report.view.y - 23,
+        right: report.view.x + scene.width * report.view.scale,
+        bottom: report.view.y + scene.height * report.view.scale,
+      });
     }
-    return rects
-  }, [store])
+    return rects;
+  }, [store]);
 
   return (
-    <ImageLibraryProvider library={library}>
-      <div className="dm-editor" style={uiScaleStyle() as CSSProperties}>
-        <div className="dm-grid" ref={gridRef} aria-hidden="true" />
-        <NightSky getObstacles={getObstacles} />
-        <img className="dm-graveyard" src={graveyard} alt="" aria-hidden="true" />
-        <LeftPanel />
-        <TopBar />
-        <main className="dm-main" aria-label="Scene">
-          <PreviewCanvas loadImages={loadImages} onViewChange={onViewChange} />
-        </main>
-        <RightPanel />
-        <BottomBar />
-        <Toasts />
-      </div>
-    </ImageLibraryProvider>
-  )
+    <FontLibraryProvider library={fonts}>
+      <ImageLibraryProvider library={library}>
+        <div className="dm-editor" style={uiScaleStyle() as CSSProperties}>
+          <div className="dm-grid" ref={gridRef} aria-hidden="true" />
+          <NightSky getObstacles={getObstacles} />
+          <img
+            className="dm-graveyard"
+            src={graveyard}
+            alt=""
+            aria-hidden="true"
+          />
+          <LeftPanel />
+          <TopBar />
+          <main className="dm-main" aria-label="Scene">
+            <PreviewCanvas
+              loadImages={loadImages}
+              onViewChange={onViewChange}
+            />
+          </main>
+          <RightPanel />
+          <BottomBar />
+          <Toasts />
+        </div>
+      </ImageLibraryProvider>
+    </FontLibraryProvider>
+  );
 }

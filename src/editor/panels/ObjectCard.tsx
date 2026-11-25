@@ -1,5 +1,8 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import type { MotionObject } from '../../render/scene'
+import { ShapeCard } from './ShapeCard'
+import { TextCard } from './TextCard'
 import { pathName } from '../../store/documentEdits'
 import { updateObject } from '../../store/objectEdits'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
@@ -8,7 +11,7 @@ import imageIcon from '../assets/figma/card-image.svg'
 import switchOn from '../assets/figma/card-switch-on.svg'
 import trashIcon from '../assets/figma/card-trash.svg'
 import { figma } from '../figma'
-import { objectNames } from '../objectLabel'
+import { objectLabel, objectNames } from '../objectLabel'
 import { useReplacePicture } from './useReplacePicture'
 
 /** The longest object name. */
@@ -112,10 +115,12 @@ function TurnWithPath({ object }: { object: MotionObject }) {
   )
 }
 
-/** The Image card (Figma "AFTER · Image" 272:2511): name, Replace Image, Turn with the path, then Remove from path. */
-function ImageCard({ object, name }: { object: MotionObject; name: string }) {
+/**
+ * An object card (Figma 272:2511-272:2513): the drawer, the card with the name and `children`, Turn with the path, and Remove
+ * from path under it.
+ */
+export function CardShell({ object, name, children }: { object: MotionObject; name: string; children: ReactNode }) {
   const store = useEditorStoreApi()
-  const replace = useReplacePicture(object.id, name)
   return (
     <section className="dm-objcard" aria-labelledby="dm-objcard-title">
       <div className="dm-objcard__body">
@@ -123,14 +128,7 @@ function ImageCard({ object, name }: { object: MotionObject; name: string }) {
           <ObjectTitle object={object} name={name} />
         </div>
         <div className="dm-objcard__content">
-          <button type="button" className="dm-objcard__replace" onClick={replace.open}>
-            <img src={imageIcon} alt="" width={24} height={24} />
-            Replace Image
-          </button>
-          <input ref={replace.input} className="dm-visually-hidden" type="file" accept="image/*" tabIndex={-1} aria-label={`Choose a new picture for ${name}`} onChange={replace.onFile} />
-          <span role="status" className="dm-visually-hidden">
-            {replace.message}
-          </span>
+          {children}
           <TurnWithPath object={object} />
         </div>
       </div>
@@ -144,24 +142,40 @@ function ImageCard({ object, name }: { object: MotionObject; name: string }) {
   )
 }
 
-/**
- * The right column with an object selected (R13.5): the "‹ Path n" button, then the object's card. Null when the object has
- * no card yet (shapes and texts get theirs in task 9; until then the Path panel stays).
- */
+/** The Image card (Figma "AFTER · Image" 272:2511): name, Replace Image, Turn with the path, then Remove from path. */
+function ImageCard({ object, name }: { object: MotionObject; name: string }) {
+  const replace = useReplacePicture(object.id, name)
+  return (
+    <CardShell object={object} name={name}>
+      <button type="button" className="dm-objcard__replace" onClick={replace.open}>
+        <img src={imageIcon} alt="" width={24} height={24} />
+        Replace Image
+      </button>
+      <input ref={replace.input} className="dm-visually-hidden" type="file" accept="image/*" tabIndex={-1} aria-label={`Choose a new picture for ${name}`} onChange={replace.onFile} />
+      <span role="status" className="dm-visually-hidden">
+        {replace.message}
+      </span>
+    </CardShell>
+  )
+}
+
+/** The right column with an object selected (R13.5): the "‹ Path n" button, then the object's card. */
 export function ObjectPanel({ objectId }: { objectId: string }) {
   const object = useEditor((s) => s.document.objects.find((o) => o.id === objectId))
-  const names = useEditor((s) => s.document.objects)
-  if (!object || object.kind !== 'image') return null
-  const name = objectNames(names).get(object.id) ?? 'Photo'
+  const objects = useEditor((s) => s.document.objects)
+  if (!object) return null
+  const name = objectNames(objects).get(object.id) ?? objectLabel(object)
   return (
     <div className="dm-objpanel">
       <BackToPath pathId={object.pathId} />
-      <ImageCard object={object} name={name} />
+      {object.kind === 'image' ? <ImageCard object={object} name={name} /> : null}
+      {object.kind === 'shape' ? <ShapeCard object={object} name={name} /> : null}
+      {object.kind === 'text' ? <TextCard object={object} name={name} /> : null}
     </div>
   )
 }
 
-/** True when the object has its own card (task 8: pictures). */
+/** True when the object has its own card (all three kinds since task 9). */
 export function hasCard(object: MotionObject | undefined): boolean {
-  return object?.kind === 'image'
+  return object !== undefined
 }

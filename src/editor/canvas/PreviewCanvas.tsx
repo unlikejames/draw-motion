@@ -3,6 +3,7 @@ import type { MouseEvent as ReactMouseEvent } from 'react'
 import { PoseCache, pointAt, preparePath } from '../../engine'
 import type { ImageStore } from '../../render/imageStore'
 import { useImageLibrary, useLibraryVersion } from '../imageLibrary'
+import { useFontLibrary, useFontVersion, useSceneFonts } from '../fonts/FontContext'
 import { advanceTime, timeOnPlay } from '../../render/playback'
 import { SAMPLE_IMAGE_ID, loadSampleImage } from '../../app/dev/devScene'
 import { removePause } from '../../store/documentEdits'
@@ -104,6 +105,9 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   const library = useImageLibrary()
   const images = library.store
   const libraryVersion = useLibraryVersion(library)
+  const fontLibrary = useFontLibrary()
+  const fontVersion = useFontVersion(fontLibrary)
+  useSceneFonts(fontLibrary, scene)
   const cache = useMemo(() => new PoseCache(), [scene])
   const [imageVersion, setImageVersion] = useState(0)
   const [spaceDown, setSpaceDown] = useState(false)
@@ -157,7 +161,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       canvas.height = Math.round(size.height * ratio)
     }
     draw()
-  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion, libraryVersion, draft, selectedPause])
+  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion, libraryVersion, fontVersion, draft, selectedPause])
 
   // Pressing Play on a finished scene starts it again.
   useEffect(() => {

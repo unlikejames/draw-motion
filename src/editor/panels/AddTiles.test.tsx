@@ -43,7 +43,7 @@ describe('add tiles (Figma 262:3972)', () => {
     expect(added).toMatchObject({ pathId: 'a', kind: 'shape', shape: 'square', fill: '#6366F1', name: 'Square' })
     expect(s.selectedObjectId).toBe(added?.id)
     expect(s.undoStack).toHaveLength(1)
-    expect(tray().getByRole('listitem', { name: 'Square' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: 'Square' })).toBeTruthy() // its card shows (task 9)
     act(() => store.getState().undo())
     expect(store.getState().document).toEqual(base)
   })

@@ -28,8 +28,8 @@ export function textName(text: string): string {
 
 /** The name of one object on its own: its stored name, or what it is. */
 export function objectLabel(object: MotionObject): string {
-  if (object.kind === 'text') return textName(object.text)
   if (object.name) return object.name
+  if (object.kind === 'text') return textName(object.text)
   return object.kind === 'image' ? PICTURE_NAME : shapeName(object.shape)
 }
 
