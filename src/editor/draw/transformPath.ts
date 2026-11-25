@@ -214,6 +214,65 @@ export function rotatePathFrom(original: Path, center: Point, delta: number, sna
   }
 }
 
+/** An edge line of the box. */
+export type BoxSide = 'left' | 'right' | 'top' | 'bottom'
+
+/**
+ * The path stretched along one axis of its own (turned) frame: x by `sx` and y by `sy` about `origin` (a point in the turned
+ * frame's scene coordinates). Handles stretch the same way, so the curve keeps its look.
+ */
+export function stretchPath(path: Path, origin: Point, sx: number, sy: number, angle: number): Path {
+  const o = turn(origin, -angle)
+  return mapPath(
+    path,
+    (p) => {
+      const q = turn(p, -angle)
+      return turn({ x: o.x + (q.x - o.x) * sx, y: o.y + (q.y - o.y) * sy }, angle)
+    },
+    (h) => {
+      const q = turn(h, -angle)
+      return turn({ x: q.x * sx, y: q.y * sy }, angle)
+    },
+  )
+}
+
+/** The stretch for a drag of `d` (along the side's axis) on a side of length `size`; never below MIN_PATH_SIZE (or the start size if smaller). */
+function stretchFor(size: number, d: number): number {
+  if (!(size > 0) || !Number.isFinite(d)) return 1
+  const min = Math.min(1, MIN_PATH_SIZE / size)
+  return Math.max(min, (size + d) / size)
+}
+
+/**
+ * Side-stretch edit (James, 2026-11-25): the path as it was at the start of the drag, made wider or narrower (left or right
+ * edge) or taller or shorter (top or bottom edge) by a drag of `d`; the opposite edge stays fixed. Only the path stretches:
+ * its objects keep their own size and shape. A flat side (a straight line has no height) does not stretch.
+ */
+export function stretchPathFrom(original: Path, d: Point, side: BoxSide): SceneEdit {
+  return (scene) => {
+    const a = original.rotation ?? 0
+    const box = localBounds(original.points, a)
+    if (!box || !Number.isFinite(d.x) || !Number.isFinite(d.y)) return scene
+    const local = turn(d, -a)
+    const w = box.right - box.left
+    const h = box.bottom - box.top
+    let sx = 1
+    let sy = 1
+    let origin = { x: box.left, y: box.top }
+    if (side === 'right') sx = stretchFor(w, local.x)
+    else if (side === 'left') {
+      sx = stretchFor(w, -local.x)
+      origin = { x: box.right, y: box.top }
+    } else if (side === 'bottom') sy = stretchFor(h, local.y)
+    else {
+      sy = stretchFor(h, -local.y)
+      origin = { x: box.left, y: box.bottom }
+    }
+    if (sx === 1 && sy === 1) return scene
+    return replaceWith(stretchPath(original, turn(origin, a), sx, sy, a))(scene)
+  }
+}
+
 /** A corner of the box: 0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left (the order of `boxCorners`). */
 export type BoxCorner = 0 | 1 | 2 | 3
 

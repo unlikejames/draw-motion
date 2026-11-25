@@ -142,6 +142,46 @@ describe('Move tool: box, move, resize', () => {
     }
   })
 
+  it('dragging an edge line stretches the path; the opposite edge stays; its objects keep their size; one undo step', () => {
+    const cases: [[number, number], [number, number], { left: number; top: number; right: number; bottom: number }][] = [
+      [[520, 400], [620, 400], { left: 300, top: 300, right: 600, bottom: 500 }], // right edge: wider
+      [[280, 400], [180, 400], { left: 200, top: 300, right: 500, bottom: 500 }], // left edge: wider to the left
+      [[400, 280], [400, 180], { left: 300, top: 200, right: 500, bottom: 500 }], // top edge: taller
+      [[400, 520], [400, 560], { left: 300, top: 300, right: 500, bottom: 540 }], // bottom edge: taller
+      [[520, 400], [460, 400], { left: 300, top: 300, right: 440, bottom: 500 }], // right edge: narrower
+    ]
+    for (const [from, to, want] of cases) {
+      const store = setup()
+      drag(from, to)
+      const b = boundsOf(sq(store)?.points ?? [])
+      for (const k of ['left', 'top', 'right', 'bottom'] as const) expect(b?.[k]).toBeCloseTo(want[k], 9)
+      const dot = store.getState().document.objects.find((o) => o.id === 'o')
+      expect(dot?.kind === 'shape' && dot.size).toBe(80) // only the path stretches
+      expect(store.getState().undoStack).toHaveLength(1)
+      cleanup()
+    }
+  })
+
+  it('the edge lines show the left-right or up-down resize cursor, with a few px of slack either side', () => {
+    setup()
+    for (const [x, y, cursor] of [
+      [520, 400, 'ew-resize'],
+      [524, 330, 'ew-resize'], // 4 px outside the right edge on screen
+      [280, 450, 'ew-resize'],
+      [400, 280, 'ns-resize'],
+      [350, 522, 'ns-resize'], // 3 px outside the bottom edge on screen
+    ] as const) {
+      fireEvent.pointerMove(layer(), { pointerId: 1, ...at(x, y) })
+      expect(layer().style.cursor).toBe(cursor)
+    }
+    fireEvent.pointerMove(layer(), { pointerId: 1, ...at(508, 400) })
+    expect(layer().style.cursor).toBe('pointer') // on the path's own line (it touches its box): the line wins
+    fireEvent.pointerMove(layer(), { pointerId: 1, ...at(400, 400) })
+    expect(layer().style.cursor).toBe('move')
+    fireEvent.pointerMove(layer(), { pointerId: 1, ...at(516, 516) })
+    expect(layer().style.cursor).toBe('nwse-resize') // corners still scale evenly
+  })
+
   it('never resizes below the minimum size', () => {
     const store = setup()
     drag([516, 516], [100, 100])

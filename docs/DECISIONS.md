@@ -327,3 +327,9 @@
 - Each corner scales about the opposite one: the drag is turned into the box's own frame and mirrored for the left and top corners, so one scale rule serves all four.
 - Cursor: nwse-resize on top-left and bottom-right, nesw-resize on the other two (not turned with a rotated box; CSS cursors cannot turn).
 - The selected path's line in Figma 03 looks darker purple; James did not ask for that, so the line colour is unchanged (indigo).
+
+## 2026-11-25 Stretching a path from its sides (James)
+- The stretch happens in the path's own turned frame, so a turned path stretches along its box, not along the screen. Handles stretch with the points, so curves keep their look.
+- Slack is HIT_PX (8 px on screen) either side of the edge line. The path's own line is checked first: otherwise a path could not be grabbed where it touches its box (its top, bottom or sides are exactly 8 px inside the box).
+- A flat side (a straight line has no height) does not stretch; a stretch never goes below MIN_PATH_SIZE.
+- Pause points keep their fractions; after a stretch they may sit at a slightly different spot, because the length along the path changes unevenly.
