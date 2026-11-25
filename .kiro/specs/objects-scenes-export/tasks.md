@@ -9,7 +9,7 @@ After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (an
 ## Phase 1: Engine and render
 - [x] 1. Direction. `MotionSettings.direction`; backward runs from the end, pauses keep their places. **[PBT]** backward equals forward on the reversed path; pauses hold at the same points; forward is unchanged (all Spec 1 tests pass). R6.2, R6.3.
 - [x] 2. Per-object rotation and face direction, and the new shapes. `MotionObject.rotation`, `.faceDirection`; shape `height` (oval, rectangle) and Triangle; drawn in `drawObject`; old scenes unchanged. Render tests. R4.4, R4.5, R5.2, R5.4.
-- [ ] 3. Scene background fill: colours and linear gradients, drawn by `renderScene`. **[PBT]** preview and export draw the same; a plain colour draws as before. R7.3.
+- [x] 3. Scene background fill: colours and linear gradients, drawn by `renderScene`. **[PBT]** preview and export draw the same; a plain colour draws as before. R7.3.
 
 ## Phase 2: Store
 - [ ] 4. Project and scenes. `Project`, scene ids and names, `currentSceneId`, history per scene, `switchScene`, `addScene`. The editor store API keeps working on the current scene. **[PBT]** edits in one scene never change another; undo all in a scene gives its first state. R8.1, R8.5, R8.6.
