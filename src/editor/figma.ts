@@ -16,6 +16,7 @@ import pauseBadge from './assets/figma/pause-badge.svg'
 import pauseChipBars from './assets/figma/pause-chip-bars.svg'
 import plusImage from './assets/figma/plus-image.svg'
 import plusShape from './assets/figma/plus-shape.svg'
+import plusText from './assets/figma/plus-text.svg'
 import reelHollow from './assets/figma/reel-hollow.svg'
 import reelTwig from './assets/figma/reel-twig.png'
 import reelVector1 from './assets/figma/reel-vector-1.svg'
@@ -48,7 +49,7 @@ export const figma = {
   feel: { glide: feelGlide, bounce: feelBounce, zip: feelZip, steady: feelSteady },
   motion: { reel: motionReel, switchOn, switchOff },
   pause: { badge: pauseBadge, chipBars: pauseChipBars },
-  plus: { image: plusImage, shape: plusShape },
+  plus: { image: plusImage, shape: plusShape, text: plusText },
   reel: { hollow: reelHollow, twig: reelTwig, web: reelVector1, webSmall: reelVector2, ring: reelWoodRing },
   rowPathDrawing,
   sceneFilm,

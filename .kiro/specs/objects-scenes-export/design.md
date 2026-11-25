@@ -11,7 +11,7 @@ src/render/drawObject.ts   object rotation and per-object face direction; backgr
 src/store/                 project store: scenes[], currentSceneId, one history per scene; object selection
 src/templates/             template data per format (blank, productReveal, priceTagDrop, phoneSlideIn, logoPop) + pictures
 src/app/StartScreen.tsx    Figma 00
-src/editor/panels/         ImageCard, ShapeCard, TextCard, SceneCard, the Path card's add tiles, Direction in MotionPanel
+src/editor/panels/         PathPanel (PathCard.tsx: Objects, Feel, Speed, More options in MotionPanel.tsx), the pause point popover (PauseCard.tsx), ImageCard, ShapeCard, TextCard with the "‹ Path n" row, SceneCard
 src/editor/windows/        NewSceneWindow (Figma 05), ExportWindow (Figma 09, 09b, 09c), a shared Window (focus trap, Esc)
 src/editor/canvas/         object selection box and corner handles in MoveLayer
 ```

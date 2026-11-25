@@ -42,7 +42,7 @@ export function somethingDragged(store: EditorStoreApi): boolean {
 }
 
 /**
- * Runs a key action. Escape does the first that applies: drop the line being drawn, turn off the
+ * Runs a key action. Escape does the first that applies: drop the line being drawn, close the pause point popover, turn off the
  * sub-tool, close the toast, unselect the path (not while something is dragged). Returns false when the key had nothing to
  * do (so the browser keeps it).
  */
@@ -52,6 +52,7 @@ export function runKeyAction(action: KeyAction, store: EditorStoreApi): boolean 
   else if (action === 'redo') state.redo()
   else if (action === 'escape') {
     if (state.draft) state.setDraft(null)
+    else if (state.selectedPause) state.selectPause(null)
     else if (state.subTool) state.setSubTool(null)
     else if (state.toast) state.dismissToast(state.toast.id)
     else if (state.selectedPathId !== null && !somethingDragged(store)) state.selectPath(null)

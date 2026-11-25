@@ -5,8 +5,11 @@ import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { FEEL_INFO, FEEL_ORDER } from '../feelInfo'
 import { figma } from '../figma'
 
-/** The Feel card (Figma 88:2375): one row of four small tiles. Plain-words descriptions live in the tooltip, not on the tile. */
-export function FeelCard({ pathId }: { pathId: string }) {
+/**
+ * The Feel section of the Path panel (Figma 262:4046): a "Feel" label and one row of four tiles. Plain-words descriptions
+ * live in the tooltip, not on the tile.
+ */
+export function FeelSection({ pathId }: { pathId: string }) {
   const store = useEditorStoreApi()
   const current = useEditor((s) => s.document.paths.find((p) => p.id === pathId)?.feel)
   if (current === undefined) return null
@@ -23,10 +26,10 @@ export function FeelCard({ pathId }: { pathId: string }) {
   }
 
   return (
-    <section className="dm-panel dm-card dm-card--feel" aria-labelledby="dm-feel-title">
-      <h2 id="dm-feel-title" className="dm-panel__title dm-panel__title--bold">
+    <section className="dm-section" aria-labelledby="dm-feel-title">
+      <h3 id="dm-feel-title" className="dm-section__label">
         Feel
-      </h2>
+      </h3>
       <div role="radiogroup" aria-labelledby="dm-feel-title" className="dm-feels">
         {FEEL_ORDER.map((feel, index) => {
           const selected = feel === current

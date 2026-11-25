@@ -2,154 +2,157 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import fc from 'fast-check'
 import { afterEach, describe, expect, it } from 'vitest'
+import { cycleLengthMs } from '../../engine'
+import { makePath } from '../../engine/testHelpers'
+import { objectsOnPath } from '../../render/scene'
 import { EditorStoreProvider } from '../../store/StoreContext'
 import { createEditorStore } from '../../store/editorStore'
+import editorCss from '../editor.css?raw'
 import { makeSampleScene } from '../sampleScene'
+import { bannedWordsIn } from '../words'
+import { MORE_OPTIONS_SUMMARY, pathSummary, playsFor } from './PathCard'
 import { RightPanel } from './RightPanel'
 
 afterEach(cleanup)
 
 function setup() {
   const store = createEditorStore(makeSampleScene())
-  render(
+  const view = render(
     <EditorStoreProvider store={store}>
       <RightPanel />
     </EditorStoreProvider>,
   )
-  return store
+  return { store, view }
 }
 
-const spacing = () => screen.getByRole('slider', { name: 'Spacing' }) as HTMLInputElement
-const pathOf = (store: ReturnType<typeof createEditorStore>, id: string) => store.getState().document.paths.find((p) => p.id === id)
+type Store = ReturnType<typeof createEditorStore>
+const pathOf = (store: Store, id: string) => store.getState().document.paths.find((p) => p.id === id)
+const speed = () => screen.getByRole('slider', { name: 'Speed' }) as HTMLInputElement
+const more = () => screen.getByRole('button', { name: /^More options/ })
+/** The tiles in the tray, in order: the add tiles are buttons named Image, Shape and Text; objects are tiles with a label. */
+const tiles = () =>
+  within(screen.getByRole('list', { name: /Add an object/ }))
+    .getAllByRole('listitem')
+    .map((li) => li.getAttribute('aria-label') ?? li.textContent?.trim())
 
-describe('Path card', () => {
-  /** The tiles in the tray, in order: the add tiles are buttons named Image and Shape; objects are tiles with a label. */
-  const tiles = () =>
-    within(screen.getByRole('list', { name: /Add Motion Object/ }))
-      .getAllByRole('listitem')
-      .map((li) => li.getAttribute('aria-label') ?? li.textContent?.trim())
-
-  it('puts the Image and Shape add tiles first, then the objects in train order (Figma 36:1627)', () => {
-    setup()
-    expect(tiles()).toEqual(['Image', 'Shape', 'Photo', 'Star', 'SALE'])
-    expect(screen.getByRole('button', { name: /^Image$/ }).getAttribute('aria-disabled')).toBe('true')
-    expect(screen.getByRole('button', { name: /^Shape$/ }).getAttribute('aria-disabled')).toBe('true')
+describe('Path panel (Figma 262:3967): one panel about the selected path', () => {
+  it('replaces the Path, Feel and Motion Panel cards: one panel, its name as the only big heading', () => {
+    const { view } = setup()
+    expect(view.container.querySelectorAll('.dm-panel')).toHaveLength(1)
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Path 1'])
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Objects', 'Feel'])
+    expect(screen.queryByRole('heading', { name: 'Motion Panel' })).toBeNull()
   })
 
-  it('has the header Path with "Show line" and a switch on the right', () => {
-    setup()
-    const header = screen.getByRole('heading', { name: 'Path' }).parentElement as HTMLElement
-    expect(within(header).getByText('Show line')).toBeTruthy()
-    expect(within(header).getByRole('switch', { name: 'Show line' }).getAttribute('aria-checked')).toBe('true')
-    expect(header.className).toContain('dm-card__header')
+  it('the header says how many objects and how long one lap plays', () => {
+    const { store } = setup()
+    const path = pathOf(store, 'dev-path')
+    if (!path) throw new Error('no path')
+    const objects = objectsOnPath(store.getState().document, 'dev-path')
+    expect(screen.getByText(pathSummary(path, objects))).toBeTruthy()
+    expect(pathSummary(path, objects)).toMatch(/^3 objects · plays for \d+(\.\d)? s$/)
   })
 
-  it('shows the remove marks as not available yet', () => {
-    const store = setup()
-    const marks = screen.getAllByRole('button', { name: /^Remove / })
-    expect(marks).toHaveLength(3)
-    for (const mark of marks) {
-      expect(mark.getAttribute('aria-disabled')).toBe('true')
-      expect(mark.getAttribute('title')).toBe('Coming soon')
-      fireEvent.click(mark)
-    }
-    expect(store.getState().document.objects).toHaveLength(5)
+  it('shows Objects, Feel and Speed; the rest is in a closed "More options" row', () => {
+    setup()
+    expect(tiles()).toEqual(['Image', 'Shape', 'Text', 'Photo', 'Star', 'SALE'])
+    for (const name of ['Image', 'Shape', 'Text']) expect(screen.getByRole('button', { name: new RegExp(`^${name}$`) }).getAttribute('aria-disabled')).toBe('true')
+    expect(screen.getAllByRole('radio').map((r) => r.textContent?.trim().split(/\s/)[0])).toEqual(['Glide', 'Bounce', 'Zip', 'Steady'])
+    expect(speed()).toBeTruthy()
+    expect(more().getAttribute('aria-expanded')).toBe('false')
+    expect(more().textContent).toContain(MORE_OPTIONS_SUMMARY)
+    for (const name of ['Spacing', 'Smoothness']) expect(screen.queryByRole('slider', { name })).toBeNull()
+    expect(screen.queryByRole('switch')).toBeNull()
+  })
+
+  it('"More options" opens and closes, is not an undo step, and stays open for every path of the project', () => {
+    const { store } = setup()
+    fireEvent.click(more())
+    expect(more().getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByRole('slider', { name: 'Spacing' })).toBeTruthy()
+    expect(store.getState().moreOptionsOpen).toBe(true)
+    act(() => store.getState().selectPath('sample-wave'))
+    expect(more().getAttribute('aria-expanded')).toBe('true')
+    act(() => void store.getState().addScene({ width: 100, height: 100, background: '#fff', paths: [makePath({ id: 'x' })], objects: [] }))
+    act(() => store.getState().selectPath('x'))
+    expect(more().getAttribute('aria-expanded')).toBe('true') // per project, not per scene
+    fireEvent.click(more())
+    expect(screen.queryByRole('slider', { name: 'Spacing' })).toBeNull()
+    expect(store.getState().undoStack).toHaveLength(0)
+  })
+
+  it('Speed sets the selected path only; one drag is one undo step', () => {
+    const { store } = setup()
+    fireEvent.pointerDown(speed())
+    for (const v of ['20', '35', '85']) fireEvent.change(speed(), { target: { value: v } })
+    fireEvent.pointerUp(speed())
+    expect(pathOf(store, 'dev-path')?.motion.speed).toBe(85)
+    expect(pathOf(store, 'sample-wave')?.motion.speed).toBe(55)
+    expect(store.getState().undoStack).toHaveLength(1)
+  })
+
+  it('the summary follows the speed', () => {
+    const { store } = setup()
+    fireEvent.change(speed(), { target: { value: '100' } })
+    const path = pathOf(store, 'dev-path')
+    if (!path) throw new Error('no path')
+    expect(screen.getByText(new RegExp(`plays for ${playsFor(path, objectsOnPath(store.getState().document, 'dev-path')).replace('.', '\\.')}`))).toBeTruthy()
   })
 
   it('follows the selected path', () => {
-    const store = setup()
+    const { store } = setup()
     act(() => store.getState().selectPath('sample-wave'))
-    expect(tiles()).toEqual(['Image', 'Shape', 'Circle'])
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Path 2')
+    expect(tiles()).toEqual(['Image', 'Shape', 'Text', 'Circle'])
+    expect(screen.getByText(/^1 object · plays for/)).toBeTruthy()
   })
 
-  it('has a Spacing slider with a name and a spoken value, and no number on screen', () => {
-    setup()
-    expect(spacing().getAttribute('aria-valuetext')).toBe('12 percent')
-    expect(screen.queryByText('12 percent')).toBeNull()
-  })
-
-  it('moving the slider sets the path\'s spacing', () => {
-    const store = setup()
-    fireEvent.change(spacing(), { target: { value: '60' } })
-    expect(pathOf(store, 'dev-path')?.motion.spacing).toBe(60)
-    expect(pathOf(store, 'sample-wave')?.motion.spacing).toBe(0)
-  })
-
-  it('one drag is one undo step', () => {
-    const store = setup()
-    fireEvent.pointerDown(spacing())
-    for (const v of ['20', '35', '50', '71']) fireEvent.change(spacing(), { target: { value: v } })
-    fireEvent.pointerUp(spacing())
-    expect(store.getState().undoStack).toHaveLength(1)
-    store.getState().undo()
-    expect(pathOf(store, 'dev-path')?.motion.spacing).toBe(12)
-  })
-
-  it('keyboard changes also end as one step', () => {
-    const store = setup()
-    fireEvent.keyDown(spacing(), { key: 'ArrowRight' })
-    fireEvent.change(spacing(), { target: { value: '13' } })
-    fireEvent.change(spacing(), { target: { value: '14' } })
-    fireEvent.keyUp(spacing(), { key: 'ArrowRight' })
-    expect(store.getState().undoStack).toHaveLength(1)
-  })
-
-  it('shows no Path card when no path is selected', () => {
-    const store = setup()
+  it('shows no Path panel when no path is selected', () => {
+    const { store } = setup()
     act(() => store.getState().selectPath(null))
-    expect(screen.queryByRole('slider', { name: 'Spacing' })).toBeNull()
+    expect(screen.queryByRole('slider', { name: 'Speed' })).toBeNull()
     expect(screen.getByText('Pick a path to change how it moves.')).toBeTruthy()
   })
 
-  it('[PBT] any slider position is stored as it is, within 0-100', () => {
-    fc.assert(
-      fc.property(fc.integer({ min: 0, max: 100 }), (v) => {
-        const store = setup()
-        fireEvent.change(spacing(), { target: { value: String(v) } })
-        const stored = pathOf(store, 'dev-path')?.motion.spacing ?? -1
-        expect(stored).toBe(v)
-        expect(stored >= 0 && stored <= 100).toBe(true)
-        cleanup()
-      }),
-      { numRuns: 25 },
-    )
+  it('stays on the path while a pause point is selected: no Pause card in the panel', () => {
+    const { store } = setup()
+    act(() => store.getState().selectPause({ pathId: 'dev-path', index: 0 }))
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Path 1'])
+    expect(screen.getAllByRole('radio')).toHaveLength(4)
+  })
+
+  it('uses plain words', () => {
+    const { view } = setup()
+    fireEvent.click(more())
+    expect(bannedWordsIn(view.container.textContent ?? '')).toEqual([])
+  })
+
+  it('copies the Figma numbers: 12px padding, 16px between sections, 8px under a label, the #36312c divider', () => {
+    expect(editorCss).toMatch(/\.dm-pathpanel\s*{[^}]*gap:\s*16px;[^}]*padding:\s*12px/)
+    expect(editorCss).toMatch(/\.dm-section\s*{[^}]*gap:\s*8px/)
+    expect(editorCss).toMatch(/\.dm-section__label\s*{[^}]*color:\s*var\(--dm-panel-muted\);[^}]*font:\s*500 14px\/normal/)
+    expect(editorCss).toMatch(/\.dm-pathpanel__divider\s*{[^}]*height:\s*1px;[^}]*background:\s*#36312c/)
+    expect(editorCss).toMatch(/\.dm-more__title\s*{[^}]*font:\s*600 14px\/normal/)
   })
 })
 
-describe('Show line switch', () => {
-  const lineOf = (store: ReturnType<typeof createEditorStore>, id = 'dev-path') => store.getState().document.paths.find((p) => p.id === id)?.showLine
-
-  it("is on by default, turns the path's line off and on again, and each press is one undo step", () => {
-    const store = setup()
-    const sw = screen.getByRole('switch', { name: 'Show line' })
-    fireEvent.click(sw)
-    expect(lineOf(store)).toBe(false)
-    expect(screen.getByRole('switch', { name: 'Show line' }).getAttribute('aria-checked')).toBe('false')
-    fireEvent.click(screen.getByRole('switch', { name: 'Show line' }))
-    expect(lineOf(store)).toBeUndefined() // on again: the field is removed
-    expect(store.getState().undoStack).toHaveLength(2)
-    act(() => store.getState().undo())
-    expect(lineOf(store)).toBe(false)
+describe('the path summary', () => {
+  it('counts objects in plain words', () => {
+    const path = makePath({ motion: { speed: 50 } })
+    expect(pathSummary(path, [])).toBe(`No objects yet · plays for ${playsFor(path, [])}`)
+    expect(pathSummary(path, [{ id: 'a', pathId: path.id, kind: 'shape', shape: 'circle', size: 10, fill: '#000' }])).toMatch(/^1 object · /)
   })
 
-  it('only changes the selected path, and follows the selection', () => {
-    const store = setup()
-    fireEvent.click(screen.getByRole('switch', { name: 'Show line' }))
-    expect(lineOf(store, 'sample-wave')).toBeUndefined()
-    act(() => store.getState().selectPath('sample-wave'))
-    expect(screen.getByRole('switch', { name: 'Show line' }).getAttribute('aria-checked')).toBe('true')
-  })
-
-  it('shows the plain-words tooltip', () => {
-    setup()
-    const sw = screen.getByRole('switch', { name: 'Show line' })
-    expect(sw.getAttribute('title')).toBe("Hide this path's line while you edit. It never appears in your video.")
-    expect(document.getElementById(sw.getAttribute('aria-describedby') ?? '')?.textContent).toBe(sw.getAttribute('title'))
-  })
-
-  it('does not hide the Motion Stack layer or change what the stack shows', () => {
-    const store = setup()
-    fireEvent.click(screen.getByRole('switch', { name: 'Show line' }))
-    expect(store.getState().hiddenPathIds.size).toBe(0)
+  it('[PBT] plays for = the longest lap of its objects, rounded to a tenth of a second', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 100 }), fc.array(fc.double({ min: 0, max: 20, noNaN: true }), { maxLength: 3 }), (s, holds) => {
+        const ids = ['a', 'b']
+        const path = makePath({ motion: { speed: s }, pauses: holds.map((h, k) => ({ at: (k + 1) / 4, seconds: h, overrides: { b: { stops: false } } })) })
+        const objects = ids.map((id) => ({ id, pathId: path.id, kind: 'shape' as const, shape: 'circle' as const, size: 10, fill: '#000' }))
+        const longest = Math.max(...ids.map((id) => cycleLengthMs(path, id)))
+        expect(playsFor(path, objects)).toBe(`${Math.round(longest / 100) / 10} s`)
+      }),
+      { numRuns: 50 },
+    )
   })
 })

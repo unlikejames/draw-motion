@@ -76,7 +76,7 @@ describe('sub-tool bar (Figma 11)', () => {
     expect(screen.queryByRole('toolbar')).toBeNull()
   })
 
-  it('the one that is on is orange with its tooltip centred above it; pressing it again turns it off', () => {
+  it('the one that is on is orange; pressing it again turns it off; the tooltip is centred above it and shows only on hover or keyboard focus', () => {
     const store = setup()
     fireEvent.click(button('Pause point'))
     expect(store.getState().subTool).toBe('pausePoint')
@@ -85,9 +85,12 @@ describe('sub-tool bar (Figma 11)', () => {
     expect(screen.getByRole('tooltip').textContent).not.toMatch(/\bP\b/) // no key badge
     expect(editorCss).toMatch(/\.dm-subtool--on,\s*\.dm-subtool--on:hover\s*{[^}]*background:\s*#f97316/)
     expect(editorCss).toMatch(/\.dm-subtool__tip\s*{[^}]*left:\s*50%;[^}]*transform:\s*translateX\(-50%\)/)
+    expect(editorCss).toMatch(/\.dm-subtool__tip\s*{\s*display:\s*none;?\s*}/)
+    expect(editorCss).toMatch(/\.dm-subtool__slot:hover \.dm-subtool__tip,\s*\.dm-subtool__slot:has\(\.dm-subtool:focus-visible\) \.dm-subtool__tip\s*{\s*display:\s*block/)
+    expect(button('Pause point').getAttribute('aria-describedby')).toBe(screen.getByRole('tooltip').id)
+    expect(button('Pause point').getAttribute('title')).toBeNull() // no second, browser tooltip
     fireEvent.click(button('Pause point'))
     expect(store.getState().subTool).toBeNull()
-    expect(screen.queryByRole('tooltip')).toBeNull()
     expect(store.getState().undoStack).toHaveLength(0)
   })
 

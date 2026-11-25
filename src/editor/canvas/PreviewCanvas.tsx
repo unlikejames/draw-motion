@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { MouseEvent as ReactMouseEvent } from 'react'
-import { PoseCache } from '../../engine'
+import { PoseCache, pointAt, preparePath } from '../../engine'
 import type { ImageStore } from '../../render/imageStore'
 import { useImageLibrary, useLibraryVersion } from '../imageLibrary'
 import { advanceTime, timeOnPlay } from '../../render/playback'
@@ -13,9 +13,11 @@ import { figma } from '../figma'
 import { UI_SCALE, fitInsets, fitMaxScale } from '../uiScale'
 import { DrawLayer } from './DrawLayer'
 import { PauseMarkers } from './PauseMarkers'
+import { PausePopover } from '../panels/PauseCard'
 import { DRAFT_ID, draftPath } from '../tools/freehandTool'
 import { paintPreview } from './paintPreview'
 import { LABEL_SPACE, ZOOM_STEP, fitView, gridValues, panBy, zoomAt, wheelFactor } from './view'
+import { sceneToScreen } from './view'
 import type { Box, View } from './view'
 
 export { LABEL_SPACE }
@@ -280,6 +282,15 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     else if (was.index > selection.index) state.selectPause({ pathId: was.pathId, index: was.index - 1 })
   }
 
+  // The pause point popover sits under the selected marker (Figma 262:4654). It needs the marker on screen.
+  const closePopover = useCallback(() => storeApi.getState().selectPause(null), [storeApi])
+  const popoverPath = selectedPause ? scene.paths.find((p) => p.id === selectedPause.pathId) : undefined
+  const popoverPause = selectedPause && popoverPath ? popoverPath.pauses[selectedPause.index] : undefined
+  const popover =
+    selectedPause && popoverPath && popoverPause && !hidden.has(popoverPath.id) && popoverPath.showLine !== false && popoverPath.points.length >= 2
+      ? { ...selectedPause, marker: sceneToScreen(view, pointAt(preparePath(popoverPath.points), popoverPause.at)) }
+      : null
+
   const className = ['dm-workspace', spaceDown ? 'dm-workspace--hand' : '', panning ? 'dm-workspace--panning' : ''].filter(Boolean).join(' ')
 
   return (
@@ -295,6 +306,17 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       </div>
       <DrawLayer view={view} spaceDown={spaceDown} getTime={getTime} />
       <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} onRemove={onRemove} />
+      {popover ? (
+        <PausePopover
+          key={`${popover.pathId}:${popover.index}`}
+          pathId={popover.pathId}
+          pauseIndex={popover.index}
+          marker={popover.marker}
+          workspaceWidth={size.width}
+          scale={UI_SCALE}
+          onClose={closePopover}
+        />
+      ) : null}
       <div className="dm-zoom" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
         <output className="dm-zoom__level" aria-label="Zoom level" data-scale={view.scale}>
           {Math.round(view.scale * 100)}%

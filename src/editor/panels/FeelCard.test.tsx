@@ -24,7 +24,7 @@ function setup() {
 
 const feelOf = (store: ReturnType<typeof createEditorStore>, id = 'dev-path') => store.getState().document.paths.find((p) => p.id === id)?.feel
 
-describe('Feel card', () => {
+describe('Feel section of the Path panel (262:4046)', () => {
   it('has the title "Feel" and four tiles in one row: Glide, Bounce, Zip, Steady', () => {
     setup()
     expect(screen.getByRole('heading', { name: 'Feel' })).toBeTruthy()
@@ -69,12 +69,10 @@ describe('Feel card', () => {
     expect(screen.getByRole('radio', { name: /Zip/ }).getAttribute('aria-checked')).toBe('true')
   })
 
-  it('is replaced by nothing while a pause point is selected (the Pause point card takes its place)', () => {
+  it('stays in the Path panel while a pause point is selected (its popover is on the canvas)', () => {
     const { store } = setup()
     act(() => store.getState().selectPause({ pathId: 'dev-path', index: 0 }))
-    expect(screen.queryByRole('radiogroup')).toBeNull()
-    act(() => store.getState().selectPause(null))
-    expect(screen.getByRole('radiogroup')).toBeTruthy()
+    expect(screen.getByRole('radiogroup', { name: 'Feel' })).toBeTruthy()
   })
 
   it('uses plain words', () => {
