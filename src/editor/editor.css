@@ -161,14 +161,15 @@
   inset: calc(var(--dm-hit-y, -2px) - var(--dm-hit-extra)) calc(var(--dm-hit-x, -2px) - var(--dm-hit-extra));
 }
 
-/* ---------- Left panel (Figma "Left panel — simplified, dark (25 Nov)", AFTER 271:2605): 240 wide, 12 padding, 14 apart ---------- */
+/* ---------- Left panel (Figma "AFTER" 275:21401): 240 wide, padding 12/12/6/12, 14 apart, corners 20 on top and 16 below ---------- */
 .dm-left {
   z-index: 3;
   position: absolute;
   top: 10px;
   left: 10px;
   width: 240px;
-  padding: 12px;
+  padding: 12px 12px 6px;
+  border-radius: 20px 20px 16px 16px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -240,7 +241,7 @@
 .dm-tool--active .dm-tool__key {
   color: rgb(255 255 255 / 70%);
 }
-/* Ready-made paths (271:2617) */
+/* Preset paths (275:21414) */
 .dm-ready {
   display: flex;
   flex-direction: column;
@@ -253,22 +254,33 @@
 }
 .dm-shapes {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
-  height: 45px;
 }
+/* A tile (45 x 45) with its name 6 px under it */
 .dm-shape__slot {
   position: relative;
   display: flex;
-  flex: 1;
-  height: 100%;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 45px;
+}
+.dm-shape__name {
+  color: var(--dm-panel-muted);
+  font: 500 11px/normal Inter, system-ui, sans-serif;
+  white-space: nowrap;
 }
 .dm-shape {
   position: relative;
   display: grid;
   place-items: center;
-  flex: 1;
-  padding: 8px;
+  flex: none;
+  width: 45px;
+  height: 45px;
+  padding: 0;
+  box-sizing: border-box;
   border: 0;
   border-radius: 10px;
   background: var(--dm-cream);
@@ -291,7 +303,7 @@
   width: 24px;
   height: 24px;
 }
-/* "Square path" and the others: on hover or keyboard focus only, like the sub-tool tooltip (137:2574) */
+/* "Line path" and the others: on hover or keyboard focus only, like the sub-tool tooltip (137:2574) */
 .dm-shape__tip {
   z-index: 5;
   position: absolute;
@@ -323,20 +335,21 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin: 0;
+  width: 230px; /* wider than the panel inside (275:21433): 7 px into the padding each side */
+  margin: 0 -7px;
   padding: 0;
   list-style: none;
 }
-/* A row: 48 high, 6 px left and 10 px right, 8 px gap, 10 px corners */
+/* A row (275:21434): 48 high, 6 px left and 10 px right, 4 px after the dots, 10 px corners; no line unless selected */
 .dm-row {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   height: 48px;
   padding: 0 10px 0 6px;
   box-sizing: border-box;
-  border: 1.5px solid transparent;
+  border: 0;
   border-radius: 10px;
   background: transparent;
 }
@@ -347,7 +360,7 @@
 /* The selected row: a purple tint and outline (271:2650) */
 .dm-row--selected,
 .dm-row--selected:hover {
-  border-color: #8b6cf0;
+  border: 1.5px solid #8b6cf0;
   background: rgb(107 63 216 / 28%);
 }
 .dm-row__select {
@@ -447,6 +460,7 @@
   display: grid;
   place-items: center;
   flex: none;
+  margin-left: 4px; /* 8 px after the name, like the thumbnail and name (275:21494) */
   width: 20px;
   height: 28px;
   padding: 0;
@@ -470,8 +484,8 @@
 }
 .dm-row:hover .dm-handle,
 .dm-row:hover .dm-eye,
-.dm-row:focus-within .dm-handle,
-.dm-row:focus-within .dm-eye,
+.dm-row:has(:focus-visible) .dm-handle,
+.dm-row:has(:focus-visible) .dm-eye,
 .dm-row--lifted .dm-handle,
 .dm-row--lifted .dm-eye,
 .dm-row--hidden .dm-eye {

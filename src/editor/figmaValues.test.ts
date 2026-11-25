@@ -23,12 +23,13 @@ describe('values copied from Figma', () => {
     expect(css.indexOf('.dm-grid {')).toBeLessThan(css.indexOf('.dm-graveyard {'))
   })
 
-  it('left panel 271:2605: 240 wide, 10 from the corner, 12 padding, 14 between sections', () => {
+  it('left panel 275:21401: 240 wide, 10 from the corner, padding 12/12/6/12, 14 between sections, corners 20 and 16', () => {
+    expect(rule('.dm-left')).toMatch(/border-radius:\s*20px 20px 16px 16px/)
     const r = rule('.dm-left')
     expect(r).toMatch(/top:\s*10px/)
     expect(r).toMatch(/left:\s*10px/)
     expect(r).toMatch(/width:\s*240px/)
-    expect(r).toMatch(/padding:\s*12px/)
+    expect(r).toMatch(/padding:\s*12px 12px 6px;/)
     expect(r).toMatch(/gap:\s*14px/)
     expect(rule('.dm-divider')).toMatch(/background:\s*rgb\(255 255 255 \/ 12%\)/)
   })
@@ -46,23 +47,26 @@ describe('values copied from Figma', () => {
     expect(css).toMatch(/--dm-accent:\s*#6366f1/i)
   })
 
-  it('ready-made path buttons 271:2619: 45 high, 12 apart, 24px icon in 8px padding on #efe9e1, 10px corners', () => {
-    expect(rule('.dm-shapes')).toMatch(/gap:\s*12px;[^}]*height:\s*45px/)
+  it('preset tiles 275:21416: 45 x 45, 12 apart, 24px icon on #efe9e1, 10px corners; the name 6 px under, Inter Medium 11 #a8a29e', () => {
+    expect(rule('.dm-shapes')).toMatch(/gap:\s*12px/)
     expect(rule('.dm-ready__label')).toMatch(/font:\s*400 12px/)
+    expect(rule('.dm-shape__slot')).toMatch(/gap:\s*6px;[^}]*width:\s*45px/)
+    expect(rule('.dm-shape__name')).toMatch(/color:\s*var\(--dm-panel-muted\);[^}]*font:\s*500 11px/)
     const r = rule('.dm-shape')
-    expect(r).toMatch(/padding:\s*8px/)
+    expect(r).toMatch(/width:\s*45px;[^}]*height:\s*45px/)
     expect(r).toMatch(/border-radius:\s*10px/)
     expect(r).toMatch(/background:\s*var\(--dm-cream\)/)
     expect(css).toMatch(/--dm-cream:\s*#efe9e1/i)
   })
 
-  it('Paths row 271:2637: 48 high, 6 and 10 sides, 8 gap, 10px corners; selected tint and #8b6cf0 outline; hover #3c3835; 44 x 32 thumbnail', () => {
+  it('Paths row 275:21434: 48 high, 6 and 10 sides, 4 gap after the dots, 230 wide list, 10px corners; selected tint and #8b6cf0 outline; hover #3c3835; 44 x 32 thumbnail', () => {
     const r = rule('.dm-row')
-    expect(r).toMatch(/gap:\s*8px/)
+    expect(r).toMatch(/gap:\s*4px/)
+    expect(rule('.dm-stack__list')).toMatch(/width:\s*230px;[^}]*margin:\s*0 -7px/)
     expect(r).toMatch(/height:\s*48px/)
     expect(r).toMatch(/padding:\s*0 10px 0 6px/)
     expect(r).toMatch(/border-radius:\s*10px/)
-    expect(css).toMatch(/\.dm-row--selected,\s*\.dm-row--selected:hover\s*{[^}]*border-color:\s*#8b6cf0;[^}]*background:\s*rgb\(107 63 216 \/ 28%\)/)
+    expect(css).toMatch(/\.dm-row--selected,\s*\.dm-row--selected:hover\s*{[^}]*border:\s*1\.5px solid #8b6cf0;[^}]*background:\s*rgb\(107 63 216 \/ 28%\)/)
     expect(css).toMatch(/\.dm-row:hover,\s*\.dm-row--lifted\s*{[^}]*background:\s*#3c3835/)
     expect(rule('.dm-thumb')).toMatch(/width:\s*44px;[^}]*height:\s*32px;[^}]*border-radius:\s*8px;[^}]*background:\s*var\(--dm-cream\)/)
     expect(rule('.dm-thumb--faded')).toMatch(/opacity:\s*0\.4/)

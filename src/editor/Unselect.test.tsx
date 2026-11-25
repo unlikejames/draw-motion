@@ -10,7 +10,7 @@ import { createEditorStore } from '../store/editorStore'
 import type { EditorStoreApi } from '../store/editorStore'
 import { pathFromCurve } from './draw/newPath'
 import { objectAt } from './draw/objectHit'
-import { shapeCurve } from './draw/shapes'
+import { squareCurve } from './draw/testShapes'
 import { Editor } from './Editor'
 import { runKeyAction } from './useKeyboard'
 
@@ -24,7 +24,7 @@ afterEach(() => {
 })
 
 // a square on top (selected at start) and a line under it with a circle object that stands still at its start (speed 0, t 0)
-const square = pathFromCurve('sq', shapeCurve('square', { x: 500, y: 400 }, 200).anchors, true)
+const square = pathFromCurve('sq', squareCurve({ x: 500, y: 400 }, 200).anchors, true)
 const line = makePath({ id: 'line', points: [{ x: 100, y: 800 }, { x: 900, y: 800 }], motion: { speed: 0 } })
 const base: Scene = { width: 1000, height: 1000, background: '#fff', paths: [square, line], objects: [{ id: 'dot', pathId: 'line', kind: 'shape', shape: 'circle', size: 80, fill: '#000' }] }
 const VIEW = { scale: 0.5, x: 100, y: 50 }

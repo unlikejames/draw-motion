@@ -37,7 +37,7 @@ function runFlow(store: EditorStoreApi) {
   const drawn = finishDraft({ points: wave, straight: false }, 0.34, s().document)
   if (!drawn) throw new Error('nothing drawn')
   s().addFinishedPath(drawn) // freehand
-  addShapePath(store, 'star') // a shape
+  addShapePath(store, 'arc') // a preset
   const line = s().document.paths[1]
   s().edit(addPause(line.id, 0.4, 1)) // Pause point
   s().edit(addPause(line.id, 0.7, 1)) // another one
@@ -75,7 +75,7 @@ describe('the whole flow', () => {
   it('[PBT] any run of drawing actions, then undo all, gives exactly the first document', () => {
     type Op = (s: EditorStoreApi) => void
     const op: fc.Arbitrary<Op> = fc.oneof(
-      fc.constantFrom('square', 'circle', 'star', 'spiral' as const).map((k): Op => (s) => addShapePath(s, k)),
+      fc.constantFrom('line', 'arc', 'circle', 'spiral' as const).map((k): Op => (s) => addShapePath(s, k)),
       fc.double({ min: -3, max: 3, noNaN: true }).map((turn): Op => (s) => {
         const p = s.getState().document.paths[0]
         const b = p ? moveBox(p, 1) : null
@@ -153,7 +153,7 @@ describe('the new controls in the full editor', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Circle path' }))
     expect(screen.queryAllByRole('button', { name: /^Point \d/ })).toHaveLength(0)
     expect(screen.getByRole('button', { name: /arrow keys move it, Shift for bigger steps/ })).toBeTruthy()
-    for (const name of ['Pause point', 'Square path', 'Circle path', 'Star path', 'Spiral path']) expect(screen.getByRole('button', { name })).toBeTruthy()
+    for (const name of ['Pause point', 'Line path', 'Arc path', 'Circle path', 'Spiral path']) expect(screen.getByRole('button', { name })).toBeTruthy()
     act(() => void store.getState().showToast('hint', 'hello'))
     expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy()
   })

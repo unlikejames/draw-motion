@@ -55,7 +55,7 @@ describe('Paths list (Figma 271:2636)', () => {
   it('the drag dots and the eye show only on hover or keyboard focus; a hidden path keeps its closed eye', () => {
     expect(editorCss).toMatch(/\.dm-handle\s*{[^}]*opacity:\s*0;/)
     expect(editorCss).toMatch(/\.dm-eye\s*{[^}]*opacity:\s*0;/)
-    expect(editorCss).toMatch(/\.dm-row:hover \.dm-handle,\s*\.dm-row:hover \.dm-eye,\s*\.dm-row:focus-within \.dm-handle,\s*\.dm-row:focus-within \.dm-eye,[^{]*\.dm-row--hidden \.dm-eye\s*{\s*opacity:\s*1/)
+    expect(editorCss).toMatch(/\.dm-row:hover \.dm-handle,\s*\.dm-row:hover \.dm-eye,\s*\.dm-row:has\(:focus-visible\) \.dm-handle,\s*\.dm-row:has\(:focus-visible\) \.dm-eye,[^{]*\.dm-row--hidden \.dm-eye\s*{\s*opacity:\s*1/)
   })
 
   it('has one row per path, in scene order, each with a select button and an eye', () => {
@@ -116,14 +116,15 @@ describe('eye toggle', () => {
     expect(src()).toContain('eye-closed')
   })
 
-  it('has no outline or shadow on the rows or their buttons; only the selected row shows its 1.5px purple outline', () => {
+  it('has no outline or shadow on the rows or their buttons; only the selected row has its 1.5px purple outline (275:21447)', () => {
     const rowRules = ['.dm-row__select', '.dm-eye', '.dm-handle']
     for (const sel of rowRules) {
       const body = new RegExp(`\\n${sel.replace('.', '\\.')}\\s*{([^}]*)}`).exec(editorCss)?.[1] ?? ''
       expect(body).not.toMatch(/outline|box-shadow/)
       expect(body).not.toMatch(/border:\s*[1-9]/)
     }
-    expect(editorCss).toMatch(/\n\.dm-row\s*{[^}]*border:\s*1\.5px solid transparent/)
+    expect(editorCss).toMatch(/\n\.dm-row\s*{[^}]*border:\s*0;/)
+    expect(editorCss).toMatch(/\.dm-row--selected,\s*\.dm-row--selected:hover\s*{[^}]*border:\s*1\.5px solid #8b6cf0/)
     expect(editorCss).not.toMatch(/\.dm-eye\[aria-pressed/)
   })
 

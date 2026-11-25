@@ -316,3 +316,9 @@
 ## 2026-11-25 Object keys and the empty card (James)
 - + and - change size by 10% a press (pictures and shapes keep their proportions; 8-4096 px, text 8-400); [ and ] turn by 15 degrees (the Shift step of the pointer). Cmd or Ctrl with + and - stays the zoom. Objects cannot be selected before task 5 and 7, so the edits are built and tested now and wired in task 7.
 - `/?empty=1` (development only, `import.meta.env.DEV`) opens the editor with no paths so the empty card can be checked against Figma. The built app ignores it.
+
+## 2026-11-25 Preset paths (James; Figma 275:21401, presets 281:598)
+- Line is a straight line through the middle, left to right, 40% of the scene's shorter side; Arc has two points and handles taken from the Figma icon, so its hump is about 0.37 of its width.
+- Square and Star are gone from the presets. Shape objects (the Shape card's square and star) are not affected.
+- The dots and eye now show on `:has(:focus-visible)`, so clicking the eye with the mouse does not leave them showing.
+- Unused now (kept until James decides): `shape-square.svg`, `shape-star.svg`, `shape-circle.svg` (the Circle tile uses the new ring icon `preset-circle.svg`).

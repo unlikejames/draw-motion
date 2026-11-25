@@ -6,7 +6,7 @@ import type { Scene } from '../../render/scene'
 import { FLATNESS, flatten } from './bezier'
 import { withCurve } from './anchorEdits'
 import { MIN_PATH_SIZE, boundsOf, movePathFrom, resizePathFrom, scalePath, translatePath } from './transformPath'
-import { shapeCurve, shapeForScene } from './shapes'
+import { ARC_HEIGHT, PRESET_KINDS, shapeCurve, shapeForScene } from './shapes'
 import type { ShapeKind } from './shapes'
 import { anchorsArb } from './testArbs'
 
@@ -93,24 +93,43 @@ describe('transformPath', () => {
   })
 })
 
-const kinds: ShapeKind[] = ['square', 'circle', 'star', 'spiral']
+const kinds: ShapeKind[] = [...PRESET_KINDS]
 
 describe('shapes', () => {
-  it('square starts top-left and goes clockwise', () => {
-    const s = shapeCurve('square', { x: 0, y: 0 }, 100)
-    expect(s.anchors.map((a) => a.p)).toEqual([{ x: -50, y: -50 }, { x: 50, y: -50 }, { x: 50, y: 50 }, { x: -50, y: 50 }])
-    expect(s.closed).toBe(true)
+  it('the presets are Line, Arc, Circle and Spiral, in that order (Square and Star are gone)', () => {
+    expect(PRESET_KINDS).toEqual(['line', 'arc', 'circle', 'spiral'])
   })
 
-  it('circle and star start at the top and go clockwise (to the right first)', () => {
-    for (const kind of ['circle', 'star'] as const) {
-      const s = shapeCurve(kind, { x: 0, y: 0 }, 100)
-      expect(s.anchors[0].p.x).toBeCloseTo(0, 9)
-      expect(s.anchors[0].p.y).toBeCloseTo(-50, 9)
-      expect(s.anchors[1].p.x).toBeGreaterThan(0)
-      expect(s.closed).toBe(true)
-    }
-    expect(shapeCurve('star', { x: 0, y: 0 }, 100).anchors).toHaveLength(10)
+  it('the line goes straight from left to right through the middle', () => {
+    const s = shapeCurve('line', { x: 0, y: 0 }, 100)
+    expect(s.anchors.map((a) => a.p)).toEqual([{ x: -50, y: 0 }, { x: 50, y: 0 }])
+    expect(s.closed).toBe(false)
+  })
+
+  it('the arc is one smooth up-and-down hump from left to right, as flat as the Figma icon (281:612), centred', () => {
+    const s = shapeCurve('arc', { x: 0, y: 0 }, 180)
+    expect(s.closed).toBe(false)
+    expect(s.anchors).toHaveLength(2)
+    const pts = flatten(s.anchors, false)
+    const h = 180 * ARC_HEIGHT
+    expect(ARC_HEIGHT).toBeCloseTo(0.365, 3)
+    expect(pts[0]).toEqual({ x: -90, y: h / 2 })
+    expect(pts[pts.length - 1]).toEqual({ x: 90, y: h / 2 })
+    const top = Math.min(...pts.map((p) => p.y))
+    expect(top).toBeCloseTo(-h / 2, 0)
+    // up, then down: y falls to the middle, then rises
+    const mid = pts.findIndex((p) => p.y === top)
+    for (let k = 1; k <= mid; k++) expect(pts[k].y).toBeLessThanOrEqual(pts[k - 1].y + 1e-9)
+    for (let k = mid + 1; k < pts.length; k++) expect(pts[k].y).toBeGreaterThanOrEqual(pts[k - 1].y - 1e-9)
+    expect(Math.abs(pts[mid].x)).toBeLessThan(2)
+  })
+
+  it('the circle starts at the top and goes clockwise (to the right first)', () => {
+    const s = shapeCurve('circle', { x: 0, y: 0 }, 100)
+    expect(s.anchors[0].p.x).toBeCloseTo(0, 9)
+    expect(s.anchors[0].p.y).toBeCloseTo(-50, 9)
+    expect(s.anchors[1].p.x).toBeGreaterThan(0)
+    expect(s.closed).toBe(true)
   })
 
   it('every point of the circle is on the circle (within a small error)', () => {
@@ -145,8 +164,8 @@ describe('shapes', () => {
     )
   })
 
-  it('closed shapes end where they start', () => {
-    for (const kind of ['square', 'circle', 'star'] as const) {
+  it('the circle ends where it starts', () => {
+    for (const kind of ['circle'] as const) {
       const s = shapeForScene(kind, { width: 1080, height: 1920 })
       const pts = flatten(s.anchors, true)
       expect(pts[pts.length - 1]).toEqual(pts[0])
