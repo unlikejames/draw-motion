@@ -153,7 +153,7 @@ describe('the new controls in the full editor', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Circle path' }))
     expect(screen.queryAllByRole('button', { name: /^Point \d/ })).toHaveLength(0)
     expect(screen.getByRole('button', { name: /arrow keys move it, Shift for bigger steps/ })).toBeTruthy()
-    for (const name of ['Pause point', 'Line path', 'Arc path', 'Circle path', 'Spiral path']) expect(screen.getByRole('button', { name })).toBeTruthy()
+    for (const name of ['Add a pause', 'Line path', 'Arc path', 'Circle path', 'Spiral path']) expect(screen.getByRole('button', { name })).toBeTruthy()
     act(() => void store.getState().showToast('hint', 'hello'))
     expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy()
   })

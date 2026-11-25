@@ -51,7 +51,7 @@ describe('clicking away unselects', () => {
   it('a click on empty scene unselects: no row outline, no box, no points, no sub-tool bar, and no undo step', () => {
     const store = setup()
     expect(screen.getByTestId('move-box')).toBeTruthy()
-    expect(screen.getByRole('toolbar', { name: 'Path tools' })).toBeTruthy()
+    expect(screen.queryByRole('toolbar', { name: 'Path tools' })).toBeNull() // no sub-tool bar at all now
     act(() => click(800, 150))
     expect(store.getState().selectedPathId).toBeNull()
     expect(document.querySelector('.dm-row--selected')).toBeNull()

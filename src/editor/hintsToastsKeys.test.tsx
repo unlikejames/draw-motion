@@ -50,15 +50,14 @@ describe('no Pen tool', () => {
 })
 
 describe('no hint bars (James, 2026-11-24: hidden on Figma 07 and 11)', () => {
-  it('shows no hint under the scene while editing points or with Pause point on; the tooltip stays', () => {
+  it('shows no hint bar under the scene, no sub-tool bar and no old tooltip; "Add a pause" is in the Path panel', () => {
     renderEditor()
     expect(screen.queryByRole('note')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Pause point' }))
+    expect(screen.queryByRole('toolbar', { name: 'Path tools' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Add a pause' }))
     expect(screen.queryByRole('note')).toBeNull()
-    expect(document.body.textContent ?? '').not.toContain('Click again to remove')
-    const tip = document.getElementById('dm-subtool-tip-pausePoint') as HTMLElement
-    expect(tip.textContent).toBe('Click a point on the path to pause there')
-    expect(bannedWordsIn(tip.textContent ?? '')).toEqual([])
+    expect(document.body.textContent ?? '').not.toContain('Click a point on the path to pause there')
+    expect(bannedWordsIn(document.body.textContent ?? '')).toEqual([])
   })
 })
 
