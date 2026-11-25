@@ -105,3 +105,6 @@
 - The "pauses hold at the same places" property test failed on a back-and-forth path: at the turn the object is at the same place 100 ms before and after, so the test took the turn for a pause. Fixed the test (it now checks the middle moment too). The engine was right.
 - My shell line committed even though `npm run check` had failed, because the pipe into `grep` hid the exit code. Commit 418d824 has the wrong test; the next commit fixes it. I now check the exit code of `npm run check` before committing.
 - 2026-11-25: the Spec 3 property test "split then merge gives back exactly the same handles" failed once on a zero-length handle (a zero handle counts as no handle). The test now leaves zero handles out. The code was right.
+
+## 2026-11-25 A colour slipped past the palette check (Spec 4 task 4o)
+- The group card's Delete hover used `#f87171`, which is not in `scripts/kiro-hooks/palette.json`. The Crew hook only scans on write, and it did not report it then. Running `node scripts/kiro-hooks/scan-ui.mjs` by hand during task 8 found it (and the same colour on the new Remove button). Fixed with `filter: brightness(0.92)`, no new colour. I now run the scan before each UI commit.

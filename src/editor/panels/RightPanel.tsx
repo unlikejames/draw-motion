@@ -1,6 +1,7 @@
 import { removePaths } from '../../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { PathPanel } from './PathCard'
+import { ObjectPanel, hasCard } from './ObjectCard'
 
 /** The title of the group card. */
 export function groupTitle(count: number): string {
@@ -38,9 +39,12 @@ export function RightPanel() {
   const selectedPathId = useEditor((s) => s.selectedPathId)
   const selectedPathIds = useEditor((s) => s.selectedPathIds)
   const exists = useEditor((s) => s.document.paths.some((p) => p.id === s.selectedPathId))
+  const objectId = useEditor((s) => (hasCard(s.document.objects.find((o) => o.id === s.selectedObjectId)) ? s.selectedObjectId : null))
   return (
     <aside className="dm-right" aria-label="Settings for the selected path">
-      {selectedPathIds.length > 1 ? (
+      {objectId !== null ? (
+        <ObjectPanel objectId={objectId} />
+      ) : selectedPathIds.length > 1 ? (
         <GroupCard ids={selectedPathIds} />
       ) : selectedPathId !== null && exists ? (
         <PathPanel pathId={selectedPathId} />
