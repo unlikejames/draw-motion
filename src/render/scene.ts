@@ -1,4 +1,5 @@
 import type { Path } from '../engine'
+import type { Fill } from './fill'
 
 interface ObjectBase {
   id: string
@@ -23,7 +24,8 @@ export type MotionObject =
 export interface Scene {
   width: number
   height: number
-  background: string
+  /** A colour, or a linear gradient (Scene card). */
+  background: Fill
   paths: Path[]
   objects: MotionObject[]
 }

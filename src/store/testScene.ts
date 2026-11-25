@@ -18,6 +18,6 @@ export function makeTestScene(count = 3): Scene {
 
 /** A pure edit used in tests: sets the scene background. */
 export const withBackground =
-  (background: string) =>
+  (background: Scene['background']) =>
   (scene: Scene): Scene =>
     scene.background === background ? scene : { ...scene, background }

@@ -1,6 +1,7 @@
 import { normalizePauses, pointAt, preparePath, smoothedPose } from '../engine'
 import type { Path, Pose, PoseCache, PreparedPath } from '../engine'
 import { drawObject } from './drawObject'
+import { fillBackground } from './fill'
 import type { Ctx2D } from './drawObject'
 import type { ImageStore } from './imageStore'
 import { objectsOnPath, withoutHidden } from './scene'
@@ -101,8 +102,7 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
   const scene = withoutHidden(fullScene, hiddenPathIds)
   const guide = guideScale ?? scale
   ctx.setTransform(scale, 0, 0, scale, origin?.x ?? 0, origin?.y ?? 0)
-  ctx.fillStyle = scene.background
-  ctx.fillRect(0, 0, scene.width, scene.height)
+  fillBackground(ctx, scene.background, scene.width, scene.height)
 
   // The scene is the video frame: nothing is painted outside it. In the exported video the canvas edge does this by itself;
   // in the preview the canvas is the whole workspace, so the scene rectangle is the clip. The clip is set in scene units,

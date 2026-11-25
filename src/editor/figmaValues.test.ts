@@ -118,7 +118,7 @@ describe('values copied from Figma', () => {
     expect(l).toMatch(/font:\s*500 12px/)
     expect(l).toMatch(/gap:\s*6px/)
     expect(LABEL_SPACE).toBe(15 + 8)
-    expect(makeSampleScene().background.toUpperCase()).toBe('#FFFFFF')
+    expect(String(makeSampleScene().background).toUpperCase()).toBe('#FFFFFF')
   })
 
   it('right column: 320 wide, 10 from the corner, 12 between cards; cards pad 12 with 20px corners', () => {
