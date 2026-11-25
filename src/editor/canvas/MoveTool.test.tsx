@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createFakeCtx } from '../../render/testCtx'
+import { callsNamed, createFakeCtx } from '../../render/testCtx'
+import { ImageStore } from '../../render/imageStore'
+import { renderScene } from '../../render/renderScene'
 import type { Scene } from '../../render/scene'
 import { EditorStoreProvider } from '../../store/StoreContext'
 import { createEditorStore } from '../../store/editorStore'
@@ -11,7 +13,7 @@ import { pathFromCurve } from '../draw/newPath'
 import { shapeCurve } from '../draw/shapes'
 import { MIN_PATH_SIZE, boundsOf } from '../draw/transformPath'
 import { PreviewCanvas } from './PreviewCanvas'
-import { cursorFor } from './MoveLayer'
+import { ROTATE_CURSOR, cursorFor } from './MoveLayer'
 
 beforeEach(() => {
   const { ctx } = createFakeCtx()
@@ -154,6 +156,64 @@ describe('Move tool: box, move, resize', () => {
     click(500, 800)
     drag([500, 800], [500, 700])
     expect(store.getState().document.paths[1].points).toEqual([{ x: 100, y: 700 }, { x: 900, y: 700 }])
+  })
+
+  it('resizing scales the path\'s objects too, in one undo step, and preview and export draw them the same size', () => {
+    const store = setup()
+    drag([516, 516], [716, 616]) // twice the size
+    const dot = store.getState().document.objects.find((o) => o.id === 'o')
+    expect(dot?.kind === 'shape' && dot.size).toBe(160)
+    expect(store.getState().undoStack).toHaveLength(1)
+    const radii = (showPaths: boolean) => {
+      const { ctx, calls } = createFakeCtx()
+      renderScene(ctx, store.getState().document, 0, { scale: 1, showPaths, images: new ImageStore() })
+      return callsNamed(calls, 'arc').map((c) => c[3])
+    }
+    expect(radii(false)).toContain(80)
+    expect(radii(true).filter((r) => r === 80)).toEqual(radii(false).filter((r) => r === 80))
+    act(() => store.getState().undo())
+    expect(store.getState().document).toBe(base)
+  })
+
+  it('just outside a corner the cursor turns into the rotate cursor; on the corner handle it stays the resize cursor', () => {
+    setup()
+    for (const [x, y] of [
+      [528, 272],
+      [272, 272],
+      [272, 528],
+      [528, 528],
+    ] as const) {
+      fireEvent.pointerMove(layer(), { pointerId: 1, ...at(x, y) })
+      expect(layer().style.cursor).toBe(ROTATE_CURSOR)
+    }
+    fireEvent.pointerMove(layer(), { pointerId: 1, ...at(516, 516) })
+    expect(layer().style.cursor).toBe('nwse-resize')
+    fireEvent.pointerMove(layer(), { pointerId: 1, ...at(560, 560) }) // too far out
+    expect(layer().style.cursor).toBe('default')
+  })
+
+  it('dragging in the ring rotates the whole path about the box centre in one undo step; the box turns with it', () => {
+    const store = setup()
+    drag([528, 272], [528, 528]) // from -45 to +45 degrees round 400,400
+    const p = sq(store)
+    expect(p?.rotation).toBeCloseTo(Math.PI / 2, 9)
+    expect(p?.source?.anchors[0].p.x).toBeCloseTo(500, 6)
+    expect(p?.source?.anchors[0].p.y).toBeCloseTo(300, 6)
+    expect(p?.pauses).toEqual(square.pauses)
+    expect(store.getState().undoStack).toHaveLength(1)
+    expect(screen.getByTestId('move-box-frame').getAttribute('transform')).toMatch(/^rotate\(90(\.0+\d*)? /)
+    act(() => store.getState().undo())
+    expect(store.getState().document).toBe(base)
+  })
+
+  it('Shift while rotating snaps to 15 degrees', () => {
+    const store = setup()
+    const r = Math.hypot(128, 128)
+    const a = (5 * Math.PI) / 180 // the pointer ends 50 degrees round from where it started
+    fireEvent.pointerDown(layer(), { button: 0, pointerId: 1, ...at(528, 272) })
+    fireEvent.pointerMove(layer(), { pointerId: 1, shiftKey: true, ...at(400 + r * Math.cos(a), 400 + r * Math.sin(a)) })
+    fireEvent.pointerUp(layer(), { pointerId: 1 })
+    expect(sq(store)?.rotation).toBeCloseTo((45 * Math.PI) / 180, 9)
   })
 
   it('shows the right cursor', () => {

@@ -2,10 +2,11 @@ import { useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
 import type { Path, Point } from '../../engine'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
-import { hitTest, paddedBox } from '../draw/hitTest'
+import { hitTest, moveBox } from '../draw/hitTest'
 import { objectAt } from '../draw/objectHit'
 import type { Hit } from '../draw/hitTest'
-import { movePathFrom, resizePathFrom } from '../draw/transformPath'
+import { movePathFrom, resizePathFrom, rotatePathFrom } from '../draw/transformPath'
+import type { MotionObject } from '../../render/scene'
 import { addAnchorNear, moveAnchor, moveHandle, removeAnchor, setSmooth } from '../draw/anchorEdits'
 import { nearestOnPolyline } from '../draw/bezier'
 import { HIT_PX } from '../draw/hitTest'
@@ -25,21 +26,31 @@ export const HANDLE_R = 4
 
 type Drag =
   | { kind: 'move'; original: Path; start: Point; startScreen: Point; started: boolean }
-  | { kind: 'resize'; original: Path; start: Point; startScreen: Point; started: boolean }
+  | { kind: 'resize'; original: Path; objects: MotionObject[]; start: Point; startScreen: Point; started: boolean }
+  | { kind: 'rotate'; original: Path; center: Point; startAngle: number; start: Point; startScreen: Point; started: boolean }
   | { kind: 'point'; pathId: string; index: number; from: Point; start: Point; startScreen: Point; started: boolean }
   | { kind: 'handle'; pathId: string; index: number; which: 'in' | 'out'; from: Point; breakPair: boolean; start: Point; startScreen: Point; started: boolean }
+
+/**
+ * The rotate cursor: a curved arrow, black with a white edge so it shows on the scene and on the dark workspace. CSS has no
+ * rotate cursor; Figma has none to export, so it is drawn here (listed in VISUAL_CHECK).
+ */
+export const ROTATE_CURSOR =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M6 15a7 7 0 1 1 7 5' fill='none' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M6 15a7 7 0 1 1 7 5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M2 12l4 5 4-5z' fill='black' stroke='white' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E\") 12 12, crosshair"
 
 /** The cursor for what is under the pointer. */
 export function cursorFor(hit: Hit): string {
   if (hit.kind === 'corner') return 'nwse-resize'
+  if (hit.kind === 'rotate') return ROTATE_CURSOR
   if (hit.kind === 'box') return 'move'
   if (hit.kind === 'line' || hit.kind === 'point' || hit.kind === 'handle') return 'pointer'
   return 'default'
 }
 
 /**
- * The Move tool on the canvas: click a line (or a moving object) to select its path, click empty space to unselect; drag inside the selected path's box to move it; drag the
- * bottom-right corner to resize it (proportions kept). Each drag is one undo step. The box and its corner are drawn here,
+ * The Move tool on the canvas: click a line (or a moving object) to select its path, click empty space to unselect; drag inside
+ * the selected path's box to move it; drag the bottom-right corner to resize it with its objects (proportions kept); drag just
+ * outside any corner to rotate it about the box centre (Shift: 15 degree steps). Each drag is one undo step. The box and its corner are drawn here,
  * in screen pixels, so they keep their size at every zoom. They are never part of an export.
  */
 export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; spaceDown: boolean; getTime?: () => number }) {
@@ -56,7 +67,7 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
   viewRef.current = view
 
   const selected = scene.paths.find((p) => p.id === selectedPathId && !hidden.has(p.id))
-  const box = selected ? paddedBox(selected.points, view.scale) : null
+  const box = selected ? moveBox(selected, view.scale) : null
 
   const local = (e: ReactPointerEvent) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -115,7 +126,16 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
       const from = path.source?.anchors[hit.index]?.[hit.which]
       if (from) drag.current = { kind: 'handle', pathId: path.id, index: hit.index, which: hit.which, from, breakPair: e.altKey, start, startScreen: screen, started: false }
     } else {
-      drag.current = hit.kind === 'corner' ? { kind: 'resize', original: path, start, startScreen: screen, started: false } : { kind: 'move', original: path, start, startScreen: screen, started: false }
+      const b = hit.kind === 'rotate' ? moveBox(path, viewRef.current.scale) : null
+      if (hit.kind === 'corner') {
+        const objects = s.document.objects.filter((o) => o.pathId === path.id)
+        drag.current = { kind: 'resize', original: path, objects, start, startScreen: screen, started: false }
+      } else if (hit.kind === 'rotate' && b) {
+        const startAngle = Math.atan2(start.y - b.center.y, start.x - b.center.x)
+        drag.current = { kind: 'rotate', original: path, center: b.center, startAngle, start, startScreen: screen, started: false }
+      } else {
+        drag.current = { kind: 'move', original: path, start, startScreen: screen, started: false }
+      }
     }
     e.currentTarget.setPointerCapture?.(e.pointerId)
   }
@@ -176,8 +196,10 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
       d.kind === 'move'
         ? movePathFrom(d.original, delta)
         : d.kind === 'resize'
-          ? resizePathFrom(d.original, delta)
-          : d.kind === 'point'
+          ? resizePathFrom(d.original, delta, d.objects)
+          : d.kind === 'rotate'
+            ? rotatePathFrom(d.original, d.center, Math.atan2(p.y - d.center.y, p.x - d.center.x) - d.startAngle, e.shiftKey)
+            : d.kind === 'point'
             ? moveAnchor(d.pathId, d.index, { x: d.from.x + delta.x, y: d.from.y + delta.y })
             : moveHandle(d.pathId, d.index, d.which, { x: d.from.x + delta.x, y: d.from.y + delta.y }, d.breakPair)
     store.getState().edit(edit)
@@ -215,8 +237,11 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
   const anchors = selected?.source?.anchors ?? []
   const pointIndex = selectedPoint && selectedPoint.pathId === selected?.id ? selectedPoint.index : null
   const pathNumber = selected ? scene.paths.indexOf(selected) + 1 : 0
-  const tl = box ? sceneToScreen(view, { x: box.left, y: box.top }) : null
-  const br = box ? sceneToScreen(view, { x: box.right, y: box.bottom }) : null
+  // The box is drawn in its own (turned) frame: a plain rectangle round the centre, turned with the path.
+  const c = box ? sceneToScreen(view, box.center) : null
+  const tl = box && c ? { x: c.x - box.hw * view.scale, y: c.y - box.hh * view.scale } : null
+  const br = box && c ? { x: c.x + box.hw * view.scale, y: c.y + box.hh * view.scale } : null
+  const boxTurn = box && c && box.angle !== 0 ? `rotate(${(box.angle * 180) / Math.PI} ${c.x} ${c.y})` : undefined
 
   return (
     <div
@@ -231,19 +256,21 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
     >
       {tl && br && (
         <svg className="dm-editmarks" width="100%" height="100%" aria-label="Selected path">
-          <rect
-            className="dm-box"
-            data-testid="move-box"
-            x={tl.x}
-            y={tl.y}
-            width={Math.max(0, br.x - tl.x)}
-            height={Math.max(0, br.y - tl.y)}
-            tabIndex={0}
-            role="button"
-            aria-label={`Path ${pathNumber}: arrow keys move it, Shift for bigger steps`}
-            onKeyDown={onBoxKey}
-          />
-          <rect className="dm-box__corner" data-testid="resize-handle" x={br.x - CORNER_PX / 2} y={br.y - CORNER_PX / 2} width={CORNER_PX} height={CORNER_PX} />
+          <g data-testid="move-box-frame" transform={boxTurn}>
+            <rect
+              className="dm-box"
+              data-testid="move-box"
+              x={tl.x}
+              y={tl.y}
+              width={Math.max(0, br.x - tl.x)}
+              height={Math.max(0, br.y - tl.y)}
+              tabIndex={0}
+              role="button"
+              aria-label={`Path ${pathNumber}: arrow keys move it, Shift for bigger steps`}
+              onKeyDown={onBoxKey}
+            />
+            <rect className="dm-box__corner" data-testid="resize-handle" x={br.x - CORNER_PX / 2} y={br.y - CORNER_PX / 2} width={CORNER_PX} height={CORNER_PX} />
+          </g>
           {subTool === 'addPoint' && ghost ? (
             <image
               href={addPointHover}
