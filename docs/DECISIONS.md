@@ -346,3 +346,11 @@
 - The rectangle selects paths whose line it touches (segment clipping), not just paths with a point inside, so a long straight line is caught anywhere along it.
 - A press on empty scene unselects at once (as before); a drag then draws the rectangle. With Shift it keeps and adds.
 - The rectangle's look is not in Figma: 1 px #000000 outline, rgba(168,162,158,0.18) fill (James: "thin black outline, light grey fill"). The Delete button uses the Figma danger colours (#FCA5A5 / #7F1D1D).
+
+## 2026-11-25 Export popover (James; R17)
+- The Export window is not built yet (task 16), so the popover's button hands the ticked scene ids to `TopBar`'s `onExport` and, with no handler, shows the hint "Export is coming soon". Task 16 passes the handler.
+- The popover lives inside the top bar, so it shares its UI scale and centre; the bar is centred on the window, which is the scene's centre in Figma.
+- A scene with no name of its own shows just "Scene n", never "Scene 1 · Scene 1".
+- Escape on the popover is caught first, so it does not also unselect the path.
+- Rows keep Figma's 12 px spacing (30 px click area) instead of the 44 px rule; flagged to James.
+- The old top-bar files `top-checkbox.svg`, `top-caret.svg`, `top-divider.svg` are no longer used; not deleted (waiting for James).

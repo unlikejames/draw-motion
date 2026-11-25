@@ -74,9 +74,8 @@ describe('values copied from Figma', () => {
     expect(rule('.dm-stack__title')).toMatch(/font:\s*700 16px/)
   })
 
-  it('top bar 26:1194: 22px gap, 8 and 10 padding, 20px corners; 40px #efe9e1 buttons with 12px corners', () => {
+  it('top bar 287:4718: 16px gap, 8 and 10 padding, 20px corners; 40px #efe9e1 buttons with 12px corners', () => {
     const r = rule('.dm-topbar')
-    expect(r).toMatch(/gap:\s*22px/)
     expect(r).toMatch(/padding:\s*8px 10px/)
     expect(r).toMatch(/border-radius:\s*var\(--dm-radius-panel\)/)
     const b = rule('.dm-round-button')
@@ -86,9 +85,15 @@ describe('values copied from Figma', () => {
     // Figma 182:17929: default #EFE9E1, hover #A7A19D, pressed #857F7B
     expect(rule('.dm-round-button:hover:not(:disabled)')).toMatch(/background:\s*#a7a19d/i)
     expect(rule('.dm-round-button:active:not(:disabled)')).toMatch(/background:\s*#857f7b/i)
-    // the divider takes no width of its own, so the bar's 22px gap is the same on both sides of it
-    expect(rule('.dm-topbar__divider')).toMatch(/width:\s*0;/)
-    expect(rule('.dm-topbar__divider img')).toMatch(/transform:\s*translate\(-50%, -50%\) rotate\(-90deg\)/)
+    // Top bar (new) 287:4718: 16 px gaps; the divider 287:4719 is a 1 x 24 line, white at 15%
+    expect(r).toMatch(/gap:\s*16px/)
+    expect(r).not.toMatch(/border:/)
+    const line = rule('.dm-topbar__divider')
+    expect(line).toMatch(/width:\s*1px/)
+    expect(line).toMatch(/height:\s*24px/)
+    expect(line).toMatch(/background:\s*rgb\(255 255 255 \/ 15%\)/)
+    // greyed out with nothing to undo or redo: the icon at 35%, the button stays cream
+    expect(rule('.dm-round-button:disabled')).not.toMatch(/background|opacity/)
     expect(rule('.dm-round-button:disabled')).not.toMatch(/background|opacity/)
     expect(rule('.dm-round-button:disabled img')).toMatch(/opacity:\s*0\.35/)
   })
@@ -99,8 +104,24 @@ describe('values copied from Figma', () => {
     expect(r).toMatch(/border:\s*1px solid var\(--dm-accent-pressed\)/)
     expect(r).toMatch(/font:\s*500 18px\/28px/)
     expect(r).toMatch(/padding:\s*6px 8px/)
-    expect(rule('.dm-topbar__group')).toMatch(/background:\s*var\(--dm-control\)/)
-    expect(rule('.dm-topbar__group')).toMatch(/gap:\s*7px/)
+  })
+
+  it('Export popover 287:6527: 300 wide, #1C1917, radius 16, padding 16, gap 20, soft shadow, 8 px under the bar', () => {
+    const r = rule('.dm-exportpop')
+    expect(r).toMatch(/width:\s*300px/)
+    expect(r).toMatch(/background:\s*var\(--dm-panel\)/)
+    expect(r).toMatch(/border-radius:\s*16px/)
+    expect(r).toMatch(/padding:\s*16px/)
+    expect(r).toMatch(/gap:\s*20px/)
+    expect(r).toMatch(/box-shadow:\s*0 8px 24px rgb\(0 0 0 \/ 35%\)/)
+    expect(r).toMatch(/top:\s*calc\(100% \+ 8px\)/)
+    expect(r).toMatch(/left:\s*50%/)
+    expect(rule('.dm-exportpop__title')).toMatch(/font:\s*700 16px/)
+    expect(rule('.dm-exportpop__list')).toMatch(/gap:\s*12px/)
+    expect(rule('.dm-exportpop__row')).toMatch(/gap:\s*10px/)
+    expect(rule('.dm-exportpop__row')).toMatch(/font:\s*500 14px/)
+    expect(rule('.dm-exportpop__row--all')).toMatch(/font-weight:\s*600/)
+    expect(rule('.dm-exportpop__line')).toMatch(/background:\s*rgb\(255 255 255 \/ 12%\)/)
   })
 
   it('top bar and bottom bar sit 10px from the window edge (James, 2026-11-23)', () => {

@@ -110,7 +110,6 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
     const rows: [string, number, number][] = [
       ['undo and redo (40, -2)', 40, -2],
       ['Export (42, -2)', 42, -2],
-      ['scene picker (40, -2)', 40, -2],
       ['tool row (40, -2)', 40, -2],
       ['ready-made path button (45, 0)', 45, 0],
       ['row handle width (6, -19)', 6, -19],

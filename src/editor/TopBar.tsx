@@ -1,43 +1,74 @@
+import { useCallback, useRef, useState } from 'react'
 import { useEditor, useEditorStoreApi } from '../store/StoreContext'
+import { ExportPopover } from './ExportPopover'
 import { figma } from './figma'
 
 export const COMING_SOON = 'Coming soon'
 
+/** Until the Export window is built (Spec 4 task 16), the popover's button says so. */
+export const EXPORT_SOON = 'Export is coming soon'
+
+/** Cmd on a Mac, Ctrl elsewhere. */
+export function modKey(platform: string = typeof navigator === 'undefined' ? '' : navigator.platform): 'Cmd' | 'Ctrl' {
+  return /mac|iphone|ipad/i.test(platform) ? 'Cmd' : 'Ctrl'
+}
+
+/** The tooltips under Undo and Redo, with their shortcuts (Notes — Top bar). */
+export function historyTips(mod: 'Cmd' | 'Ctrl' = modKey()): { undo: string; redo: string } {
+  return { undo: `Undo (${mod}+Z)`, redo: `Redo (Shift+${mod}+Z)` }
+}
+
+function HistoryButton({ label, tip, icon, disabled, onClick }: { label: string; tip: string; icon: string; disabled: boolean; onClick: () => void }) {
+  const id = `dm-tip-${label.toLowerCase()}`
+  return (
+    <span className="dm-topbar__slot">
+      <button type="button" className="dm-round-button dm-hit" aria-label={label} aria-describedby={id} disabled={disabled} onClick={onClick}>
+        <img src={icon} alt="" width={24} height={24} />
+      </button>
+      <span className="dm-topbar__tip" role="tooltip" id={id}>
+        {tip}
+      </span>
+    </span>
+  )
+}
+
 /**
- * The top bar (Figma 26:1194): undo, redo, Export and the scene picker.
- * Export and the picker are shown exactly as designed but are not available yet.
+ * The top bar (Figma "Top bar (new)" 287:4718): Undo, Redo, a thin line, then Export. Export opens the Export popover
+ * (287:6527) just under the bar. Switching scenes is not here; it belongs with "Create new scene" at the bottom.
  */
-export function TopBar() {
+export function TopBar({ onExport }: { onExport?: (sceneIds: string[]) => void }) {
   const store = useEditorStoreApi()
   const canUndo = useEditor((s) => s.undoStack.length > 0)
   const canRedo = useEditor((s) => s.redoStack.length > 0)
+  const [open, setOpen] = useState(false)
+  const exportRef = useRef<HTMLButtonElement>(null)
+  const tips = historyTips()
+  const close = useCallback(() => setOpen(false), [])
+  const go = (ids: string[]) => {
+    setOpen(false)
+    if (onExport) onExport(ids)
+    else store.getState().showToast('hint', EXPORT_SOON)
+  }
 
   return (
     <header className="dm-topbar" aria-label="Top bar">
       <div className="dm-topbar__actions">
-        <button type="button" className="dm-round-button dm-hit" aria-label="Undo" title="Undo" disabled={!canUndo} onClick={() => store.getState().undo()}>
-          <img src={figma.top.undo} alt="" width={24} height={24} />
-        </button>
-        <button type="button" className="dm-round-button dm-hit" aria-label="Redo" title="Redo" disabled={!canRedo} onClick={() => store.getState().redo()}>
-          <img src={figma.top.redo} alt="" width={24} height={24} />
-        </button>
+        <HistoryButton label="Undo" tip={tips.undo} icon={figma.top.undo} disabled={!canUndo} onClick={() => store.getState().undo()} />
+        <HistoryButton label="Redo" tip={tips.redo} icon={figma.top.redo} disabled={!canRedo} onClick={() => store.getState().redo()} />
       </div>
-      <span className="dm-topbar__divider" aria-hidden="true">
-        <img src={figma.top.divider} alt="" />
-      </span>
-      <div className="dm-topbar__group">
-        <button type="button" className="dm-export dm-hit" aria-disabled="true" title={COMING_SOON}>
-          <img src={figma.top.rocket} alt="" width={24} height={24} />
-          Export
-        </button>
-        <button type="button" className="dm-scene-picker dm-hit" aria-disabled="true" title={COMING_SOON}>
-          <span className="dm-scene-picker__name">
-            <img src={figma.top.checkbox} alt="" width={24} height={24} />
-            Scene 1
-          </span>
-          <img src={figma.top.caret} alt="" width={20} height={20} />
-        </button>
-      </div>
+      <span className="dm-topbar__divider" aria-hidden="true" />
+      <button
+        type="button"
+        ref={exportRef}
+        className="dm-export dm-hit"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <img src={figma.top.rocket} alt="" width={24} height={24} />
+        Export
+      </button>
+      {open ? <ExportPopover onClose={close} onExport={go} anchor={exportRef.current} /> : null}
     </header>
   )
 }

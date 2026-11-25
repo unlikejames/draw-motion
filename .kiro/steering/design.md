@@ -29,7 +29,7 @@ Figma file `S7xg55ZnXUHVwIZBs4BHq8` decides how the UI looks. This section outra
 
 ## Layout (editor, desktop 1440 wide)
 - Left (Figma "AFTER" 275:21401, 240 wide, padding 12/12/6/12, 14 apart): no "Tools" heading; Move (V) and "Draw a path" (P) as full-width rows with the key letter on the right; a line; "Preset paths" with Line, Arc, Circle and Spiral tiles (45 x 45, names under them, full-name tooltips on hover or focus); a line; then "Paths" (list 230 wide).
-- Top centre: undo, redo (default #EFE9E1, hover #A7A19D, pressed #857F7B, black icons), Export button, scene picker.
+- Top centre (Figma 287:4718): undo, redo (default #EFE9E1, hover #A7A19D, pressed #857F7B, black icons, tooltips with shortcuts), a thin line, then the Export button, which opens the Export popover (287:6527). No scene picker in the top bar; switching scenes sits with "Create new scene" at the bottom.
 - Centre: the scene canvas with a "Scene 1" label above it.
 - Right: one panel about one thing (James, 2026-11-25; Figma page "Right panel — simplification proposal (25 Nov)" 262:598). Path selected: ONE Path panel (name only, Objects, Feel, Speed, then a closed "More options" with Spacing, Smoothness, Direction, Loop, Back and forth, Show line while editing). Object selected: its card (Image, Shape or Text: no size or rotate fields, a "Turn with the path" switch; sizing and turning happen on the scene), with a separate "‹ Path n" button 8 px above it. Cards: "Object cards — simplified, dark (25 Nov)" 269:2428. Nothing selected: the Scene card.
 - Bottom centre: crooked wood bar with web reels, "Create new scene" and play.
