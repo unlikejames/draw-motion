@@ -5,8 +5,6 @@ import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { Slider } from '../../ui'
 import { figma } from '../figma'
 
-export const SHOW_LINE_HINT = 'Never shows in your video'
-
 /** A labelled switch (Figma "Switch", 39 x 24). `hint` is a second, smaller line under the label. */
 export function Switch({ id, label, hint, on, onChange }: { id: string; label: string; hint?: string; on: boolean; onChange: (on: boolean) => void }) {
   return (
@@ -115,7 +113,7 @@ export function MoreOptions({ pathId }: { pathId: string }) {
         <span className="dm-motion__divider" aria-hidden="true" />
         <Switch id="dm-reverse" label="Back and forth" on={motion.reverse} onChange={(on) => edit(setReverse(pathId, on))} />
       </div>
-      <Switch id="dm-show-line" label="Show line while editing" hint={SHOW_LINE_HINT} on={path.showLine !== false} onChange={(on) => edit(setShowLine(pathId, on))} />
+      <Switch id="dm-show-line" label="Show line while editing" on={path.showLine !== false} onChange={(on) => edit(setShowLine(pathId, on))} />
     </div>
   )
 }

@@ -11,7 +11,6 @@ import { createEditorStore } from '../../store/editorStore'
 import { smoothnessToSlider, sliderToSmoothness } from '../../store/smoothMap'
 import editorCss from '../editor.css?raw'
 import { makeSampleScene } from '../sampleScene'
-import { SHOW_LINE_HINT } from './MotionPanel'
 import { RightPanel } from './RightPanel'
 
 afterEach(cleanup)
@@ -49,10 +48,10 @@ describe('More options (Figma 262:4060)', () => {
     expect(screen.queryByText(/Face Direction/i)).toBeNull()
   })
 
-  it('"Show line while editing" says it never shows in the video, and switches the line as one undo step', () => {
+  it('"Show line while editing" has no helper line under it, and switches the line as one undo step', () => {
     const { store } = setup()
-    expect(screen.getByText(SHOW_LINE_HINT).textContent).toBe('Never shows in your video')
-    expect(document.getElementById(sw('Show line while editing').getAttribute('aria-describedby') ?? '')?.textContent).toBe(SHOW_LINE_HINT)
+    expect(screen.queryByText(/Never shows in your video/)).toBeNull()
+    expect(sw('Show line while editing').getAttribute('aria-describedby')).toBeNull()
     fireEvent.click(sw('Show line while editing'))
     expect(pathOf(store)?.showLine).toBe(false)
     fireEvent.click(sw('Show line while editing'))
