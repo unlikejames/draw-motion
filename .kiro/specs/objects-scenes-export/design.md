@@ -23,6 +23,8 @@ type Fill = string | { kind: 'linear'; angle: number; stops: { at: number; color
 interface Scene { id: string; name: string; width: number; height: number; background: Fill; paths: Path[]; objects: MotionObject[] }
 interface Project { scenes: Scene[] }
 MotionObject += { rotation?: number /* degrees */; faceDirection?: boolean }
+ShapeKind += 'triangle'; shape objects: size = width, height?: number (absent = size)
+text objects: fontWeight 400 (Regular) or 700 (Bold)
 MotionSettings += { direction?: 'forward' | 'backward' } // absent = forward
 ```
 
@@ -44,11 +46,15 @@ MotionSettings += { direction?: 'forward' | 'backward' } // absent = forward
 - Templates are functions `(format) => Scene`, so each format gets its own layout. Custom: the closest of the three formats, scaled to fit, centred.
 - Hover preview: a small canvas per card drawn with `renderScene` (no paths shown) while hovered; reduced motion shows frame 0.
 
-## 5. Windows
+## 5. Autosave
+
+A small `ProjectStorage` interface (`loadProject`, `saveProject`, `loadImage`, `saveImage`) with an IndexedDB version for the app and an in-memory version for tests. The store is watched and the project JSON (without view state or history) is written at most once a second (trailing debounce, plus on `pagehide`). Pictures are saved once when added, keyed by their image id. On load the app reads the project and its pictures before showing the editor. Storage errors are caught; one toast says the work can't be saved.
+
+## 6. Windows
 
 One `Window` component: dark panel (Figma 24 px corners), title, x button, backdrop blur as in Figma, focus trap, Escape closes, focus returns to the opener. `NewSceneWindow` reuses the template cards. `ExportWindow` runs `exportMp4` / `exportGif` with `onProgress` and an `AbortController`; the plan comes from `planExport` / `planGif`; the file size estimate from `suggestedBitrate` x duration (MP4) or a GIF estimate.
 
-## 6. Testing
+## 7. Testing
 
 | What | How |
 |---|---|
@@ -61,6 +67,7 @@ One `Window` component: dark panel (Figma 24 px corners), title, x button, backd
 | Templates: valid scenes for every format, objects inside the scene | property test over templates x formats |
 | Export window: options, progress, cancel, done, GIF fallback | component tests with fake encoders (Spec 1 deps) |
 | Start screen: formats, cards, open a template | component tests |
+| Autosave: save after a change, load restores every scene and picture, storage failure keeps working | store tests with the in-memory storage |
 | Accessibility: names, focus rings, 44 px, focus trap | extended accessibility test |
 
 Each UI task ends with the side-by-side screenshot check at 1440 x 1024 and about 1430 x 757, differences listed in `docs/VISUAL_CHECK.md`.

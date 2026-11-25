@@ -11,7 +11,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 
 ## Out of scope
 - Trail (dropped). Tool shortcut keys. Accounts, login, server rendering, audio, collaboration, Lottie or CSS export, background removal, mobile layout (`product.md`).
-- Autosave to the browser, duplicate or delete a path, keyboard rotate (Should-have list; not in Spec 4 unless James adds them).
+- Duplicate or delete a path, keyboard rotate (Should-have list; not in Spec 4 unless James adds them). Autosave is in (Requirement 11, James 2026-11-25).
 - Uploading pictures anywhere: every picture stays in the browser.
 - Deleting the 11 unused asset files: decided after Spec 4 (James).
 
@@ -39,8 +39,8 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 
 1. THE Path card SHALL show the add tiles Image, Shape and Text (Figma 07, 11) in place of the disabled ones.
 2. Image SHALL open the browser's file picker (PNG, JPEG, WebP, SVG; up to 20 MB) and add the picture to the selected path at its picture's proportions, 25% of the scene's shorter side on its longer side. The picture never leaves the browser.
-3. Shape SHALL add a shape (circle first; the user changes it in the Shape card, Requirement 5).
-4. Text SHALL add the word "Text" in Inter 800, which the user changes in the Text card (Requirement 5).
+3. Shape SHALL add a square shape in Blue #6366F1 (the user changes it in the Shape card, Requirement 5).
+4. Text SHALL add the word "Text" in Inter Bold, white, 48 px, which the user changes in the Text card (Requirement 5).
 5. EACH new object SHALL go to the end of the path's train (its place in the spacing order), be selected, and its card shows. One undo step.
 6. THE x on a tile SHALL remove that object. One undo step. The tiles' disabled look and "Coming soon" go.
 7. A path may carry up to 12 objects (the Path card shows them in rows of four, Figma 11).
@@ -52,28 +52,31 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 2. THE Image card SHALL show "Replace Image", Width and Height with a px button, Rotate (degrees), Face Direction Yes / No and "Remove from path" (Figma danger colours #FCA5A5 and #7F1D1D).
 3. Width and Height SHALL keep the picture's proportions (changing one changes the other), 8 to 4096 px.
 4. Rotate SHALL turn the object by that many degrees on top of its motion (-360 to 360).
-5. Face Direction Yes SHALL turn the object along the path as it moves; No keeps it upright. It is per object.
+5. Face Direction Yes SHALL turn the object along the path as it moves; No keeps it upright. It is per object (James, 2026-11-25); a path's old setting is the default for objects that have none.
 6. Dragging an object's corner handle on the canvas SHALL resize it (proportions kept). One undo step per drag.
 7. Clicking away, Escape, or the path's line SHALL go back to the path's cards (Spec 3 rules).
 
-### Requirement 5: Shape card and Text card
+### Requirement 5: Shape card and Text card (Figma "Right Panel/Shape" 252:1277, "Right Panel/Text" 252:1420, dark mode)
 **User story:** As a user, I want to change a shape or a word.
 
-1. THE Shape card SHALL offer circle, square and star, the colour (the Scene card's swatch set), Size, Rotate, Face Direction and Remove from path.
-2. THE Text card SHALL offer the text (one line, up to 40 letters), the colour, Size (font size), Rotate, Face Direction and Remove from path. Text is drawn in Inter 800 (bundled, so the export matches the preview).
-3. **There is no Figma frame for these two cards.** They use the Image card's layout and controls. James designs them in Figma first or approves this layout (open question 1).
+1. THE Shape card SHALL show: Shape (Square, Circle, Star, Triangle, the chosen one indigo), Color (the 7 solid swatches: White, Black, Blue #6366F1, Golden Yellow #F59E0B, Pink #D946EF, Green #22C55E, Violet #8B5CF6), Width and Height with a px button, Rotate (degrees), Face Direction Yes / No, and Remove from path.
+2. A shape's Width and Height SHALL be set separately (a circle can become an oval), 8 to 4096 px each.
+3. THE Text card SHALL show: Text (the words, one line, up to 40 letters), Font size (8 to 400), Weight (Regular / Bold), Color (the same 7 swatches), Rotate, Face Direction Yes / No, and Remove from path. Text is drawn in Inter (bundled, both weights), so the export matches the preview.
+4. Triangle is a new shape: it points up and is drawn by the render code like the others.
+5. Each change SHALL be one undo step (typing in a field: one step when the field loses focus or Enter is pressed).
 
-### Requirement 6: Direction (Figma 07, 11)
+### Requirement 6: Direction and "Back and forth" (Figma 07, 11, Motion Panel 36:1723)
 **User story:** As a user, I want objects to go the other way along my path without redrawing it.
 
 1. THE Motion panel SHALL show Direction with Forward (default) and Backward (Figma 07 and 11).
-2. Backward SHALL run the objects from the path's end to its start. Pause points stay at their places. Loop and Reverse work as before, from the other end.
+2. Backward SHALL run the objects from the path's end to its start. Pause points stay at their places. Loop and Back and forth work as before, from the other end.
 3. Direction SHALL be part of the path's motion settings, one undo step, and the same in the preview and the export.
+4. THE "Reverse" switch SHALL be renamed "Back and forth" (Figma 36:1723) everywhere on screen. It still plays the path to the end and back again (the engine's `reverse`). Both Direction and Back and forth stay (James, 2026-11-25).
 
 ### Requirement 7: Scene card (Figma 01)
 **User story:** As a user, I want to set my video's size and background.
 
-1. WITH no path or object selected, THE right panel SHALL show the Scene card (Figma 01): Width, Height with a px button, and Color with 14 swatches (7 colours, 7 gradients). It replaces "Pick a path to change how it moves."
+1. WITH no path or object selected, THE right panel SHALL show the Scene card (Figma 01, "Right Panel/Scene" 36:1576): Width, Height with a px button, and Color with 14 swatches: the 7 solid colours of Requirement 5 and 7 gradients at 135 degrees, read from Figma 01: #FF5F6D to #FFC371, #FF6E7F to #BFE9FF, #3D7EAA to #FFE47A, #EECDA3 to #EF629F, #FCC500 to #FB4B00, #FF0092 to #6200E1, #C04848 to #480048. It replaces "Pick a path to change how it moves."
 2. Changing Width or Height SHALL resize the scene (16 to 4096 px). Paths and objects keep their scene positions; the canvas fits again.
 3. A swatch SHALL set the background. Gradients SHALL be drawn by the render code, so the preview and the export match.
 4. Each change SHALL be one undo step.
@@ -86,7 +89,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 3. "Create scene" SHALL make the scene, put it after the current one and switch the canvas to it.
 4. THE Scene picker in the top bar ("Scene 1" with the arrow) SHALL list the scenes by name and switch between them. The label above the canvas shows the current scene's name.
 5. EACH scene SHALL keep its own selection-free state; switching scenes clears the selection, the sub-tool and the zoom (Fit).
-6. Undo and redo SHALL work in the current scene only, each scene with its own history (open question 2).
+6. Undo and redo SHALL work in the current scene only: each scene has its own history (James, 2026-11-25).
 7. Export SHALL export the scene on the canvas.
 
 ### Requirement 9: Export window (Figma 09, 09b, 09c)
@@ -100,15 +103,26 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 6. THE window SHALL close with the x or Escape, trap keyboard focus while open, and give focus back to Export when it closes.
 7. Reduced motion: the cauldron does not bubble; the progress still shows.
 
+### Requirement 11: Autosave (James, 2026-11-25)
+**User story:** As a user, I want my work kept if the page reloads.
+
+1. THE SYSTEM SHALL save the project (every scene, its paths, objects and settings, and the pictures) in the browser's own storage as the user works, at most a second after a change.
+2. WHEN the page loads and a saved project exists, THE SYSTEM SHALL open the editor with it, on the scene that was on the canvas. With none, the start screen shows.
+3. Pictures SHALL be stored as files in the browser (IndexedDB), never sent anywhere.
+4. Starting a new project from the start screen SHALL replace the saved one (the start screen is reached with the Draw Motion logo).
+5. IF storage is not available or full, THEN THE SYSTEM SHALL keep working and show a toast once: "Your work can't be saved in this browser".
+6. Undo history, selection and zoom are not saved.
+
 ### Requirement 10: Everything else
 1. EVERY action SHALL be one undo step, except selection, tool, scene switching and the windows, which are not in undo.
 2. EVERY new control SHALL have a name, a visible keyboard focus ring and a 44 px click area; text uses plain words (no "keyframe", "easing", "Bézier", "layer").
 3. THE Pause point card SHALL list the objects of the path once objects can be added (it already does; Spec 3 left it empty for new paths).
 4. NO picture or data leaves the browser.
 
-## Open questions for James
-1. The Shape card and the Text card have no Figma frame. Build them with the Image card's layout, or design them first?
-2. Undo per scene (each scene its own history) or one history for the whole project?
-3. Direction Backward and the Reverse switch overlap a little (Reverse already plays back the other way after each lap). Keep both as in Figma?
-4. Face Direction moves from the path (today, in the engine) to each object (Figma 03). Is that right?
-5. The Scene card's gradients: which two colours each? (I will read them from Figma 01.)
+## Answers from James (2026-11-25)
+1. Shape and Text cards: built from Figma 252:1277 and 252:1420.
+2. Undo per scene.
+3. Keep Direction and the switch; the switch is renamed "Back and forth".
+4. Face Direction per object.
+5. Gradients read from Figma 01 (listed in Requirement 7).
+Also added: autosave (Requirement 11).
