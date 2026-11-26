@@ -431,3 +431,11 @@
 - Leaving the editor: the logo waits for any save that is still due (the 1 s autosave timer, or a new project's first save), then shows the start screen. No question asked (James).
 - The dev sample (`?sample=1`) never saves, so its logo is a plain picture, not a way out.
 - Shower: three star elements, each on its own loop with a random 1.8-4.2 s gap, in place of one star on the editor's 7 s and 5 s rhythm. Why: "a few at a time" with the same star and flight code; the editor is unchanged.
+
+## 2026-11-26 Custom size window
+- Limits: 200 to 3,840 px in the Custom size window (James); the Scene card and the New scene window keep 16 to 4096. Why: only the start screen window was asked to change.
+- Odd numbers round up (1081 becomes 1082), so the result is never smaller than what was typed; 3,839 becomes 3,840, still inside the limit.
+- The last custom size is kept in the browser's localStorage (one small entry, nothing leaves the browser); a broken or blocked storage just forgets it.
+- The size cards are one radio group and Custom is a plain button, because Custom no longer stays picked: it opens the window and then the editor.
+- The dim lost its 6 px blur: Figma 321:6262 is plain black at 70%.
+- The "‹ Path n" arrow steps 2 px with no transition, so it adds no motion for reduced-motion users and the stylesheet keeps its short list of transitions.

@@ -450,3 +450,23 @@ Three stars fly at once on their own loops. Three screenshots of the start scree
 ## 2026-11-26 Banner size cards, solid (Figma 310:598 updated)
 
 Cards not picked and "+ Custom size" are solid #7549EB and sit above the webs; the picked card is white. Checked at 1440 x 1024: `docs/figma/check-v8-banner-solid-1440x1024.png`. Hover (not in Figma): the card brightens a little.
+
+## 2026-11-26 Custom size window (Figma 321:6020), dim (321:6262), "‹ Path n" hover
+| Part | Figma | Build |
+|---|---|---|
+| Window | 440 wide, #26221F, 20 px corners, padding 24, 20 apart, shadow 0 20 48 black at 50% | Same |
+| Boxes | #2E2A25, 1 px white at 50%; the one being typed in 2 px #8B6CF0; value Semi Bold 16, "px" Medium 14 #A8A29E | Same |
+| Ratio button | 40 x 44 at the end of the row, a 🔗 character | Same place; the character shown grey (it is an emoji, so the browser draws it in colour unless greyed) |
+| Preview | #2E2A25, 14 px corners, shape #6B3FD8 at 18% with 1.5 px #9B7BFF | Same, redrawn as you type |
+| Help line and preview label | drawn but hidden in the frame | Shown, as James asked |
+| Buttons | Cancel white at 10%, "Use this size" #6B3FD8 | Same; "Use this size" at 40% when the sizes are not valid |
+| Dim | black at 70% | Same for Custom size, New scene and Export; the old 6 px blur is gone |
+Screenshots: `docs/figma/check-custom-size-window-1440x1024.png` (before the dim change, with the old blur) and `docs/figma/check-custom-size-dim70-1440x1024.png` (with the 70% dim; matches 321:6020).
+
+Intentional differences:
+- James's note says the ratio button sits between Width and Height; Figma 321:6280 puts it after Height. The build follows Figma. Ask James.
+- The ratio button's icon is the 🔗 character, as in Figma (a text layer, so it could not be exported as an icon).
+- "‹ Path n" hover is #2A2622 (James), not #3C3835.
+
+## Things I couldn't check (added 2026-11-26, later)
+- The "‹ Path n" hover in the browser (the agent's browser cannot hold a hover on it reliably).

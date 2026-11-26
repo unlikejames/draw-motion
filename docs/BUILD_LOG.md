@@ -172,3 +172,4 @@
 - 2026-11-26: Dim behind windows (Figma 321:6262): black at 70% with no blur (was black at 35% and a 6 px blur) behind the Custom size, New scene and Export windows (one shared rule). Test `windowDim.test.ts`.
 - 2026-11-26: "‹ Path n" button above the object cards: hover is #2A2622 (was #3C3835, which nearly matched the #404040 page), and the arrow moves 2 px left on hover (no movement with reduced motion). Palette: #2A2622. Tests in `windowDim.test.ts`.
 - 2026-11-26: Fix to the "‹ Path n" commit `851959a`: that commit went in with one failing test (the accessibility test allows no new transitions). The arrow now steps 2 px left on hover with no transition, so there is no motion to stop for reduced motion. All tests pass.
+- 2026-11-26: Spec 4 R1.4 (Custom size window, 70% dim) and R4.7 ("‹ Path n" hover) written, tasks 23-25 ticked; VISUAL_CHECK, DECISIONS, CHALLENGES and KIRO_USAGE updated.
