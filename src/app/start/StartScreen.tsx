@@ -1,21 +1,23 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import graveyard from '../../editor/assets/graveyard.svg'
 import { NightSky } from '../../editor/sky/NightSky'
 import { ImageStore } from '../../render/imageStore'
 import { FORMAT_SIZES } from '../../render/scene'
 import type { FormatId, Scene } from '../../render/scene'
-import { MAX_SCENE_SIDE, MIN_SCENE_SIDE, clampSceneSide } from '../../store/documentEdits'
 import { TEMPLATES, buildTemplate } from '../../templates/templates'
 import type { TemplateId } from '../../templates/templates'
 import logo from './assets/logo.svg'
 import web from './assets/web-v8.svg'
 import { ContinueCard } from './ContinueCard'
+import { CustomSizeWindow } from './CustomSizeWindow'
+import { loadLastCustom, saveLastCustom } from './customSize'
+import type { Size } from './customSize'
 import { projectImageIds } from '../../store/projectStorage'
 import type { SavedProject } from '../../store/projectStorage'
 import { TemplateCard } from './TemplateCard'
 import { loadTemplateImages } from '../../editor/templateImages'
 
-export type FormatChoice = FormatId | 'custom'
+export type FormatChoice = FormatId
 
 /** The size cards (Figma v8 "Size picker" 310:786), in order: name, shape and what it is for. Then "+ Custom size". */
 export const SIZE_CARDS: readonly { id: FormatId; name: string; ratio: string; use: string }[] = [
@@ -24,45 +26,44 @@ export const SIZE_CARDS: readonly { id: FormatId; name: string; ratio: string; u
   { id: 'wide', name: 'Wide', ratio: '16:9', use: 'YouTube & websites' },
 ]
 
+/** The Custom size window opens with the last size used, or this one. */
+export const DEFAULT_CUSTOM: Size = { width: 1200, height: 800 }
+
 /** What the start screen hands the app when a template is opened. */
 export interface Opened {
   template: TemplateId
   scene: Scene
 }
 
-/** A custom side typed in: 16-4096 (R1.4), or the last good value. */
-function CustomSide({ label, value, onChange }: { label: string; value: number; onChange: (n: number) => void }) {
-  const [draft, setDraft] = useState<string | null>(null)
-  const commit = (raw: string) => {
-    setDraft(null)
-    const n = clampSceneSide(Number(raw.trim()))
-    if (raw.trim() !== '' && n !== null) onChange(n)
-  }
-  return (
-    <label className="dm-start__side">
-      <span>{label}</span>
-      <input
-        inputMode="numeric"
-        aria-label={`Custom ${label.toLowerCase()} in pixels, ${MIN_SCENE_SIDE} to ${MAX_SCENE_SIDE}`}
-        value={draft ?? String(value)}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={(e) => commit(e.currentTarget.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') commit(e.currentTarget.value)
-        }}
-      />
-    </label>
-  )
-}
-
 /**
- * The start screen (Figma 00 "Start screen v3" 78:598): the Draw Motion logo, the banner "What are you making today?" with the
- * format choice, and "Start with a template" with the five cards. A card opens the editor with that template in the chosen
- * format (R1). Halloween touches: the night sky, the two spider webs and the graveyard.
+ * The start screen (Figma v8 310:598): the Draw Motion logo, the banner "What are you making today?" with the size cards and
+ * "+ Custom size" (it opens the Custom size window, 321:6020; "Use this size" opens a blank scene at that size), "Pick up where
+ * you left off" when a project is saved, and "Start with a template" with the five tiles. A tile opens the editor with that
+ * template at the picked size (R1). Halloween touches: the night sky with its shooting stars, the two spider webs and the
+ * graveyard.
  */
-export function StartScreen({ onOpen, images: given, saved, onContinue, now = Date.now, initialFormat = 'reel' }: { onOpen: (opened: Opened) => void; images?: ImageStore; saved?: { project: SavedProject; images: ImageStore } | null; onContinue?: () => void; now?: () => number; initialFormat?: FormatChoice }) {
+export function StartScreen({
+  onOpen,
+  images: given,
+  saved,
+  onContinue,
+  now = Date.now,
+  initialFormat = 'reel',
+  memory,
+}: {
+  onOpen: (opened: Opened) => void
+  images?: ImageStore
+  saved?: { project: SavedProject; images: ImageStore } | null
+  onContinue?: () => void
+  now?: () => number
+  initialFormat?: FormatChoice
+  /** Where the last custom size is kept (the browser's local storage by default). */
+  memory?: Pick<Storage, 'getItem' | 'setItem'> | null
+}) {
   const [format, setFormat] = useState<FormatChoice>(initialFormat)
-  const [custom, setCustom] = useState({ width: 1080, height: 1920 })
+  const [lastCustom, setLastCustom] = useState<Size | null>(() => loadLastCustom(memory))
+  const [customOpen, setCustomOpen] = useState(false)
+  const customButton = useRef<HTMLButtonElement>(null)
   const images = useMemo(() => given ?? new ImageStore(), [given])
   const [imageVersion, setImageVersion] = useState(0)
   const [openedAt] = useState(now)
@@ -78,8 +79,18 @@ export function StartScreen({ onOpen, images: given, saved, onContinue, now = Da
     }
   }, [images, saved])
 
-  const size = format === 'custom' ? custom : format
-  const open = (id: TemplateId) => onOpen({ template: id, scene: buildTemplate(id, size) })
+  const open = (id: TemplateId) => onOpen({ template: id, scene: buildTemplate(id, format) })
+  const closeCustom = () => {
+    setCustomOpen(false)
+    customButton.current?.focus()
+  }
+  // "Use this size": remembered, then straight into the editor with a blank scene at that size
+  const useCustom = (size: Size) => {
+    saveLastCustom(size, memory)
+    setLastCustom(size)
+    setCustomOpen(false)
+    onOpen({ template: 'blank', scene: buildTemplate('blank', size) })
+  }
 
   return (
     <main className="dm-start" aria-label="Start">
@@ -95,60 +106,61 @@ export function StartScreen({ onOpen, images: given, saved, onContinue, now = Da
         <h1 id="dm-start-title" className="dm-start__title">
           What are you making today?
         </h1>
-        <div className="dm-start__sizes" role="radiogroup" aria-label="Format">
-          {SIZE_CARDS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              role="radio"
-              aria-checked={format === f.id}
-              aria-label={`${f.name} ${f.ratio}, ${f.use}`}
-              className={format === f.id ? 'dm-start__size dm-start__size--on' : 'dm-start__size'}
-              onClick={() => setFormat(f.id)}
-            >
-              <span className="dm-start__sizebox" aria-hidden="true">
-                <span className={`dm-start__shape dm-start__shape--${f.id}`} />
-              </span>
-              <span className="dm-start__sizetext">
-                <span className="dm-start__sizename">
-                  <strong>{f.name}</strong> <span>{f.ratio}</span>
+        <div className="dm-start__sizes">
+          <div className="dm-start__sizegroup" role="radiogroup" aria-label="Format">
+            {SIZE_CARDS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                role="radio"
+                aria-checked={format === f.id}
+                aria-label={`${f.name} ${f.ratio}, ${f.use}`}
+                className={format === f.id ? 'dm-start__size dm-start__size--on' : 'dm-start__size'}
+                onClick={() => setFormat(f.id)}
+              >
+                <span className="dm-start__sizebox" aria-hidden="true">
+                  <span className={`dm-start__shape dm-start__shape--${f.id}`} />
                 </span>
-                <span className="dm-start__sizeuse">{f.use}</span>
-              </span>
-            </button>
-          ))}
-          {format === 'custom' ? (
-            <div className="dm-start__size dm-start__size--on dm-start__custom" role="radio" aria-checked="true" aria-label="Custom size" tabIndex={-1}>
-              <CustomSide label="Width" value={custom.width} onChange={(width) => setCustom((c) => ({ ...c, width }))} />
-              <span aria-hidden="true">×</span>
-              <CustomSide label="Height" value={custom.height} onChange={(height) => setCustom((c) => ({ ...c, height }))} />
-              <span className="dm-start__px">px</span>
-            </div>
-          ) : (
-            <button type="button" role="radio" aria-checked="false" aria-label="Custom size" className="dm-start__customsize" onClick={() => setFormat('custom')}>
-              +&nbsp;&nbsp;Custom size
-            </button>
-          )}
+                <span className="dm-start__sizetext">
+                  <span className="dm-start__sizename">
+                    <strong>{f.name}</strong> <span>{f.ratio}</span>
+                  </span>
+                  <span className="dm-start__sizeuse">{f.use}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+          <button
+            ref={customButton}
+            type="button"
+            aria-haspopup="dialog"
+            aria-label={lastCustom ? `Custom size, last used ${lastCustom.width} × ${lastCustom.height}` : 'Custom size'}
+            className="dm-start__customsize"
+            onClick={() => setCustomOpen(true)}
+          >
+            {lastCustom ? `+\u00a0\u00a0${lastCustom.width} × ${lastCustom.height}` : '+\u00a0\u00a0Custom size'}
+          </button>
         </div>
       </section>
       <div className="dm-start__main">
-      {saved && onContinue ? <ContinueCard project={saved.project} images={saved.images} imageVersion={imageVersion} now={openedAt} onContinue={onContinue} /> : null}
-      <section className="dm-start__templates" aria-labelledby="dm-start-templates">
-        <h2 id="dm-start-templates" className="dm-start__heading">
-          Start with a template
-        </h2>
-        <ul className="dm-start__cards">
-          {TEMPLATES.map((t) => (
-            <TemplateCard key={t.id} info={t} size={size} images={images} imageVersion={imageVersion} onOpen={() => open(t.id)} />
-          ))}
-        </ul>
-      </section>
+        {saved && onContinue ? <ContinueCard project={saved.project} images={saved.images} imageVersion={imageVersion} now={openedAt} onContinue={onContinue} /> : null}
+        <section className="dm-start__templates" aria-labelledby="dm-start-templates">
+          <h2 id="dm-start-templates" className="dm-start__heading">
+            Start with a template
+          </h2>
+          <ul className="dm-start__cards">
+            {TEMPLATES.map((t) => (
+              <TemplateCard key={t.id} info={t} size={format} images={images} imageVersion={imageVersion} onOpen={() => open(t.id)} />
+            ))}
+          </ul>
+        </section>
       </div>
+      {customOpen ? <CustomSizeWindow initial={lastCustom ?? DEFAULT_CUSTOM} onUse={useCustom} onClose={closeCustom} /> : null}
     </main>
   )
 }
 
-/** The size a format choice stands for (Custom: what was typed). */
-export function sizeOf(format: FormatChoice, custom: { width: number; height: number }): { width: number; height: number } {
-  return format === 'custom' ? custom : FORMAT_SIZES[format]
+/** The size a format choice stands for. */
+export function sizeOf(format: FormatChoice): { width: number; height: number } {
+  return FORMAT_SIZES[format]
 }
