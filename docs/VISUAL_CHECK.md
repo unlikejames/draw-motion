@@ -470,3 +470,8 @@ Intentional differences:
 
 ## Things I couldn't check (added 2026-11-26, later)
 - The "‹ Path n" hover in the browser (the agent's browser cannot hold a hover on it reliably).
+
+## 2026-11-26 Lines on top and one window style
+- Path lines are 2 px and sit above every object; the pause marker shows over the star and the word SALE in the sample (`docs/figma/check-lines-on-top.png`).
+- Every window sits on black at 70% with a 6 px blur and has the New scene window's shadow (`docs/figma/check-dim-blur-custom-size.png`).
+Intentional differences: Figma 321:6262 has no blur and 321:6263 has a stronger shadow (0 20 48 black at 50%); James asked for the blur and one shared shadow.
