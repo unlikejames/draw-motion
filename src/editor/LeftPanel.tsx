@@ -1,13 +1,37 @@
+import logo from './assets/logo-editor.svg'
 import { MotionStack } from './MotionStack'
 import { ToolsPanel } from './ToolsPanel'
 
-/** The left panel (Figma 271:2605): the tools and ready-made paths, a line, then the Paths list. */
-export function LeftPanel() {
+/** The words on the logo's tooltip, and its spoken name (Figma 314:9445). */
+export const HOME_TIP = 'Back to start screen'
+
+/**
+ * The left panel (Figma 314:5615, "Frame 8" 315:25425): a grey tab holding the Draw Motion logo on top (the ghost and
+ * "DrawMotion", exported with the words as outlines), and under it the dark panel with the tools and ready-made paths, a
+ * line, then the Paths list (271:2605). The logo goes straight back to the start screen (R11.4); autosave keeps the work.
+ */
+export function LeftPanel({ onHome }: { onHome?: () => void }) {
   return (
-    <aside className="dm-panel dm-left" aria-label="Tools and paths">
-      <ToolsPanel />
-      <hr className="dm-divider" />
-      <MotionStack />
-    </aside>
+    <div className="dm-left">
+      <div className="dm-left__home">
+        {onHome ? (
+          <span className="dm-home__slot">
+            <button type="button" className="dm-home" aria-label={HOME_TIP} aria-describedby="dm-tip-home" onClick={onHome}>
+              <img src={logo} alt="" width={133} height={34} draggable={false} />
+            </button>
+            <span className="dm-home__tip" role="tooltip" id="dm-tip-home">
+              {HOME_TIP}
+            </span>
+          </span>
+        ) : (
+          <img className="dm-home__logo" src={logo} alt="Draw Motion" width={133} height={34} draggable={false} />
+        )}
+      </div>
+      <aside className="dm-panel dm-left__panel" aria-label="Tools and paths">
+        <ToolsPanel />
+        <hr className="dm-divider" />
+        <MotionStack />
+      </aside>
+    </div>
   )
 }

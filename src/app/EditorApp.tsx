@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Editor } from '../editor/Editor'
 import { loadSampleImages } from '../editor/canvas/PreviewCanvas'
 import type { LoadImages } from '../editor/canvas/PreviewCanvas'
@@ -78,7 +78,9 @@ export function newLibrary(): ImageLibrary {
  * `restored` reopens the saved one (R11.2). With `storage` the project is saved as the user works (R11.1). Without either,
  * the sample scene (development and tests).
  */
-export function EditorApp({ initial, restored, library: given, storage }: { initial?: Scene; restored?: SavedProject; library?: ImageLibrary; storage?: ProjectStorage }) {
+export function EditorApp({ initial, restored, library: given, storage, onHome }: { initial?: Scene; restored?: SavedProject; library?: ImageLibrary; storage?: ProjectStorage; onHome?: () => void }) {
+  // the saves that must land before the start screen reads the project back (the logo, R11.4)
+  const pending = useRef<{ first: Promise<void>; flush: () => Promise<void> }>({ first: Promise.resolve(), flush: () => Promise.resolve() })
   const width = useWindowWidth()
   const library = useMemo(() => given ?? newLibrary(), [given])
   const store = useMemo(() => {
@@ -95,12 +97,15 @@ export function EditorApp({ initial, restored, library: given, storage }: { init
     if (!storage) return
     const autosave = startAutosave(store, storage)
     library.onAdded = (id, file) => autosave.saveImage(id, file)
+    pending.current.flush = () => autosave.flush()
     if (!restored) {
       // a new project replaces the saved one
-      void storage
+      pending.current.first = storage
         .clear()
         .then(() => storage.saveProject(stamped(snapshotProject(store.getState()), Date.now())))
-        .catch(() => store.getState().showToast('error', CANT_SAVE))
+        .catch(() => {
+          store.getState().showToast('error', CANT_SAVE)
+        })
     }
     return () => {
       void autosave.flush()
@@ -116,10 +121,20 @@ export function EditorApp({ initial, restored, library: given, storage }: { init
       await Promise.all([loadSampleImages(images), loadTemplateImages(images, ids)])
     }
   }, [restored, store])
+  // straight back to the start screen, no question: the work is saved first, and "Pick up where you left off" brings it back
+  const goHome = onHome
+    ? () => {
+        const { first, flush } = pending.current
+        void first
+          .then(() => flush())
+          .catch(() => undefined)
+          .then(onHome)
+      }
+    : undefined
   if (width < MIN_EDITOR_WIDTH) return <SmallScreenNote />
   return (
     <EditorStoreProvider store={store}>
-      <Editor loadImages={loadImages} library={library} />
+      <Editor loadImages={loadImages} library={library} onHome={goHome} />
     </EditorStoreProvider>
   )
 }
@@ -154,31 +169,40 @@ export async function loadSaved(storage: ProjectStorage): Promise<{ project: Sav
 }
 
 /**
- * The app: a saved project opens straight in the editor (R11.2); with none, the start screen (R1.5), then the editor with
- * the chosen template.
+ * The app: always the start screen first (R11.2, v8), with "Pick up where you left off" when a project is saved; then the
+ * editor with the chosen template or the saved project. The editor's logo comes back here (R11.4).
  */
 export function App({ storage: given }: { storage?: ProjectStorage }) {
   const width = useWindowWidth()
   const storage = useMemo(() => given ?? (devOpensStart() ? new MemoryStorage() : appStorage().storage), [given])
   const sample = devOpensSample()
   const [boot, setBoot] = useState<Boot>(() => (sample ? { kind: 'start', saved: null } : { kind: 'loading' }))
+  // read the saved project again each time the start screen comes back (the editor's logo)
+  const [visit, setVisit] = useState(0)
+  const seeded = useRef<Promise<void> | null>(null)
+  const home = () => {
+    setBoot({ kind: 'loading' })
+    setVisit((v) => v + 1)
+  }
   useEffect(() => {
     if (sample) return
     let alive = true
-    devSeed(storage)
+    seeded.current ??= devSeed(storage)
+    seeded.current
       .then(() => loadSaved(storage))
       .then((saved) => alive && setBoot((b) => (b.kind === 'loading' ? { kind: 'start', saved } : b)))
       .catch(() => alive && setBoot((b) => (b.kind === 'loading' ? { kind: 'start', saved: null } : b)))
     return () => {
       alive = false
     }
-  }, [storage, sample])
+  }, [storage, sample, visit])
 
   if (width < MIN_EDITOR_WIDTH) return <SmallScreenNote />
+  // the dev sample never saves, so it has no way back to the start screen (its logo is a plain picture)
   if (sample) return <EditorApp />
   if (boot.kind === 'loading') return <main className="dm-start" aria-busy="true" aria-label="Opening your project" />
-  if (boot.kind === 'saved') return <EditorApp restored={boot.project} library={boot.library} storage={storage} />
-  if (boot.kind === 'new') return <EditorApp key={boot.n} initial={boot.opened.scene} storage={storage} />
+  if (boot.kind === 'saved') return <EditorApp restored={boot.project} library={boot.library} storage={storage} onHome={home} />
+  if (boot.kind === 'new') return <EditorApp key={boot.n} initial={boot.opened.scene} storage={storage} onHome={home} />
   // the start screen first (v8, 310:598); with a saved project it offers "Pick up where you left off" (Continue reopens it)
   const saved = boot.saved
   return (

@@ -162,17 +162,84 @@
 }
 
 /* ---------- Left panel (Figma "AFTER" 275:21401): 240 wide, padding 12/12/6/12, 14 apart, corners 20 on top and 16 below ---------- */
+/* The left column (Figma 314:5615 "Frame 8" 315:25425): a grey #565252 tab, 240 wide, corners 20 on top and 18 below, holding
+   the logo row (50 high) and the dark panel under it */
 .dm-left {
   z-index: 3;
   position: absolute;
   top: 10px;
   left: 10px;
   width: 240px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px 20px 18px 18px;
+  background: #565252;
+  box-shadow: var(--dm-shadow-panel);
+}
+/* The logo row (315:25426): 50 high, 20 from the left */
+.dm-left__home {
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+/* The dark panel (275:21401 / 315:25456): padding 12/12/6/12, 14 between sections, corners 20 and 16 */
+.dm-left__panel {
   padding: 12px 12px 6px;
   border-radius: 20px 20px 16px 16px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  box-shadow: none;
+}
+/* The logo button: the ghost (41 x 34) and "DrawMotion" (Raleway Bold 15 as outlines) 4 apart, one picture 133 x 34 */
+.dm-home__slot {
+  position: relative;
+  display: flex;
+}
+.dm-home {
+  position: relative;
+  display: flex;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+.dm-home img,
+.dm-home__logo {
+  display: block;
+}
+/* 44 high on screen: 34 + 5 above and below, and the scale's extra room */
+.dm-home::after {
+  content: '';
+  position: absolute;
+  inset: calc(-5px - var(--dm-hit-extra)) calc(-4px - var(--dm-hit-extra));
+}
+.dm-home:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 3px;
+}
+/* Tooltip (314:9445): black at 90%, 6/10, 8 px corners, Medium 12 white, to the right of the logo (x 217 in the frame) */
+.dm-home__tip {
+  z-index: 6;
+  position: absolute;
+  top: 50%;
+  left: 187px;
+  display: none;
+  transform: translateY(-50%);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 90%);
+  color: var(--dm-white);
+  font: 500 12px/normal Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.dm-home__slot:hover .dm-home__tip,
+.dm-home__slot:has(.dm-home:focus-visible) .dm-home__tip {
+  display: block;
 }
 .dm-divider {
   width: 100%;
