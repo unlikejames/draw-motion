@@ -2,7 +2,9 @@
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NightSky } from './NightSky'
-import { FLIGHT_MS, flightTrack, rectsTouch } from './shootingStar'
+import fc from 'fast-check'
+import { createFakeCtx } from '../../render/testCtx'
+import { FLIGHT_MS, SHOWER_COUNT, SHOWER_GAP_MIN_MS, SHOWER_GAP_SPREAD_MS, flightTrack, rectsTouch, showerFirstDelayMs, showerGapMs } from './shootingStar'
 import type { Rect } from './shootingStar'
 import skyCss from '../editor.css?raw'
 
@@ -140,6 +142,54 @@ describe('the shooting stars', () => {
     view.unmount()
     expect(vi.getTimerCount()).toBe(0)
     expect(flights[0]?.cancelled).toBe(true)
+  })
+
+  it('the start screen shower: three stars, staggered 0, 1.1 s and 2.2 s, then each 1.8-4.2 s apart, so a few fly at a time', () => {
+    const t0 = start()
+    let n = 3
+    const random = () => ((n = (n * 16807) % 2147483647), n / 2147483647)
+    const view = render(<NightSky random={random} shower />)
+    expect(view.container.querySelectorAll('.dm-sky__star')).toHaveLength(SHOWER_COUNT)
+    act(() => void vi.advanceTimersByTime(2200))
+    expect(flights.map((f) => f.at - t0)).toEqual([0, 1100, 2200])
+    act(() => void vi.advanceTimersByTime(30_000 - 2200))
+    // about one start a second across the three: far more than the editor's one every 6 s
+    expect(flights.length).toBeGreaterThanOrEqual(20)
+    // two stars overlap in the sky at some moment
+    const starts = flights.map((f) => f.at).sort((a, b) => a - b)
+    expect(starts.some((t, i) => i > 0 && t - (starts[i - 1] as number) < FLIGHT_MS)).toBe(true)
+  })
+
+  it('the shower is off with reduced motion too', () => {
+    setReducedMotion(true)
+    render(<NightSky random={() => 0.5} shower />)
+    act(() => void vi.advanceTimersByTime(60_000))
+    expect(flights).toHaveLength(0)
+  })
+
+  it('[PBT] a shower star never waits less than a flight, whatever the random number', () => {
+    fc.assert(
+      fc.property(fc.double({ noNaN: false }), (r) => {
+        const gap = showerGapMs(() => r)
+        expect(gap).toBeGreaterThan(FLIGHT_MS)
+        expect(gap).toBeLessThanOrEqual(SHOWER_GAP_MIN_MS + SHOWER_GAP_SPREAD_MS)
+      }),
+    )
+    expect([0, 1, 2].map(showerFirstDelayMs)).toEqual([0, 1100, 2200])
+  })
+
+  it('the start screen shows the shower behind the banner and the cards', async () => {
+    const { ctx } = createFakeCtx()
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as unknown as CanvasRenderingContext2D)
+    const { StartScreen } = await import('../../app/start/StartScreen')
+    const { ImageStore } = await import('../../render/imageStore')
+    const view = render(<StartScreen onOpen={() => undefined} images={new ImageStore()} />)
+    const sky = view.container.querySelector('.dm-sky') as HTMLElement
+    expect(sky.querySelectorAll('.dm-sky__star')).toHaveLength(SHOWER_COUNT)
+    // the sky comes first in the page and has no z-index; the banner, the top and the cards sit above it
+    const main = view.container.querySelector('.dm-start') as HTMLElement
+    expect(main.firstElementChild).toBe(sky)
+    for (const sel of ['.dm-start__band', '.dm-start__main', '.dm-start__top']) expect(skyCss).toMatch(new RegExp(`\\${sel}\\s*{[^}]*z-index:\\s*1`))
   })
 
   it('is never part of an export: the export and render code do not know about the sky', async () => {
