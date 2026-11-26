@@ -8,7 +8,7 @@ import type { Scene } from '../render/scene'
 import { App } from '../app/EditorApp'
 import { startAutosave } from './autosave'
 import { createEditorStore } from './editorStore'
-import { CANT_SAVE, MemoryStorage, readProject, snapshotProject, toRestored } from './projectStorage'
+import { CANT_SAVE, MemoryStorage, readProject, snapshotProject, stamped, toRestored } from './projectStorage'
 import type { SavedProject } from './projectStorage'
 import { setSpeed } from './documentEdits'
 import { withBackground } from './testScene'
@@ -120,17 +120,35 @@ describe('saving the project (R11)', () => {
 })
 
 describe('the app with a saved project (R11.2, R11.4)', () => {
-  it('opens straight in the editor on the saved scene; with none, the start screen', async () => {
+  it('opens on the start screen; with a saved project "Pick up where you left off" shows, and Continue reopens it on the saved scene (v8)', async () => {
     const storage = new MemoryStorage()
     render(<App storage={storage} />)
     expect(await screen.findByRole('heading', { name: 'What are you making today?' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'Pick up where you left off' })).toBeNull()
     cleanup()
     const store = createEditorStore(scene)
     store.getState().addScene({ ...scene, width: 1920, height: 1080 }, 'Ending')
-    await storage.saveProject(snapshotProject(store.getState()))
+    await storage.saveProject(stamped(snapshotProject(store.getState()), Date.now() - 5 * 60_000))
     render(<App storage={storage} />)
+    expect(await screen.findByRole('heading', { name: 'Pick up where you left off' })).toBeTruthy()
+    expect(screen.getByText('Ending')).toBeTruthy()
+    expect(screen.getByText('Wide 16:9 · 2 scenes · edited 5 min ago')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Continue Ending' }))
     expect(await screen.findByText('Ending', { selector: '.dm-stage__label' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Undo' }).hasAttribute('disabled')).toBe(true)
+  })
+
+  it('autosave stamps the time it saves', async () => {
+    vi.useFakeTimers()
+    const storage = new MemoryStorage()
+    const store = createEditorStore(scene)
+    const autosave = startAutosave(store, storage, { delayMs: 10, target: null, now: () => 1234 })
+    store.getState().edit(withBackground('#123456'))
+    await vi.advanceTimersByTimeAsync(10)
+    expect(storage.project?.savedAt).toBe(1234)
+    expect((await storage.loadProject())?.savedAt).toBe(1234)
+    autosave.stop()
+    vi.useRealTimers()
   })
 
   it('a new project from the start screen replaces the saved one, pictures too', async () => {

@@ -8,6 +8,8 @@ export interface SavedProject {
   currentSceneId: string
   moreOptionsOpen: boolean
   recentColours: string[]
+  /** When it was last saved (ms since 1970), for "edited 5 min ago" on the start screen. Older saves have none. */
+  savedAt?: number
 }
 
 /** Where the project and its pictures are kept (design §5). Pictures are files, by picture id. */
@@ -59,7 +61,19 @@ export function readProject(raw: unknown): SavedProject | null {
   }
   const current = typeof raw.currentSceneId === 'string' && scenes.some((s) => s.id === raw.currentSceneId) ? raw.currentSceneId : (scenes[0] as { id: string }).id
   const recent = Array.isArray(raw.recentColours) ? raw.recentColours.filter((c): c is string => typeof c === 'string').slice(0, 5) : []
-  return { version: 1, scenes, currentSceneId: current, moreOptionsOpen: raw.moreOptionsOpen === true, recentColours: recent }
+  const project: SavedProject = { version: 1, scenes, currentSceneId: current, moreOptionsOpen: raw.moreOptionsOpen === true, recentColours: recent }
+  if (typeof raw.savedAt === 'number' && Number.isFinite(raw.savedAt)) project.savedAt = raw.savedAt
+  return project
+}
+
+/** The project stamped with the time it is saved. */
+export function stamped(project: SavedProject, now: number): SavedProject {
+  return { ...project, savedAt: now }
+}
+
+/** The scene shown for a saved project: the one that was on the canvas. */
+export function savedCurrentScene(p: SavedProject): SavedProject['scenes'][number] {
+  return p.scenes.find((s) => s.id === p.currentSceneId) ?? (p.scenes[0] as SavedProject['scenes'][number])
 }
 
 /** What the store needs to open it. */

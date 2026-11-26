@@ -1,5 +1,5 @@
 import type { EditorStoreApi } from './editorStore'
-import { CANT_SAVE, SAVE_DELAY_MS, snapshotProject } from './projectStorage'
+import { CANT_SAVE, SAVE_DELAY_MS, snapshotProject, stamped } from './projectStorage'
 import type { ProjectStorage } from './projectStorage'
 
 export interface Autosave {
@@ -15,8 +15,9 @@ export interface Autosave {
  * (R11.1). Only what is saved counts as a change: scenes, the canvas scene, hidden paths, "More options" and recent colours;
  * selection, zoom and playing do not. A storage error shows the "can't be saved" toast once and the app keeps working (R11.5).
  */
-export function startAutosave(store: EditorStoreApi, storage: ProjectStorage, opts: { delayMs?: number; target?: Pick<Window, 'addEventListener' | 'removeEventListener'> | null } = {}): Autosave {
+export function startAutosave(store: EditorStoreApi, storage: ProjectStorage, opts: { delayMs?: number; target?: Pick<Window, 'addEventListener' | 'removeEventListener'> | null; now?: () => number } = {}): Autosave {
   const delay = opts.delayMs ?? SAVE_DELAY_MS
+  const now = opts.now ?? Date.now
   const target = opts.target === undefined ? (typeof window === 'undefined' ? null : window) : opts.target
   let timer: ReturnType<typeof setTimeout> | null = null
   let warned = false
@@ -29,7 +30,7 @@ export function startAutosave(store: EditorStoreApi, storage: ProjectStorage, op
   const save = async () => {
     timer = null
     try {
-      await storage.saveProject(snapshotProject(store.getState()))
+      await storage.saveProject(stamped(snapshotProject(store.getState()), now()))
     } catch {
       fail()
     }

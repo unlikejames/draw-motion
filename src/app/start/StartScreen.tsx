@@ -9,6 +9,9 @@ import { TEMPLATES, buildTemplate } from '../../templates/templates'
 import type { TemplateId } from '../../templates/templates'
 import logo from './assets/logo.svg'
 import web from './assets/web-v8.svg'
+import { ContinueCard } from './ContinueCard'
+import { projectImageIds } from '../../store/projectStorage'
+import type { SavedProject } from '../../store/projectStorage'
 import { TemplateCard } from './TemplateCard'
 import { loadTemplateImages } from '../../editor/templateImages'
 
@@ -57,19 +60,23 @@ function CustomSide({ label, value, onChange }: { label: string; value: number; 
  * format choice, and "Start with a template" with the five cards. A card opens the editor with that template in the chosen
  * format (R1). Halloween touches: the night sky, the two spider webs and the graveyard.
  */
-export function StartScreen({ onOpen, images: given }: { onOpen: (opened: Opened) => void; images?: ImageStore }) {
+export function StartScreen({ onOpen, images: given, saved, onContinue, now = Date.now }: { onOpen: (opened: Opened) => void; images?: ImageStore; saved?: { project: SavedProject; images: ImageStore } | null; onContinue?: () => void; now?: () => number }) {
   const [format, setFormat] = useState<FormatChoice>('reel')
   const [custom, setCustom] = useState({ width: 1080, height: 1920 })
   const images = useMemo(() => given ?? new ImageStore(), [given])
   const [imageVersion, setImageVersion] = useState(0)
+  const [openedAt] = useState(now)
 
   useEffect(() => {
     let alive = true
-    void loadTemplateImages(images).then(() => alive && setImageVersion((v) => v + 1))
+    const savedIds = saved ? projectImageIds(saved.project) : []
+    const loads = [loadTemplateImages(images)]
+    if (saved && savedIds.length) loads.push(loadTemplateImages(saved.images, savedIds))
+    void Promise.all(loads).then(() => alive && setImageVersion((v) => v + 1))
     return () => {
       alive = false
     }
-  }, [images])
+  }, [images, saved])
 
   const size = format === 'custom' ? custom : format
   const open = (id: TemplateId) => onOpen({ template: id, scene: buildTemplate(id, size) })
@@ -123,6 +130,8 @@ export function StartScreen({ onOpen, images: given }: { onOpen: (opened: Opened
           )}
         </div>
       </section>
+      <div className="dm-start__main">
+      {saved && onContinue ? <ContinueCard project={saved.project} images={saved.images} imageVersion={imageVersion} now={openedAt} onContinue={onContinue} /> : null}
       <section className="dm-start__templates" aria-labelledby="dm-start-templates">
         <h2 id="dm-start-templates" className="dm-start__heading">
           Start with a template
@@ -133,6 +142,7 @@ export function StartScreen({ onOpen, images: given }: { onOpen: (opened: Opened
           ))}
         </ul>
       </section>
+      </div>
     </main>
   )
 }
