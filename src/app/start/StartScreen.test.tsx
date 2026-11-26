@@ -38,8 +38,10 @@ describe('start screen (Figma 00, R1)', () => {
     expect(screen.getByRole('img', { name: 'Draw Motion' })).toBeTruthy()
     expect(screen.getByRole('heading', { level: 1, name: 'What are you making today?' })).toBeTruthy()
     const formats = within(screen.getByRole('radiogroup', { name: 'Format' })).getAllByRole('radio')
-    expect(formats.map((f) => f.textContent)).toEqual(['Reel 9:16', 'Post 4:5', 'Wide 16:9', '+Custom'])
-    expect(screen.getByRole('radio', { name: 'Reel 9:16' }).getAttribute('aria-checked')).toBe('true')
+    expect(formats.map((f) => f.getAttribute('aria-label'))).toEqual(['Reel 9:16, TikTok, Reels, Status', 'Post 4:5, IG & Facebook feed', 'Wide 16:9, YouTube & websites', 'Custom size'])
+    expect(formats.map((f) => f.textContent)).toEqual(['Reel 9:16TikTok, Reels, Status', 'Post 4:5IG & Facebook feed', 'Wide 16:9YouTube & websites', '+\u00a0\u00a0Custom size'])
+    expect(screen.getByRole('radio', { name: /^Reel 9:16/ }).getAttribute('aria-checked')).toBe('true')
+    expect(screen.queryByText(/Best for/)).toBeNull()
     expect(screen.getByRole('heading', { level: 2, name: 'Start with a template' })).toBeTruthy()
     const cards = screen.getAllByRole('listitem').map((li) => li.textContent)
     expect(cards).toEqual([
@@ -53,7 +55,9 @@ describe('start screen (Figma 00, R1)', () => {
 
   it('clicking a card opens that template in the chosen format', () => {
     const onOpen = setup()
-    fireEvent.click(screen.getByRole('radio', { name: 'Wide 16:9' }))
+    fireEvent.click(screen.getByRole('radio', { name: /^Wide 16:9/ }))
+    expect(screen.getByRole('radio', { name: /^Wide 16:9/ }).getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByRole('radio', { name: /^Reel 9:16/ }).getAttribute('aria-checked')).toBe('false')
     fireEvent.click(card('Product reveal'))
     expect(onOpen).toHaveBeenCalledWith({ template: 'product-reveal', scene: buildTemplate('product-reveal', 'wide') })
     fireEvent.click(card('Blank canvas'))
@@ -62,7 +66,8 @@ describe('start screen (Figma 00, R1)', () => {
 
   it('Custom asks for a width and height (16-4096) and opens at that size', () => {
     const onOpen = setup()
-    fireEvent.click(screen.getByRole('radio', { name: 'Custom' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Custom size' }))
+    expect(screen.getByRole('radio', { name: 'Custom size' }).getAttribute('aria-checked')).toBe('true')
     const w = screen.getByLabelText(/Custom width/)
     const h = screen.getByLabelText(/Custom height/)
     fireEvent.change(w, { target: { value: '720' } })
@@ -101,8 +106,11 @@ describe('start screen (Figma 00, R1)', () => {
     expect(rule('.dm-start__band')).toMatch(/border-radius:\s*32px/)
     expect(rule('.dm-start__band')).toMatch(/linear-gradient\(to bottom, #6366f1 0%, #6200e1 115.7%\)/)
     expect(rule('.dm-start__title')).toMatch(/font:\s*800 40px\/48px/)
-    expect(rule('.dm-start__formats')).toMatch(/background:\s*#332761/)
-    expect(rule('.dm-start__format')).toMatch(/padding:\s*8px 14px/)
+    expect(rule('.dm-start__band')).toMatch(/height:\s*186px/)
+    expect(rule('.dm-start__size')).toMatch(/width:\s*212px/)
+    expect(rule('.dm-start__size')).toMatch(/background:\s*rgb\(255 255 255 \/ 12%\)/)
+    expect(rule('.dm-start__size--on')).toMatch(/box-shadow:\s*0 6px 16px 0 rgb\(31 10 89 \/ 35%\)/)
+    expect(rule('.dm-start__customsize')).toMatch(/border:\s*1px dashed rgb\(255 255 255 \/ 55%\)/)
     expect(rule('.dm-tcard__preview')).toMatch(/height:\s*334px/)
     expect(rule('.dm-tcard__use')).toMatch(/width:\s*172px/)
     expect(rule('.dm-start__cards')).toMatch(/gap:\s*16px/)
