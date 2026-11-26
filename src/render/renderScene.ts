@@ -34,8 +34,8 @@ export interface RenderOptions {
 export const GUIDE_FADE = 0.2
 const GUIDE_COLOR = '#6366F1'
 const GUIDE_RIM = '#FFFFFF'
-/** The path line in screen pixels: 30% thinner than the first 3 px (James, 2026-11-25). */
-export const LINE_WIDTH = 2.1
+/** The path line in screen pixels: 2 px (James, 2026-11-26; was 2.1). */
+export const LINE_WIDTH = 2
 /** A selected pause marker: Primary 950 (Figma "Pause point marker" 260:5790, Selected), no ring. */
 export const MARKER_SELECTED = '#1E1B4B'
 
@@ -106,13 +106,10 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
   ctx.rect(0, 0, scene.width, scene.height)
   ctx.clip()
 
-  // Layer order: the first path in the list is the top row of the Motion Stack, so it is drawn last, on top.
-  // Each layer draws its own line and pause markers, then its objects (in their order on the path).
+  // Layer order: the first path in the list is the top row of the Motion Stack, so its objects are drawn last, on top.
   const unit = guide > 0 ? 1 / guide : 1
-  for (const path of [...scene.paths].reverse()) {
-    const prepared = preparePath(path.points)
-    // "Show line" off hides just this path's line and pause markers; the objects below still move.
-    if (showPaths && path.showLine !== false) drawPathGuide(ctx, path, prepared, unit, focusPathId === undefined || focusPathId === path.id ? 1 : GUIDE_FADE, selectedPause?.pathId === path.id ? selectedPause.index : null)
+  const layers = [...scene.paths].reverse().map((path) => ({ path, prepared: preparePath(path.points) }))
+  for (const { path, prepared } of layers) {
     // Face direction is per object (Spec 4). The pose is always worked out facing the path (the same path object every
     // frame, so the smoothing cache keeps running); an object that stays upright just leaves the angle out.
     const facingPath = facingVersion(path)
@@ -120,6 +117,15 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
       const pose: Pose = cache ? cache.smoothedPose(facingPath, prepared, slot, t, object.id) : smoothedPose(facingPath, prepared, slot, t, object.id)
       drawObject(ctx, object, pose, images, object.faceDirection ?? path.motion.faceDirection)
     })
+  }
+  // While editing, every path line and its pause markers come after all the objects, so a big picture never covers a
+  // marker (James, 2026-11-26). Same layer order among the lines. The export (showPaths false) draws no lines at all.
+  if (showPaths) {
+    for (const { path, prepared } of layers) {
+      // "Show line" off hides just this path's line and pause markers; its objects still move.
+      if (path.showLine === false) continue
+      drawPathGuide(ctx, path, prepared, unit, focusPathId === undefined || focusPathId === path.id ? 1 : GUIDE_FADE, selectedPause?.pathId === path.id ? selectedPause.index : null)
+    }
   }
   ctx.restore()
 }
