@@ -43,32 +43,32 @@ export function blankOutline(size: { width: number; height: number }, kind: Form
 function Mockup({ kind, children }: { kind: FormatId; children: ReactNode }) {
   if (kind === 'reel') {
     return (
-      <span className="dm-tile__reel">
-        <span className="dm-tile__screen" style={SCREEN.reel}>
+      <span className="dm-ttile__reel">
+        <span className="dm-ttile__screen" style={SCREEN.reel}>
           {children}
-          <img className="dm-tile__ig dm-tile__ig--reel" src={instagramLogo} alt="" width={12} height={12} />
+          <img className="dm-ttile__ig dm-ttile__ig--reel" src={instagramLogo} alt="" width={12} height={12} />
           {[0, 1, 2].map((i) => (
-            <img key={i} className="dm-tile__round" src={roundIcon} alt="" width={13} height={13} style={{ top: 77 + i * 15 }} />
+            <img key={i} className="dm-ttile__round" src={roundIcon} alt="" width={13} height={13} style={{ top: 77 + i * 15 }} />
           ))}
-          <span className="dm-tile__bar dm-tile__bar--light" style={{ top: 134, width: 44 }} />
-          <span className="dm-tile__bar dm-tile__bar--lighter" style={{ top: 142, width: 28 }} />
+          <span className="dm-ttile__bar dm-ttile__bar--light" style={{ top: 134, width: 44 }} />
+          <span className="dm-ttile__bar dm-ttile__bar--lighter" style={{ top: 142, width: 28 }} />
         </span>
       </span>
     )
   }
   const post = kind === 'post'
   return (
-    <span className="dm-tile__card">
-      <span className="dm-tile__head">
+    <span className="dm-ttile__card">
+      <span className="dm-ttile__head">
         {post ? <img src={instagramLogo} alt="" width={10} height={10} /> : <img src={youtubeLogo} alt="" width={13} height={9.1} />}
-        <span className="dm-tile__skel" style={{ width: post ? 37 : 56 }} />
+        <span className="dm-ttile__skel" style={{ width: post ? 37 : 56 }} />
       </span>
-      <span className="dm-tile__screen dm-tile__screen--card" style={SCREEN[kind]}>
+      <span className="dm-ttile__screen dm-ttile__screen--card" style={SCREEN[kind]}>
         {children}
       </span>
-      <span className="dm-tile__caption">
-        <span className="dm-tile__skel" style={{ width: post ? 69 : 105 }} />
-        <span className="dm-tile__skel dm-tile__skel--soft" style={{ width: post ? 46 : 70 }} />
+      <span className="dm-ttile__caption">
+        <span className="dm-ttile__skel" style={{ width: post ? 69 : 105 }} />
+        <span className="dm-ttile__skel dm-ttile__skel--soft" style={{ width: post ? 46 : 70 }} />
       </span>
     </span>
   )
@@ -85,16 +85,16 @@ export function TemplateTile({ size, scene, images, version, playing, scale = 1,
   const outline = blankOutline(size, kind)
   const screen = SCREEN[kind]
   return (
-    <span className={`dm-tile dm-tile--${tone} dm-tile--${state}`} style={scale === 1 ? undefined : { zoom: scale }} data-mockup={scene ? kind : 'blank'}>
-      <span className="dm-tile__inner">
+    <span className={`dm-ttile dm-ttile--${tone} dm-ttile--${state}`} style={scale === 1 ? undefined : { zoom: scale }} data-mockup={scene ? kind : 'blank'}>
+      <span className="dm-ttile__inner">
         {scene ? (
           <Mockup kind={kind}>
             <ScenePreview scene={scene} width={screen.width} height={screen.height} images={images} version={version} playing={playing} fit="cover" />
           </Mockup>
         ) : (
           <>
-            <span className="dm-tile__blank" style={outline} />
-            <span className="dm-tile__plus" />
+            <span className="dm-ttile__blank" style={outline} />
+            <span className="dm-ttile__plus" />
           </>
         )}
         {overlay}

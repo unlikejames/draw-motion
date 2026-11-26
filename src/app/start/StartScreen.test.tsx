@@ -56,12 +56,12 @@ describe('start screen (Figma 00, R1)', () => {
 
   it('every tile is a 188 square with a flat screen at the picked size; Blank is a dashed outline with a +', () => {
     setup()
-    const mockups = () => [...document.querySelectorAll('.dm-start__cards .dm-tile')].map((t) => t.getAttribute('data-mockup'))
+    const mockups = () => [...document.querySelectorAll('.dm-start__cards .dm-ttile')].map((t) => t.getAttribute('data-mockup'))
     expect(mockups()).toEqual(['blank', 'reel', 'reel', 'reel', 'reel'])
-    const outline = () => (document.querySelector('.dm-start__cards .dm-tile__blank') as HTMLElement).style
+    const outline = () => (document.querySelector('.dm-start__cards .dm-ttile__blank') as HTMLElement).style
     expect([outline().width, outline().height]).toEqual(['90px', '160px'])
-    expect(document.querySelectorAll('.dm-tile__ig--reel')).toHaveLength(4)
-    expect(document.querySelectorAll('.dm-tile__round')).toHaveLength(12)
+    expect(document.querySelectorAll('.dm-ttile__ig--reel')).toHaveLength(4)
+    expect(document.querySelectorAll('.dm-ttile__round')).toHaveLength(12)
     fireEvent.click(screen.getByRole('radio', { name: /^Post 4:5/ }))
     expect(mockups()).toEqual(['blank', 'post', 'post', 'post', 'post'])
     expect([outline().width, outline().height]).toEqual(['124px', '155px'])
@@ -69,11 +69,11 @@ describe('start screen (Figma 00, R1)', () => {
     expect(mockups()).toEqual(['blank', 'wide', 'wide', 'wide', 'wide'])
     expect([outline().width, outline().height]).toEqual(['160px', '90px'])
     // the screens the templates are drawn in (Figma 310:624, 312:5840, 312:6260)
-    const screens = [...document.querySelectorAll('.dm-start__cards .dm-tile__screen')].map((s) => [(s as HTMLElement).style.width, (s as HTMLElement).style.height])
+    const screens = [...document.querySelectorAll('.dm-start__cards .dm-ttile__screen')].map((s) => [(s as HTMLElement).style.width, (s as HTMLElement).style.height])
     expect(screens[0]).toEqual(['140px', '79px'])
-    expect(rule('.dm-tile')).toMatch(/width:\s*188px[\s\S]*height:\s*188px[\s\S]*border-radius:\s*14px/)
-    expect(rule('.dm-tile')).toMatch(/background:\s*var\(--dm-panel\)/)
-    expect(rule('.dm-tile--hover::after')).toMatch(/border:\s*2px solid #8b6cf0/)
+    expect(rule('.dm-ttile')).toMatch(/width:\s*188px[\s\S]*height:\s*188px[\s\S]*border-radius:\s*14px/)
+    expect(rule('.dm-ttile')).toMatch(/background:\s*var\(--dm-panel\)/)
+    expect(rule('.dm-ttile--hover::after')).toMatch(/border:\s*2px solid #8b6cf0/)
   })
 
   it('clicking a card opens that template in the chosen format', () => {
@@ -105,10 +105,10 @@ describe('start screen (Figma 00, R1)', () => {
     setup()
     fireEvent.pointerEnter(card('Price-tag drop'))
     expect(within(card('Price-tag drop')).getByText('Use template')).toBeTruthy()
-    expect(card('Price-tag drop').querySelector('.dm-tile--hover')).toBeTruthy()
+    expect(card('Price-tag drop').querySelector('.dm-ttile--hover')).toBeTruthy()
     fireEvent.pointerLeave(card('Price-tag drop'))
     expect(screen.queryByText('Use template')).toBeNull()
-    expect(card('Price-tag drop').querySelector('.dm-tile--hover')).toBeNull()
+    expect(card('Price-tag drop').querySelector('.dm-ttile--hover')).toBeNull()
     fireEvent.focus(card('Logo pop'))
     expect(within(card('Logo pop')).getByTestId('template-hover')).toBeTruthy()
     fireEvent.pointerEnter(card('Blank canvas'))

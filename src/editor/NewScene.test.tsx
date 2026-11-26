@@ -55,6 +55,27 @@ describe('New scene window (Figma 05, 90:1120; R8.2)', () => {
     expect(d.getByRole('button', { name: 'Pause the preview' })).toBeTruthy()
   })
 
+  it('the tiles are the start screen\'s square tiles at the picked size, 136 wide; a line under the sizes says what each is for (v8)', () => {
+    setup()
+    openWindow()
+    const d = within(dialog())
+    const box = dialog()
+    const kinds = () => [...box.querySelectorAll('.dm-ttile')].map((t) => t.getAttribute('data-mockup'))
+    expect(d.getByText('Best for YouTube and websites · 1920 × 1080')).toBeTruthy()
+    expect(kinds()).toEqual(['blank', 'wide', 'wide', 'wide', 'wide'])
+    expect(Number((box.querySelector('.dm-ttile') as HTMLElement).style.zoom) * 188).toBeCloseTo(136, 2)
+    expect(box.querySelectorAll('.dm-ttile--glass')).toHaveLength(5)
+    // the chosen one has the picked edge
+    expect(d.getByRole('radio', { name: 'Product reveal' }).querySelector('.dm-ttile--picked')).toBeTruthy()
+    expect(box.querySelectorAll('.dm-ttile--picked')).toHaveLength(1)
+    fireEvent.click(d.getByRole('radio', { name: 'Post 4:5' }))
+    expect(d.getByText('Best for Instagram and Facebook feeds · 1080 × 1350')).toBeTruthy()
+    expect(kinds()).toEqual(['blank', 'post', 'post', 'post', 'post'])
+    fireEvent.click(d.getByRole('radio', { name: 'Reel 9:16' }))
+    expect(d.getByText('Best for TikTok, Reels and Status · 1080 × 1920')).toBeTruthy()
+    expect(kinds()).toEqual(['blank', 'reel', 'reel', 'reel', 'reel'])
+  })
+
   it('Create scene adds it after the current one, with its name, and puts it on the canvas (R8.3)', () => {
     const store = setup()
     act(() => store.getState().edit(withBackground('#111111'))) // the first scene has a history of its own
