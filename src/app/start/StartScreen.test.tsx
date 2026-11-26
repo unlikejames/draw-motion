@@ -46,12 +46,34 @@ describe('start screen (Figma 00, R1)', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Start with a template' })).toBeTruthy()
     const cards = screen.getAllByRole('listitem').map((li) => li.textContent)
     expect(cards).toEqual([
-      'Start from scratchBlank canvasDraw your own path',
-      'Product reveal3s · plays once',
-      'Price-tag drop2s · loops',
-      'Phone slide-in2.5s · loops',
-      'Logo pop1.5s · loops',
+      'Blank canvasDraw your own path',
+      'Product reveal3s · Plays once',
+      'Price-tag drop2s · Loops',
+      'Phone slide-in2.5s · Loops',
+      'Logo pop1.5s · Loops',
     ])
+  })
+
+  it('every tile is a 188 square with a flat screen at the picked size; Blank is a dashed outline with a +', () => {
+    setup()
+    const mockups = () => [...document.querySelectorAll('.dm-start__cards .dm-tile')].map((t) => t.getAttribute('data-mockup'))
+    expect(mockups()).toEqual(['blank', 'reel', 'reel', 'reel', 'reel'])
+    const outline = () => (document.querySelector('.dm-start__cards .dm-tile__blank') as HTMLElement).style
+    expect([outline().width, outline().height]).toEqual(['90px', '160px'])
+    expect(document.querySelectorAll('.dm-tile__ig--reel')).toHaveLength(4)
+    expect(document.querySelectorAll('.dm-tile__round')).toHaveLength(12)
+    fireEvent.click(screen.getByRole('radio', { name: /^Post 4:5/ }))
+    expect(mockups()).toEqual(['blank', 'post', 'post', 'post', 'post'])
+    expect([outline().width, outline().height]).toEqual(['124px', '155px'])
+    fireEvent.click(screen.getByRole('radio', { name: /^Wide 16:9/ }))
+    expect(mockups()).toEqual(['blank', 'wide', 'wide', 'wide', 'wide'])
+    expect([outline().width, outline().height]).toEqual(['160px', '90px'])
+    // the screens the templates are drawn in (Figma 310:624, 312:5840, 312:6260)
+    const screens = [...document.querySelectorAll('.dm-start__cards .dm-tile__screen')].map((s) => [(s as HTMLElement).style.width, (s as HTMLElement).style.height])
+    expect(screens[0]).toEqual(['140px', '79px'])
+    expect(rule('.dm-tile')).toMatch(/width:\s*188px[\s\S]*height:\s*188px[\s\S]*border-radius:\s*14px/)
+    expect(rule('.dm-tile')).toMatch(/background:\s*var\(--dm-panel\)/)
+    expect(rule('.dm-tile--hover::after')).toMatch(/border:\s*2px solid #8b6cf0/)
   })
 
   it('clicking a card opens that template in the chosen format', () => {
@@ -79,16 +101,18 @@ describe('start screen (Figma 00, R1)', () => {
     expect(onOpen.mock.calls[0]?.[0].scene).toMatchObject({ width: 720, height: 4096 })
   })
 
-  it('hovering or focusing a template card shows the play mark and "Use template"; Blank has none', () => {
+  it('hovering or focusing a template card shows the purple edge and "Use template"', () => {
     setup()
     fireEvent.pointerEnter(card('Price-tag drop'))
     expect(within(card('Price-tag drop')).getByText('Use template')).toBeTruthy()
+    expect(card('Price-tag drop').querySelector('.dm-tile--hover')).toBeTruthy()
     fireEvent.pointerLeave(card('Price-tag drop'))
     expect(screen.queryByText('Use template')).toBeNull()
+    expect(card('Price-tag drop').querySelector('.dm-tile--hover')).toBeNull()
     fireEvent.focus(card('Logo pop'))
     expect(within(card('Logo pop')).getByTestId('template-hover')).toBeTruthy()
     fireEvent.pointerEnter(card('Blank canvas'))
-    expect(within(card('Blank canvas')).queryByText('Use template')).toBeNull()
+    expect(within(card('Blank canvas')).getByText('Use template')).toBeTruthy()
   })
 
   it('the logo is the Figma file 307:24158 with the wordmark as outlines and no background', () => {
@@ -133,8 +157,8 @@ describe('start screen (Figma 00, R1)', () => {
     expect(rule('.dm-start__size')).toMatch(/background:\s*rgb\(255 255 255 \/ 12%\)/)
     expect(rule('.dm-start__size--on')).toMatch(/box-shadow:\s*0 6px 16px 0 rgb\(31 10 89 \/ 35%\)/)
     expect(rule('.dm-start__customsize')).toMatch(/border:\s*1px dashed rgb\(255 255 255 \/ 55%\)/)
-    expect(rule('.dm-tcard__preview')).toMatch(/height:\s*334px/)
-    expect(rule('.dm-tcard__use')).toMatch(/width:\s*172px/)
+    expect(rule('.dm-tcard__use')).toMatch(/width:\s*156px/)
+    expect(rule('.dm-tcard__use')).toMatch(/background:\s*#6b3fd8/)
     expect(rule('.dm-start__cards')).toMatch(/gap:\s*16px/)
     // the right web is the left one flipped (Figma 102:698); the graveyard gets its own room under the cards (y 794, 230 high)
     expect(rule('.dm-start__web--right')).toMatch(/transform:\s*scaleX\(-1\)/)

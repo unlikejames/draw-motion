@@ -13,7 +13,7 @@ export interface TemplateInfo {
   id: TemplateId
   /** The card's name (Figma 78:645 and the others). */
   name: string
-  /** The line under it (Figma 78:810, 78:826-78:829). */
+  /** The line under it (Figma v8 310:620, 310:644, 310:666, 310:687, 310:710). */
   line: string
   /** The preview card's background (Figma 78:638, 78:650, 78:670, 78:689, 78:704). */
   card: string
@@ -26,13 +26,13 @@ export const TEMPLATES: readonly TemplateInfo[] = [
   {
     id: 'product-reveal',
     name: 'Product reveal',
-    line: '3s · plays once',
+    line: '3s · Plays once',
     card: '#2B2724',
     about: 'Swoops in on a curved path and lands centre stage. Swap the shoe for your product photo.',
   },
-  { id: 'price-tag-drop', name: 'Price-tag drop', line: '2s · loops', card: '#EDE7FF', about: 'A price tag drops in on its string and bounces to a stop. Type your own price.' },
-  { id: 'phone-slide-in', name: 'Phone slide-in', line: '2.5s · loops', card: '#FDE9D7', about: 'A phone slides in from the left and settles in the middle. Swap in your app or shop.' },
-  { id: 'logo-pop', name: 'Logo pop', line: '1.5s · loops', card: '#FEF3C7', about: 'Your logo bobs in the middle with a bounce. Change the word and the colour.' },
+  { id: 'price-tag-drop', name: 'Price-tag drop', line: '2s · Loops', card: '#EDE7FF', about: 'A price tag drops in on its string and bounces to a stop. Type your own price.' },
+  { id: 'phone-slide-in', name: 'Phone slide-in', line: '2.5s · Loops', card: '#FDE9D7', about: 'A phone slides in from the left and settles in the middle. Swap in your app or shop.' },
+  { id: 'logo-pop', name: 'Logo pop', line: '1.5s · Loops', card: '#FEF3C7', about: 'Your logo bobs in the middle with a bounce. Change the word and the colour.' },
 ]
 
 /** The speed for a moving time of `seconds` (tech.md: moving time ms = 10000 − speed × 98), rounded to a whole step. */
