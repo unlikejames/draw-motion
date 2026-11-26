@@ -2757,18 +2757,19 @@
   position: relative;
   zoom: var(--dm-ui-scale);
 }
-/* Top (78:600): 72 high at y 19, the logo mark and "Draw Motion" (Extra Bold 18/28) 10 apart, centred */
+/* Top (v8 310:602): 72 high at y 33.5, the logo (307:24158, 171 x 50.3, the wordmark drawn as outlines) centred */
 .dm-start__top {
   z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
   height: 72px;
-  margin-top: 19px;
+  margin-top: 33.5px;
 }
-.dm-start__brand {
-  font: 800 18px/28px Inter, system-ui, sans-serif;
+.dm-start__logo {
+  display: block;
+  width: 171px;
+  height: auto;
 }
 /* Hero band (78:809): 40 from each side, 212 high, 32 px corners, #6366F1 to #6200E1 (115.7%) top to bottom */
 .dm-start__band {
