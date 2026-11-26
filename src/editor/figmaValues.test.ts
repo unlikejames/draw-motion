@@ -23,14 +23,20 @@ describe('values copied from Figma', () => {
     expect(css.indexOf('.dm-grid {')).toBeLessThan(css.indexOf('.dm-graveyard {'))
   })
 
-  it('left panel 275:21401: 240 wide, 10 from the corner, padding 12/12/6/12, 14 between sections, corners 20 and 16', () => {
-    expect(rule('.dm-left')).toMatch(/border-radius:\s*20px 20px 16px 16px/)
-    const r = rule('.dm-left')
-    expect(r).toMatch(/top:\s*10px/)
-    expect(r).toMatch(/left:\s*10px/)
-    expect(r).toMatch(/width:\s*240px/)
+  it('left panel 275:21401 under the logo tab 314:5615: 240 wide, 10 from the corner, padding 12/12/6/12, 14 between sections, corners 20 and 16', () => {
+    const tab = rule('.dm-left')
+    expect(tab).toMatch(/top:\s*10px/)
+    expect(tab).toMatch(/left:\s*10px/)
+    expect(tab).toMatch(/width:\s*240px/)
+    expect(tab).toMatch(/background:\s*#565252/)
+    expect(tab).toMatch(/border-radius:\s*20px 20px 18px 18px/)
+    expect(rule('.dm-left__home')).toMatch(/height:\s*50px/)
+    expect(rule('.dm-left__home')).toMatch(/padding:\s*0 20px/)
+    const r = rule('.dm-left__panel')
+    expect(r).toMatch(/border-radius:\s*20px 20px 16px 16px/)
     expect(r).toMatch(/padding:\s*12px 12px 6px;/)
     expect(r).toMatch(/gap:\s*14px/)
+    expect(rule('.dm-home__tip')).toMatch(/background:\s*rgb\(0 0 0 \/ 90%\)/)
     expect(rule('.dm-divider')).toMatch(/background:\s*rgb\(255 255 255 \/ 12%\)/)
   })
 

@@ -27,10 +27,13 @@ export function Editor({
   loadImages,
   library: given,
   fonts: givenFonts,
+  onHome,
 }: {
   loadImages?: LoadImages;
   library?: ImageLibrary;
   fonts?: FontLibrary;
+  /** The logo at the top of the left panel: back to the start screen (R11.4). */
+  onHome?: () => void;
 }) {
   useKeyboard();
   const gridRef = useRef<HTMLDivElement>(null);
@@ -88,7 +91,7 @@ export function Editor({
             alt=""
             aria-hidden="true"
           />
-          <LeftPanel />
+          <LeftPanel onHome={onHome} />
           <TopBar />
           <main className="dm-main" aria-label="Scene">
             <PreviewCanvas
