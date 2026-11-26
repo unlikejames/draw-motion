@@ -425,3 +425,9 @@
 - Tile pictures: (A) the Reel art cut to fill, as drawn in Figma; (B) the real template at the picked size, cut to fill the screen. Choice: B. Why: every template is already laid out for each size, so the tile shows what opens. The "crop it to fill" rule is kept: the screen is filled and the overflow cut.
 - Tile class: the template tiles first reused `.dm-tile`, the Objects tray's class. Renamed to `.dm-ttile` (James found the clash).
 - Saves now carry `savedAt` for "edited 5 min ago"; an older save without it leaves the time out.
+
+## 2026-11-26 Logo in the editor and the star shower
+- Wordmark: (A) load Raleway Bold from Google Fonts and write "DrawMotion" as text; (B) the Figma export with the words as outlines. Choice: B. Why: no font request, exact Figma shape, and the UI fonts stay Inter only.
+- Leaving the editor: the logo waits for any save that is still due (the 1 s autosave timer, or a new project's first save), then shows the start screen. No question asked (James).
+- The dev sample (`?sample=1`) never saves, so its logo is a plain picture, not a way out.
+- Shower: three star elements, each on its own loop with a random 1.8-4.2 s gap, in place of one star on the editor's 7 s and 5 s rhythm. Why: "a few at a time" with the same star and flight code; the editor is unchanged.

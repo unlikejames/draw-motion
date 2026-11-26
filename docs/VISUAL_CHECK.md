@@ -426,3 +426,23 @@ Intentional differences:
 - "Use template" also shows on Blank canvas on hover (Figma only draws the hover on Product reveal).
 - The Continue card's name is the name of the scene on the canvas; projects have no name.
 - Custom picked: not in Figma; a white card with width and height fields in place of "+ Custom size".
+
+## 2026-11-26 Logo in the editor (Figma 314:5615, hover 314:7530)
+| Part | Figma | Build |
+|---|---|---|
+| Tab | #565252, 240 wide, corners 20 and 18, 50 high logo row | Same |
+| Logo | ghost 41 x 34 and "DrawMotion" Raleway Bold 15, 4 apart, 20 from the left | Same, one SVG exported from 315:25427 with the words as outlines |
+| Dark panel | #1C1917, corners 20 and 16, under the row | Same, unchanged inside |
+| Tooltip | "Back to start screen", black at 90%, Medium 12, x 217 | Same (195 on screen at the 0.9 UI scale) |
+Screenshots: `docs/figma/check-editor-logo-hover-1440x1024.png`, `check-editor-logo-zoom.png`, `check-editor-logo-1430x757.png` (the dev sample: there the logo is a plain picture, because the sample never saves).
+
+Intentional differences:
+- The wordmark is a picture of Raleway, not live text, so the app loads no font for it (the design rules say Inter only for UI text).
+- The click area is 44 px high (the 34 px logo plus room above and below).
+
+## 2026-11-26 Shooting stars on the start screen
+Three stars fly at once on their own loops. Three screenshots of the start screen caught no star in flight (a flight lasts 0.8 s; the same happened with the editor's star), so this is checked by the tests only.
+
+## Things I couldn't check (added 2026-11-26)
+- Watch the start screen for half a minute: a few shooting stars at a time, behind the banner, none with reduced motion on.
+- In the editor, press the logo straight after a change, then Continue: the change is there.
