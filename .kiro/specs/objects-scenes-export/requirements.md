@@ -24,6 +24,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 2. WHEN the user hovers or focuses a template tile, THE SYSTEM SHALL play its motion in the tile and show a purple edge and a "Use template" button across it. Reduced motion: a still picture.
 6. WHEN a project is saved, THE start screen SHALL show "Pick up where you left off": a card with the saved project's scene drawn small, its name (the name of the scene that was on the canvas; projects have no name of their own), size, scene count and edited time ("Reel 9:16 · 2 scenes · edited 5 min ago"), and Continue, which opens it in the editor (R11.2). With nothing saved the row is hidden.
 7. ON short windows (1430 x 757) THE page SHALL scroll, so the graveyard never covers the cards.
+8. Shooting stars (James, 2026-11-26) SHALL rain across the start screen's night sky, a few at a time, behind the logo, the banner and the cards, using the editor's star and flight. They are never in an export, pause in a hidden tab and are off with reduced motion.
 3. WHEN the user clicks a template card or "Use template", THE SYSTEM SHALL open the editor with that template's scene in the chosen format. Blank canvas opens an empty scene.
 4. Custom SHALL ask for a width and height (16 to 4096 px each); export rounds them to even numbers (`tech.md`).
 5. THE editor SHALL be reachable from the start screen only; the address `/` shows the start screen and the dev page stays at `/dev`.
@@ -130,7 +131,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 1. THE SYSTEM SHALL save the project (every scene, its paths, objects and settings, and the pictures) in the browser's own storage as the user works, at most a second after a change.
 2. WHEN the page loads, THE SYSTEM SHALL show the start screen. If a project is saved, "Pick up where you left off" (R1.6) shows it, and Continue opens the editor with it, on the scene that was on the canvas (changed 2026-11-26 with the v8 start screen; it used to open the editor straight away). Each save records when it was made.
 3. Pictures SHALL be stored as files in the browser (IndexedDB), never sent anywhere.
-4. Starting a new project from the start screen SHALL replace the saved one (the start screen is reached with the Draw Motion logo).
+4. Starting a new project from the start screen SHALL replace the saved one. THE start screen SHALL be reached with the Draw Motion logo in the editor (James, 2026-11-26; Figma 314:5615, hover 314:7530): a grey #565252 tab on top of the left panel (240 wide, corners 20 on top and 18 below), its 50 px top row holding the ghost mark and "DrawMotion" (Raleway Bold 15, white, 4 apart) 20 from the left, with the dark left panel under it as before. A click goes straight back to the start screen, with no "are you sure": any waiting save is written first, and "Pick up where you left off" (R1.6) brings the work back. Hover or keyboard focus shows the tooltip "Back to start screen" to the right of the logo; the button has that spoken name and a focus ring.
 5. IF storage is not available or full, THEN THE SYSTEM SHALL keep working and show a toast once: "Your work can't be saved in this browser".
 6. Undo history, selection and zoom are not saved.
 7. Whether "More options" in the Path panel is open SHALL be saved with the project (R13.2).

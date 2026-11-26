@@ -33,6 +33,7 @@ Built: every Spec 4 task 1-16 (with 4b-4p, 9b, 10b). Task 17 is done except the 
 Waiting for James:
 - **Unused files** (task 17, done 2026-11-26: deleted with James's approval): 12 asset files nothing imports: `src/templates/assets/logo-circle.svg`, `src/editor/assets/play-icon.svg`, `web-reel.svg`, `wood-1.png`, `wood-2.png`, `spider-web-small.svg`, and in `src/editor/assets/figma/`: `slider-knob.svg`, `pause-thumb-shoe.svg`, `pause-thumb-star.svg`, `obj-bat.svg`, `obj-sneaker.svg`, `obj-pumpkin.svg`. Not deleted.
 - **Back to the start screen** (R11.4): no Figma frame places the Draw Motion logo in the editor, so there is no way back to the start screen yet.
+  - Settled 2026-11-26 (James, Figma 314:5615 and hover 314:7530): the logo sits in a grey tab on top of the left panel and goes straight back to the start screen (no question; the work is saved first, and "Pick up where you left off" brings it back). Built.
 - **Scene tabs** (decided 2026-11-26): James keeps the dark tabs above the wooden bar as they are.
 - **Several scenes in one export**: one file per scene now; a joined video was not asked for.
 
