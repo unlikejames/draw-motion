@@ -41,6 +41,28 @@ export function starStartMs(index: number): number {
   return t
 }
 
+/**
+ * The start screen's shower (James, 2026-11-26): a few stars at a time across the night sky, behind the banner and the cards.
+ * Each of the SHOWER_COUNT stars runs its own loop: the first ones start a little apart, then each waits 1.8-4.2 s (picked at
+ * random each time) from one start to its next, so they never fall in step.
+ */
+export const SHOWER_COUNT = 3
+export const SHOWER_STAGGER_MS = 1100
+export const SHOWER_GAP_MIN_MS = 1800
+export const SHOWER_GAP_SPREAD_MS = 2400
+
+/** When star number `star` of the shower first shoots: 0, 1.1 s, 2.2 s. */
+export function showerFirstDelayMs(star: number): number {
+  return Math.max(0, Math.floor(star)) * SHOWER_STAGGER_MS
+}
+
+/** The wait from one start of a shower star to its next: always longer than a flight, so one element never cuts itself off. */
+export function showerGapMs(random: () => number): number {
+  const r = random()
+  const u = Number.isFinite(r) ? Math.min(1, Math.max(0, r)) : 0.5
+  return Math.max(FLIGHT_MS + 200, Math.round(SHOWER_GAP_MIN_MS + u * SHOWER_GAP_SPREAD_MS))
+}
+
 /** Whether shooting stars run at all: not for a user who prefers reduced motion. (A hidden tab pauses them; see `remainingAfterPause`.) */
 export function starsEnabled(prefersReducedMotion: boolean): boolean {
   return !prefersReducedMotion

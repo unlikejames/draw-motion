@@ -83,7 +83,8 @@ export function StartScreen({ onOpen, images: given, saved, onContinue, now = Da
 
   return (
     <main className="dm-start" aria-label="Start">
-      <NightSky />
+      {/* a few shooting stars at a time, behind the banner and the cards; none with reduced motion */}
+      <NightSky shower />
       <img className="dm-graveyard dm-start__graveyard" src={graveyard} alt="" aria-hidden="true" />
       <header className="dm-start__top">
         <img className="dm-start__logo" src={logo} alt="Draw Motion" width={171} height={51} />

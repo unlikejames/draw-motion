@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import nightSkyClouds from '../assets/night-sky-clouds.svg'
 import shootingStar from '../assets/shooting-star.svg'
-import { FLIGHT_MS, STAR_HEIGHT, STAR_WIDTH, flightKeyframes, gapAfterMs, pickStart, remainingAfterPause, starsEnabled } from './shootingStar'
+import { FLIGHT_MS, SHOWER_COUNT, STAR_HEIGHT, STAR_WIDTH, flightKeyframes, gapAfterMs, pickStart, remainingAfterPause, showerFirstDelayMs, showerGapMs, starsEnabled } from './shootingStar'
 import type { Rect } from './shootingStar'
 import { pieceStyle } from './skyLayout'
 import { SKY_PIECES } from './skyPieces'
@@ -13,7 +13,7 @@ import { SKY_PIECES } from './skyPieces'
  * Static, decorative, hidden from screen readers, and only in the editor window: it is never drawn into an export.
  * The shooting stars fly in the same layer.
  */
-export function NightSky({ getObstacles, random = Math.random }: { getObstacles?: () => Rect[]; random?: () => number }) {
+export function NightSky({ getObstacles, random = Math.random, shower = false }: { getObstacles?: () => Rect[]; random?: () => number; shower?: boolean }) {
   return (
     <div className="dm-sky" aria-hidden="true">
       <img className="dm-sky__picture" src={nightSkyClouds} alt="" draggable={false} />
@@ -32,7 +32,7 @@ export function NightSky({ getObstacles, random = Math.random }: { getObstacles?
           <path d={piece.d} fill={piece.fill} fillOpacity={piece.opacity} />
         </svg>
       ))}
-      <ShootingStars getObstacles={getObstacles} random={random} />
+      <ShootingStars getObstacles={getObstacles} random={random} shower={shower} />
     </div>
   )
 }
@@ -45,7 +45,19 @@ function prefersReducedMotion(): boolean {
  * One star element, flown again and again on a timer. The first star shoots at once, then the waits alternate 7 s and 5 s.
  * Off for reduced motion; waits while the tab is hidden; moves only transform, clip and opacity, so it never slows the canvas.
  */
-export function ShootingStars({ getObstacles, random = Math.random }: { getObstacles?: () => Rect[]; random?: () => number }) {
+export function ShootingStars({ getObstacles, random = Math.random, shower = false }: { getObstacles?: () => Rect[]; random?: () => number; shower?: boolean }) {
+  if (!shower) return <StarLoop getObstacles={getObstacles} random={random} firstDelayMs={0} gapAfter={gapAfterMs} />
+  // the start screen: a few stars at a time, each on its own loop (shootingStar.ts, SHOWER_*)
+  return (
+    <>
+      {Array.from({ length: SHOWER_COUNT }, (_, i) => (
+        <StarLoop key={i} getObstacles={getObstacles} random={random} firstDelayMs={showerFirstDelayMs(i)} gapAfter={() => showerGapMs(random)} />
+      ))}
+    </>
+  )
+}
+
+function StarLoop({ getObstacles, random, firstDelayMs, gapAfter }: { getObstacles?: () => Rect[]; random: () => number; firstDelayMs: number; gapAfter: (index: number) => number }) {
   const star = useRef<HTMLImageElement>(null)
 
   useEffect(() => {
@@ -75,7 +87,7 @@ export function ShootingStars({ getObstacles, random = Math.random }: { getObsta
         animation?.cancel()
         animation = el.animate(flightKeyframes(start), { duration: FLIGHT_MS, fill: 'both' })
       }
-      const gap = gapAfterMs(index)
+      const gap = gapAfter(index)
       index += 1
       wait(gap)
     }
@@ -98,11 +110,11 @@ export function ShootingStars({ getObstacles, random = Math.random }: { getObsta
     }
 
     document.addEventListener('visibilitychange', onVisibility)
-    // the first star shoots as soon as the editor opens
-    if (!document.hidden) wait(0)
+    // the first star shoots as soon as the editor opens (in a shower, each star a little after the one before)
+    if (!document.hidden) wait(firstDelayMs)
     else {
-      dueAt = Date.now()
-      pausedAt = dueAt
+      dueAt = Date.now() + firstDelayMs
+      pausedAt = Date.now()
     }
     return () => {
       document.removeEventListener('visibilitychange', onVisibility)
