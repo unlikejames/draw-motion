@@ -25,3 +25,17 @@ Things Spec 2 prepared or promised, so Spec 3 does not forget them.
   - A project can have more than one scene. "Create new scene" opens the New scene window (Figma screen 05); "Create scene" makes it and switches the canvas to it.
   - The Scene picker in the top bar ("Scene 1" with the arrow) lists the scenes and switches between them.
   - Export exports the scene currently on the canvas.
+
+## What is left after Spec 4 (2026-11-26)
+
+Built: every Spec 4 task 1-16 (with 4b-4p, 9b, 10b). Task 17 is done except the item below that waits for James.
+
+Waiting for James:
+- **Unused files** (task 17): 12 asset files nothing imports: `src/templates/assets/logo-circle.svg`, `src/editor/assets/play-icon.svg`, `web-reel.svg`, `wood-1.png`, `wood-2.png`, `spider-web-small.svg`, and in `src/editor/assets/figma/`: `slider-knob.svg`, `pause-thumb-shoe.svg`, `pause-thumb-star.svg`, `obj-bat.svg`, `obj-sneaker.svg`, `obj-pumpkin.svg`. Not deleted.
+- **Back to the start screen** (R11.4): no Figma frame places the Draw Motion logo in the editor, so there is no way back to the start screen yet.
+- **Scene tabs**: switching scenes has no Figma design; the dark tabs above the wooden bar are a stand-in.
+- **Several scenes in one export**: one file per scene now; a joined video was not asked for.
+
+Not done (should have, product.md): convert to editable path, keyboard shortcuts list, delete/duplicate path buttons, a starter sample image beyond the templates.
+
+Not checked: side-by-side at 1430 x 757 for every window (the editor and a reopened Reel scene were checked: `docs/figma/build-editor-1430x757.png`, `build-reel-reopened-1430x757.png`).
