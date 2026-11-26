@@ -1104,6 +1104,36 @@
   font: 600 12px/normal Inter, system-ui, sans-serif;
   pointer-events: auto;
 }
+/* Time readout (Figma 317:9603): right-aligned to the active scene, on its name's line; 5 apart; the dot 6 px #8B6CF0 only while
+   playing; now Semi Bold 13 white, "/" Medium 13 white at 40%, the length Medium 13 white at 60%; tabular numbers */
+.dm-readout {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 15px;
+  transform: translateX(-100%);
+  font: 500 13px/normal Inter, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.dm-readout__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8b6cf0;
+}
+.dm-readout__now {
+  color: var(--dm-white);
+  font-weight: 600;
+}
+.dm-readout__slash {
+  color: rgb(255 255 255 / 40%);
+}
+.dm-readout__total {
+  color: rgb(255 255 255 / 60%);
+}
 /* The active scene's outline (Figma 324:8045, James: 1 px #8B6CF0), 4 px outside it, 6 px corners; never takes a click */
 .dm-stage__ring {
   position: absolute;
@@ -1761,6 +1791,7 @@
 .dm-zoom,
 .dm-toasts,
 .dm-stage__label,
+.dm-readout,
 .dm-subtoolbar,
 .dm-pause-popover,
 .dm-canvas-hint,
