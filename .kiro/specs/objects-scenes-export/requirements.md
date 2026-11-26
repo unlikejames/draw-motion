@@ -145,6 +145,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 ### Requirement 12: Simpler paths and pause points (James, 2026-11-25, done before task 5)
 1. A selected path SHALL show only its box: move, resize and rotate. No points, no handles, no Add point or Remove point, no Alt-click, no Delete key for points (Delete now removes the whole selection, R16.1). Screen 07 is parked.
 2. (Replaced 2026-11-25 by R13.9: there is no sub-tool bar any more; "Add a pause" is in the Path panel.)
+2b. (James, 2026-11-26) While editing, the path line SHALL be 2 px wide, and every path line and its pause markers SHALL be drawn after all the objects, so a big picture never covers a pause marker and a click on a marker always picks the marker. No outline on the line and no wider click area. The video export and the template previews draw no line and the objects as before.
 3. WHEN the pointer is over a pause marker (or it has keyboard focus), THE SYSTEM SHALL show a round x badge at its top right (Figma 260:5790, Hover); clicking the x SHALL remove that pause point as one undo step. Clicking a marker SHALL only select it. The Pause point card has no x.
 4. A selected marker SHALL be filled #1E1B4B with no ring (260:5790, Selected and Selected + hover).
 5. THE seconds in the Pause point stepper SHALL be a typeable field (Figma 137:2589): decimals allowed, 0 = passes, at most 600; Enter or leaving the field applies it as one undo step; - and + still step by 0.5.
