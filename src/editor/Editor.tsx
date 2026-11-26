@@ -75,6 +75,8 @@ export function Editor({
         right: report.view.x + scene.width * report.view.scale,
         bottom: report.view.y + scene.height * report.view.scale,
       });
+      // the other scenes side by side (their names sit just above them)
+      for (const r of report.others ?? []) rects.push({ ...r, top: r.top - 23 });
     }
     return rects;
   }, [store]);

@@ -7,6 +7,7 @@ import type { View } from '../editor/canvas/view'
 import { pushHistory, redoHistory, undoHistory } from './history'
 import { addObject as addObjectEdit, removeObject as removeObjectEdit } from './objectEdits'
 import { withRecent } from '../editor/colour'
+import { sceneRow, viewAfterSwitch } from './sceneRow'
 
 export type ToolId = 'move' | 'freehand'
 
@@ -439,19 +440,23 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
           id = `scene-${sceneCount}`
         } while (used.has(id))
         const slot: SceneSlot = { id, name: name?.trim() || nextSceneName(slots), document: scene, undo: [], redo: [], hiddenPathIds: new Set<string>() }
-        const at = slots.findIndex((s) => s.id === get().currentSceneId)
-        const next = [...slots.slice(0, at + 1), slot, ...slots.slice(at + 1)]
+        // scenes sit side by side (Figma 324:6125): a new one goes to the right of the last; Fit (view null) shows it
+        const next = [...slots, slot]
         set({ scenes: next, ...onCanvas(slot) })
         return id
       },
 
       switchScene: (id) => {
-        if (id === get().currentSceneId) return
+        const from = get().currentSceneId
+        if (id === from) return
         settle()
         const slots = syncedSlots()
         const slot = slots.find((s) => s.id === id)
         if (!slot) return
-        set({ scenes: slots, ...onCanvas(slot) })
+        // the row stays where it is on screen: the view moves to the new active scene by its offset (Fit stays Fit)
+        const view = get().view
+        const row = sceneRow(slots.map((s) => ({ id: s.id, width: s.document.width, height: s.document.height })))
+        set({ scenes: slots, ...onCanvas(slot), view: view ? viewAfterSwitch(row, from, id, view) : null })
       },
 
       renameScene: (id, name) => {
