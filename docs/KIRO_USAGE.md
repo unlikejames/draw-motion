@@ -43,3 +43,6 @@ Counts: steering 7 (2 are manual /commands), specs 4, hooks 6 (IDE hook files, n
 | objects-scenes-export | spec (built 26 Nov) | Tasks 5-16, 9b and 10b ticked overnight; task 17 waits only on the unused-files decision; R5.12 (font previews) added | The spec ran the whole night without new questions, one task and one commit at a time |
 | design.md | steering (edited 25 Nov) | Page renamed, one panel about one thing, left panel, no sub-tool bar, top bar with Export popover, target size 24 x 24 | Keeps every UI task on the current Figma |
 | product.md | steering (edited 25 Nov) | Matches the simpler rules: no Pen, no editable points, "Add a pause" | The product rules and the build say the same thing |
+| objects-scenes-export | spec (edited 26 Nov) | R1 rewritten for the v8 start screen (size cards, Continue row, square tiles, short windows), R8.2 for the New scene window, R11.2 (always the start screen), Post 4:5; tasks 18-20 added and ticked | The final Figma design landed in the spec before the docs said done |
+| motion-engine-export | spec (edited 26 Nov) | Post preset is 1080 x 1350 in the requirements, design and task 13 | The old spec no longer says 1:1 |
+| product.md | steering (edited 26 Nov) | MVP item 1: Post 4:5 | The product rules match the new size |

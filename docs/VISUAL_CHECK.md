@@ -403,3 +403,26 @@ How the Export check was driven: a mouse click on "Export MP4" did not start the
 - Autosave in a private window or with a full disk (IndexedDB may refuse; the app should keep working).
 - Reduced motion turned on in macOS settings (decorations hold still, the user's own preview still plays).
 - Google Fonts with no internet: the Font menu and an export that falls back to Inter and says so.
+
+## 2026-11-26 Start screen v8 and New scene window (Figma 310:598, 312:5483, 312:5904, 90:1120)
+Checked side by side with the Figma frames at 1440 x 1024 and 1430 x 757 (harness `/visual-check.html`; dev links `?start=1&saved=1&format=post`).
+
+| Part | Figma | Build |
+|---|---|---|
+| Logo | 307:24158, 171 x 50.3 at y 44 | Same file exported as SVG, words as outlines |
+| Banner | 1360 x 186, 32 px corners, size cards 212 x 59, dashed Custom | Same |
+| Webs | 307:24190, the net clipped into the banner corner | Same export; the right one mirrored |
+| Continue row | 468 wide card at y 358 | Same; hidden with nothing saved |
+| Template tiles | 188 squares, mockups per size | Same sizes, colours and icons |
+| New scene tiles | 136, 4 per row, chosen edge #6B6BF5 | Same (the 188 tile drawn at 136) |
+| New scene size line | "Best for YouTube and websites · 1920 × 1080" | Same; changes with the size |
+
+Screenshots: `docs/figma/check-v8-start-{reel,post,wide}-1440x1024.png`, `check-v8-start-reel-1430x757.png` and `-scrolled.png`, `check-v8-start-post-1430x757-scrolled.png`, `check-v8-newscene-1440x1024.png`, `check-v8-newscene-1430x757-viewport.png` (the browser tool only kept the visible part of the page for this one; the whole window fits in the 757 high window).
+
+Intentional differences:
+- Title: Figma's heading frame sits 40 px right of centre (x 449.5 in the 1360 banner, centred would be 409.5); the build centres it over the centred size cards. Ask James if the offset is wanted.
+- Tile pictures: Figma shows the Reel art cut to fill the Post and Wide screens. The build draws the real template at the picked size (each template is laid out for every size), so the tile shows what opens. In Post and Wide the price tag and the phone look smaller than in Figma.
+- Figma shows the ghost trail in the tiles; the build draws one still frame (where the motion comes to rest) and plays on hover.
+- "Use template" also shows on Blank canvas on hover (Figma only draws the hover on Product reveal).
+- The Continue card's name is the name of the scene on the canvas; projects have no name.
+- Custom picked: not in Figma; a white card with width and height fields in place of "+ Custom size".

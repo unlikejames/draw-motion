@@ -52,3 +52,8 @@ After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (an
 
 ## Phase 6: Finish
 - [x] 17. (Done 2026-11-26; the 12 unused files were deleted with James's approval.) The demo story end to end (Reel, Product reveal, swap the shoe, export MP4) as a test; accessibility extended to the new controls; side-by-side check of every new screen; docs (`VISUAL_CHECK`, `DECISIONS`, `SPEC3_NOTES` -> what is left, `KIRO_USAGE`, `BUILD_LOG`); decide the 11 unused files with James. R10.
+
+## Phase 7: Final start screen and New scene window (James, 2026-11-26)
+- [x] 18. Post is 4:5, 1080 x 1350, everywhere (sizes, labels, file names, tests, specs). R1.1, R8.2.
+- [x] 19. Start screen v8 **[UI]** (Figma 310:598, 312:5483, 312:5904): the new logo (307:24158, SVG with outlined words), the banner with size cards and the v8 webs, "Pick up where you left off" with Continue (the app always opens on the start screen; saves carry `savedAt`), square template tiles with a flat screen at the picked size (`TemplateTile`, own class `dm-ttile`), hover with the purple edge and "Use template", short windows scroll. R1.1, R1.2, R1.6, R1.7, R11.2.
+- [x] 20. New scene window v8 **[UI]** (Figma 90:1120): the size line under the tabs, the square tiles at 136, 4 per row, the right panel full height. R8.2.
