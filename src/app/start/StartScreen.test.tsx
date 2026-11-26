@@ -7,7 +7,7 @@ import { buildTemplate } from '../../templates/templates'
 import { TEMPLATE_IMAGES } from '../../templates/images'
 import editorCss from '../../editor/editor.css?raw'
 import logoSvg from './assets/logo.svg?raw'
-import { App } from '../EditorApp'
+import { App, devStartFormat } from '../EditorApp'
 import { MemoryStorage } from '../../store/projectStorage'
 import { StartScreen } from './StartScreen'
 import type { Opened } from './StartScreen'
@@ -163,6 +163,20 @@ describe('start screen (Figma 00, R1)', () => {
     // the right web is the left one flipped (Figma 102:698); the graveyard gets its own room under the cards (y 794, 230 high)
     expect(rule('.dm-start__web--right')).toMatch(/transform:\s*scaleX\(-1\)/)
     expect(rule('.dm-start')).toMatch(/padding-bottom:\s*calc\(100% \* 230 \/ 1440\)/)
+  })
+})
+
+describe('short windows (v8, 1430 x 757)', () => {
+  it('the page keeps the graveyard its own room under the cards and scrolls instead of covering them', () => {
+    expect(rule('.dm-start')).toMatch(/min-height:\s*100vh/)
+    expect(rule('.dm-start')).toMatch(/padding-bottom:\s*calc\(100% \* 230 \/ 1440\)/)
+    expect(rule('.dm-start')).not.toMatch(/(^|[\s;])height:\s*100vh|overflow-y:\s*hidden/)
+  })
+
+  it('dev links can open the start screen with Post or Wide picked', () => {
+    expect(devStartFormat('?start=1&format=post')).toBe('post')
+    expect(devStartFormat('?start=1&format=wide')).toBe('wide')
+    expect(devStartFormat('?format=wide')).toBe('reel')
   })
 })
 
