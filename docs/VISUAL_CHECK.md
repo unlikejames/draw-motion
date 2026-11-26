@@ -372,3 +372,7 @@ Not checked at 1430 x 757.
 | Done | tick, "Your MP4 is ready", Export again, Download MP4 | Same. `docs/figma/build-export-done.png` |
 | Several scenes | not drawn | title "Export 2 scenes", size "Each scene at its own size", "2 files, one per scene" |
 | Fonts that fell back, MP4 missing | not drawn | a dark note box (#292524) under the settings |
+
+## 2026-11-26 Task 17 check at 1430 x 757
+- The editor (Wide sample) and a reopened Reel project fit with every panel 10 px from the edge: `docs/figma/build-editor-1430x757.png`, `docs/figma/build-reel-reopened-1430x757.png`.
+- Not taken at this size: the start screen (it needs an empty browser storage), the New scene window and the Export window.

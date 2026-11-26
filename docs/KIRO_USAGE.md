@@ -40,5 +40,6 @@ Counts: steering 7 (2 are manual /commands), specs 4, hooks 6 (IDE hook files, n
 | editor-ui | spec (edited 24 Nov) | Tasks 22 and 23 added (replace overlay, clip to the scene) | Small fixes went through the spec, not around it |
 | end-of-day.md | manual steering (edited 24 Nov) | Daily-note placeholder and daily-surprise step removed | Matches how James writes up |
 | objects-scenes-export | spec (new 25 Nov) | Requirements 1-17, design, tasks 1-17 with 4b-4p and 10b | Each Figma change landed as a requirement and a task first |
+| objects-scenes-export | spec (built 26 Nov) | Tasks 5-16, 9b and 10b ticked overnight; task 17 waits only on the unused-files decision; R5.12 (font previews) added | The spec ran the whole night without new questions, one task and one commit at a time |
 | design.md | steering (edited 25 Nov) | Page renamed, one panel about one thing, left panel, no sub-tool bar, top bar with Export popover, target size 24 x 24 | Keeps every UI task on the current Figma |
 | product.md | steering (edited 25 Nov) | Matches the simpler rules: no Pen, no editable points, "Add a pause" | The product rules and the build say the same thing |
