@@ -3008,7 +3008,7 @@
 }
 
 /* ---------- Custom size window (Figma 321:6020, modal 321:6263) ---------- */
-/* 440 wide, #26221F, 20 px corners, padding 24, 20 apart, shadow 0 20 48 black at 50% */
+/* 440 wide, #26221F, 20 px corners, padding 24, 20 apart; the shared window shadow (.dm-window), not Figma's 0 20 48 black at 50% */
 .dm-customwin {
   display: flex;
   flex-direction: column;
@@ -3018,7 +3018,6 @@
   box-sizing: border-box;
   border-radius: 20px;
   background: #26221f;
-  box-shadow: 0 20px 48px 0 rgb(0 0 0 / 50%);
   color: var(--dm-white);
   font-family: Inter, system-ui, sans-serif;
 }
@@ -3478,16 +3477,21 @@
 }
 
 /* ---------- Spec 4 task 14: New scene window (Figma 05 "New scene modal v3 — Dark" 90:1120) ---------- */
-/* Behind every window (New scene, Export, Custom size) the page is dimmed black at 70%, no blur (Figma 321:6262, James 2026-11-26) */
-.dm-newscene-backdrop {
+/* ---------- Windows: one dim and one lift for every window (James, 2026-11-26) ----------
+   .dm-dim goes behind every window (New scene, Custom size, Export, and any window added later): black at 70% (Figma
+   321:6262) and a 6 px blur of the page. .dm-window goes on the window itself: the New scene window's soft drop shadow. */
+.dm-dim {
   z-index: 20;
   position: fixed;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Dim (Figma 321:6262): black at 70%, for the Custom size, New scene and Export windows */
   background: rgb(0 0 0 / 70%);
+  backdrop-filter: blur(6px);
+}
+.dm-window {
+  box-shadow: 0 20px 40px -8px rgb(16 24 40 / 10%);
 }
 /* 960 wide, #1C1917, 24 px corners, XLarge shadow */
 .dm-newscene {
@@ -3498,7 +3502,6 @@
   overflow: hidden;
   border-radius: 24px;
   background: var(--dm-panel);
-  box-shadow: 0 20px 40px -8px rgb(16 24 40 / 10%);
   color: var(--dm-white);
 }
 /* Header (90:1121): 20/24/16, Bold 22 */
@@ -3829,7 +3832,6 @@
   overflow: hidden;
   border-radius: 24px;
   background: var(--dm-panel);
-  box-shadow: 0 20px 40px -8px rgb(16 24 40 / 10%);
   color: var(--dm-white);
 }
 .dm-exportwin__head {

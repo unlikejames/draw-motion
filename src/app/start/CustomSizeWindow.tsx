@@ -70,8 +70,8 @@ export function CustomSizeWindow({ initial, onUse, onClose }: { initial: Size; o
   }
 
   return (
-    <div className="dm-newscene-backdrop dm-dim" onKeyDown={onKey} onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dm-customwin" ref={box} role="dialog" aria-modal="true" aria-labelledby="dm-customwin-title" aria-describedby="dm-customwin-help">
+    <div className="dm-dim" onKeyDown={onKey} onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="dm-customwin dm-window" ref={box} role="dialog" aria-modal="true" aria-labelledby="dm-customwin-title" aria-describedby="dm-customwin-help">
         <header className="dm-customwin__head">
           <h2 id="dm-customwin-title" className="dm-customwin__title">
             Custom size
