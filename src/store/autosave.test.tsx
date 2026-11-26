@@ -134,7 +134,7 @@ describe('the app with a saved project (R11.2, R11.4)', () => {
     expect(screen.getByText('Ending')).toBeTruthy()
     expect(screen.getByText('Wide 16:9 · 2 scenes · edited 5 min ago')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Continue Ending' }))
-    expect(await screen.findByText('Ending', { selector: '.dm-stage__label' })).toBeTruthy()
+    expect(await screen.findByText('Ending', { selector: '.dm-stage__label--on .dm-stage__name' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Undo' }).hasAttribute('disabled')).toBe(true)
   })
 

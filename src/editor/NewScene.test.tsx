@@ -90,7 +90,9 @@ describe('New scene window (Figma 05, 90:1120; R8.2)', () => {
     expect(s.scenes.map((x) => x.name)).toEqual(['Scene 1', 'Ending'])
     expect(s.document).toEqual(buildTemplate('logo-pop', 'post'))
     expect(s.undoStack).toHaveLength(0)
-    expect(screen.getByText('Ending', { selector: '.dm-stage__label' })).toBeTruthy() // the label above the canvas (R8.4)
+    expect(screen.getByText('Ending', { selector: '.dm-stage__label--on .dm-stage__name' })).toBeTruthy() // the label above the canvas (R8.4)
+    // added to the right of the last scene (Figma 324:6125)
+    expect(s.currentSceneId).toBe(s.scenes[1]?.id)
   })
 
   it('a custom size is typed in (16-4096)', () => {
@@ -118,19 +120,56 @@ describe('New scene window (Figma 05, 90:1120; R8.2)', () => {
   })
 })
 
-describe('switching scenes (R8.4, R17.1)', () => {
-  it('with two or more scenes, tabs above the wooden bar switch between them; the current one is marked', () => {
+describe('scenes side by side (Figma 324:6125; replaces the scene tabs)', () => {
+  it('every scene has its name above it; the active one is marked; a click on another scene\'s name makes it active', () => {
     const store = setup()
-    expect(screen.queryByRole('navigation', { name: 'Scenes' })).toBeNull()
     act(() => {
       store.getState().addScene(buildTemplate('blank', 'reel'), 'Intro')
     })
-    const tabs = () => within(screen.getByRole('navigation', { name: 'Scenes' })).getAllByRole('button')
-    expect(tabs().map((t) => t.textContent)).toEqual(['1Scene 1', '2Intro'])
-    expect(tabs()[1]?.getAttribute('aria-current')).toBe('true')
-    fireEvent.click(tabs()[0] as HTMLElement)
+    // no scene tabs any more
+    expect(screen.queryByRole('navigation', { name: 'Scenes' })).toBeNull()
+    const names = () => [...document.querySelectorAll('.dm-stage__label')].map((l) => [l.textContent, l.classList.contains('dm-stage__label--on')])
+    expect(names()).toEqual([
+      ['Scene 1', false],
+      ['Intro', true],
+    ])
+    expect(document.querySelector('.dm-stage__ring')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /^Scene 1: make this the scene being edited/ }))
     expect(store.getState().currentSceneId).toBe('scene-1')
     expect(store.getState().document.width).toBe(1920)
-    expect(screen.getByText('Scene 1', { selector: '.dm-stage__label' })).toBeTruthy()
+    expect(screen.getByText('Scene 1', { selector: '.dm-stage__label--on .dm-stage__name' })).toBeTruthy()
+  })
+
+  it('a double-click on a scene\'s name renames it (Enter keeps, Escape cancels)', () => {
+    const store = setup()
+    const name = () => screen.getByRole('button', { name: /^Scene 1, the scene being edited/ })
+    fireEvent.doubleClick(name())
+    const input = screen.getByRole('textbox', { name: 'Scene name' })
+    fireEvent.change(input, { target: { value: 'Intro' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(store.getState().scenes[0]?.name).toBe('Intro')
+    fireEvent.doubleClick(screen.getByRole('button', { name: /^Intro, the scene being edited/ }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Scene name' }), { target: { value: 'Nope' } })
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Scene name' }), { key: 'Escape' })
+    expect(store.getState().scenes[0]?.name).toBe('Intro')
+  })
+
+  it('a press anywhere on another scene makes it active, and no tool acts on that press', () => {
+    const store = setup()
+    act(() => {
+      store.getState().addScene(buildTemplate('blank', 'reel'), 'Intro')
+      store.getState().switchScene('scene-1')
+    })
+    const view = store.getState().view
+    const canvas = document.querySelector('.dm-workspace__canvas') as HTMLElement
+    // the workspace is 1440 x 1024 in jsdom: find Intro's place from the row
+    const label = document.querySelector('[data-scene]:not(.dm-stage__label--on)') as HTMLElement
+    const left = parseFloat(label.style.left) * 0.9 + 20
+    const top = parseFloat(label.style.top) * 0.9 + 60
+    fireEvent.pointerDown(canvas, { clientX: left, clientY: top, button: 0 })
+    expect(store.getState().currentSceneId).not.toBe('scene-1')
+    expect(store.getState().document.paths).toHaveLength(0)
+    expect(store.getState().undoStack).toHaveLength(0)
+    expect(view).toBeNull() // Fit stays Fit
   })
 })

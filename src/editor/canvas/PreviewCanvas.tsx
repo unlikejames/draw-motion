@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { MouseEvent as ReactMouseEvent } from 'react'
+import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react'
+import { sceneLapMs } from '../../export/plan'
+import { renderScene } from '../../render/renderScene'
+import { activeViewFromRow, offsetFrom, rowSize, sceneAt, sceneRect, sceneRow } from '../../store/sceneRow'
+import { restTime } from '../ScenePreview'
+import { SceneLabel } from './SceneLabel'
 import { PoseCache, pointAt, preparePath } from '../../engine'
 import type { ImageStore } from '../../render/imageStore'
 import { useImageLibrary, useLibraryVersion } from '../imageLibrary'
@@ -10,7 +15,6 @@ import { removePause } from '../../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import type { PauseSelection } from '../../store/editorStore'
 import { isTyping } from '../useKeyboard'
-import { figma } from '../figma'
 import { UI_SCALE, fitInsets, fitMaxScale } from '../uiScale'
 import { DrawLayer } from './DrawLayer'
 import { PauseMarkers } from './PauseMarkers'
@@ -48,6 +52,8 @@ export interface ViewReport {
   zoomPercent: number
   /** True when the view is "fit". */
   atFit: boolean
+  /** The other scenes on screen (workspace pixels), so the shooting stars stay clear of them too. */
+  others?: { left: number; top: number; right: number; bottom: number }[]
 }
 
 /** The workspace size when the browser cannot measure it (jsdom): Figma frame 02, 1440 x 1024. */
@@ -91,25 +97,38 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   const selectedPause = useEditor((s) => s.selectedPause)
   const storedView = useEditor((s) => s.view)
   const draft = useEditor((s) => s.draft)
-  // the label above the scene shows the scene's name (R8.4)
-  const sceneName = useEditor((s) => s.scenes.find((x) => x.id === s.currentSceneId)?.name ?? 'Scene 1')
+  // every scene of the project, side by side (Figma 324:6125); the active one is the one being edited
+  const slots = useEditor((s) => s.scenes)
+  const activeId = useEditor((s) => s.currentSceneId)
+  const others = useMemo(() => slots.filter((s) => s.id !== activeId), [slots, activeId])
+  const row = useMemo(
+    () => sceneRow(slots.map((s) => (s.id === activeId ? { id: s.id, width: scene.width, height: scene.height } : { id: s.id, width: s.document.width, height: s.document.height }))),
+    [slots, activeId, scene.width, scene.height],
+  )
 
   const workspaceRef = useRef<HTMLDivElement>(null)
   const regionRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const timeRef = useRef(0)
   const { region, size } = useBoxes(workspaceRef, regionRef)
-  const fit = useMemo(() => fitEditorView(scene, region), [scene, region])
+  // Fit shows every scene: the whole row is fitted, then turned into the active scene's view
+  const fit = useMemo(() => activeViewFromRow(row, activeId, fitEditorView(rowSize(row), region)), [row, activeId, region])
   const view: View = storedView ?? fit
   const viewRef = useRef(view)
   viewRef.current = view
+  const othersRef = useRef(others)
+  othersRef.current = others
+  const rowRef = useRef(row)
+  rowRef.current = row
 
   const library = useImageLibrary()
   const images = library.store
   const libraryVersion = useLibraryVersion(library)
   const fontLibrary = useFontLibrary()
   const fontVersion = useFontVersion(fontLibrary)
-  useSceneFonts(fontLibrary, scene)
+  // the fonts of every scene on the canvas, not only the active one
+  const allFonts = useMemo(() => ({ ...scene, objects: [...scene.objects, ...others.flatMap((s) => s.document.objects)] }), [scene, others])
+  useSceneFonts(fontLibrary, allFonts)
   const cache = useMemo(() => new PoseCache(), [scene])
   const [imageVersion, setImageVersion] = useState(0)
   const [spaceDown, setSpaceDown] = useState(false)
@@ -125,18 +144,35 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     }
   }, [images, loadImages])
 
-  // Tell the screen where the view is (the dot grid follows it).
+  // Tell the screen where the view is (the dot grid follows it), and where the other scenes are (the shooting stars avoid them).
   useEffect(() => {
-    onViewChange?.({ view, fit, zoomPercent: Math.round(view.scale * 100), atFit: storedView === null })
-  }, [view, fit, storedView, onViewChange])
+    const otherRects = others.flatMap((s) => {
+      const r = sceneRect(row, activeId, view, s.id)
+      return r ? [{ left: r.left, top: r.top, right: r.left + r.width, bottom: r.top + r.height }] : []
+    })
+    onViewChange?.({ view, fit, zoomPercent: Math.round(view.scale * 100), atFit: storedView === null, others: otherRects })
+  }, [view, fit, storedView, onViewChange, others, row, activeId])
 
   const draw = useCallback(() => {
     const canvas = canvasRef.current
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
     const ratio = window.devicePixelRatio || 1
-    const { document, hiddenPathIds, draft: drawing, selectedPause: pause } = storeApi.getState()
+    const { document, hiddenPathIds, draft: drawing, selectedPause: pause, currentSceneId } = storeApi.getState()
     const v = viewRef.current
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+    // The other scenes: still pictures of where their motion comes to rest, no lines (only the active scene is edited and played)
+    for (const slot of othersRef.current) {
+      const dx = offsetFrom(rowRef.current, currentSceneId, slot.id) * v.scale
+      renderScene(ctx, slot.document, restTime(sceneLapMs(slot.document)), {
+        scale: v.scale * ratio,
+        origin: { x: (v.x + dx) * ratio, y: v.y * ratio },
+        showPaths: false,
+        hiddenPathIds: slot.hiddenPathIds,
+        images,
+      })
+    }
     // The line being drawn is drawn as a temporary path on top; the other lines fade to 20% (the store never sees it).
     const scene = drawing ? { ...document, paths: [draftPath(drawing), ...document.paths] } : document
     paintPreview(ctx, {
@@ -147,7 +183,6 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       selectedPause: pause,
       scale: v.scale,
       origin: { x: v.x, y: v.y },
-      viewport: { width: canvas.width, height: canvas.height },
       pixelRatio: ratio,
       images,
       cache,
@@ -163,7 +198,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       canvas.height = Math.round(size.height * ratio)
     }
     draw()
-  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion, libraryVersion, fontVersion, draft, selectedPause])
+  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion, libraryVersion, fontVersion, draft, selectedPause, others, row])
 
   // Pressing Play on a finished scene starts it again.
   useEffect(() => {
@@ -276,6 +311,22 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     window.addEventListener('mouseup', onUp)
   }
 
+  // A press anywhere on another scene makes it the active one; the press goes no further (no tool acts on it).
+  const onPickScene = (e: ReactPointerEvent) => {
+    if (e.button !== 0 || spaceDown) return
+    const box = workspaceRef.current?.getBoundingClientRect()
+    if (!box) return
+    const hit = sceneAt(row, activeId, view, { x: e.clientX - box.left, y: e.clientY - box.top })
+    if (!hit || hit === activeId) return
+    const target = e.target instanceof Element ? e.target : null
+    // the controls on the canvas keep their own clicks
+    if (target?.closest('.dm-marker-wrap, .dm-zoom, .dm-pause-popover, .dm-stage__label')) return
+    e.preventDefault()
+    e.stopPropagation()
+    storeApi.getState().switchScene(hit)
+  }
+  const activeRect = sceneRect(row, activeId, view, activeId)
+
   // A click on a marker only selects it (James, 2026-11-25). Its x badge removes it, as one undo step.
   const onActivate = (selection: PauseSelection) => storeApi.getState().selectPause(selection)
   const onRemove = (selection: PauseSelection) => {
@@ -302,14 +353,17 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   return (
     // A click on empty space clears the pause selection: the drawing surface (DrawLayer) does that on pointer down. There is no
     // click handler here, because a click that starts on the canvas can end on a marker that has just appeared under the pointer.
-    <div className={className} ref={workspaceRef} onMouseDown={onMouseDown}>
+    <div className={className} ref={workspaceRef} onMouseDown={onMouseDown} onPointerDownCapture={onPickScene}>
       {/* Where "fit" puts the scene: the free area between the bars. It has no size of its own on screen. */}
       <div className="dm-fit-region" ref={regionRef} aria-hidden="true" />
       <canvas ref={canvasRef} className="dm-workspace__canvas" style={{ width: size.width, height: size.height }} aria-label="Your scene" role="img" />
-      <div className="dm-stage__label" style={unscaled(view.x, view.y - LABEL_SPACE * UI_SCALE)}>
-        <img src={figma.sceneFilm} alt="" width={14} height={14} />
-        {sceneName}
-      </div>
+      {/* The active scene's 1 px purple outline (Figma 324:8045), 4 px outside it; it never takes a click */}
+      {activeRect ? <div className="dm-stage__ring" aria-hidden="true" style={{ left: activeRect.left - 4, top: activeRect.top - 4, width: activeRect.width + 8, height: activeRect.height + 8 }} /> : null}
+      {slots.map((s) => {
+        const r = sceneRect(row, activeId, view, s.id)
+        if (!r) return null
+        return <SceneLabel key={s.id} id={s.id} name={s.name} active={s.id === activeId} style={unscaled(r.left, r.top - LABEL_SPACE * UI_SCALE)} onPick={() => storeApi.getState().switchScene(s.id)} onRename={(name) => storeApi.getState().renameScene(s.id, name)} />
+      })}
       <DrawLayer view={view} spaceDown={spaceDown} getTime={getTime} />
       <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} onRemove={onRemove} />
       {popover ? (

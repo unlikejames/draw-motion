@@ -1067,6 +1067,51 @@
   width: 14px;
   height: 14px;
 }
+/* Scenes side by side (Figma 324:6125): each scene's name is a button (a click makes it active, a double-click renames it).
+   The active scene's name is white Semi Bold 12 (324:7574); the others grey Medium 12 (324:8049). */
+.dm-stage__name {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.dm-stage__name::after {
+  content: '';
+  position: absolute;
+  inset: -5px -6px;
+}
+.dm-stage__label--on {
+  color: var(--dm-white);
+  font-weight: 600;
+}
+.dm-stage__name:focus-visible,
+.dm-stage__rename:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+.dm-stage__rename {
+  width: 160px;
+  padding: 1px 4px;
+  border: 1px solid #8b6cf0;
+  border-radius: 4px;
+  background: var(--dm-panel);
+  color: var(--dm-white);
+  font: 600 12px/normal Inter, system-ui, sans-serif;
+  pointer-events: auto;
+}
+/* The active scene's outline (Figma 324:8045, James: 1 px #8B6CF0), 4 px outside it, 6 px corners; never takes a click */
+.dm-stage__ring {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid #8b6cf0;
+  border-radius: 6px;
+  pointer-events: none;
+}
 /* The zoom level and the Fit button: new, not in Figma (listed in VISUAL_CHECK.md) */
 .dm-zoom {
   position: absolute;

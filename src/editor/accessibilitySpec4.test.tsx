@@ -97,14 +97,14 @@ describe('accessibility of the Spec 4 screens (R10.2)', () => {
     checkControls(screen.getByRole('dialog', { name: 'Custom colour' }), 'colour picker')
   })
 
-  it('the New scene window, the scene tabs and the Export window', () => {
+  it('the New scene window, the scene names on the canvas and the Export window', () => {
     const store = editorWith()
     fireEvent.click(screen.getByRole('button', { name: 'Create new scene' }))
     const newScene = screen.getByRole('dialog', { name: 'New scene' })
     expect(newScene.getAttribute('aria-modal')).toBe('true')
     checkControls(newScene, 'New scene window')
     fireEvent.click(within(newScene).getByRole('button', { name: 'Create scene' }))
-    checkControls(screen.getByRole('navigation', { name: 'Scenes' }), 'scene tabs')
+    for (const label of document.querySelectorAll<HTMLElement>('.dm-stage__label')) checkControls(label, 'scene name')
     void store
     fireEvent.click(screen.getByRole('button', { name: 'Export' }))
     checkControls(screen.getByRole('dialog', { name: 'Export video' }), 'Export popover')

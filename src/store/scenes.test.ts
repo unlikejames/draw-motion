@@ -29,13 +29,13 @@ describe('scenes like slides (Spec 4)', () => {
     expect(s.view).toBeNull()
   })
 
-  it('a new scene goes right after the one on the canvas', () => {
+  it('a new scene goes to the right of the last one (scenes side by side, Figma 324:6125)', () => {
     const store = createEditorStore(makeTestScene())
     const two = store.getState().addScene(blank(), 'Two')
     store.getState().addScene(blank(), 'Three')
     store.getState().switchScene(two)
-    store.getState().addScene(blank(), 'Between')
-    expect(store.getState().scenes.map((s) => s.name)).toEqual(['Scene 1', 'Two', 'Between', 'Three'])
+    store.getState().addScene(blank(), 'Four')
+    expect(store.getState().scenes.map((s) => s.name)).toEqual(['Scene 1', 'Two', 'Three', 'Four'])
   })
 
   it('switching scenes keeps each scene\'s own document, undo history and hidden paths', () => {
@@ -60,7 +60,7 @@ describe('scenes like slides (Spec 4)', () => {
     expect(store.getState().document.background).toBe('#222222')
   })
 
-  it('switching clears the selection, the sub-tool and the zoom, and is not an undo step', () => {
+  it('switching clears the selection and the sub-tool, keeps the zoom (the row stays put), and is not an undo step', () => {
     const store = createEditorStore(makeTestScene())
     const first = store.getState().currentSceneId
     store.getState().addScene(blank())
@@ -69,7 +69,9 @@ describe('scenes like slides (Spec 4)', () => {
     store.getState().setView({ scale: 2, x: 0, y: 0 })
     store.getState().switchScene(first)
     const s = store.getState()
-    expect([s.selectedPathId, s.subTool, s.view, s.undoStack.length]).toEqual([null, null, null, 0])
+    expect([s.selectedPathId, s.subTool, s.undoStack.length]).toEqual([null, null, 0])
+    expect(s.view?.scale).toBe(2)
+    expect(s.view?.x).toBeLessThan(0) // the first scene is to the left of the second
   })
 
   it('a drag in progress is finished before the switch, in its own scene', () => {

@@ -4,7 +4,6 @@ import { useEditor, useEditorStoreApi } from "../store/StoreContext";
 import { PauseIcon } from "./icons";
 import { figma } from "./figma";
 import { NewSceneWindow } from "./NewSceneWindow";
-import { SceneTabs } from "./SceneTabs";
 import { useReelSpin } from "./useReelSpin";
 
 /**
@@ -43,7 +42,7 @@ function WebReel({
 
 /**
  * The wooden bottom bar (Figma 50:1793, 476 x 100): the log with two web reels, "Create new scene"
- * (opens the New scene window) and the round Play button. The scene tabs sit just above it.
+ * (opens the New scene window) and the round Play button.
  */
 export function BottomBar() {
   const store = useEditorStoreApi();
@@ -59,7 +58,7 @@ export function BottomBar() {
   }, []);
   return (
     <>
-      <SceneTabs />
+      {/* no scene tabs: the scenes sit side by side on the canvas (Figma 324:6125) */}
       {newScene ? <NewSceneWindow onClose={closeNewScene} /> : null}
       <footer className="dm-bottombar" aria-label="Playback">
         <span className="dm-bottombar__rim" aria-hidden="true" />
