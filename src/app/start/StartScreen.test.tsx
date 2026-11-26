@@ -98,6 +98,9 @@ describe('start screen (Figma 00, R1)', () => {
     expect(rule('.dm-tcard__preview')).toMatch(/height:\s*334px/)
     expect(rule('.dm-tcard__use')).toMatch(/width:\s*172px/)
     expect(rule('.dm-start__cards')).toMatch(/gap:\s*16px/)
+    // the right web is the left one flipped (Figma 102:698); the graveyard gets its own room under the cards (y 794, 230 high)
+    expect(rule('.dm-start__web--right')).toMatch(/transform:\s*scaleX\(-1\)/)
+    expect(rule('.dm-start')).toMatch(/padding-bottom:\s*calc\(100% \* 230 \/ 1440\)/)
   })
 })
 

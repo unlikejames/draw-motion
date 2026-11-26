@@ -9,7 +9,7 @@ import type { Scene } from '../render/scene'
 import { EditorStoreProvider } from '../store/StoreContext'
 import { startAutosave } from '../store/autosave'
 import { createEditorStore } from '../store/editorStore'
-import { CANT_SAVE, appStorage, projectImageIds, snapshotProject, toRestored } from '../store/projectStorage'
+import { CANT_SAVE, MemoryStorage, appStorage, projectImageIds, snapshotProject, toRestored } from '../store/projectStorage'
 import type { ProjectStorage, SavedProject } from '../store/projectStorage'
 import { TEMPLATE_IMAGES } from '../templates/images'
 import { MIN_EDITOR_WIDTH } from './routes'
@@ -47,6 +47,15 @@ export function devOpensSample(search: string = typeof window === 'undefined' ? 
   if (!import.meta.env.DEV) return false
   const q = new URLSearchParams(search)
   return q.has('sample') || q.has('empty')
+}
+
+/**
+ * In development, `?start=1` shows the start screen even when a project is saved, with storage in memory only, so the visual
+ * check never reads or replaces the saved work.
+ */
+export function devOpensStart(search: string = typeof window === 'undefined' ? '' : window.location.search): boolean {
+  if (!import.meta.env.DEV) return false
+  return new URLSearchParams(search).has('start')
 }
 
 /** A library that knows every template picture's address (for the Objects tiles). */
@@ -129,7 +138,7 @@ export async function loadSaved(storage: ProjectStorage): Promise<{ project: Sav
  */
 export function App({ storage: given }: { storage?: ProjectStorage }) {
   const width = useWindowWidth()
-  const storage = useMemo(() => given ?? appStorage().storage, [given])
+  const storage = useMemo(() => given ?? (devOpensStart() ? new MemoryStorage() : appStorage().storage), [given])
   const sample = devOpensSample()
   const [boot, setBoot] = useState<Boot>(() => (sample ? { kind: 'start' } : { kind: 'loading' }))
   useEffect(() => {

@@ -2743,6 +2743,9 @@
   position: relative;
   width: 100%;
   min-height: 100vh;
+  /* Room for the graveyard under the cards (Figma 00: it starts at y 794, where the cards end; 1440 x 230). A short window scrolls. */
+  padding-bottom: calc(100% * 230 / 1440);
+  box-sizing: border-box;
   overflow: hidden;
   background: var(--dm-page);
   color: var(--dm-white);
@@ -2785,8 +2788,10 @@
 .dm-start__web--left {
   left: 0;
 }
+/* Figma 102:698 is the web flipped (its x is its right edge, 1400); the exported file is drawn unflipped */
 .dm-start__web--right {
   right: 0;
+  transform: scaleX(-1);
 }
 /* "What are you making today?" (79:7562): Extra Bold 40/48, -0.8 px, 44 from the top */
 .dm-start__title {
