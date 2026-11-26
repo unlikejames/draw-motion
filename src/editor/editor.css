@@ -2771,11 +2771,11 @@
   width: 171px;
   height: auto;
 }
-/* Hero band (78:809): 40 from each side, 212 high, 32 px corners, #6366F1 to #6200E1 (115.7%) top to bottom */
+/* Hero band (v8 310:711): 40 from each side at y 126.9, 186 high, 32 px corners, #6366F1 to #6200E1 (115.7%) top to bottom */
 .dm-start__band {
   z-index: 1;
-  height: 212px;
-  margin: 15px 40px 0;
+  height: 186px;
+  margin: 21.4px 40px 0;
   border-radius: 32px;
   background: linear-gradient(to bottom, #6366f1 0%, #6200e1 115.7%);
 }
@@ -2786,18 +2786,21 @@
   height: 270px;
   pointer-events: none;
 }
+/* The webs sit in the banner's top corners (v8 307:24190, 310:731), clipped to its 32 px corner, and hang below it */
 .dm-start__web--left {
   left: 0;
+  border-top-left-radius: 32px;
 }
-/* Figma 102:698 is the web flipped (its x is its right edge, 1400); the exported file is drawn unflipped */
+/* Figma 310:731 is the web flipped; the exported file is drawn unflipped (the flip also moves the round corner right) */
 .dm-start__web--right {
   right: 0;
+  border-top-left-radius: 32px;
   transform: scaleX(-1);
 }
-/* "What are you making today?" (79:7562): Extra Bold 40/48, -0.8 px, 44 from the top */
+/* "What are you making today?" (v8 310:713): Extra Bold 40/48, -0.8 px, 20 from the top */
 .dm-start__title {
   position: absolute;
-  top: 44px;
+  top: 20px;
   left: 0;
   right: 0;
   margin: 0;
@@ -2805,99 +2808,154 @@
   letter-spacing: -0.8px;
   text-align: center;
 }
-/* Toolbar (79:7564): 44 high at y 124, centred, 12 apart */
-.dm-start__toolbar {
+/* Size picker (v8 310:786): at y 94 in the banner, centred, 10 apart, 59 high */
+.dm-start__sizes {
   position: absolute;
-  top: 124px;
+  top: 94px;
   left: 0;
   right: 0;
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: 12px;
-  height: 44px;
+  gap: 10px;
+  height: 59px;
 }
-/* Format segmented (79:7586): #332761, padding 4, gap 4, 12 px corners */
-.dm-start__formats {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 12px;
-  background: #332761;
-}
-.dm-start__format {
+/* A size card (310:795): 212 wide, white at 12%, 12 px corners, padding 12/18/12/14, the shape and the text 12 apart */
+.dm-start__size {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
+  gap: 12px;
+  width: 212px;
+  padding: 12px 18px 12px 14px;
+  box-sizing: border-box;
   border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: #dadaf5;
-  font: 600 14px/normal Inter, system-ui, sans-serif;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 12%);
+  color: var(--dm-white);
+  text-align: left;
   cursor: pointer;
 }
-.dm-start__format:hover:not(.dm-start__format--on) {
+.dm-start__size:hover:not(.dm-start__size--on) {
+  background: rgb(255 255 255 / 18%);
+}
+/* Picked (310:787): solid white with a soft shadow, dark text */
+.dm-start__size--on {
+  background: var(--dm-white);
+  box-shadow: 0 6px 16px 0 rgb(31 10 89 / 35%);
+  color: #1c1530;
+  cursor: default;
+}
+.dm-start__sizebox {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+/* The shapes (310:789, 310:797, 310:805): 1.6 px white at 90%, 3 px corners; picked: #6B3FD8 on #6B3FD8 at 15% */
+.dm-start__shape {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.6px solid rgb(255 255 255 / 90%);
+  border-radius: 3px;
+}
+.dm-start__shape--reel {
+  left: 8px;
+  top: 3.5px;
+  width: 12px;
+  height: 21px;
+}
+.dm-start__shape--post {
+  left: 6px;
+  top: 4px;
+  width: 16px;
+  height: 20px;
+}
+.dm-start__shape--wide {
+  left: 2px;
+  top: 7px;
+  width: 24px;
+  height: 14px;
+}
+.dm-start__size--on .dm-start__shape {
+  border-color: #6b3fd8;
+  background: rgb(107 63 216 / 15%);
+}
+.dm-start__sizetext {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: nowrap;
+}
+/* "Reel" Semi Bold 15 and "9:16" Medium 13, 6 apart; the use Regular 12 (white at 80%, picked #4B4560) */
+.dm-start__sizename {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 13px/normal Inter, system-ui, sans-serif;
+}
+.dm-start__sizename strong {
+  font: 600 15px/normal Inter, system-ui, sans-serif;
+}
+.dm-start__size:not(.dm-start__size--on) .dm-start__sizename span {
+  color: rgb(255 255 255 / 70%);
+}
+.dm-start__sizeuse {
+  color: rgb(255 255 255 / 80%);
+  font: 400 12px/normal Inter, system-ui, sans-serif;
+}
+.dm-start__size--on .dm-start__sizeuse {
+  color: #4b4560;
+}
+/* "+ Custom size" (310:811): dashed 1 px white at 55%, 12 px corners, 18 each side, Semi Bold 14 white */
+.dm-start__customsize {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border: 1px dashed rgb(255 255 255 / 55%);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--dm-white);
+  font: 600 14px/normal Inter, system-ui, sans-serif;
+  white-space: pre;
+  cursor: pointer;
+}
+.dm-start__customsize:hover {
   background: rgb(255 255 255 / 8%);
 }
-.dm-start__format--on {
-  background: var(--dm-white);
-  box-shadow: var(--dm-shadow-panel);
-  color: var(--dm-panel);
-}
-.dm-start__format:focus-visible,
+.dm-start__size:focus-visible,
+.dm-start__customsize:focus-visible,
 .dm-tcard__button:focus-visible,
-.dm-start__side input:focus-visible {
+.dm-start__continue-go:focus-visible {
   outline: 2px solid var(--dm-white);
   outline-offset: 2px;
 }
-/* The little shapes: Reel 8 x 14, Post 12 x 12, Wide 16 x 9, 1.5 px #C3C0BF lines, 2 px corners; the chosen one indigo */
-.dm-start__shape {
-  display: block;
-  flex: none;
-  box-sizing: border-box;
-  border: 1.5px solid #c3c0bf;
-  border-radius: 2px;
-}
-.dm-start__shape--reel {
-  width: 8px;
-  height: 14px;
-}
-.dm-start__shape--post {
-  width: 12px;
-  height: 12px;
-}
-.dm-start__shape--wide {
-  width: 16px;
-  height: 9px;
-}
-.dm-start__format--on .dm-start__shape {
-  border-color: var(--dm-accent);
-  background: var(--dm-accent);
-}
-/* Custom size (not in Figma): two fields like the Scene card's, on the band */
+/* Custom picked (not in Figma): a picked card holding width x height, like the Scene card's fields */
 .dm-start__custom {
-  display: flex;
-  align-items: center;
+  width: auto;
   gap: 8px;
-  color: #dadaf5;
   font: 600 14px/normal Inter, system-ui, sans-serif;
 }
 .dm-start__side {
   display: flex;
   align-items: center;
   gap: 6px;
+  color: #4b4560;
+  font: 500 12px/normal Inter, system-ui, sans-serif;
 }
 .dm-start__side input {
-  width: 72px;
-  height: 36px;
+  width: 64px;
+  height: 35px;
   padding: 0 8px;
   box-sizing: border-box;
-  border: 0;
-  border-radius: 10px;
-  background: #332761;
-  color: var(--dm-white);
+  border: 1px solid #d6d3d1;
+  border-radius: 8px;
+  background: var(--dm-white);
+  color: #1c1530;
   font: 600 14px/20px Inter, system-ui, sans-serif;
+}
+.dm-start__side input:focus-visible {
+  outline: 2px solid #6b3fd8;
+  outline-offset: 1px;
 }
 /* "Start with a template" (78:635): Bold 20/20 at x 218, 30 under the band; cards 188 wide, 16 apart */
 .dm-start__templates {

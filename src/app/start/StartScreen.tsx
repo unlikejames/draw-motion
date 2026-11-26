@@ -8,19 +8,17 @@ import { MAX_SCENE_SIDE, MIN_SCENE_SIDE, clampSceneSide } from '../../store/docu
 import { TEMPLATES, buildTemplate } from '../../templates/templates'
 import type { TemplateId } from '../../templates/templates'
 import logo from './assets/logo.svg'
-import webLeft from './assets/web-top-left.svg'
-import webRight from './assets/web-top-right.svg'
+import web from './assets/web-v8.svg'
 import { TemplateCard } from './TemplateCard'
 import { loadTemplateImages } from '../../editor/templateImages'
 
 export type FormatChoice = FormatId | 'custom'
 
-/** The format choice (Figma "Format segmented" 79:7586), in order, with the little shape before each name. */
-export const FORMATS: readonly { id: FormatChoice; label: string }[] = [
-  { id: 'reel', label: 'Reel 9:16' },
-  { id: 'post', label: 'Post 4:5' },
-  { id: 'wide', label: 'Wide 16:9' },
-  { id: 'custom', label: 'Custom' },
+/** The size cards (Figma v8 "Size picker" 310:786), in order: name, shape and what it is for. Then "+ Custom size". */
+export const SIZE_CARDS: readonly { id: FormatId; name: string; ratio: string; use: string }[] = [
+  { id: 'reel', name: 'Reel', ratio: '9:16', use: 'TikTok, Reels, Status' },
+  { id: 'post', name: 'Post', ratio: '4:5', use: 'IG & Facebook feed' },
+  { id: 'wide', name: 'Wide', ratio: '16:9', use: 'YouTube & websites' },
 ]
 
 /** What the start screen hands the app when a template is opened. */
@@ -84,35 +82,45 @@ export function StartScreen({ onOpen, images: given }: { onOpen: (opened: Opened
         <img className="dm-start__logo" src={logo} alt="Draw Motion" width={171} height={51} />
       </header>
       <section className="dm-start__band" aria-labelledby="dm-start-title">
-        <img className="dm-start__web dm-start__web--left" src={webLeft} alt="" aria-hidden="true" />
-        <img className="dm-start__web dm-start__web--right" src={webRight} alt="" aria-hidden="true" />
+        <img className="dm-start__web dm-start__web--left" src={web} alt="" aria-hidden="true" />
+        <img className="dm-start__web dm-start__web--right" src={web} alt="" aria-hidden="true" />
         <h1 id="dm-start-title" className="dm-start__title">
           What are you making today?
         </h1>
-        <div className="dm-start__toolbar">
-          <div className="dm-start__formats" role="radiogroup" aria-label="Format">
-            {FORMATS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                role="radio"
-                aria-checked={format === f.id}
-                className={format === f.id ? 'dm-start__format dm-start__format--on' : 'dm-start__format'}
-                onClick={() => setFormat(f.id)}
-              >
-                {f.id === 'custom' ? <span aria-hidden="true">+</span> : <span className={`dm-start__shape dm-start__shape--${f.id}`} aria-hidden="true" />}
-                {f.label}
-              </button>
-            ))}
-          </div>
+        <div className="dm-start__sizes" role="radiogroup" aria-label="Format">
+          {SIZE_CARDS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              role="radio"
+              aria-checked={format === f.id}
+              aria-label={`${f.name} ${f.ratio}, ${f.use}`}
+              className={format === f.id ? 'dm-start__size dm-start__size--on' : 'dm-start__size'}
+              onClick={() => setFormat(f.id)}
+            >
+              <span className="dm-start__sizebox" aria-hidden="true">
+                <span className={`dm-start__shape dm-start__shape--${f.id}`} />
+              </span>
+              <span className="dm-start__sizetext">
+                <span className="dm-start__sizename">
+                  <strong>{f.name}</strong> <span>{f.ratio}</span>
+                </span>
+                <span className="dm-start__sizeuse">{f.use}</span>
+              </span>
+            </button>
+          ))}
           {format === 'custom' ? (
-            <div className="dm-start__custom">
+            <div className="dm-start__size dm-start__size--on dm-start__custom" role="radio" aria-checked="true" aria-label="Custom size" tabIndex={-1}>
               <CustomSide label="Width" value={custom.width} onChange={(width) => setCustom((c) => ({ ...c, width }))} />
               <span aria-hidden="true">×</span>
               <CustomSide label="Height" value={custom.height} onChange={(height) => setCustom((c) => ({ ...c, height }))} />
               <span className="dm-start__px">px</span>
             </div>
-          ) : null}
+          ) : (
+            <button type="button" role="radio" aria-checked="false" aria-label="Custom size" className="dm-start__customsize" onClick={() => setFormat('custom')}>
+              +&nbsp;&nbsp;Custom size
+            </button>
+          )}
         </div>
       </section>
       <section className="dm-start__templates" aria-labelledby="dm-start-templates">

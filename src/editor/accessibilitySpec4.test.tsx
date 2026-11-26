@@ -69,7 +69,7 @@ describe('accessibility of the Spec 4 screens (R10.2)', () => {
   it('the start screen', () => {
     render(<StartScreen onOpen={() => undefined} images={new ImageStore()} />)
     checkControls(document.body, 'start screen')
-    fireEvent.click(screen.getByRole('radio', { name: 'Custom' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Custom size' }))
     checkControls(document.body, 'start screen, Custom')
   })
 
