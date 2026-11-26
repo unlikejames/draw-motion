@@ -41,7 +41,8 @@ export type FormatId = 'reel' | 'post' | 'wide'
 /** Real pixel sizes for the three preset formats. */
 export const FORMAT_SIZES: Record<FormatId, { width: number; height: number }> = {
   reel: { width: 1080, height: 1920 },
-  post: { width: 1080, height: 1080 },
+  // Post is 4:5 (James, 2026-11-26; Figma 312:5483), the tallest a feed post can be
+  post: { width: 1080, height: 1350 },
   wide: { width: 1920, height: 1080 },
 }
 

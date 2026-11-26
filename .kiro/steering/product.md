@@ -18,7 +18,7 @@ Pitch: "Draw how it moves, drop in your product, post it. No timeline, no keyfra
 Demo story: Mary sells sneakers on Instagram. She picks Reel 9:16, opens the Product reveal template, swaps in her shoe photo, and exports an MP4 in under two minutes.
 
 ## Must have (MVP)
-1. Start screen: pick a format (Reel 9:16, Post 1:1, Wide 16:9, Custom) and a template (Blank, Product reveal, Price-tag drop, Phone slide-in, Logo pop). Clicking a template opens it.
+1. Start screen: pick a format (Reel 9:16, Post 4:5, Wide 16:9, Custom) and a template (Blank, Product reveal, Price-tag drop, Phone slide-in, Logo pop). Clicking a template opens it.
 2. Editor with two tools, Move (V) and "Draw a path" (P), plus preset paths (Line, Arc, Circle, Spiral). There is no Pen tool (James, 2026-11-24).
 3. Paths have no editable points (James, 2026-11-25): a selected path shows only its box, which moves, resizes (any corner handle) and rotates (just outside any corner).
 4. Objects on paths: images, shapes and text, several per path, with spacing.

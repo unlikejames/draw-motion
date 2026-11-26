@@ -142,7 +142,7 @@ Acceptance criteria
 8. WHEN export finishes, THE SYSTEM SHALL offer the MP4 as a download.
 9. IF encoding fails, THE SYSTEM SHALL show a clear message and leave the page usable.
 10. THE SYSTEM SHALL compute the total frame count as duration x fps, rounded, and produce exactly that many frames.
-11. THE SYSTEM SHALL export at the scene format's real pixel size: Reel 9:16 = 1080 x 1920, Post 1:1 = 1080 x 1080, Wide 16:9 = 1920 x 1080. Custom uses its own pixel size, rounded to even numbers.
+11. THE SYSTEM SHALL export at the scene format's real pixel size: Reel 9:16 = 1080 x 1920, Post 4:5 = 1080 x 1350 (was 1:1, changed 2026-11-26), Wide 16:9 = 1920 x 1080. Custom uses its own pixel size, rounded to even numbers.
 12. THE SYSTEM SHALL render each frame directly at that size, so the video is sharp. It SHALL NOT enlarge the preview.
 13. THE SYSTEM SHALL give identical frame times and identical object poses when the same scene is exported twice.
 14. THE SYSTEM SHALL advance smoothing frame by frame from the previous frame, so export time grows in line with the number of frames.

@@ -100,7 +100,7 @@ export type MotionObject =
   | (ObjectBase & { kind: 'text'; text: string; fontSize: number; fontWeight: number; fill: string })
 
 export interface Scene {
-  width: number; height: number        // real pixel size (Reel 1080x1920, Post 1080x1080, Wide 1920x1080)
+  width: number; height: number        // real pixel size (Reel 1080x1920, Post 1080x1350, Wide 1920x1080)
   background: string
   paths: Path[]
   objects: MotionObject[]
@@ -209,7 +209,7 @@ Preview: the dev page canvas is `1080×1920` scaled down by CSS and by `scale`. 
 | pose | angle on a straight line; angle on reverse leg; near end | angle matches travel direction on random polylines |
 | smooth | known filter values; wrap at 359° to 1° | **same value at t from 30 fps, 60 fps, uneven steps and a direct jump**; stays between old and new; smoothness 0 = input; `PoseCache` equals pure result |
 | render | fake context records draw calls: paths hidden when `showPaths` is false; placeholder for missing image; scale applied | none |
-| export plan | presets give 1080x1920, 1080x1080, 1920x1080; odd custom size rounds to even; duration uses the longest object lap | frame count = duration x fps; sizes always even; frame times evenly spaced |
+| export plan | presets give 1080x1920, 1080x1350, 1920x1080; odd custom size rounds to even; duration uses the longest object lap | frame count = duration x fps; sizes always even; frame times evenly spaced |
 | export run | fake `VideoEncoder` and muxer: exact frame count, progress calls, cancel closes everything, error path; **same scene exported twice gives identical frame times and identical poses per frame** | none |
 | store / editor rules | none yet | none |
 

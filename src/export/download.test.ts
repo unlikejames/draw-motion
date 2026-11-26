@@ -44,5 +44,7 @@ describe('exportFileName', () => {
   it('names the file with its size and frame rate', () => {
     expect(exportFileName(plan, 'mp4')).toBe('draw-motion-1080x1920-30fps.mp4')
     expect(exportFileName({ ...plan, width: 270, height: 480, fps: 15 }, 'gif')).toBe('draw-motion-270x480-15fps.gif')
+    // Post 4:5
+    expect(exportFileName({ ...plan, width: 1080, height: 1350 }, 'mp4')).toBe('draw-motion-1080x1350-30fps.mp4')
   })
 })
