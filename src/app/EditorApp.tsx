@@ -4,15 +4,17 @@ import { loadSampleImages } from '../editor/canvas/PreviewCanvas'
 import type { LoadImages } from '../editor/canvas/PreviewCanvas'
 import { ImageLibrary } from '../editor/imageLibrary'
 import { makeSampleScene } from '../editor/sampleScene'
+import { loadTemplateImages } from '../editor/templateImages'
 import type { Scene } from '../render/scene'
 import { EditorStoreProvider } from '../store/StoreContext'
+import { startAutosave } from '../store/autosave'
 import { createEditorStore } from '../store/editorStore'
+import { CANT_SAVE, appStorage, projectImageIds, snapshotProject, toRestored } from '../store/projectStorage'
+import type { ProjectStorage, SavedProject } from '../store/projectStorage'
 import { TEMPLATE_IMAGES } from '../templates/images'
-import { templateImageIds } from '../templates/templates'
 import { MIN_EDITOR_WIDTH } from './routes'
 import { StartScreen } from './start/StartScreen'
 import type { Opened } from './start/StartScreen'
-import { loadTemplateImages } from '../editor/templateImages'
 
 export function SmallScreenNote() {
   return (
@@ -47,25 +49,56 @@ export function devOpensSample(search: string = typeof window === 'undefined' ? 
   return q.has('sample') || q.has('empty')
 }
 
+/** A library that knows every template picture's address (for the Objects tiles). */
+export function newLibrary(): ImageLibrary {
+  const lib = new ImageLibrary()
+  for (const i of Object.values(TEMPLATE_IMAGES)) lib.setUrl(i.id, i.url)
+  return lib
+}
+
 /**
- * The editor with a starting scene (R2.4: a fresh history, so undo cannot go back past it). The template pictures it uses are
- * loaded from the files that ship with the app, and the Objects tiles can show them.
+ * The editor. `initial` starts a new project (R2.4: a fresh history; with `storage` it replaces the saved one, R11.4);
+ * `restored` reopens the saved one (R11.2). With `storage` the project is saved as the user works (R11.1). Without either,
+ * the sample scene (development and tests).
  */
-export function EditorApp({ initial }: { initial?: Scene }) {
+export function EditorApp({ initial, restored, library: given, storage }: { initial?: Scene; restored?: SavedProject; library?: ImageLibrary; storage?: ProjectStorage }) {
   const width = useWindowWidth()
-  const scene = useMemo(() => initial ?? sampleScene(), [initial])
-  const store = useMemo(() => createEditorStore(scene), [scene])
-  const library = useMemo(() => {
-    const lib = new ImageLibrary()
-    for (const i of Object.values(TEMPLATE_IMAGES)) lib.setUrl(i.id, i.url)
-    return lib
-  }, [])
+  const library = useMemo(() => given ?? newLibrary(), [given])
+  const store = useMemo(() => {
+    if (restored) {
+      const first = restored.scenes.find((s) => s.id === restored.currentSceneId) ?? restored.scenes[0]
+      const s = createEditorStore(first?.scene ?? makeSampleScene(), { sceneId: first?.id, sceneName: first?.name })
+      s.getState().restoreProject(toRestored(restored))
+      return s
+    }
+    return createEditorStore(initial ?? sampleScene())
+  }, [initial, restored])
+
+  useEffect(() => {
+    if (!storage) return
+    const autosave = startAutosave(store, storage)
+    library.onAdded = (id, file) => autosave.saveImage(id, file)
+    if (!restored) {
+      // a new project replaces the saved one
+      void storage
+        .clear()
+        .then(() => storage.saveProject(snapshotProject(store.getState())))
+        .catch(() => store.getState().showToast('error', CANT_SAVE))
+    }
+    return () => {
+      void autosave.flush()
+      autosave.stop()
+      library.onAdded = null
+    }
+  }, [store, storage, library, restored])
+
   const loadImages = useMemo<LoadImages>(() => {
-    const ids = templateImageIds(scene)
+    const scenes = restored ? restored.scenes.map((s) => s.scene) : [store.getState().document]
+    const ids = [...new Set(scenes.flatMap((sc) => sc.objects.flatMap((o) => (o.kind === 'image' ? [o.imageId] : []))))]
     return async (images) => {
       await Promise.all([loadSampleImages(images), loadTemplateImages(images, ids)])
     }
-  }, [scene])
+  }, [restored, store])
   if (width < MIN_EDITOR_WIDTH) return <SmallScreenNote />
   return (
     <EditorStoreProvider store={store}>
@@ -74,15 +107,46 @@ export function EditorApp({ initial }: { initial?: Scene }) {
   )
 }
 
+type Boot = { kind: 'loading' } | { kind: 'start' } | { kind: 'new'; opened: Opened; n: number } | { kind: 'saved'; project: SavedProject; library: ImageLibrary }
+
+/** Reads the saved project and puts its pictures back, ready to open. Null when there is none (or it cannot be read). */
+export async function loadSaved(storage: ProjectStorage): Promise<{ project: SavedProject; library: ImageLibrary } | null> {
+  const project = await storage.loadProject()
+  if (!project) return null
+  const library = newLibrary()
+  await Promise.all(
+    projectImageIds(project).map(async (id) => {
+      const blob = await storage.loadImage(id).catch(() => null)
+      if (blob) await library.restoreFile(id, blob)
+    }),
+  )
+  return { project, library }
+}
+
 /**
- * The app: the start screen first (R1.5), then the editor with the chosen template. Reloading goes back to the start screen
- * (autosave is task 15).
+ * The app: a saved project opens straight in the editor (R11.2); with none, the start screen (R1.5), then the editor with
+ * the chosen template.
  */
-export function App() {
+export function App({ storage: given }: { storage?: ProjectStorage }) {
   const width = useWindowWidth()
-  const [opened, setOpened] = useState<Opened | null>(null)
+  const storage = useMemo(() => given ?? appStorage().storage, [given])
+  const sample = devOpensSample()
+  const [boot, setBoot] = useState<Boot>(() => (sample ? { kind: 'start' } : { kind: 'loading' }))
+  useEffect(() => {
+    if (sample) return
+    let alive = true
+    loadSaved(storage)
+      .then((saved) => alive && setBoot((b) => (b.kind === 'loading' ? (saved ? { kind: 'saved', ...saved } : { kind: 'start' }) : b)))
+      .catch(() => alive && setBoot((b) => (b.kind === 'loading' ? { kind: 'start' } : b)))
+    return () => {
+      alive = false
+    }
+  }, [storage, sample])
+
   if (width < MIN_EDITOR_WIDTH) return <SmallScreenNote />
-  if (opened) return <EditorApp key={opened.template} initial={opened.scene} />
-  if (devOpensSample()) return <EditorApp />
-  return <StartScreen onOpen={setOpened} />
+  if (sample) return <EditorApp />
+  if (boot.kind === 'loading') return <main className="dm-start" aria-busy="true" aria-label="Opening your project" />
+  if (boot.kind === 'saved') return <EditorApp restored={boot.project} library={boot.library} storage={storage} />
+  if (boot.kind === 'new') return <EditorApp key={boot.n} initial={boot.opened.scene} storage={storage} />
+  return <StartScreen onOpen={(opened) => setBoot({ kind: 'new', opened, n: Date.now() })} />
 }

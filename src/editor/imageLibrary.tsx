@@ -41,6 +41,9 @@ export class ImageLibrary {
     return `picture-${this.counter}`
   }
 
+  /** Called with every picture the user adds (autosave keeps it, R11.3). */
+  onAdded: ((id: string, file: Blob) => void) | null = null
+
   /** Decodes a file the user picked and stores it under a new id. Rejects when the file is not a picture. */
   async addFile(file: Blob, objectUrl: (blob: Blob) => string = (b) => URL.createObjectURL(b)): Promise<string> {
     if (!file.type.startsWith('image/')) throw new Error('not a picture')
@@ -49,7 +52,24 @@ export class ImageLibrary {
     this.store.set(id, entry)
     this.urls.set(id, objectUrl(file))
     this.bump()
+    this.onAdded?.(id, file)
     return id
+  }
+
+  /**
+   * Puts back a saved picture under its own id (a reloaded project). New ids then start after it, so they never clash.
+   * A file that cannot be decoded is left out (the placeholder shows).
+   */
+  async restoreFile(id: string, file: Blob, objectUrl: (blob: Blob) => string = (b) => URL.createObjectURL(b)): Promise<void> {
+    const n = /^picture-(\d+)$/.exec(id)
+    if (n) this.counter = Math.max(this.counter, Number(n[1]))
+    try {
+      this.store.set(id, await loadImageEntry(file, this.make))
+      this.urls.set(id, objectUrl(file))
+      this.bump()
+    } catch {
+      // left out
+    }
   }
 
   private bump(): void {
