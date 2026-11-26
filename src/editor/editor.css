@@ -3473,7 +3473,7 @@
 }
 
 /* ---------- Spec 4 task 14: New scene window (Figma 05 "New scene modal v3 — Dark" 90:1120) ---------- */
-/* Behind it the editor is dimmed and blurred, as in screen 05 */
+/* Behind every window (New scene, Export, Custom size) the page is dimmed black at 70%, no blur (Figma 321:6262, James 2026-11-26) */
 .dm-newscene-backdrop {
   z-index: 20;
   position: fixed;
@@ -3481,8 +3481,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgb(0 0 0 / 35%);
-  backdrop-filter: blur(6px);
+  /* Dim (Figma 321:6262): black at 70%, for the Custom size, New scene and Export windows */
+  background: rgb(0 0 0 / 70%);
 }
 /* 960 wide, #1C1917, 24 px corners, XLarge shadow */
 .dm-newscene {
