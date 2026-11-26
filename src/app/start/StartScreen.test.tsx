@@ -10,7 +10,7 @@ import { App } from '../EditorApp'
 import { StartScreen } from './StartScreen'
 import type { Opened } from './StartScreen'
 import { restTime } from './TemplateCard'
-import { loadTemplateImages } from './templateImages'
+import { loadTemplateImages } from '../../editor/templateImages'
 
 beforeEach(() => {
   const { ctx } = createFakeCtx()

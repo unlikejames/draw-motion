@@ -1,5 +1,5 @@
-import type { ImageStore } from '../../render/imageStore'
-import { TEMPLATE_IMAGES } from '../../templates/images'
+import type { ImageStore } from '../render/imageStore'
+import { TEMPLATE_IMAGES } from '../templates/images'
 
 type ImageMaker = (src: string) => Promise<{ width: number; height: number } & CanvasImageSource>
 

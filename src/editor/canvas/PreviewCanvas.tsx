@@ -91,6 +91,8 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   const selectedPause = useEditor((s) => s.selectedPause)
   const storedView = useEditor((s) => s.view)
   const draft = useEditor((s) => s.draft)
+  // the label above the scene shows the scene's name (R8.4)
+  const sceneName = useEditor((s) => s.scenes.find((x) => x.id === s.currentSceneId)?.name ?? 'Scene 1')
 
   const workspaceRef = useRef<HTMLDivElement>(null)
   const regionRef = useRef<HTMLDivElement>(null)
@@ -306,7 +308,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       <canvas ref={canvasRef} className="dm-workspace__canvas" style={{ width: size.width, height: size.height }} aria-label="Your scene" role="img" />
       <div className="dm-stage__label" style={unscaled(view.x, view.y - LABEL_SPACE * UI_SCALE)}>
         <img src={figma.sceneFilm} alt="" width={14} height={14} />
-        Scene 1
+        {sceneName}
       </div>
       <DrawLayer view={view} spaceDown={spaceDown} getTime={getTime} />
       <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} onRemove={onRemove} />

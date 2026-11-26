@@ -11,7 +11,7 @@ import logoMark from './assets/logo-mark.svg'
 import webLeft from './assets/web-top-left.svg'
 import webRight from './assets/web-top-right.svg'
 import { TemplateCard } from './TemplateCard'
-import { loadTemplateImages } from './templateImages'
+import { loadTemplateImages } from '../../editor/templateImages'
 
 export type FormatChoice = FormatId | 'custom'
 

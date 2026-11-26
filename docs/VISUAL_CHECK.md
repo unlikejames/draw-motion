@@ -354,3 +354,12 @@ Not checked side by side at 1440: the browser window was 1280 wide. `docs/figma/
 | Custom size | not drawn | two fields on the band, after the format choice |
 | Hover on a format | not drawn | white at 8% |
 Not checked at 1430 x 757.
+
+## 2026-11-26 New scene window (Figma 05, 90:1120)
+| Part | Figma | Build |
+|---|---|---|
+| Window, header, formats, Custom size, grid, detail panel, name, buttons | as in the frame | Same. `docs/figma/build-new-scene.png` |
+| Close x | the icon is dark on the dark window (nearly invisible) | same Figma icon, shown white (CSS invert) |
+| Thumbnails | still pictures, cropped | the real template, fitted (small templates look smaller) |
+| Behind the window | the editor blurred and dimmed | black at 35% and a 6 px blur |
+| Scene tabs | not drawn | a dark pill row above the wooden bar; current scene #6B3FD8 (flagged to James) |

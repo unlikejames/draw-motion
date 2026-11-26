@@ -12,7 +12,7 @@ import { templateImageIds } from '../templates/templates'
 import { MIN_EDITOR_WIDTH } from './routes'
 import { StartScreen } from './start/StartScreen'
 import type { Opened } from './start/StartScreen'
-import { loadTemplateImages } from './start/templateImages'
+import { loadTemplateImages } from '../editor/templateImages'
 
 export function SmallScreenNote() {
   return (
