@@ -2201,8 +2201,9 @@
   text-align: left;
   cursor: pointer;
 }
+/* Hover (James, 2026-11-26): #2A2622, darker than the #404040 page (the old #3C3835 nearly matched it); the arrow steps 2 px left */
 .dm-backbtn:hover {
-  background: #3c3835;
+  background: #2a2622;
 }
 .dm-backbtn:focus-visible {
   outline: 2px solid var(--dm-white);
@@ -2211,6 +2212,15 @@
 .dm-backbtn img {
   display: block;
   flex: none;
+  transition: transform 120ms ease-out;
+}
+.dm-backbtn:hover img {
+  transform: translateX(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-backbtn img {
+    transition: none;
+  }
 }
 /* The card on its drawer (269:2509): #565252, 20 px corners; the card itself (269:2510) #1C1917, 18 px, padding 12, gap 8 */
 .dm-objcard {

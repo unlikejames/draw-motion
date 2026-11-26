@@ -18,3 +18,14 @@ describe('the dim behind windows (Figma 321:6262)', () => {
     }
   })
 })
+
+describe('"‹ Path n" button hover (James, 2026-11-26)', () => {
+  it('turns #2A2622, darker than the #404040 page, and the arrow steps 2 px left', () => {
+    expect(rule('.dm-backbtn:hover')).toMatch(/background:\s*#2a2622/)
+    expect(rule('.dm-backbtn:hover')).not.toMatch(/#3c3835/)
+    expect(rule('.dm-backbtn:hover img')).toMatch(/transform:\s*translateX\(-2px\)/)
+    // darker than the page: compare the grey levels
+    const level = (hex: string) => parseInt(hex.slice(1, 3), 16) + parseInt(hex.slice(3, 5), 16) + parseInt(hex.slice(5, 7), 16)
+    expect(level('#2a2622')).toBeLessThan(level('#404040'))
+  })
+})
