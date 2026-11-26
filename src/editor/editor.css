@@ -3353,3 +3353,259 @@
   background: rgb(255 255 255 / 12%);
   font-size: 11px;
 }
+
+/* ---------- Spec 4 task 16: Export window (Figma 09 89:2443, 09b 89:3962, 09c 89:5450) ---------- */
+/* 520 wide, #1C1917, 24 px corners, XLarge shadow */
+.dm-exportwin {
+  zoom: var(--dm-ui-scale);
+  display: flex;
+  flex-direction: column;
+  width: 520px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--dm-panel);
+  box-shadow: 0 20px 40px -8px rgb(16 24 40 / 10%);
+  color: var(--dm-white);
+}
+.dm-exportwin__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px 16px;
+}
+.dm-exportwin__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font: 700 22px/normal Inter, system-ui, sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Close (89:2448): 32 x 32 #404040, 8 px corners, Semi Bold 18 */
+.dm-exportwin__close {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dm-control);
+  color: var(--dm-white);
+  font: 600 18px/normal Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-exportwin__close::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+/* Body (89:2451): 20/24/24, gap 18 */
+.dm-exportwin__body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 24px 24px;
+}
+.dm-exportwin__body--done {
+  min-height: 217px;
+  box-sizing: border-box;
+}
+.dm-exportwin__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dm-exportwin__label {
+  color: var(--dm-panel-muted);
+  font: 600 13px/normal Inter, system-ui, sans-serif;
+}
+.dm-exportwin__seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--dm-control);
+}
+.dm-exportwin__opt {
+  flex: 1 0 0;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--dm-panel-muted);
+  font: 600 14px/normal Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-exportwin__opt--on {
+  background: #57534e;
+  box-shadow: var(--dm-shadow-panel);
+  color: var(--dm-white);
+}
+.dm-exportwin__opt:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* Size field (89:2460): 1 px #44403C, 11/14, 12 px corners */
+.dm-exportwin__field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border: 1px solid #44403c;
+  border-radius: 12px;
+  color: var(--dm-panel-muted);
+  font: 500 13px/normal Inter, system-ui, sans-serif;
+  white-space: nowrap;
+}
+.dm-exportwin__field strong {
+  color: var(--dm-white);
+  font: 600 14px/normal Inter, system-ui, sans-serif;
+}
+.dm-exportwin__hint {
+  color: var(--dm-panel-muted);
+  font: 500 12px/normal Inter, system-ui, sans-serif;
+}
+.dm-exportwin__hint--line {
+  margin: 0;
+  font-size: 13px;
+}
+.dm-exportwin__note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #292524;
+  color: var(--dm-panel-muted);
+  font: 500 13px/18px Inter, system-ui, sans-serif;
+}
+.dm-exportwin__footer {
+  display: flex;
+  gap: 10px;
+}
+.dm-exportwin__footer--end {
+  justify-content: flex-end;
+}
+/* Cancel (89:2493) #7F1D1D; Cancel export and Export again (89:3983, 89:5466) #404040; Export (89:2495) indigo */
+.dm-exportwin__cancel,
+.dm-exportwin__go {
+  flex: 1 0 0;
+  padding: 11px 18px;
+  border-radius: 12px;
+  color: var(--dm-white);
+  font: 600 16px/normal Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-exportwin__cancel {
+  border: 0;
+  background: #7f1d1d;
+}
+.dm-exportwin__cancel--grey {
+  background: var(--dm-control);
+}
+.dm-exportwin__footer--end .dm-exportwin__cancel {
+  flex: none;
+}
+.dm-exportwin__go {
+  border: 1px solid var(--dm-accent-pressed);
+  background: var(--dm-accent);
+  box-shadow: var(--dm-shadow-button);
+}
+.dm-exportwin__go:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.dm-exportwin__close:focus-visible,
+.dm-exportwin__opt:focus-visible,
+.dm-exportwin__cancel:focus-visible,
+.dm-exportwin__go:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+/* Frame preview (89:3971): 200 high, #292524, 14 px corners, the cauldron 472 x 200 */
+.dm-exportwin__preview {
+  height: 200px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #292524;
+}
+.dm-cauldron svg {
+  display: block;
+  width: 472px;
+  height: 200px;
+}
+/* The bubbles (Vector_11 to Vector_17 of the Figma drawing) rise and fade while it renders */
+@keyframes dm-bubble {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+.dm-cauldron--bubbling :is(#Vector_10, #Vector_11, #Vector_12, #Vector_13, #Vector_14, #Vector_15, #Vector_16, #Vector_17) {
+  animation: dm-bubble 1.8s ease-in infinite;
+  transform-box: fill-box;
+}
+.dm-cauldron--bubbling :is(#Vector_12, #Vector_13) {
+  animation-delay: 0.45s;
+}
+.dm-cauldron--bubbling :is(#Vector_14, #Vector_15) {
+  animation-delay: 0.9s;
+}
+.dm-cauldron--bubbling #Vector_16 {
+  animation-delay: 1.2s;
+}
+.dm-cauldron--bubbling #Vector_17 {
+  animation-delay: 0.6s;
+}
+/* Reduced motion (R9.7): the cauldron does not bubble; the progress still shows */
+@media (prefers-reduced-motion: reduce) {
+  .dm-cauldron--bubbling * {
+    animation: none !important;
+  }
+}
+/* Status (89:3976): Semi Bold 15, the percent #818CF8 */
+.dm-exportwin__status {
+  display: flex;
+  gap: 8px;
+  font: 600 15px/normal Inter, system-ui, sans-serif;
+}
+.dm-exportwin__status span:first-child {
+  flex: 1;
+}
+.dm-exportwin__percent {
+  color: #818cf8;
+}
+/* Progress (89:3979): 8 high, #404040, fill indigo, round */
+.dm-exportwin__bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--dm-control);
+}
+.dm-exportwin__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--dm-accent);
+}
+/* Done (89:5459): the tick 56, "Your MP4 is ready" Bold 20, 8 apart, centred */
+.dm-exportwin__done {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.dm-exportwin__ready {
+  margin: 0;
+  font: 700 20px/normal Inter, system-ui, sans-serif;
+}

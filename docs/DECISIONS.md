@@ -408,3 +408,9 @@
 - Template pictures and the sample are not stored: they ship with the app and load from its files.
 - The dev sample (`?sample=1`) never saves, so the visual check never overwrites real work.
 - The way back to the start screen (R11.4: "the Draw Motion logo") is not built: no Figma frame places a logo in the editor. Waiting for James.
+
+## 2026-11-26 Task 16 export
+- Several ticked scenes: one file per scene, not one joined video. Scenes can have different sizes, and H.264 needs one size per file. Flagged to James (a joined video of same-size scenes could come later).
+- Length: a scene that plays once exports one lap; a looping scene exports whole laps for about 6 s (Figma's example is 180 frames at 30 fps). There is no length control in Figma 09.
+- Files are made first and saved only on "Download MP4" (Figma 09c has that button), instead of saving at once like the dev page.
+- The bubbles are the Figma drawing's own bubble shapes, moved with one CSS animation; it is the only @keyframes in the app, and it stops for reduced motion.

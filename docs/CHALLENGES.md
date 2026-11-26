@@ -120,3 +120,7 @@
 
 ## 2026-11-25 Task 4p: a removed name was still used
 - Removing `COMING_SOON` from `TopBar.tsx` broke three other files. `tsc` caught it before any commit. Fixed by keeping the export.
+
+## 2026-11-26 Task 16: a class name already in use
+- The Export window's root class `.dm-export` was already the top bar's Export button. The tests passed (jsdom has no layout), but in the browser the window took the button's padding and colours and its content was squeezed into the middle. Found by the browser check; fixed by renaming the window's classes to `.dm-exportwin`, and a test now checks the class.
+- Clicking in the browser while the MP4 was rendering timed out (the page is busy); waiting and taking a screenshot afterwards worked.
