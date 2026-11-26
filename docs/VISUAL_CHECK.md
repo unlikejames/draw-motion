@@ -363,3 +363,12 @@ Not checked at 1430 x 757.
 | Thumbnails | still pictures, cropped | the real template, fitted (small templates look smaller) |
 | Behind the window | the editor blurred and dimmed | black at 35% and a 6 px blur |
 | Scene tabs | not drawn | a dark pill row above the wooden bar; current scene #6B3FD8 (flagged to James) |
+
+## 2026-11-26 Export window (Figma 09, 09b, 09c)
+| Part | Figma | Build |
+|---|---|---|
+| Settings window | 520 wide, sizes and colours as in 89:2443 | Same. `docs/figma/build-export-settings.png` |
+| Rendering | cauldron, status, bar, line, Cancel export | Same; the bubbles rise (Figma note "loop the bubbles upward") |
+| Done | tick, "Your MP4 is ready", Export again, Download MP4 | Same. `docs/figma/build-export-done.png` |
+| Several scenes | not drawn | title "Export 2 scenes", size "Each scene at its own size", "2 files, one per scene" |
+| Fonts that fell back, MP4 missing | not drawn | a dark note box (#292524) under the settings |

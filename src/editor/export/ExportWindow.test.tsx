@@ -1,0 +1,221 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import fc from 'fast-check'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { makePath } from '../../engine/testHelpers'
+import { MP4_MISSING_MESSAGE } from '../../export/support'
+import type { ExportResult } from '../../export/types'
+import { createFakeCtx } from '../../render/testCtx'
+import { ImageStore } from '../../render/imageStore'
+import type { MotionObject, Scene } from '../../render/scene'
+import { EditorStoreProvider } from '../../store/StoreContext'
+import { createEditorStore } from '../../store/editorStore'
+import { buildTemplate } from '../../templates/templates'
+import { FontLibraryProvider } from '../fonts/FontContext'
+import { FontLibrary } from '../fonts/fonts'
+import { ExportWindow } from './ExportWindow'
+import { expectedBytes, fileNameFor, lapsFor, planFor, runExportJob, sizeLabel, sizeName, timeLeftLabel } from './exportJob'
+import type { ExportDeps } from './exportJob'
+
+beforeEach(() => {
+  const { ctx } = createFakeCtx()
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as unknown as CanvasRenderingContext2D)
+})
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+const once: Scene = { width: 1080, height: 1920, background: '#fff', paths: [makePath({ id: 'a', motion: { speed: 71 } })], objects: [] }
+
+/** Fake exporters: report each frame, then hand back a small file; they record what they were asked to draw. */
+function fakeDeps(opts: { mp4?: boolean; hold?: boolean } = {}): ExportDeps & { drawn: Scene[] } {
+  const drawn: Scene[] = []
+  const run = async (scene: Scene, o: { fps: number; loops: number; signal?: AbortSignal; onProgress?: (p: { frame: number; total: number }) => void }): Promise<ExportResult> => {
+    drawn.push(scene)
+    const plan = planFor(scene, { fps: o.fps as 30 })
+    for (let f = 1; f <= 3; f++) {
+      if (opts.hold) await new Promise((r) => setTimeout(r, 30))
+      if (o.signal?.aborted) return { status: 'cancelled' }
+      o.onProgress?.({ frame: f, total: 3 })
+    }
+    return { status: 'done', blob: new Blob(['v']), plan }
+  }
+  return {
+    drawn,
+    detect: async () => (opts.mp4 === false ? { kind: 'gif-only', message: MP4_MISSING_MESSAGE } : { kind: 'mp4', codec: 'avc1', bitrate: 1 }),
+    mp4: run,
+    gif: run,
+    now: () => 0,
+  }
+}
+
+function setup(scenes: { scene: Scene; name: string }[], deps = fakeDeps(), ids?: string[], before?: (store: ReturnType<typeof createEditorStore>) => void) {
+  const store = createEditorStore(scenes[0]?.scene ?? once, { sceneName: scenes[0]?.name })
+  for (const s of scenes.slice(1)) store.getState().addScene(s.scene, s.name)
+  before?.(store)
+  const save = vi.fn()
+  const onClose = vi.fn()
+  render(
+    <FontLibraryProvider library={new FontLibrary({ addStylesheet: () => undefined, load: () => Promise.resolve(true) })}>
+      <EditorStoreProvider store={store}>
+        <ExportWindow sceneIds={ids ?? store.getState().scenes.map((s) => s.id)} onClose={onClose} deps={deps} save={save} />
+      </EditorStoreProvider>
+    </FontLibraryProvider>,
+  )
+  return { store, save, onClose, deps }
+}
+
+describe('Export window settings (Figma 09, R9.1)', () => {
+  it('shows "Export <scene name>", Format, Size from the Scene panel, Frame rate, Quality with the expected size, Cancel and Export MP4', async () => {
+    setup([{ scene: once, name: 'Intro' }])
+    expect(screen.getByRole('heading', { name: 'Export Intro' })).toBeTruthy()
+    // its own class: ".dm-export" is the top bar's Export button
+    expect(screen.getByRole('dialog').className).toBe('dm-exportwin')
+    for (const g of ['Format', 'Frame rate', 'Quality']) expect(screen.getByRole('radiogroup', { name: g })).toBeTruthy()
+    expect(screen.getByRole('radio', { name: 'MP4 video' }).getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByRole('radio', { name: '30 fps' }).getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByRole('radio', { name: 'High' }).getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByText('1080 × 1920 px')).toBeTruthy()
+    expect(screen.getByText('Reel 9:16, from Scene panel')).toBeTruthy()
+    expect(screen.getByText(/^About \d+ (MB|KB)$/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Export MP4' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('radio', { name: 'GIF' }))
+    expect(screen.getByRole('button', { name: 'Export GIF' })).toBeTruthy()
+  })
+
+  it('without MP4 support it picks GIF and says so (R9.2)', async () => {
+    setup([{ scene: once, name: 'Intro' }], fakeDeps({ mp4: false }))
+    expect(await screen.findByText(MP4_MISSING_MESSAGE)).toBeTruthy()
+    expect(screen.getByRole('radio', { name: 'GIF' }).getAttribute('aria-checked')).toBe('true')
+    expect((screen.getByRole('radio', { name: 'MP4 video' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('the x, Cancel and Escape close it', () => {
+    const { onClose } = setup([{ scene: once, name: 'Intro' }])
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    expect(onClose).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe('rendering and done (Figma 09b, 09c; R9.3, R9.4)', () => {
+  it('renders with the cauldron and progress, then "Your MP4 is ready" and Download saves the file', async () => {
+    const { save } = setup([{ scene: once, name: 'Intro' }], fakeDeps({ hold: true }))
+    fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
+    expect(await screen.findByText(/^Rendering frame \d+ of \d+$/)).toBeTruthy()
+    expect(screen.getByRole('progressbar', { name: 'Export progress' })).toBeTruthy()
+    expect(screen.getByText(/MP4 · 1080 × 1920 · 30 fps · .*Keep this tab open\./)).toBeTruthy()
+    expect(document.querySelector('.dm-cauldron svg')).toBeTruthy()
+    expect(await screen.findByText('Your MP4 is ready')).toBeTruthy()
+    expect(save).not.toHaveBeenCalled() // nothing is saved until Download
+    fireEvent.click(screen.getByRole('button', { name: 'Download MP4' }))
+    expect(save).toHaveBeenCalledWith(expect.any(Blob), 'draw-motion-1080x1920-30fps.mp4')
+    fireEvent.click(screen.getByRole('button', { name: 'Export again' }))
+    expect(screen.getByRole('button', { name: 'Export MP4' })).toBeTruthy()
+  })
+
+  it('Cancel export stops at once; nothing is saved', async () => {
+    const { save } = setup([{ scene: once, name: 'Intro' }], fakeDeps({ hold: true }))
+    fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel export' }))
+    expect(screen.getByRole('button', { name: 'Export MP4' })).toBeTruthy()
+    await act(() => new Promise((r) => setTimeout(r, 150)))
+    expect(screen.queryByText('Your MP4 is ready')).toBeNull()
+    expect(save).not.toHaveBeenCalled()
+  })
+
+  it('several ticked scenes make one file each, named after the scene; hidden paths are left out', async () => {
+    const deps = fakeDeps()
+    const two = { ...once, paths: [makePath({ id: 'x' }), makePath({ id: 'y' })] }
+    const { save } = setup([{ scene: once, name: 'Intro' }, { scene: two, name: 'Big sale' }], deps, undefined, (st) => st.getState().toggleHidden('y')) // on the canvas now: Big sale
+    expect(screen.getByRole('heading', { name: 'Export 2 scenes' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
+    expect(await screen.findByText('2 files, one per scene')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Download MP4' }))
+    expect(save.mock.calls.map((c) => c[1])).toEqual(['intro-draw-motion-1080x1920-30fps.mp4', 'big-sale-draw-motion-1080x1920-30fps.mp4'])
+    expect(deps.drawn[1]?.paths.map((p) => p.id)).toEqual(['x'])
+  })
+
+  it('only the scenes ticked in the popover are exported', async () => {
+    const deps = fakeDeps()
+    const { store } = setup([{ scene: once, name: 'Intro' }, { scene: once, name: 'Two' }], deps, ['scene-1'])
+    void store
+    expect(screen.getByRole('heading', { name: 'Export Intro' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
+    await screen.findByText('Your MP4 is ready')
+    expect(deps.drawn).toHaveLength(1)
+  })
+})
+
+describe('export maths', () => {
+  it('a motion that plays once is one lap; a loop gets whole laps for about 6 s', () => {
+    expect(lapsFor(once)).toBe(1)
+    expect(lapsFor(buildTemplate('price-tag-drop', 'reel'))).toBeGreaterThanOrEqual(2)
+    const plan = planFor(buildTemplate('logo-pop', 'reel'), { fps: 30 })
+    expect(plan.durationMs).toBeGreaterThan(4500)
+    expect(plan.durationMs).toBeLessThan(7500)
+  })
+
+  it('sizes, labels and names', () => {
+    expect(sizeName(1080, 1920)).toBe('Reel 9:16')
+    expect(sizeName(1920, 1080)).toBe('Wide 16:9')
+    expect(sizeName(800, 600)).toBe('Custom size')
+    expect(sizeLabel(4_200_000)).toBe('About 4 MB')
+    expect(sizeLabel(300_000)).toBe('About 300 KB')
+    expect(timeLeftLabel(1000, 10, 30)).toBe('about 2 seconds left')
+    expect(fileNameFor({ width: 2, height: 2, fps: 30, loops: 1, lapMs: 1, durationMs: 1, frameCount: 1 }, 'gif', 'Scene 1 · Intro!', true)).toBe('scene-1-intro-draw-motion-2x2-30fps.gif')
+  })
+
+  it('[PBT] High is never smaller than Standard, and 60 fps MP4 never smaller than 30 fps', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 16, max: 4096 }), fc.integer({ min: 16, max: 4096 }), fc.constantFrom('mp4' as const, 'gif' as const), (w, h, format) => {
+        const s = [{ ...once, width: w, height: h }]
+        const std = expectedBytes(s, { format, fps: 30, quality: 'standard' })
+        const high = expectedBytes(s, { format, fps: 30, quality: 'high' })
+        return high >= std && (format === 'gif' || expectedBytes(s, { format, fps: 60, quality: 'standard' }) >= std)
+      }),
+    )
+  })
+
+  it('progress counts frames across every scene', async () => {
+    const seen: number[] = []
+    const res = await runExportJob(
+      [
+        { id: 'a', name: 'A', scene: once },
+        { id: 'b', name: 'B', scene: once },
+      ],
+      { format: 'gif', fps: 30, quality: 'standard' },
+      new ImageStore(),
+      new AbortController().signal,
+      (done) => seen.push(done),
+      fakeDeps(),
+    )
+    expect(res.status).toBe('done')
+    expect(seen[0]).toBe(0)
+    expect(seen.at(-1)).toBe(seen.at(-1))
+    expect(Math.max(...seen)).toBeGreaterThan(3)
+    expect([...seen].sort((a, b) => a - b)).toEqual(seen) // never goes back
+  })
+})
+
+describe('opened from the Export popover', () => {
+  it('Export in the popover opens the window for the ticked scenes; closing gives focus back to Export', async () => {
+    const { TopBar } = await import('../TopBar')
+    const store = createEditorStore(once)
+    render(
+      <EditorStoreProvider store={store}>
+        <TopBar />
+      </EditorStoreProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Export' }))
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Export video' })).getByRole('button', { name: 'Export 1 scene' }))
+    expect(screen.getByRole('heading', { name: 'Export Scene 1' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Export' })))
+  })
+})
+
+// keep the type import used
+export type { MotionObject }

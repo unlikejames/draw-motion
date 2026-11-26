@@ -48,7 +48,7 @@ After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (an
 - [x] 15. Autosave: `ProjectStorage` (IndexedDB and in-memory), save at most once a second and on page hide, restore on load (scene on the canvas, pictures), "More options" open or closed (R11.7), new project replaces it, storage failure toast. Tests with the in-memory storage. R11.
 
 ## Phase 5: Export
-- [ ] 16. Export window **[UI]** (call `waitForFonts` from `editor/fonts/fonts.ts` before rendering and list the families it returns in the window, R5.10) (Figma 09, 09b, 09c): settings, GIF fallback, rendering with the cauldron, progress and cancel, done and download; opened from the Export popover with the ticked scenes (R17.4, `TopBar` `onExport`). Tests with fake encoders. R9.
+- [x] 16. Export window **[UI]** (call `waitForFonts` from `editor/fonts/fonts.ts` before rendering and list the families it returns in the window, R5.10) (Figma 09, 09b, 09c): settings, GIF fallback, rendering with the cauldron, progress and cancel, done and download; opened from the Export popover with the ticked scenes (R17.4, `TopBar` `onExport`). Tests with fake encoders. R9.
 
 ## Phase 6: Finish
 - [ ] 17. The demo story end to end (Reel, Product reveal, swap the shoe, export MP4) as a test; accessibility extended to the new controls; side-by-side check of every new screen; docs (`VISUAL_CHECK`, `DECISIONS`, `SPEC3_NOTES` -> what is left, `KIRO_USAGE`, `BUILD_LOG`); decide the 11 unused files with James. R10.

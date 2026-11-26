@@ -1,12 +1,10 @@
 import { useCallback, useRef, useState } from 'react'
 import { useEditor, useEditorStoreApi } from '../store/StoreContext'
 import { ExportPopover } from './ExportPopover'
+import { ExportWindow } from './export/ExportWindow'
 import { figma } from './figma'
 
 export const COMING_SOON = 'Coming soon'
-
-/** Until the Export window is built (Spec 4 task 16), the popover's button says so. */
-export const EXPORT_SOON = 'Export is coming soon'
 
 /** Cmd on a Mac, Ctrl elsewhere. */
 export function modKey(platform: string = typeof navigator === 'undefined' ? '' : navigator.platform): 'Cmd' | 'Ctrl' {
@@ -43,12 +41,17 @@ export function TopBar({ onExport }: { onExport?: (sceneIds: string[]) => void }
   const [open, setOpen] = useState(false)
   const exportRef = useRef<HTMLButtonElement>(null)
   const tips = historyTips()
+  const [exporting, setExporting] = useState<string[] | null>(null)
   const close = useCallback(() => setOpen(false), [])
   const go = (ids: string[]) => {
     setOpen(false)
     if (onExport) onExport(ids)
-    else store.getState().showToast('hint', EXPORT_SOON)
+    else setExporting(ids)
   }
+  const closeExport = useCallback(() => {
+    setExporting(null)
+    exportRef.current?.focus()
+  }, [])
 
   return (
     <header className="dm-topbar" aria-label="Top bar">
@@ -69,6 +72,7 @@ export function TopBar({ onExport }: { onExport?: (sceneIds: string[]) => void }
         Export
       </button>
       {open ? <ExportPopover onClose={close} onExport={go} anchor={exportRef.current} /> : null}
+      {exporting ? <ExportWindow sceneIds={exporting} onClose={closeExport} /> : null}
     </header>
   )
 }

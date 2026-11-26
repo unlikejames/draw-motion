@@ -141,7 +141,9 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
     const transitions = (css.match(/[^{}]+\{[^}]*transition:[^}]*\}/g) ?? []).map((r) => r.split('{')[0].split('*/').pop()?.trim())
     expect(transitions).toEqual(['.dm-stack__list--dragging .dm-row', '.dm-stack__list--dragging .dm-row--dragging', '.dm-lifted--settling', '@media (prefers-reduced-motion: reduce)'])
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-stack__list--dragging \.dm-row,\s*\.dm-lifted--settling\s*{\s*transition:\s*none/)
-    expect(css).not.toMatch(/@keyframes/)
+    // the one animation is the export cauldron's bubbles (design.md), and it stops for reduced motion (R9.7)
+    expect(css.match(/@keyframes [\w-]+/g)).toEqual(['@keyframes dm-bubble'])
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-cauldron--bubbling \*\s*{\s*animation:\s*none !important/)
     expect(css).not.toMatch(/prefers-reduced-motion[^{]*{[^}]*\.dm-workspace/) // the scene preview keeps moving
   })
 })
