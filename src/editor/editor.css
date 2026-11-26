@@ -3045,7 +3045,7 @@
 .dm-tcard__button {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
   padding: 0;
   border: 0;
@@ -3055,60 +3055,27 @@
   text-align: left;
   cursor: pointer;
 }
-/* The picture box (78:638): 188 x 334, 16 px corners */
-.dm-tcard__preview {
-  position: relative;
-  display: block;
-  width: 188px;
-  height: 334px;
-  overflow: hidden;
-  border-radius: 16px;
-}
-.dm-tcard__canvas {
-  display: block;
-}
-/* Blank (78:639): the plus and "Start from scratch" (Medium 13/18 #A8A29E), 10 apart, centred in 172 x 306 */
-.dm-tcard__blank {
-  position: absolute;
-  top: 0;
-  left: 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 172px;
-  height: 306px;
-  color: var(--dm-panel-muted);
-  font: 500 13px/18px Inter, system-ui, sans-serif;
-}
-/* Hover overlay (78:658): black at 12%, the play mark 44 at 132,12, "Use template" 172 x 38 at 8,288 */
-.dm-tcard__hover {
+/* Hover (310:622): the purple edge, the dim (clear to 40.4%, black at 73.5%) and "Use template" 156 x 34 at 16,140 */
+.dm-tcard__dim {
   position: absolute;
   inset: 0;
-  border-radius: 16px;
-  background: rgb(0 0 0 / 12%);
-}
-.dm-tcard__play {
-  position: absolute;
-  top: 12px;
-  left: 132px;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0%) 40.435%, #000000 73.518%);
 }
 .dm-tcard__use {
   position: absolute;
-  top: 288px;
-  left: 8px;
+  top: 140px;
+  left: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 172px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--dm-accent);
-  box-shadow: var(--dm-shadow-button);
-  font: 600 14px/normal Inter, system-ui, sans-serif;
+  width: 156px;
+  height: 34px;
+  border-radius: 8px;
+  background: #6b3fd8;
+  color: var(--dm-white);
+  font: 600 13px/normal Inter, system-ui, sans-serif;
 }
-/* Name (Semi Bold 15/22) and line (Medium 13, #A8A29E), 2 apart, 2 px in */
+/* Name (Semi Bold 14/22) and line (Regular 12, #A8A29E), 2 apart, 2 px in, 12 under the tile (310:618) */
 .dm-tcard__text {
   display: flex;
   flex-direction: column;
@@ -3117,11 +3084,166 @@
   white-space: nowrap;
 }
 .dm-tcard__name {
-  font: 600 15px/22px Inter, system-ui, sans-serif;
+  font: 600 14px/22px Inter, system-ui, sans-serif;
 }
 .dm-tcard__line {
   color: var(--dm-panel-muted);
-  font: 500 13px/normal Inter, system-ui, sans-serif;
+  font: 400 12px/normal Inter, system-ui, sans-serif;
+}
+
+/* ---------- Template tile (start screen v8 310:613 and New scene 305:704): 188 square, the format's flat screen inside ---------- */
+.dm-tile {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 188px;
+  height: 188px;
+  border-radius: 14px;
+  background: var(--dm-panel);
+}
+/* The New scene window's tiles: white at 6% on the window */
+.dm-tile--glass {
+  background: rgb(255 255 255 / 6%);
+}
+/* The edge sits on top, so the contents never move: 1 px white at 8%; hover 2 px #8B6CF0; picked 2 px #6B6BF5 (at 136) */
+.dm-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 14px;
+  pointer-events: none;
+}
+.dm-tile--hover::after {
+  border: 2px solid #8b6cf0;
+}
+.dm-tile--picked::after {
+  border: 2.76px solid #6b6bf5;
+}
+.dm-tile__inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 14px;
+}
+/* Reel (310:623): a white 90 x 160 phone, 11 px corners, the screen 3 in (8 px corners, #E5E5EA) */
+.dm-tile__reel {
+  position: relative;
+  display: block;
+  width: 90px;
+  height: 160px;
+  overflow: hidden;
+  border-radius: 11px;
+  background: var(--dm-white);
+  box-shadow: 0 6px 14px 0 rgb(0 0 0 / 35%);
+}
+.dm-tile__reel .dm-tile__screen {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  border-radius: 8px;
+}
+.dm-tile__screen {
+  position: relative;
+  display: block;
+  flex: none;
+  overflow: hidden;
+  background: #e5e5ea;
+}
+.dm-tile__screen canvas {
+  position: absolute;
+  inset: 0;
+}
+/* The Instagram logo 12 at 6,6; three round icons 9 (with their shadow, 13) at x 69, y 78/93/108 */
+.dm-tile__ig--reel {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+}
+.dm-tile__round {
+  position: absolute;
+  left: 67px;
+}
+/* Two caption bars: white at 95% 44 x 4 at 7,134 and at 75% 28 x 4 at 7,142 */
+.dm-tile__bar {
+  position: absolute;
+  left: 7px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 95%);
+}
+.dm-tile__bar--lighter {
+  background: rgb(255 255 255 / 75%);
+}
+/* Post and Wide (312:5853, 312:6273): a white card, padding 8, 6 apart, 8 px corners: the logo and a line, the picture, two lines */
+.dm-tile__card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--dm-white);
+  box-shadow: 0 6px 14px 0 rgb(0 0 0 / 35%);
+}
+.dm-tile__head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.dm-tile__head img {
+  display: block;
+}
+.dm-tile__screen--card {
+  border-radius: 4px;
+}
+.dm-tile__caption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dm-tile__skel {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: #d9d9de;
+}
+.dm-tile__skel--soft {
+  background: #e8e8ec;
+}
+/* Blank (310:614): the shape dashed 1.5 px white at 35%, 10 px corners; the round + (36, white at 10%) in the middle */
+.dm-tile__blank {
+  display: block;
+  box-sizing: border-box;
+  border: 1.5px dashed rgb(255 255 255 / 35%);
+  border-radius: 10px;
+}
+.dm-tile__plus {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 10%);
+  transform: translate(-50%, -50%);
+}
+.dm-tile__plus::before,
+.dm-tile__plus::after {
+  content: '';
+  position: absolute;
+  top: 17px;
+  left: 11px;
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--dm-white);
+}
+.dm-tile__plus::after {
+  transform: rotate(90deg);
 }
 
 /* ---------- Spec 4 task 14: New scene window (Figma 05 "New scene modal v3 — Dark" 90:1120) ---------- */

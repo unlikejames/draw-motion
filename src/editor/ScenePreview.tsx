@@ -15,11 +15,12 @@ export function prefersReducedMotion(): boolean {
 }
 
 /**
- * A scene drawn small with the same render code as the editor and the export, fitted in `width` x `height` (no path lines).
+ * A scene drawn small with the same render code as the editor and the export, fitted in `width` x `height` (no path lines;
+ * `fit="cover"` fills the box and cuts what spills over).
  * Still: where everything comes to rest. Playing: from the start, again and again (a one-off motion rests 0.6 s first).
  * `version` draws it again when pictures arrive.
  */
-export function ScenePreview({ scene, width, height, images, version = 0, playing, className }: { scene: Scene; width: number; height: number; images: ImageStore; version?: number; playing: boolean; className?: string }) {
+export function ScenePreview({ scene, width, height, images, version = 0, playing, className, fit = 'contain' }: { scene: Scene; width: number; height: number; images: ImageStore; version?: number; playing: boolean; className?: string; fit?: 'contain' | 'cover' }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const lap = useMemo(() => sceneLapMs(scene), [scene])
 
@@ -30,7 +31,8 @@ export function ScenePreview({ scene, width, height, images, version = 0, playin
     const ratio = (typeof window !== 'undefined' && window.devicePixelRatio) || 1
     el.width = Math.round(width * ratio)
     el.height = Math.round(height * ratio)
-    const k = Math.min(width / scene.width, height / scene.height) * ratio
+    // contain: the whole scene fits; cover: it fills the box and the overflow is cut (the tiles' little screens)
+    const k = (fit === 'cover' ? Math.max : Math.min)(width / scene.width, height / scene.height) * ratio
     const origin = { x: (el.width - scene.width * k) / 2, y: (el.height - scene.height * k) / 2 }
     const draw = (t: number) => {
       ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -50,7 +52,7 @@ export function ScenePreview({ scene, width, height, images, version = 0, playin
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [scene, lap, images, version, playing, width, height])
+  }, [scene, lap, images, version, playing, width, height, fit])
 
   return <canvas ref={canvas} className={className} style={{ width, height, display: 'block' }} aria-hidden="true" />
 }

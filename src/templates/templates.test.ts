@@ -44,10 +44,10 @@ describe('templates (R2)', () => {
   it('are the five cards of Figma 00, in order, with their names and lines', () => {
     expect(TEMPLATES.map((t) => [t.name, t.line])).toEqual([
       ['Blank canvas', 'Draw your own path'],
-      ['Product reveal', '3s · plays once'],
-      ['Price-tag drop', '2s · loops'],
-      ['Phone slide-in', '2.5s · loops'],
-      ['Logo pop', '1.5s · loops'],
+      ['Product reveal', '3s · Plays once'],
+      ['Price-tag drop', '2s · Loops'],
+      ['Phone slide-in', '2.5s · Loops'],
+      ['Logo pop', '1.5s · Loops'],
     ])
   })
 
