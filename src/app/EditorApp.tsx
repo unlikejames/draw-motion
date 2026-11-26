@@ -59,6 +59,13 @@ export function devOpensStart(search: string = typeof window === 'undefined' ? '
   return new URLSearchParams(search).has('start')
 }
 
+/** In development, `?start=1&format=post` (or `wide`) opens the start screen with that size picked, for the visual check. */
+export function devStartFormat(search: string = typeof window === 'undefined' ? '' : window.location.search): 'reel' | 'post' | 'wide' {
+  if (!devOpensStart(search)) return 'reel'
+  const f = new URLSearchParams(search).get('format')
+  return f === 'post' || f === 'wide' ? f : 'reel'
+}
+
 /** A library that knows every template picture's address (for the Objects tiles). */
 export function newLibrary(): ImageLibrary {
   const lib = new ImageLibrary()
@@ -176,6 +183,7 @@ export function App({ storage: given }: { storage?: ProjectStorage }) {
   const saved = boot.saved
   return (
     <StartScreen
+      initialFormat={devStartFormat()}
       saved={saved ? { project: saved.project, images: saved.library.store } : null}
       onContinue={saved ? () => setBoot({ kind: 'saved', ...saved }) : undefined}
       onOpen={(opened) => setBoot({ kind: 'new', opened, n: Date.now() })}

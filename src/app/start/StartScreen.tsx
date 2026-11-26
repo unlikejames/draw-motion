@@ -60,8 +60,8 @@ function CustomSide({ label, value, onChange }: { label: string; value: number; 
  * format choice, and "Start with a template" with the five cards. A card opens the editor with that template in the chosen
  * format (R1). Halloween touches: the night sky, the two spider webs and the graveyard.
  */
-export function StartScreen({ onOpen, images: given, saved, onContinue, now = Date.now }: { onOpen: (opened: Opened) => void; images?: ImageStore; saved?: { project: SavedProject; images: ImageStore } | null; onContinue?: () => void; now?: () => number }) {
-  const [format, setFormat] = useState<FormatChoice>('reel')
+export function StartScreen({ onOpen, images: given, saved, onContinue, now = Date.now, initialFormat = 'reel' }: { onOpen: (opened: Opened) => void; images?: ImageStore; saved?: { project: SavedProject; images: ImageStore } | null; onContinue?: () => void; now?: () => number; initialFormat?: FormatChoice }) {
+  const [format, setFormat] = useState<FormatChoice>(initialFormat)
   const [custom, setCustom] = useState({ width: 1080, height: 1920 })
   const images = useMemo(() => given ?? new ImageStore(), [given])
   const [imageVersion, setImageVersion] = useState(0)
