@@ -37,7 +37,7 @@ describe('start screen (Figma 00, R1)', () => {
     expect(screen.getByText('Draw Motion')).toBeTruthy()
     expect(screen.getByRole('heading', { level: 1, name: 'What are you making today?' })).toBeTruthy()
     const formats = within(screen.getByRole('radiogroup', { name: 'Format' })).getAllByRole('radio')
-    expect(formats.map((f) => f.textContent)).toEqual(['Reel 9:16', 'Post 1:1', 'Wide 16:9', '+Custom'])
+    expect(formats.map((f) => f.textContent)).toEqual(['Reel 9:16', 'Post 4:5', 'Wide 16:9', '+Custom'])
     expect(screen.getByRole('radio', { name: 'Reel 9:16' }).getAttribute('aria-checked')).toBe('true')
     expect(screen.getByRole('heading', { level: 2, name: 'Start with a template' })).toBeTruthy()
     const cards = screen.getAllByRole('listitem').map((li) => li.textContent)

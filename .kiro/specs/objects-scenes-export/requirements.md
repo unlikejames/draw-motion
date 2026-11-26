@@ -20,7 +20,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 ### Requirement 1: Start screen (Figma 00)
 **User story:** As Mary, I want to pick a format and a template, so that I start from something that already moves.
 
-1. THE SYSTEM SHALL open on the start screen: the Draw Motion logo, the banner "What are you making today?" with the format choice Reel 9:16 (selected), Post 1:1, Wide 16:9 and Custom, and "Start with a template" with Blank canvas, Product reveal, Price-tag drop, Phone slide-in and Logo pop, each with its name and length line ("3s · plays once", "2s · loops" and so on).
+1. THE SYSTEM SHALL open on the start screen: the Draw Motion logo, the banner "What are you making today?" with the format choice Reel 9:16 (selected), Post 4:5, Wide 16:9 and Custom, and "Start with a template" with Blank canvas, Product reveal, Price-tag drop, Phone slide-in and Logo pop, each with its name and length line ("3s · plays once", "2s · loops" and so on).
 2. WHEN the user hovers a template card, THE SYSTEM SHALL play its motion in the card (the Play button shows on the card) and show "Use template". Reduced motion: a still picture.
 3. WHEN the user clicks a template card or "Use template", THE SYSTEM SHALL open the editor with that template's scene in the chosen format. Blank canvas opens an empty scene.
 4. Custom SHALL ask for a width and height (16 to 4096 px each); export rounds them to even numbers (`tech.md`).
@@ -104,7 +104,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 **User story:** As a user, I want several short videos in one project.
 
 1. ONLY ONE scene SHALL be on the canvas at a time. Several scenes never sit side by side.
-2. "Create new scene" SHALL open the New scene window (Figma 05, 79:7603): format tabs (Reel 9:16, Post 1:1, Wide 16:9, + Custom size), the templates, a preview of the chosen template with its name, a line about it and its size, the Scene name ("Scene 2"), Cancel and Create scene.
+2. "Create new scene" SHALL open the New scene window (Figma 05, 79:7603): format tabs (Reel 9:16, Post 4:5, Wide 16:9, + Custom size), the templates, a preview of the chosen template with its name, a line about it and its size, the Scene name ("Scene 2"), Cancel and Create scene.
 3. "Create scene" SHALL make the scene, put it after the current one and switch the canvas to it.
 4. Switching scenes SHALL live with "Create new scene" at the bottom, not in the top bar (R17). It lists the scenes by name and switches between them. The label above the canvas shows the current scene's name.
 5. EACH scene SHALL keep its own selection-free state; switching scenes clears the selection, the sub-tool and the zoom (Fit).

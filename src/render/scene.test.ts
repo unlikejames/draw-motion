@@ -7,7 +7,7 @@ import { makePath } from '../engine/testHelpers'
 describe('FORMAT_SIZES', () => {
   it('uses the real pixel sizes', () => {
     expect(FORMAT_SIZES.reel).toEqual({ width: 1080, height: 1920 })
-    expect(FORMAT_SIZES.post).toEqual({ width: 1080, height: 1080 })
+    expect(FORMAT_SIZES.post).toEqual({ width: 1080, height: 1350 })
     expect(FORMAT_SIZES.wide).toEqual({ width: 1920, height: 1080 })
   })
 })

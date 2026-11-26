@@ -161,6 +161,8 @@ describe('export maths', () => {
   it('sizes, labels and names', () => {
     expect(sizeName(1080, 1920)).toBe('Reel 9:16')
     expect(sizeName(1920, 1080)).toBe('Wide 16:9')
+    expect(sizeName(1080, 1350)).toBe('Post 4:5')
+    expect(sizeName(1080, 1080)).toBe('Custom size')
     expect(sizeName(800, 600)).toBe('Custom size')
     expect(sizeLabel(4_200_000)).toBe('About 4 MB')
     expect(sizeLabel(300_000)).toBe('About 300 KB')

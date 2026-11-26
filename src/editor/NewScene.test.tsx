@@ -35,7 +35,7 @@ describe('New scene window (Figma 05, 90:1120; R8.2)', () => {
     setup()
     openWindow()
     const d = within(dialog())
-    expect(d.getAllByRole('radio').slice(0, 3).map((r) => r.textContent)).toEqual(['Reel 9:16', 'Post 1:1', 'Wide 16:9'])
+    expect(d.getAllByRole('radio').slice(0, 3).map((r) => r.textContent)).toEqual(['Reel 9:16', 'Post 4:5', 'Wide 16:9'])
     expect(d.getByRole('radio', { name: 'Wide 16:9' }).getAttribute('aria-checked')).toBe('true')
     expect(d.getByRole('button', { name: '+ Custom size' })).toBeTruthy()
     expect(within(d.getByRole('radiogroup', { name: 'Templates' })).getAllByRole('radio').map((r) => r.getAttribute('aria-label'))).toEqual([
@@ -60,7 +60,7 @@ describe('New scene window (Figma 05, 90:1120; R8.2)', () => {
     act(() => store.getState().edit(withBackground('#111111'))) // the first scene has a history of its own
     openWindow()
     const d = within(dialog())
-    fireEvent.click(d.getByRole('radio', { name: 'Post 1:1' }))
+    fireEvent.click(d.getByRole('radio', { name: 'Post 4:5' }))
     fireEvent.click(d.getByRole('radio', { name: 'Logo pop' }))
     fireEvent.change(d.getByRole('textbox'), { target: { value: 'Ending' } })
     fireEvent.click(d.getByRole('button', { name: 'Create scene' }))

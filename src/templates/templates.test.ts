@@ -89,7 +89,7 @@ describe('templates (R2)', () => {
   })
 
   it('blank is an empty white scene; the others use the Figma pictures at their own proportions', () => {
-    expect(buildTemplate('blank', 'post')).toEqual({ width: 1080, height: 1080, background: '#FFFFFF', paths: [], objects: [] })
+    expect(buildTemplate('blank', 'post')).toEqual({ width: 1080, height: 1350, background: '#FFFFFF', paths: [], objects: [] })
     const reveal = buildTemplate('product-reveal', 'reel')
     expect(templateImageIds(reveal)).toEqual([TEMPLATE_IMAGES.sneaker.id])
     const shoe = reveal.objects[0]

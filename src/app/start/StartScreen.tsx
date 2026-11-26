@@ -18,7 +18,7 @@ export type FormatChoice = FormatId | 'custom'
 /** The format choice (Figma "Format segmented" 79:7586), in order, with the little shape before each name. */
 export const FORMATS: readonly { id: FormatChoice; label: string }[] = [
   { id: 'reel', label: 'Reel 9:16' },
-  { id: 'post', label: 'Post 1:1' },
+  { id: 'post', label: 'Post 4:5' },
   { id: 'wide', label: 'Wide 16:9' },
   { id: 'custom', label: 'Custom' },
 ]

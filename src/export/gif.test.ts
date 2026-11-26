@@ -62,6 +62,8 @@ describe('planGif', () => {
     expect(planGif(makeScene(), { fps: 30, loops: 1 })).toMatchObject({ width: 270, height: 480 })
     expect(planGif(makeScene({ width: 1920, height: 1080 }), { fps: 30, loops: 1 })).toMatchObject({ width: 480, height: 270 })
     expect(planGif(makeScene({ width: 1080, height: 1080 }), { fps: 30, loops: 1 })).toMatchObject({ width: 480, height: 480 })
+    // Post 4:5
+    expect(planGif(makeScene({ width: 1080, height: 1350 }), { fps: 30, loops: 1 })).toMatchObject({ width: 384, height: 480 })
   })
 
   it('does not enlarge a small scene', () => {

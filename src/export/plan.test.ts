@@ -14,12 +14,12 @@ function scene(width: number, height: number, paths = [makePath({ motion: { spee
 }
 
 describe('preset sizes', () => {
-  it('Reel is 1080 x 1920, Post is 1080 x 1080, Wide is 1920 x 1080', () => {
+  it('Reel is 1080 x 1920, Post is 1080 x 1350, Wide is 1920 x 1080', () => {
     const sizes = (['reel', 'post', 'wide'] as const).map((id) => {
       const p = planExport(scene(FORMAT_SIZES[id].width, FORMAT_SIZES[id].height), { fps: 30, loops: 1 })
       return [p.width, p.height]
     })
-    expect(sizes).toEqual([[1080, 1920], [1080, 1080], [1920, 1080]])
+    expect(sizes).toEqual([[1080, 1920], [1080, 1350], [1920, 1080]])
   })
 })
 

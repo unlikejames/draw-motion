@@ -23,7 +23,7 @@ import { loadTemplateImages } from "./templateImages";
 type Choice = FormatId | "custom";
 const FORMAT_TABS: readonly { id: FormatId; label: string }[] = [
   { id: "reel", label: "Reel 9:16" },
-  { id: "post", label: "Post 1:1" },
+  { id: "post", label: "Post 4:5" },
   { id: "wide", label: "Wide 16:9" },
 ];
 /** Gallery thumbnails (Figma 90:1142): 166 x 93; the live preview (90:1191): 280 x 157. */

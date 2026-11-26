@@ -45,7 +45,7 @@ export function planFor(scene: Scene, settings: Pick<ExportSettings, 'fps'>): Ex
 
 /** The size's plain name (R9.1): "Reel 9:16", or "Custom size" for any other size. */
 export function sizeName(w: number, h: number): string {
-  const names: Record<FormatId, string> = { reel: 'Reel 9:16', post: 'Post 1:1', wide: 'Wide 16:9' }
+  const names: Record<FormatId, string> = { reel: 'Reel 9:16', post: 'Post 4:5', wide: 'Wide 16:9' }
   const id = (Object.keys(FORMAT_SIZES) as FormatId[]).find((f) => FORMAT_SIZES[f].width === w && FORMAT_SIZES[f].height === h)
   return id ? names[id] : 'Custom size'
 }
