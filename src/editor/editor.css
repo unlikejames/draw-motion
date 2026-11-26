@@ -2997,33 +2997,190 @@
   outline: 2px solid var(--dm-white);
   outline-offset: 2px;
 }
-/* Custom picked (not in Figma): a picked card holding width x height, like the Scene card's fields */
-.dm-start__custom {
-  width: auto;
-  gap: 8px;
-  font: 600 14px/normal Inter, system-ui, sans-serif;
+/* The three size cards are one radio group; it takes no room of its own, so the row stays 10 apart */
+.dm-start__sizegroup {
+  display: contents;
 }
-.dm-start__side {
+
+/* ---------- Custom size window (Figma 321:6020, modal 321:6263) ---------- */
+/* 440 wide, #26221F, 20 px corners, padding 24, 20 apart, shadow 0 20 48 black at 50% */
+.dm-customwin {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 440px;
+  padding: 24px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: #26221f;
+  box-shadow: 0 20px 48px 0 rgb(0 0 0 / 50%);
+  color: var(--dm-white);
+  font-family: Inter, system-ui, sans-serif;
+}
+.dm-customwin__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+/* "Custom size" Bold 20; the x Medium 16 white at 70% */
+.dm-customwin__title {
+  margin: 0;
+  font: 700 20px/normal Inter, system-ui, sans-serif;
+}
+.dm-customwin__close {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgb(255 255 255 / 70%);
+  font: 500 16px/normal Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-customwin__close::after {
+  content: '';
+  position: absolute;
+  inset: -10px -12px;
+}
+.dm-customwin__close:hover {
+  color: var(--dm-white);
+}
+/* Fields (321:6267): Width and Height share the row, 10 apart, the ratio button 40 x 44 at the end */
+.dm-customwin__fields {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.dm-customwin__side {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.dm-customwin__sidelabel {
+  color: var(--dm-panel-muted);
+  font: 500 13px/normal Inter, system-ui, sans-serif;
+}
+/* The box (321:6276): #2E2A25, 1 px white at 50%, 10 px corners, 11/14; the one being typed in 2 px #8B6CF0 (321:6270) */
+.dm-customwin__box {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #4b4560;
-  font: 500 12px/normal Inter, system-ui, sans-serif;
-}
-.dm-start__side input {
-  width: 64px;
-  height: 35px;
-  padding: 0 8px;
+  height: 44px;
+  padding: 0 14px;
   box-sizing: border-box;
-  border: 1px solid #d6d3d1;
-  border-radius: 8px;
-  background: var(--dm-white);
-  color: #1c1530;
-  font: 600 14px/20px Inter, system-ui, sans-serif;
+  border: 1px solid rgb(255 255 255 / 50%);
+  border-radius: 10px;
+  background: #2e2a25;
+  color: var(--dm-panel-muted);
+  font: 500 14px/normal Inter, system-ui, sans-serif;
 }
-.dm-start__side input:focus-visible {
-  outline: 2px solid #6b3fd8;
-  outline-offset: 1px;
+.dm-customwin__box:focus-within {
+  border: 2px solid #8b6cf0;
+  padding: 0 13px;
+}
+.dm-customwin__box--bad:not(:focus-within) {
+  border-color: #fca5a5;
+}
+.dm-customwin__box input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--dm-white);
+  font: 600 16px/normal Inter, system-ui, sans-serif;
+}
+/* Keep the ratio (321:6280): 40 x 44, like the boxes; on: the picked purple edge */
+.dm-customwin__lock {
+  flex: none;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 50%);
+  border-radius: 10px;
+  background: #2e2a25;
+  font: 400 16px/normal Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-customwin__lock span {
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+.dm-customwin__lock--on {
+  border: 2px solid #8b6cf0;
+  background: rgb(107 63 216 / 18%);
+}
+.dm-customwin__lock--on span {
+  opacity: 1;
+}
+/* The rule and the real result (321:6282): Regular 12, #A8A29E */
+.dm-customwin__help {
+  margin: -8px 0 0;
+  color: var(--dm-panel-muted);
+  font: 400 12px/normal Inter, system-ui, sans-serif;
+}
+/* Live preview (321:6283): #2E2A25, 14 px corners, 24 top and bottom, the shape and its label 12 apart */
+.dm-customwin__preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 0;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: #2e2a25;
+}
+/* The shape (321:6284): #6B3FD8 at 18%, 1.5 px #9B7BFF, 6 px corners */
+.dm-customwin__shape {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  border: 1.5px solid #9b7bff;
+  border-radius: 6px;
+  background: rgb(107 63 216 / 18%);
+}
+.dm-customwin__empty {
+  display: block;
+  height: 110px;
+}
+.dm-customwin__label {
+  color: var(--dm-panel-muted);
+  font: 500 13px/normal Inter, system-ui, sans-serif;
+}
+/* Actions (321:6286): to the right, 10 apart; Cancel white at 10%, "Use this size" #6B3FD8; 12/20, 10 px corners, Semi Bold 15 */
+.dm-customwin__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.dm-customwin__cancel,
+.dm-customwin__use {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--dm-white);
+  font: 600 15px/normal Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-customwin__cancel {
+  background: rgb(255 255 255 / 10%);
+}
+.dm-customwin__use {
+  background: #6b3fd8;
+}
+.dm-customwin__use:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.dm-customwin__close:focus-visible,
+.dm-customwin__lock:focus-visible,
+.dm-customwin__cancel:focus-visible,
+.dm-customwin__use:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
 }
 /* Under the banner (v8 307:24671): 1004 wide at x 218, y 358 (45 under the banner); the Continue row, 10, then the templates */
 .dm-start__main {

@@ -39,8 +39,9 @@ describe('start screen (Figma 00, R1)', () => {
     expect(screen.getByRole('img', { name: 'Draw Motion' })).toBeTruthy()
     expect(screen.getByRole('heading', { level: 1, name: 'What are you making today?' })).toBeTruthy()
     const formats = within(screen.getByRole('radiogroup', { name: 'Format' })).getAllByRole('radio')
-    expect(formats.map((f) => f.getAttribute('aria-label'))).toEqual(['Reel 9:16, TikTok, Reels, Status', 'Post 4:5, IG & Facebook feed', 'Wide 16:9, YouTube & websites', 'Custom size'])
-    expect(formats.map((f) => f.textContent)).toEqual(['Reel 9:16TikTok, Reels, Status', 'Post 4:5IG & Facebook feed', 'Wide 16:9YouTube & websites', '+\u00a0\u00a0Custom size'])
+    expect(formats.map((f) => f.getAttribute('aria-label'))).toEqual(['Reel 9:16, TikTok, Reels, Status', 'Post 4:5, IG & Facebook feed', 'Wide 16:9, YouTube & websites'])
+    expect(formats.map((f) => f.textContent)).toEqual(['Reel 9:16TikTok, Reels, Status', 'Post 4:5IG & Facebook feed', 'Wide 16:9YouTube & websites'])
+    expect(screen.getByRole('button', { name: 'Custom size' }).textContent).toBe('+\u00a0\u00a0Custom size')
     expect(screen.getByRole('radio', { name: /^Reel 9:16/ }).getAttribute('aria-checked')).toBe('true')
     expect(screen.queryByText(/Best for/)).toBeNull()
     expect(screen.getByRole('heading', { level: 2, name: 'Start with a template' })).toBeTruthy()
@@ -87,18 +88,27 @@ describe('start screen (Figma 00, R1)', () => {
     expect(onOpen.mock.calls[1]?.[0].scene).toMatchObject({ width: 1920, height: 1080, paths: [], objects: [] })
   })
 
-  it('Custom asks for a width and height (16-4096) and opens at that size', () => {
-    const onOpen = setup()
-    fireEvent.click(screen.getByRole('radio', { name: 'Custom size' }))
-    expect(screen.getByRole('radio', { name: 'Custom size' }).getAttribute('aria-checked')).toBe('true')
-    const w = screen.getByLabelText(/Custom width/)
-    const h = screen.getByLabelText(/Custom height/)
-    fireEvent.change(w, { target: { value: '720' } })
-    fireEvent.blur(w)
-    fireEvent.change(h, { target: { value: '99999' } })
-    fireEvent.keyDown(h, { key: 'Enter' })
-    fireEvent.click(card('Logo pop'))
-    expect(onOpen.mock.calls[0]?.[0].scene).toMatchObject({ width: 720, height: 4096 })
+  it('"+ Custom size" opens the Custom size window (Figma 321:6020); "Use this size" opens a blank scene at once and is remembered', () => {
+    const onOpen = vi.fn<(o: Opened) => void>()
+    const kept = new Map<string, string>()
+    const memory = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) }
+    render(<StartScreen onOpen={onOpen} images={new ImageStore()} memory={memory} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Custom size' }))
+    const win = within(screen.getByRole('dialog', { name: 'Custom size' }))
+    expect(win.getByText('Between 200 and 3,840 px. Your video will be 1200 × 800.')).toBeTruthy()
+    expect(win.getByText('1200 × 800 · 3:2')).toBeTruthy()
+    fireEvent.change(win.getByLabelText('Width in pixels'), { target: { value: '1081' } })
+    // odd rounds up to even, and the text shows the real result
+    expect(win.getByText('Between 200 and 3,840 px. Your video will be 1082 × 800.')).toBeTruthy()
+    fireEvent.click(win.getByRole('button', { name: 'Use this size' }))
+    expect(onOpen).toHaveBeenCalledWith({ template: 'blank', scene: buildTemplate('blank', { width: 1082, height: 800 }) })
+    expect(screen.queryByRole('dialog', { name: 'Custom size' })).toBeNull()
+    // the Custom card now shows the last size, and a new start screen remembers it
+    expect(screen.getByRole('button', { name: 'Custom size, last used 1082 × 800' }).textContent).toBe('+\u00a0\u00a01082 × 800')
+    cleanup()
+    render(<StartScreen onOpen={onOpen} images={new ImageStore()} memory={memory} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Custom size, last used 1082 × 800' }))
+    expect((screen.getByLabelText('Width in pixels') as HTMLInputElement).value).toBe('1082')
   })
 
   it('hovering or focusing a template card shows the purple edge and "Use template"', () => {
