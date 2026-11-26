@@ -376,3 +376,30 @@ Not checked at 1430 x 757.
 ## 2026-11-26 Task 17 check at 1430 x 757
 - The editor (Wide sample) and a reopened Reel project fit with every panel 10 px from the edge: `docs/figma/build-editor-1430x757.png`, `docs/figma/build-reel-reopened-1430x757.png`.
 - Not taken at this size: the start screen (it needs an empty browser storage), the New scene window and the Export window.
+
+## 2026-11-26 Visual check vs Figma at 1440 x 1024 and 1430 x 757
+The harness (`/visual-check.html?w=1440&h=1024`, and `w=1430&h=757`) gives true windows of both sizes; every screenshot below is 1440 x 1024 or 1430 x 757 pixels. All sizes in the build are Figma's times the UI scale 0.9 (listed above under "UI scale 0.9").
+
+| Screen | Result | Screenshots |
+|---|---|---|
+| Start screen (00, 78:598) | Fix 1: the right web is now mirrored like Figma 102:698. At 1430 x 757 the graveyard covered the card names; the page keeps the graveyard's room under the cards, so a short window scrolls | `check-start-1440x1024-before.png`, `check-start-1430x757-before.png`, `check-start-1430x757-after-scrolled.png` |
+| New scene window (05, 90:1120) | Fix 2: opens with Product reveal chosen, as in the frame. Fits at both sizes | `check-newscene-1440x1024.png`, `check-newscene-1430x757.png` |
+| Export settings (09, 89:2443) | Matches: 468 x 456 on screen (520 x 511 x 0.9), same labels, segments, field, hint and buttons. No change | `check-export-settings-1440x1024.png`, `check-export-settings-1430x757.png` |
+| Export rendering (09b, 89:3962) | Matches: 468 x 420 (520 x 468 x 0.9), cauldron, status, bar, line, Cancel export. No change | `check-export-rendering-1440x1024.png`, `check-export-rendering-1430x757.png` |
+| Export done (09c, 89:5450) | Matches: 468 x 258 (520 x 286 x 0.9), tick, "Your MP4 is ready", Export again, Download MP4. No change | `check-export-done-1440x1024.png`, `check-export-done-1430x757.png` |
+
+Intentional difference, Export window: the build centres the window in the window height in every state, so it moves when its height changes. Figma places the frames by hand a little above centre (09 top 197, 09b top 241.5 in a 1024 frame), with no shared rule. At 1430 x 757 the tallest state (settings) has 150 px above and below.
+
+Sample text differs from Figma only because the sample scene is Wide 16:9 (1920 x 1080, "about 9 MB", 227 frames); Figma shows a Reel.
+
+How the Export check was driven: a mouse click on "Export MP4" did not start the export in the agent's browser, three times, while a click on the GIF toggle worked. The cause was not found (the tool reports click points about 80 px left of the button's centre, which suggests it mis-measures the 0.9-scaled window). Shift+Tab from the window's first button to "Export MP4" and Enter started it each time. The demo-story test clicks the same button and passes; a click with a real mouse is on James's list below.
+
+## Things I couldn't check (for James to test by hand)
+- Click "Export MP4" with the mouse at 1440 x 1024 and check the export starts (see above).
+- Press "Download MP4" on a finished export and open the file (the agent may not write outside the project folder, where downloads go).
+- Firefox: GIF export end to end, and the note "MP4 needs Chrome, Edge or Safari".
+- Safari: MP4 export end to end (WebCodecs H.264), and Download.
+- A fresh-copy install: clone into a new folder, `npm ci`, `npm run dev`, `npm run build`, open the built site.
+- Autosave in a private window or with a full disk (IndexedDB may refuse; the app should keep working).
+- Reduced motion turned on in macOS settings (decorations hold still, the user's own preview still plays).
+- Google Fonts with no internet: the Font menu and an export that falls back to Inter and says so.
