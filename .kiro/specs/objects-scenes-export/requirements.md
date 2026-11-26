@@ -106,11 +106,12 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 ### Requirement 8: Scenes like slides (James, 2026-11-24)
 **User story:** As a user, I want several short videos in one project.
 
-1. ONLY ONE scene SHALL be on the canvas at a time. Several scenes never sit side by side.
+1. (Changed 2026-11-26, James; Figma 324:6125) ALL scenes SHALL sit next to each other on the canvas, left to right, tops lined up, with a gap between them, each with its name above its top-left corner, like Figma frames. ONE scene is active: it has a 1 px #8B6CF0 outline and its name in white; the others have their name in grey. Clicking anywhere on another scene makes it active, and the left and right panels then show that scene. Drawing, editing and Play happen in the active scene only; the others show a still picture with no lines. Fit fits all scenes; pan and zoom as before. Double-click a scene's name to rename it. There are no scene tabs.
+1b. A time readout "● 00:03 / 00:08" SHALL sit above the active scene's top-right corner, on its name's line (Figma 317:9603): where playback is (white, Semi Bold; it counts up while playing and stays where it stopped), then the scene's full length (grey), set by its longest path including speed, feel and pauses and updated as soon as they change. mm:ss, Inter 13, tabular numbers. The small #8B6CF0 dot shows only while playing. Never in an export.
 2. "Create new scene" SHALL open the New scene window (Figma 05, 90:1120, final 2026-11-26): format tabs (Reel 9:16, Post 4:5, Wide 16:9, + Custom size), under them a line that changes with the size ("Best for YouTube and websites · 1920 x 1080"), the templates as the start screen's square tiles at the picked size, 4 per row (136 wide), a preview of the chosen template with its name, a line about it and its size, the Scene name ("Scene 2"), Cancel and Create scene. The right panel stretches to the full window height.
-3. "Create scene" SHALL make the scene, put it after the current one and switch the canvas to it.
-4. Switching scenes SHALL live with "Create new scene" at the bottom, not in the top bar (R17). It lists the scenes by name and switches between them. The label above the canvas shows the current scene's name.
-5. EACH scene SHALL keep its own selection-free state; switching scenes clears the selection, the sub-tool and the zoom (Fit).
+3. "Create scene" SHALL make the scene, put it to the right of the last scene, make it active and move the view to show it (Fit).
+4. (Replaced 2026-11-26 by R8.1: scenes are switched by clicking them on the canvas; the scene tabs are gone.)
+5. EACH scene SHALL keep its own selection-free state; switching scenes clears the selection and the sub-tool; the view stays where it is, so no scene moves on screen.
 6. Undo and redo SHALL work in the current scene only: each scene has its own history (James, 2026-11-25).
 7. Export SHALL export the scenes ticked in the Export popover (R17).
 

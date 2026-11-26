@@ -444,3 +444,14 @@
 - Drawing order while editing: (A) each layer's line, then its objects (before); (B) all objects, then all lines and markers. Choice: B (James). A layer's objects can now cover nothing of any line; the objects keep their own layer order, so the export is unchanged.
 - Clicks: the pause markers' click circles were already a layer above the canvas and the drawing layer, so no click code changed; a test now holds that order.
 - Windows: the dim is one class, `.dm-dim` (black at 70% and a 6 px blur, James), and the lift one class, `.dm-window` (the New scene window's shadow). This puts the blur back (it was taken out an hour earlier to match Figma 321:6262, which has none) and replaces the Custom size window's Figma shadow (0 20 48 black at 50%) with the shared one.
+
+## 2026-11-26 Scenes side by side (James; replaces his decision of 26 Nov to keep the scene tabs)
+- James's decision: all scenes sit side by side on the canvas like Figma frames (Figma 324:6125), and the scene tabs above the wooden bar go. This replaces "keep the scene tabs as they are" from earlier the same day.
+- The "Heading" answer: "What are you making today?" stays centred; the 40 px offset in Figma was a slip (James).
+- The editor's view stays the view of the active scene; the other scenes are drawn at their offset in the row. So every tool, the markers and the pointer maths work unchanged in scene pixels, and switching moves the view by the offset, so nothing jumps on screen.
+- The gap is 200 scene pixels (Figma: 40 px between two 1920-wide scenes drawn 370 wide). Tops line up, as in the frame.
+- Other scenes are still pictures where their motion comes to rest, with no lines, because only the active scene is edited and played.
+- A new scene goes at the end of the row (was: right after the current one), as James asked.
+- Outline: James asked for 1 px; Figma 324:8045 draws 2 px. The build uses 1 px, 4 px outside the scene, 6 px corners as in Figma.
+- `SceneTabs.tsx` and its CSS are no longer used but are kept (no deleting without James). Ask James before removing them.
+- Time readout: whole seconds, to the nearest second, so the first number reaches the length at the end; the readout renders only when the second changes.

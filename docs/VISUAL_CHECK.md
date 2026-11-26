@@ -475,3 +475,19 @@ Intentional differences:
 - Path lines are 2 px and sit above every object; the pause marker shows over the star and the word SALE in the sample (`docs/figma/check-lines-on-top.png`).
 - Every window sits on black at 70% with a 6 px blur and has the New scene window's shadow (`docs/figma/check-dim-blur-custom-size.png`).
 Intentional differences: Figma 321:6262 has no blur and 321:6263 has a stronger shadow (0 20 48 black at 50%); James asked for the blur and one shared shadow.
+
+## 2026-11-26 Scenes side by side (Figma 324:6125) and the time readout (317:9603)
+| Part | Figma | Build |
+|---|---|---|
+| Row | scenes left to right, tops lined up, 40 px apart at that zoom | Same (200 scene pixels apart) |
+| Names | film icon 14, Semi Bold 12 white (active), Medium 12 #A8A29E (others), 6 apart | Same |
+| Active outline | 2 px #8B6CF0, 4 px outside, 6 px corners | 1 px (James), 4 px outside, 6 px corners |
+| Readout | dot 6 px #8B6CF0, "00:03" Semi Bold 13 white, "/" white at 40%, "00:08" white at 60%, 5 apart, right edge on the scene's | Same, tabular numbers |
+| Scene tabs | none | removed |
+Screenshots: `docs/figma/check-scenes-side-by-side.png`, `check-scenes-switched.png` (after a click on the second scene; nothing moved), `check-time-readout.png` (the sample, playing: "● 00:08 / 00:08").
+
+Intentional differences: the outline is 1 px (James), not Figma's 2 px. The other scenes show a still picture without lines.
+
+## Things I couldn't check (added 2026-11-26, night)
+- Rename a scene by double-clicking its name in the browser (tested in jsdom only).
+- Many scenes (5 or more): Fit makes them small; pan along the row.

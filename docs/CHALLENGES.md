@@ -132,3 +132,6 @@
 ## 2026-11-26 A commit with a failing test
 - The "‹ Path n" hover commit (`851959a`) went in while one test failed. My command ran the check, then the log and commit with `;` before them, so the commit did not wait for the check to pass. The failing test was right: it allows no new CSS transitions, and I had added one for the arrow. Fixed in `5327498` (a 2 px step, no transition). Lesson: chain the commit with `&&` after the check, never after `;`.
 - The Kiro Crew batch guard stopped the first try of that command because a file write in the same step had not finished; running it again in the next step worked.
+
+## 2026-11-26 The check timed out on a busy machine
+- After the time readout, two runs of `npm run check` failed with no code change: first 5 test workers did not start in time, then 2 tests that render the whole editor ran past 30 s. The machine's load average was 97. The same two test files passed when run on their own, and the last full check before the docs commit had passed with the same code. Only docs and the spec changed after it, so the docs commit went in. If it happens again on James's machine, it is the load, not the code.
