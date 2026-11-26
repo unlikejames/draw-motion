@@ -1,0 +1,130 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createFakeCtx } from '../../render/testCtx'
+import { ImageStore } from '../../render/imageStore'
+import { buildTemplate } from '../../templates/templates'
+import { TEMPLATE_IMAGES } from '../../templates/images'
+import editorCss from '../../editor/editor.css?raw'
+import { App } from '../EditorApp'
+import { StartScreen } from './StartScreen'
+import type { Opened } from './StartScreen'
+import { restTime } from './TemplateCard'
+import { loadTemplateImages } from './templateImages'
+
+beforeEach(() => {
+  const { ctx } = createFakeCtx()
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as unknown as CanvasRenderingContext2D)
+  Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 1440 })
+})
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+function setup() {
+  const onOpen = vi.fn<(o: Opened) => void>()
+  render(<StartScreen onOpen={onOpen} images={new ImageStore()} />)
+  return onOpen
+}
+const card = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name},`) })
+const rule = (sel: string) => new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*{([^}]*)}`).exec(editorCss)?.[1] ?? ''
+
+describe('start screen (Figma 00, R1)', () => {
+  it('shows the logo, the banner with the formats (Reel chosen) and the five template cards with their lines', () => {
+    setup()
+    expect(screen.getByText('Draw Motion')).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'What are you making today?' })).toBeTruthy()
+    const formats = within(screen.getByRole('radiogroup', { name: 'Format' })).getAllByRole('radio')
+    expect(formats.map((f) => f.textContent)).toEqual(['Reel 9:16', 'Post 1:1', 'Wide 16:9', '+Custom'])
+    expect(screen.getByRole('radio', { name: 'Reel 9:16' }).getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByRole('heading', { level: 2, name: 'Start with a template' })).toBeTruthy()
+    const cards = screen.getAllByRole('listitem').map((li) => li.textContent)
+    expect(cards).toEqual([
+      'Start from scratchBlank canvasDraw your own path',
+      'Product reveal3s · plays once',
+      'Price-tag drop2s · loops',
+      'Phone slide-in2.5s · loops',
+      'Logo pop1.5s · loops',
+    ])
+  })
+
+  it('clicking a card opens that template in the chosen format', () => {
+    const onOpen = setup()
+    fireEvent.click(screen.getByRole('radio', { name: 'Wide 16:9' }))
+    fireEvent.click(card('Product reveal'))
+    expect(onOpen).toHaveBeenCalledWith({ template: 'product-reveal', scene: buildTemplate('product-reveal', 'wide') })
+    fireEvent.click(card('Blank canvas'))
+    expect(onOpen.mock.calls[1]?.[0].scene).toMatchObject({ width: 1920, height: 1080, paths: [], objects: [] })
+  })
+
+  it('Custom asks for a width and height (16-4096) and opens at that size', () => {
+    const onOpen = setup()
+    fireEvent.click(screen.getByRole('radio', { name: 'Custom' }))
+    const w = screen.getByLabelText(/Custom width/)
+    const h = screen.getByLabelText(/Custom height/)
+    fireEvent.change(w, { target: { value: '720' } })
+    fireEvent.blur(w)
+    fireEvent.change(h, { target: { value: '99999' } })
+    fireEvent.keyDown(h, { key: 'Enter' })
+    fireEvent.click(card('Logo pop'))
+    expect(onOpen.mock.calls[0]?.[0].scene).toMatchObject({ width: 720, height: 4096 })
+  })
+
+  it('hovering or focusing a template card shows the play mark and "Use template"; Blank has none', () => {
+    setup()
+    fireEvent.pointerEnter(card('Price-tag drop'))
+    expect(within(card('Price-tag drop')).getByText('Use template')).toBeTruthy()
+    fireEvent.pointerLeave(card('Price-tag drop'))
+    expect(screen.queryByText('Use template')).toBeNull()
+    fireEvent.focus(card('Logo pop'))
+    expect(within(card('Logo pop')).getByTestId('template-hover')).toBeTruthy()
+    fireEvent.pointerEnter(card('Blank canvas'))
+    expect(within(card('Blank canvas')).queryByText('Use template')).toBeNull()
+  })
+
+  it('a still card shows where the motion comes to rest', () => {
+    expect(restTime(3000)).toBe(2999)
+    expect(restTime(0)).toBe(0)
+  })
+
+  it('has the Figma sizes and colours', () => {
+    expect(rule('.dm-start__band')).toMatch(/border-radius:\s*32px/)
+    expect(rule('.dm-start__band')).toMatch(/linear-gradient\(to bottom, #6366f1 0%, #6200e1 115.7%\)/)
+    expect(rule('.dm-start__title')).toMatch(/font:\s*800 40px\/48px/)
+    expect(rule('.dm-start__formats')).toMatch(/background:\s*#332761/)
+    expect(rule('.dm-start__format')).toMatch(/padding:\s*8px 14px/)
+    expect(rule('.dm-tcard__preview')).toMatch(/height:\s*334px/)
+    expect(rule('.dm-tcard__use')).toMatch(/width:\s*172px/)
+    expect(rule('.dm-start__cards')).toMatch(/gap:\s*16px/)
+  })
+})
+
+describe('the app', () => {
+  it('opens on the start screen; a template opens the editor with a fresh history (R2.4)', () => {
+    render(<App />)
+    expect(screen.getByRole('heading', { name: 'What are you making today?' })).toBeTruthy()
+    fireEvent.click(card('Phone slide-in'))
+    expect(screen.queryByRole('heading', { name: 'What are you making today?' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Undo' }).hasAttribute('disabled')).toBe(true)
+    expect(screen.getByRole('button', { name: /^Path 1$/ })).toBeTruthy()
+  })
+})
+
+describe('template pictures', () => {
+  it('load from the files in the app, once each, only those asked for; a broken one is left out', async () => {
+    const images = new ImageStore()
+    const seen: string[] = []
+    const fake = { width: 1, height: 1 } as unknown as HTMLImageElement
+    await loadTemplateImages(images, [TEMPLATE_IMAGES.phone.id, TEMPLATE_IMAGES.sneaker.id], async (src) => {
+      seen.push(src)
+      if (src === TEMPLATE_IMAGES.sneaker.url) throw new Error('broken')
+      return fake
+    })
+    expect(seen).toHaveLength(2)
+    expect(images.get(TEMPLATE_IMAGES.phone.id)).toEqual({ source: fake, width: 422, height: 900 })
+    expect(images.has(TEMPLATE_IMAGES.sneaker.id)).toBe(false)
+    await act(() => loadTemplateImages(images, [TEMPLATE_IMAGES.phone.id], async (src) => (seen.push(src), fake)))
+    expect(seen).toHaveLength(2) // already there
+  })
+})

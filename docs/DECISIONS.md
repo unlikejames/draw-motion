@@ -392,3 +392,8 @@
 - "Everything inside it" (R2 test) means: every path point in the scene, and every object fully in the scene where it stops (end of the path). The sneaker may start partly outside, as its ghost does in Figma.
 - Logo pop: three objects (sun picture, indigo circle, "LOGO" text) with spacing 0, so they move as one; the circle and text are a shape and a text so users can change them in their cards.
 - Price-tag and Phone loops end with a short stop so the result can be read before it repeats.
+
+## 2026-11-26 Task 13 start screen
+- Cards draw the real template with `renderScene` instead of Figma's still pictures, so each card matches what opens, in every format. The cost: Figma's faded copies along the path are not shown.
+- The app keeps the opened project in memory and does not change the address. Reloading goes back to the start screen until autosave (task 15).
+- The sample scene stays reachable in development (`?sample=1`, `?empty=1`) for the visual check.
