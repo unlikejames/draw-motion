@@ -6,6 +6,7 @@ import { ImageStore } from '../../render/imageStore'
 import { buildTemplate } from '../../templates/templates'
 import { TEMPLATE_IMAGES } from '../../templates/images'
 import editorCss from '../../editor/editor.css?raw'
+import logoSvg from './assets/logo.svg?raw'
 import { App } from '../EditorApp'
 import { MemoryStorage } from '../../store/projectStorage'
 import { StartScreen } from './StartScreen'
@@ -34,7 +35,7 @@ const rule = (sel: string) => new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '
 describe('start screen (Figma 00, R1)', () => {
   it('shows the logo, the banner with the formats (Reel chosen) and the five template cards with their lines', () => {
     setup()
-    expect(screen.getByText('Draw Motion')).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'Draw Motion' })).toBeTruthy()
     expect(screen.getByRole('heading', { level: 1, name: 'What are you making today?' })).toBeTruthy()
     const formats = within(screen.getByRole('radiogroup', { name: 'Format' })).getAllByRole('radio')
     expect(formats.map((f) => f.textContent)).toEqual(['Reel 9:16', 'Post 4:5', 'Wide 16:9', '+Custom'])
@@ -82,6 +83,13 @@ describe('start screen (Figma 00, R1)', () => {
     expect(within(card('Logo pop')).getByTestId('template-hover')).toBeTruthy()
     fireEvent.pointerEnter(card('Blank canvas'))
     expect(within(card('Blank canvas')).queryByText('Use template')).toBeNull()
+  })
+
+  it('the logo is the Figma file 307:24158 with the wordmark as outlines and no background', () => {
+    expect(logoSvg).toMatch(/viewBox="0 0 171 51"/)
+    expect(logoSvg).not.toMatch(/<text|font-family|<image/)
+    expect(logoSvg).not.toMatch(/fill="#1E1E1E"|fill="#404040"/)
+    expect(logoSvg).toMatch(/id="Draw Motion" d="M/)
   })
 
   it('a still card shows where the motion comes to rest', () => {

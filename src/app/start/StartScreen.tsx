@@ -7,7 +7,7 @@ import type { FormatId, Scene } from '../../render/scene'
 import { MAX_SCENE_SIDE, MIN_SCENE_SIDE, clampSceneSide } from '../../store/documentEdits'
 import { TEMPLATES, buildTemplate } from '../../templates/templates'
 import type { TemplateId } from '../../templates/templates'
-import logoMark from './assets/logo-mark.svg'
+import logo from './assets/logo.svg'
 import webLeft from './assets/web-top-left.svg'
 import webRight from './assets/web-top-right.svg'
 import { TemplateCard } from './TemplateCard'
@@ -81,8 +81,7 @@ export function StartScreen({ onOpen, images: given }: { onOpen: (opened: Opened
       <NightSky />
       <img className="dm-graveyard dm-start__graveyard" src={graveyard} alt="" aria-hidden="true" />
       <header className="dm-start__top">
-        <img src={logoMark} alt="" width={32} height={32} />
-        <span className="dm-start__brand">Draw Motion</span>
+        <img className="dm-start__logo" src={logo} alt="Draw Motion" width={171} height={51} />
       </header>
       <section className="dm-start__band" aria-labelledby="dm-start-title">
         <img className="dm-start__web dm-start__web--left" src={webLeft} alt="" aria-hidden="true" />
