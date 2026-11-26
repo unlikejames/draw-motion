@@ -71,7 +71,7 @@ describe('Export window settings (Figma 09, R9.1)', () => {
     setup([{ scene: once, name: 'Intro' }])
     expect(screen.getByRole('heading', { name: 'Export Intro' })).toBeTruthy()
     // its own class: ".dm-export" is the top bar's Export button
-    expect(screen.getByRole('dialog').className).toBe('dm-exportwin')
+    expect(screen.getByRole('dialog').className).toBe('dm-exportwin dm-window')
     for (const g of ['Format', 'Frame rate', 'Quality']) expect(screen.getByRole('radiogroup', { name: g })).toBeTruthy()
     expect(screen.getByRole('radio', { name: 'MP4 video' }).getAttribute('aria-checked')).toBe('true')
     expect(screen.getByRole('radio', { name: '30 fps' }).getAttribute('aria-checked')).toBe('true')

@@ -167,8 +167,8 @@ export function ExportWindow({ sceneIds, onClose, deps = realDeps, save = saveBl
 
   const root = (typeof document !== 'undefined' && document.querySelector('.dm-editor')) || document.body
   return createPortal(
-    <div className="dm-newscene-backdrop" onKeyDown={onKey}>
-      <div className="dm-exportwin" ref={box} role="dialog" aria-modal="true" aria-labelledby="dm-export-title">
+    <div className="dm-dim" onKeyDown={onKey}>
+      <div className="dm-exportwin dm-window" ref={box} role="dialog" aria-modal="true" aria-labelledby="dm-export-title">
         <header className="dm-exportwin__head">
           <h2 id="dm-export-title" className="dm-exportwin__title">
             {title}

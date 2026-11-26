@@ -156,11 +156,11 @@ export function NewSceneWindow({ onClose }: { onClose: () => void }) {
     document.body;
   return createPortal(
     <div
-      className="dm-newscene-backdrop"
+      className="dm-dim"
       onPointerDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        className="dm-newscene"
+        className="dm-newscene dm-window"
         ref={dialog}
         role="dialog"
         aria-modal="true"
