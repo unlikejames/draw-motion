@@ -172,11 +172,11 @@ describe('Export popover (Figma 287:6527)', () => {
 })
 
 describe('bottom bar', () => {
-  it('has a disabled Create new scene button and a Play button', () => {
+  it('has a working Create new scene button (task 14) and a Play button', () => {
     renderEditor()
     const create = screen.getByRole('button', { name: 'Create new scene' })
-    expect(create.getAttribute('aria-disabled')).toBe('true')
-    expect(create.getAttribute('title')).toBe('Coming soon')
+    expect(create.getAttribute('aria-disabled')).toBeNull()
+    expect(create.getAttribute('aria-haspopup')).toBe('dialog')
     expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy()
   })
 

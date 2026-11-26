@@ -397,3 +397,8 @@
 - Cards draw the real template with `renderScene` instead of Figma's still pictures, so each card matches what opens, in every format. The cost: Figma's faded copies along the path are not shown.
 - The app keeps the opened project in memory and does not change the address. Reloading goes back to the start screen until autosave (task 15).
 - The sample scene stays reachable in development (`?sample=1`, `?empty=1`) for the visual check.
+
+## 2026-11-26 Task 14 switching scenes
+- Figma has no scene switcher (the top bar picker was removed, R17.1). Options: a menu on the scene label above the canvas, or tabs near "Create new scene". Chosen: a row of scene tabs just above the wooden bar, shown only with two or more scenes, like slides. Flagged to James for a Figma design.
+- The New scene window starts on the current scene's format, so a new scene matches the others unless changed.
+- Other templates' "about" lines are written in the voice of Figma's Product reveal line.

@@ -904,7 +904,17 @@
   color: var(--dm-panel);
   font: 600 16px/24px Inter, system-ui, sans-serif;
   white-space: nowrap;
-  cursor: default;
+  cursor: pointer;
+}
+.dm-new-scene:hover {
+  background: #a7a19d;
+}
+.dm-new-scene:active {
+  background: #857f7b;
+}
+.dm-new-scene:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
 }
 .dm-new-scene img,
 .dm-play img {
@@ -2983,4 +2993,363 @@
 .dm-tcard__line {
   color: var(--dm-panel-muted);
   font: 500 13px/normal Inter, system-ui, sans-serif;
+}
+
+/* ---------- Spec 4 task 14: New scene window (Figma 05 "New scene modal v3 — Dark" 90:1120) ---------- */
+/* Behind it the editor is dimmed and blurred, as in screen 05 */
+.dm-newscene-backdrop {
+  z-index: 20;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 35%);
+  backdrop-filter: blur(6px);
+}
+/* 960 wide, #1C1917, 24 px corners, XLarge shadow */
+.dm-newscene {
+  zoom: var(--dm-ui-scale);
+  display: flex;
+  flex-direction: column;
+  width: 960px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--dm-panel);
+  box-shadow: 0 20px 40px -8px rgb(16 24 40 / 10%);
+  color: var(--dm-white);
+}
+/* Header (90:1121): 20/24/16, Bold 22 */
+.dm-newscene__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px 16px;
+}
+.dm-newscene__title {
+  flex: 1;
+  margin: 0;
+  font: 700 22px/normal Inter, system-ui, sans-serif;
+}
+/* The x: the Figma icon is drawn dark; on the dark window it is shown white */
+.dm-newscene__close {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.dm-newscene__close img {
+  display: block;
+  filter: invert(1);
+}
+.dm-newscene__close::after {
+  content: '';
+  position: absolute;
+  inset: -14px;
+}
+.dm-newscene__line {
+  height: 1px;
+  background: rgb(255 255 255 / 10%);
+}
+.dm-newscene__body {
+  display: flex;
+  align-items: stretch;
+}
+/* Gallery (90:1128): 640 wide, padding 24, gap 14 */
+.dm-newscene__gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 640px;
+  padding: 24px;
+  box-sizing: border-box;
+}
+.dm-newscene__controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Formats (90:1130): #404040, padding 4, gap 4, 12 px corners; options 8/16, Semi Bold 14/20 #A8A29E; chosen #57534E white */
+.dm-newscene__formats {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--dm-control);
+}
+.dm-newscene__format {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--dm-panel-muted);
+  font: 600 14px/20px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-newscene__format--on {
+  background: #57534e;
+  box-shadow: var(--dm-shadow-button);
+  color: var(--dm-white);
+}
+/* + Custom size (90:1137): 1 px dashed #44403C, 8/12, 10 px corners */
+.dm-newscene__customsize {
+  padding: 8px 12px;
+  border: 1px dashed #44403c;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dm-panel-muted);
+  font: 600 14px/normal Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-newscene__custom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dm-panel-muted);
+  font: 600 14px/normal Inter, system-ui, sans-serif;
+}
+.dm-newscene__side {
+  width: 64px;
+  height: 36px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 1px solid #44403c;
+  border-radius: 10px;
+  background: #292524;
+  color: var(--dm-white);
+  font: 600 14px/20px Inter, system-ui, sans-serif;
+}
+.dm-newscene__label {
+  margin: 0;
+  color: var(--dm-panel-muted);
+  font: 600 13px/normal Inter, system-ui, sans-serif;
+}
+/* Grid (90:1140): 592 wide, 32 down and 14 across; cards 184 wide */
+.dm-newscene__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 14px;
+  width: 592px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dm-newscene__card {
+  width: 184px;
+}
+.dm-newscene__pick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* Thumbnail (90:1142): 166 x 93, 12 px corners; chosen: 3 px #6366F1 */
+.dm-newscene__thumb {
+  position: relative;
+  display: block;
+  width: 166px;
+  height: 93px;
+  overflow: hidden;
+  box-sizing: border-box;
+  border-radius: 12px;
+}
+.dm-newscene__thumb--on::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--dm-accent);
+  border-radius: 12px;
+  pointer-events: none;
+}
+.dm-newscene__blank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 100%;
+  color: var(--dm-panel-muted);
+  font: 500 14.4px/20px Inter, system-ui, sans-serif;
+}
+.dm-newscene__name {
+  padding-left: 2px;
+  font: 600 15px/24px Inter, system-ui, sans-serif;
+}
+.dm-newscene__pick:focus-visible .dm-newscene__thumb,
+.dm-newscene__format:focus-visible,
+.dm-newscene__customsize:focus-visible,
+.dm-newscene__close:focus-visible,
+.dm-newscene__cancel:focus-visible,
+.dm-newscene__create:focus-visible,
+.dm-newscene__playpause:focus-visible,
+.dm-newscene__input:focus-visible,
+.dm-newscene__side:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+/* Detail panel (90:1189): 320 wide, #292524, padding 20, gap 12 (24 before the name field) */
+.dm-newscene__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 320px;
+  padding: 20px;
+  box-sizing: border-box;
+  background: #292524;
+}
+.dm-newscene__live {
+  position: relative;
+  width: 280px;
+  height: 157px;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.dm-newscene__playpause {
+  position: absolute;
+  top: 113px;
+  left: 236px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.dm-newscene__playpause img {
+  display: block;
+}
+.dm-newscene__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dm-newscene__infoname {
+  margin: 0;
+  font: 700 18px/normal Inter, system-ui, sans-serif;
+}
+.dm-newscene__about {
+  margin: 0;
+  color: var(--dm-panel-muted);
+  font: 500 13px/normal Inter, system-ui, sans-serif;
+}
+.dm-newscene__size {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 4px 0;
+  color: var(--dm-panel-muted);
+  font: 500 13px/normal Inter, system-ui, sans-serif;
+}
+.dm-newscene__size span {
+  flex: 1;
+}
+.dm-newscene__size strong {
+  color: var(--dm-white);
+  font-weight: 600;
+}
+.dm-newscene__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dm-newscene__fieldlabel {
+  color: var(--dm-panel-muted);
+  font: 600 13px/normal Inter, system-ui, sans-serif;
+}
+/* Scene name (90:1217): #292524, 1 px #44403C, 10 px corners, 10/12, Medium 14 */
+.dm-newscene__input {
+  padding: 10px 12px;
+  border: 1px solid #44403c;
+  border-radius: 10px;
+  background: #292524;
+  color: var(--dm-white);
+  font: 500 14px/normal Inter, system-ui, sans-serif;
+}
+/* Actions (90:1219): 10 apart, 4 above; Cancel #404040; Create scene indigo with the button shadow; Semi Bold 16/24 */
+.dm-newscene__actions {
+  display: flex;
+  gap: 10px;
+  padding-top: 4px;
+}
+.dm-newscene__cancel,
+.dm-newscene__create {
+  padding: 10px 18px;
+  border-radius: 12px;
+  color: var(--dm-white);
+  font: 600 16px/24px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-newscene__cancel {
+  border: 0;
+  background: var(--dm-control);
+}
+.dm-newscene__create {
+  flex: 1 0 0;
+  border: 1px solid var(--dm-accent-pressed);
+  background: var(--dm-accent);
+  box-shadow: var(--dm-shadow-button);
+}
+
+/* Scene tabs (not in Figma; R8.4, R17.1): a row just above the wooden bar, one pill per scene, the one on the canvas purple */
+.dm-scenetabs {
+  z-index: 3;
+  position: absolute;
+  bottom: 122px;
+  left: 50%;
+  display: flex;
+  gap: 6px;
+  max-width: 900px;
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: 12px;
+  background: var(--dm-panel);
+  box-shadow: var(--dm-shadow-panel);
+  transform: translateX(-50%);
+  zoom: var(--dm-ui-scale);
+}
+.dm-scenetab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--dm-panel-muted);
+  font: 600 13px/normal Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dm-scenetab:hover:not(.dm-scenetab--on) {
+  background: #3c3835;
+}
+.dm-scenetab--on {
+  background: #6b3fd8;
+  color: var(--dm-white);
+}
+.dm-scenetab:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+.dm-scenetab__number {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 12%);
+  font-size: 11px;
 }
