@@ -446,3 +446,7 @@ Three stars fly at once on their own loops. Three screenshots of the start scree
 ## Things I couldn't check (added 2026-11-26)
 - Watch the start screen for half a minute: a few shooting stars at a time, behind the banner, none with reduced motion on.
 - In the editor, press the logo straight after a change, then Continue: the change is there.
+
+## 2026-11-26 Banner size cards, solid (Figma 310:598 updated)
+
+Cards not picked and "+ Custom size" are solid #7549EB and sit above the webs; the picked card is white. Checked at 1440 x 1024: `docs/figma/check-v8-banner-solid-1440x1024.png`. Hover (not in Figma): the card brightens a little.
