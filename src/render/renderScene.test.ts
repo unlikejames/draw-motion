@@ -55,7 +55,8 @@ describe('renderScene', () => {
   it('sizes the guide by guideScale when it is given (a dense screen)', () => {
     const { ctx, calls } = createFakeCtx()
     renderScene(ctx, sceneWith([]), 0, { ...options, showPaths: true, scale: 0.5, guideScale: 0.25 })
-    expect(calls).toContainEqual(['set:lineWidth', LINE_WIDTH * 4]) // 2.1 px on screen, 30% thinner than 3
+    expect(calls).toContainEqual(['set:lineWidth', LINE_WIDTH * 4]) // 2 px on screen
+    expect(LINE_WIDTH).toBe(2) // James, 2026-11-26 (was 2.1)
   })
 
   it('keeps the guide the same size on screen when the preview is scaled down', () => {
@@ -195,6 +196,27 @@ describe('layer order', () => {
     renderScene(ctx, two, 0, options)
     const fills = callsNamed(calls, 'set:fillStyle').map((c) => c[1])
     expect(fills.indexOf('#222222')).toBeLessThan(fills.indexOf('#111111'))
+  })
+
+  it('while editing, every line and pause marker comes after every object; the export draws objects only, in the same order', () => {
+    const withPause: Scene = { ...two, paths: two.paths.map((p) => ({ ...p, pauses: [{ at: 0.5, seconds: 1 }] })) }
+    const { ctx, calls } = createFakeCtx()
+    renderScene(ctx, withPause, 0, { ...options, showPaths: true })
+    const names = calls.map((c) => (c[0] === 'set:fillStyle' ? `fill ${String(c[1])}` : c[0]))
+    // the objects are circles too, so find the guide by its line colour (stroke #6366F1) and its marker discs (13 px)
+    const lastObject = Math.max(names.lastIndexOf('fill #111111'), names.lastIndexOf('fill #222222'))
+    const firstLine = calls.findIndex((c) => c[0] === 'set:strokeStyle' && c[1] === '#6366F1')
+    const markers = calls.map((c, i) => (c[0] === 'arc' && c[3] === 13 ? i : -1)).filter((i) => i >= 0)
+    expect(firstLine).toBeGreaterThan(lastObject)
+    expect(markers).toHaveLength(2)
+    expect(Math.min(...markers)).toBeGreaterThan(lastObject)
+    // one stroke per line: no outline or second, wider stroke
+    expect(calls.filter((c) => c[0] === 'set:lineWidth' && c[1] === LINE_WIDTH)).toHaveLength(2)
+    const exported = createFakeCtx()
+    renderScene(exported.ctx, withPause, 0, { ...options, showPaths: false })
+    expect(exported.calls.filter((c) => (c[0] === 'set:strokeStyle' && c[1] === '#6366F1') || (c[0] === 'arc' && c[3] === 13))).toHaveLength(0)
+    const objectFills = (cs: typeof calls) => callsNamed(cs, 'set:fillStyle').map((c) => c[1]).filter((f) => f === '#111111' || f === '#222222')
+    expect(objectFills(exported.calls)).toEqual(objectFills(calls))
   })
 
   it('[PBT] for any number of paths, the draw order is the reverse of the row order', () => {

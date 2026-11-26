@@ -153,6 +153,17 @@ function layerCalls(scene: Scene, pathId: string, t: number, focusPathId?: strin
 
 const SETUP_CALLS = START.length
 
+/**
+ * The whole picture while editing (James, 2026-11-26): every layer's objects, bottom row first, then every layer's line and
+ * pause markers, in the same order, so the lines and markers sit on top of all the objects.
+ */
+function editingPicture(scene: Scene, t: number, focusPathId?: string): Call[] {
+  const rows = [...scene.paths].reverse()
+  const objectsOf = (id: string) => layerCalls({ ...scene, paths: scene.paths.map((p) => (p.id === id ? { ...p, showLine: false } : p)) }, id, t, focusPathId)
+  const guideOf = (id: string) => layerCalls({ ...scene, objects: [] }, id, t, focusPathId)
+  return [...rows.flatMap((p) => objectsOf(p.id)), ...rows.flatMap((p) => guideOf(p.id))]
+}
+
 describe('Show line (one path)', () => {
   const withLineOff = (scene: Scene, id: string): Scene => ({ ...scene, paths: scene.paths.map((p) => (p.id === id ? { ...p, showLine: false } : p)) })
 
@@ -175,8 +186,8 @@ describe('Show line (one path)', () => {
       fc.property(sceneArb, fc.integer({ min: 0, max: 3 }), timeArb, (scene, which, t) => {
         const target = scene.paths[which % scene.paths.length]?.id as string
         const off = withLineOff(scene, target)
-        // the whole picture is the layers drawn bottom row first, each one on its own
-        const expected = [...off.paths].reverse().flatMap((p) => layerCalls(off, p.id, t))
+        // the whole picture: every layer's objects bottom row first, then every line and marker on top
+        const expected = editingPicture(off, t)
         const calls = callsOf(off, t, true)
         expect(calls.slice(SETUP_CALLS, -1)).toEqual(expected)
         // every other layer is exactly what it was with the line on
@@ -204,7 +215,7 @@ describe('Show line (one path)', () => {
         const off = withLineOff(scene, target)
         const { ctx, calls } = createFakeCtx()
         renderScene(ctx, off, t, { scale: 1, showPaths: true, images, focusPathId: target })
-        expect(calls.slice(SETUP_CALLS, -1)).toEqual([...off.paths].reverse().flatMap((p) => layerCalls(off, p.id, t, target)))
+        expect(calls.slice(SETUP_CALLS, -1)).toEqual(editingPicture(off, t, target))
       }),
     )
   })
