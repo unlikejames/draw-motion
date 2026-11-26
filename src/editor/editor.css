@@ -2876,6 +2876,8 @@
 }
 /* Size picker (v8 310:786): at y 94 in the banner, centred, 10 apart, 59 high */
 .dm-start__sizes {
+  /* above the spider webs, never behind them (Figma 310:598, updated) */
+  z-index: 1;
   position: absolute;
   top: 94px;
   left: 0;
@@ -2885,7 +2887,7 @@
   gap: 10px;
   height: 59px;
 }
-/* A size card (310:795): 212 wide, white at 12%, 12 px corners, padding 12/18/12/14, the shape and the text 12 apart */
+/* A size card (310:795): 212 wide, solid #7549EB, 12 px corners, padding 12/18/12/14, the shape and the text 12 apart */
 .dm-start__size {
   display: flex;
   align-items: center;
@@ -2895,13 +2897,13 @@
   box-sizing: border-box;
   border: 0;
   border-radius: 12px;
-  background: rgb(255 255 255 / 12%);
+  background: #7549eb;
   color: var(--dm-white);
   text-align: left;
   cursor: pointer;
 }
 .dm-start__size:hover:not(.dm-start__size--on) {
-  background: rgb(255 255 255 / 18%);
+  filter: brightness(1.08);
 }
 /* Picked (310:787): solid white with a soft shadow, dark text */
 .dm-start__size--on {
@@ -2971,7 +2973,7 @@
 .dm-start__size--on .dm-start__sizeuse {
   color: #4b4560;
 }
-/* "+ Custom size" (310:811): dashed 1 px white at 55%, 12 px corners, 18 each side, Semi Bold 14 white */
+/* "+ Custom size" (310:811): #7549EB, dashed 1 px white at 55%, 12 px corners, 18 each side, Semi Bold 14 white */
 .dm-start__customsize {
   display: flex;
   align-items: center;
@@ -2979,14 +2981,14 @@
   padding: 0 18px;
   border: 1px dashed rgb(255 255 255 / 55%);
   border-radius: 12px;
-  background: transparent;
+  background: #7549eb;
   color: var(--dm-white);
   font: 600 14px/normal Inter, system-ui, sans-serif;
   white-space: pre;
   cursor: pointer;
 }
 .dm-start__customsize:hover {
-  background: rgb(255 255 255 / 8%);
+  filter: brightness(1.08);
 }
 .dm-start__size:focus-visible,
 .dm-start__customsize:focus-visible,

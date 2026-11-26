@@ -154,7 +154,14 @@ describe('start screen (Figma 00, R1)', () => {
     expect(rule('.dm-start__title')).toMatch(/font:\s*800 40px\/48px/)
     expect(rule('.dm-start__band')).toMatch(/height:\s*186px/)
     expect(rule('.dm-start__size')).toMatch(/width:\s*212px/)
-    expect(rule('.dm-start__size')).toMatch(/background:\s*rgb\(255 255 255 \/ 12%\)/)
+    // not picked: solid #7549EB (Figma 310:795 updated); picked: solid white; + Custom size the same purple with its dashed edge
+    expect(rule('.dm-start__size')).toMatch(/background:\s*#7549eb/)
+    expect(rule('.dm-start__size')).not.toMatch(/rgb\(255 255 255 \/ 12%\)/)
+    expect(rule('.dm-start__size--on')).toMatch(/background:\s*var\(--dm-white\)/)
+    expect(rule('.dm-start__customsize')).toMatch(/background:\s*#7549eb/)
+    // the cards sit above the spider webs: they come after the webs and have their own layer
+    expect(rule('.dm-start__sizes')).toMatch(/z-index:\s*1/)
+    expect(rule('.dm-start__web')).not.toMatch(/z-index/)
     expect(rule('.dm-start__size--on')).toMatch(/box-shadow:\s*0 6px 16px 0 rgb\(31 10 89 \/ 35%\)/)
     expect(rule('.dm-start__customsize')).toMatch(/border:\s*1px dashed rgb\(255 255 255 \/ 55%\)/)
     expect(rule('.dm-tcard__use')).toMatch(/width:\s*156px/)
