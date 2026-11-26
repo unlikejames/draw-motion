@@ -47,3 +47,4 @@ Counts: steering 7 (2 are manual /commands), specs 4, hooks 6 (IDE hook files, n
 | motion-engine-export | spec (edited 26 Nov) | Post preset is 1080 x 1350 in the requirements, design and task 13 | The old spec no longer says 1:1 |
 | product.md | steering (edited 26 Nov) | MVP item 1: Post 4:5 | The product rules match the new size |
 | objects-scenes-export | spec (edited 26 Nov, later) | R11.4 settled (the logo tab in the editor), R1.8 (start screen stars); tasks 21 and 22 added and ticked | James's two follow-ups went into the spec with the code |
+| objects-scenes-export | spec (edited 26 Nov, evening) | R1.4 rewritten for the Custom size window and the 70% dim, R4.7 the "‹ Path n" hover; tasks 23-25 added and ticked | Three small design changes, each written into the spec with its commit |
