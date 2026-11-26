@@ -2212,15 +2212,10 @@
 .dm-backbtn img {
   display: block;
   flex: none;
-  transition: transform 120ms ease-out;
 }
+/* a step, not an animation, so there is nothing to stop for reduced motion */
 .dm-backbtn:hover img {
   transform: translateX(-2px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .dm-backbtn img {
-    transition: none;
-  }
 }
 /* The card on its drawer (269:2509): #565252, 20 px corners; the card itself (269:2510) #1C1917, 18 px, padding 12, gap 8 */
 .dm-objcard {
