@@ -5,6 +5,7 @@ import { renderScene } from '../../render/renderScene'
 import { activeViewFromRow, offsetFrom, rowSize, sceneAt, sceneRect, sceneRow } from '../../store/sceneRow'
 import { restTime } from '../ScenePreview'
 import { SceneLabel } from './SceneLabel'
+import { clock, readoutTime, sceneLengthMs } from './timeReadout'
 import { PoseCache, pointAt, preparePath } from '../../engine'
 import type { ImageStore } from '../../render/imageStore'
 import { useImageLibrary, useLibraryVersion } from '../imageLibrary'
@@ -205,6 +206,14 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     if (playing) timeRef.current = timeOnPlay(storeApi.getState().document, timeRef.current)
   }, [playing, storeApi])
 
+  // The time readout (Figma 317:9603) shows whole seconds, so it only renders again when the second on show changes.
+  const [shownMs, setShownMs] = useState(0)
+  const showTime = useCallback(() => {
+    const st = storeApi.getState()
+    const t = readoutTime(st.document, timeRef.current, st.hiddenPathIds)
+    setShownMs((was) => (clock(was) === clock(t) ? was : t))
+  }, [storeApi])
+
   // The frame loop. Time lives in a ref, not in the store: it changes every frame.
   useEffect(() => {
     if (!playing) return
@@ -214,11 +223,15 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       timeRef.current = advanceTime(timeRef.current, now - last, true)
       last = now
       draw()
+      showTime()
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [playing, draw])
+  }, [playing, draw, showTime])
+  // a change of speed, feel or pauses (or another scene) shows straight away
+  useEffect(() => showTime(), [scene, hidden, showTime])
+  const lengthMs = useMemo(() => sceneLengthMs(scene, hidden), [scene, hidden])
 
   /** The preview's current moment, so a click can find the object under the pointer. */
   const getTime = useCallback(() => timeRef.current, [])
@@ -364,6 +377,17 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
         if (!r) return null
         return <SceneLabel key={s.id} id={s.id} name={s.name} active={s.id === activeId} style={unscaled(r.left, r.top - LABEL_SPACE * UI_SCALE)} onPick={() => storeApi.getState().switchScene(s.id)} onRename={(name) => storeApi.getState().renameScene(s.id, name)} />
       })}
+      {/* "● 00:03 / 00:08" above the active scene's top-right corner, on its name's line (Figma 317:9603); never in an export */}
+      {activeRect ? (
+        <div className="dm-readout" style={unscaled(activeRect.left + activeRect.width, activeRect.top - LABEL_SPACE * UI_SCALE)} role="timer" aria-label={`${clock(shownMs)} of ${clock(lengthMs)}`}>
+          {playing ? <span className="dm-readout__dot" aria-hidden="true" /> : null}
+          <span className="dm-readout__now">{clock(shownMs)}</span>
+          <span className="dm-readout__slash" aria-hidden="true">
+            /
+          </span>
+          <span className="dm-readout__total">{clock(lengthMs)}</span>
+        </div>
+      ) : null}
       <DrawLayer view={view} spaceDown={spaceDown} getTime={getTime} />
       <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} onRemove={onRemove} />
       {popover ? (
