@@ -72,6 +72,14 @@ export interface SceneSlot {
   hiddenPathIds: ReadonlySet<string>
 }
 
+/** What a saved project gives back to the store (R11). */
+export interface RestoredProject {
+  scenes: readonly { id: string; name: string; scene: Scene; hiddenPathIds: readonly string[] }[]
+  currentSceneId: string
+  moreOptionsOpen: boolean
+  recentColours: readonly string[]
+}
+
 /** A scene of the project as the app sees it: its id, its name and its data. */
 export interface ProjectScene {
   id: string
@@ -129,6 +137,11 @@ export interface EditorActions {
   setMoreOptionsOpen(open: boolean): void
   /** Puts a colour first in the recent colours (no repeats, at most 5). */
   addRecentColour(hex: string): void
+  /**
+   * Opens a saved project (R11.2): its scenes, the one that was on the canvas, "More options" and the recent colours. History,
+   * selection and zoom start fresh (R11.6).
+   */
+  restoreProject(project: RestoredProject): void
   /** Shows a toast in place of any other one. Returns its id. */
   showToast(kind: Toast['kind'], text: string): number
   /** Closes the toast with this id (a later toast is left alone). */
@@ -386,6 +399,20 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       setMoreOptionsOpen: (open) => set({ moreOptionsOpen: open }),
 
       addRecentColour: (hex) => set({ recentColours: withRecent(get().recentColours, hex) }),
+
+      restoreProject: (project) => {
+        const slots: SceneSlot[] = project.scenes.map((s) => ({ id: s.id, name: s.name, document: s.scene, undo: [], redo: [], hiddenPathIds: new Set(s.hiddenPathIds) }))
+        const slot = slots.find((s) => s.id === project.currentSceneId) ?? slots[0]
+        if (!slot) return
+        settle()
+        set({
+          scenes: slots,
+          ...onCanvas(slot),
+          ...onePath(slot.document.paths[0]?.id ?? null),
+          moreOptionsOpen: project.moreOptionsOpen,
+          recentColours: project.recentColours.slice(0, 5),
+        })
+      },
 
       setSubTool: (id) => {
         const next = id === get().subTool ? null : id

@@ -7,6 +7,7 @@ import { buildTemplate } from '../../templates/templates'
 import { TEMPLATE_IMAGES } from '../../templates/images'
 import editorCss from '../../editor/editor.css?raw'
 import { App } from '../EditorApp'
+import { MemoryStorage } from '../../store/projectStorage'
 import { StartScreen } from './StartScreen'
 import type { Opened } from './StartScreen'
 import { restTime } from './TemplateCard'
@@ -101,9 +102,9 @@ describe('start screen (Figma 00, R1)', () => {
 })
 
 describe('the app', () => {
-  it('opens on the start screen; a template opens the editor with a fresh history (R2.4)', () => {
-    render(<App />)
-    expect(screen.getByRole('heading', { name: 'What are you making today?' })).toBeTruthy()
+  it('opens on the start screen; a template opens the editor with a fresh history (R2.4)', async () => {
+    render(<App storage={new MemoryStorage()} />)
+    expect(await screen.findByRole('heading', { name: 'What are you making today?' })).toBeTruthy()
     fireEvent.click(card('Phone slide-in'))
     expect(screen.queryByRole('heading', { name: 'What are you making today?' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Undo' }).hasAttribute('disabled')).toBe(true)

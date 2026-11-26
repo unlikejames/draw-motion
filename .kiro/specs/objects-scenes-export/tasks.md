@@ -45,7 +45,7 @@ After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (an
 - [x] 13. Start screen **[UI]** (Figma 00): formats, Custom size, template cards with hover preview, open a template. R1.
 - [x] 14. New scene window and switching scenes **[UI]** (Figma 05, 79:7603): create, name, switch (next to "Create new scene" at the bottom, not in the top bar, R17.1); the label above the canvas shows the name. R8.2-R8.4.
 
-- [ ] 15. Autosave: `ProjectStorage` (IndexedDB and in-memory), save at most once a second and on page hide, restore on load (scene on the canvas, pictures), "More options" open or closed (R11.7), new project replaces it, storage failure toast. Tests with the in-memory storage. R11.
+- [x] 15. Autosave: `ProjectStorage` (IndexedDB and in-memory), save at most once a second and on page hide, restore on load (scene on the canvas, pictures), "More options" open or closed (R11.7), new project replaces it, storage failure toast. Tests with the in-memory storage. R11.
 
 ## Phase 5: Export
 - [ ] 16. Export window **[UI]** (call `waitForFonts` from `editor/fonts/fonts.ts` before rendering and list the families it returns in the window, R5.10) (Figma 09, 09b, 09c): settings, GIF fallback, rendering with the cauldron, progress and cancel, done and download; opened from the Export popover with the ticked scenes (R17.4, `TopBar` `onExport`). Tests with fake encoders. R9.
