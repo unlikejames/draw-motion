@@ -124,3 +124,7 @@
 ## 2026-11-26 Task 16: a class name already in use
 - The Export window's root class `.dm-export` was already the top bar's Export button. The tests passed (jsdom has no layout), but in the browser the window took the button's padding and colours and its content was squeezed into the middle. Found by the browser check; fixed by renaming the window's classes to `.dm-exportwin`, and a test now checks the class.
 - Clicking in the browser while the MP4 was rendering timed out (the page is busy); waiting and taking a screenshot afterwards worked.
+
+## 2026-11-26 Start screen v8: the same class clash again
+- The new template tiles used `.dm-tile`, which was already the Objects tray tile in the Path panel. The 188 x 188 square style leaked into the tray, so its tiles filled the panel in one column. The tests passed (jsdom has no layout) and the start screen looked right, so I did not open the editor before committing. James found it. Fixed by giving the template tiles their own class, `.dm-ttile`; `trayTileSize.test.tsx` now checks that only the tray sizes `.dm-tile` (66 x 66). Lesson: grep a new class name in `editor.css` before using it; this is the second time (`.dm-export` was the first).
+- The browser tool's snapshot came back empty while the start screen was still loading, and clicks inside the iframe were unreliable. Instead of clicking the size cards, a dev-only `?format=post` link opens the start screen with that size picked.

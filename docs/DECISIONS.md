@@ -418,3 +418,10 @@
 ## 2026-11-26 Scene tabs and unused files (James)
 - James's decision: keep the scene tabs as they are, dark tabs above the wooden bar. No Figma frame is needed for them.
 - James approved deleting the 12 unused asset files listed in SPEC3_NOTES (nothing imported them). Deleted.
+
+## 2026-11-26 Start screen v8
+- Opening the app: (A) a saved project opens straight in the editor, as before; (B) always the start screen, with "Pick up where you left off". Choice: B. Why: the v8 frame puts the Continue row on the start screen; with A it would never show.
+- Continue card name: (A) a new project name field; (B) the name of the scene on the canvas. Choice: B. Why: projects have no name and James asked for no new features; flagged to James.
+- Tile pictures: (A) the Reel art cut to fill, as drawn in Figma; (B) the real template at the picked size, cut to fill the screen. Choice: B. Why: every template is already laid out for each size, so the tile shows what opens. The "crop it to fill" rule is kept: the screen is filled and the overflow cut.
+- Tile class: the template tiles first reused `.dm-tile`, the Objects tray's class. Renamed to `.dm-ttile` (James found the clash).
+- Saves now carry `savedAt` for "edited 5 min ago"; an older save without it leaves the time out.

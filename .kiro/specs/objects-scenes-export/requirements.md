@@ -20,8 +20,10 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 ### Requirement 1: Start screen (Figma 00)
 **User story:** As Mary, I want to pick a format and a template, so that I start from something that already moves.
 
-1. THE SYSTEM SHALL open on the start screen: the Draw Motion logo, the banner "What are you making today?" with the format choice Reel 9:16 (selected), Post 4:5, Wide 16:9 and Custom, and "Start with a template" with Blank canvas, Product reveal, Price-tag drop, Phone slide-in and Logo pop, each with its name and length line ("3s · plays once", "2s · loops" and so on).
-2. WHEN the user hovers a template card, THE SYSTEM SHALL play its motion in the card (the Play button shows on the card) and show "Use template". Reduced motion: a still picture.
+1. THE SYSTEM SHALL open on the start screen (final design v8, James 2026-11-26: Figma 310:598 Reel picked, 312:5483 Post, 312:5904 Wide): the Draw Motion logo (307:24158, the ghost with the pen and the hand-drawn wordmark, an SVG with the words as outlines) at the top centre; the purple banner "What are you making today?" with the size cards Reel 9:16 "TikTok, Reels, Status" (picked), Post 4:5 "IG & Facebook feed", Wide 16:9 "YouTube & websites" and a dashed "+ Custom size" (the picked card solid white with a soft shadow and dark text, the others see-through white with white text; the spider webs inside the banner corners; no "Best for..." line); "Pick up where you left off" (R1.6); and "Start with a template" with Blank canvas, Product reveal, Price-tag drop, Phone slide-in and Logo pop, each a square tile (188 x 188, #1C1917, 14 px corners) with a flat screen at the picked size (Reel: a tall screen with a small Instagram logo, three round icons and two caption bars; Post: a white feed card with the logo and a grey line, the 4:5 picture and two grey lines; Wide: a white video card with the YouTube logo, the 16:9 picture and two grey lines; Blank canvas: a dashed outline of the shape with a round +), the template drawn in it and cut to fill, then its name and length line ("3s · Plays once", "2s · Loops" and so on).
+2. WHEN the user hovers or focuses a template tile, THE SYSTEM SHALL play its motion in the tile and show a purple edge and a "Use template" button across it. Reduced motion: a still picture.
+6. WHEN a project is saved, THE start screen SHALL show "Pick up where you left off": a card with the saved project's scene drawn small, its name (the name of the scene that was on the canvas; projects have no name of their own), size, scene count and edited time ("Reel 9:16 · 2 scenes · edited 5 min ago"), and Continue, which opens it in the editor (R11.2). With nothing saved the row is hidden.
+7. ON short windows (1430 x 757) THE page SHALL scroll, so the graveyard never covers the cards.
 3. WHEN the user clicks a template card or "Use template", THE SYSTEM SHALL open the editor with that template's scene in the chosen format. Blank canvas opens an empty scene.
 4. Custom SHALL ask for a width and height (16 to 4096 px each); export rounds them to even numbers (`tech.md`).
 5. THE editor SHALL be reachable from the start screen only; the address `/` shows the start screen and the dev page stays at `/dev`.
@@ -104,7 +106,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 **User story:** As a user, I want several short videos in one project.
 
 1. ONLY ONE scene SHALL be on the canvas at a time. Several scenes never sit side by side.
-2. "Create new scene" SHALL open the New scene window (Figma 05, 79:7603): format tabs (Reel 9:16, Post 4:5, Wide 16:9, + Custom size), the templates, a preview of the chosen template with its name, a line about it and its size, the Scene name ("Scene 2"), Cancel and Create scene.
+2. "Create new scene" SHALL open the New scene window (Figma 05, 90:1120, final 2026-11-26): format tabs (Reel 9:16, Post 4:5, Wide 16:9, + Custom size), under them a line that changes with the size ("Best for YouTube and websites · 1920 x 1080"), the templates as the start screen's square tiles at the picked size, 4 per row (136 wide), a preview of the chosen template with its name, a line about it and its size, the Scene name ("Scene 2"), Cancel and Create scene. The right panel stretches to the full window height.
 3. "Create scene" SHALL make the scene, put it after the current one and switch the canvas to it.
 4. Switching scenes SHALL live with "Create new scene" at the bottom, not in the top bar (R17). It lists the scenes by name and switches between them. The label above the canvas shows the current scene's name.
 5. EACH scene SHALL keep its own selection-free state; switching scenes clears the selection, the sub-tool and the zoom (Fit).
@@ -126,7 +128,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 **User story:** As a user, I want my work kept if the page reloads.
 
 1. THE SYSTEM SHALL save the project (every scene, its paths, objects and settings, and the pictures) in the browser's own storage as the user works, at most a second after a change.
-2. WHEN the page loads and a saved project exists, THE SYSTEM SHALL open the editor with it, on the scene that was on the canvas. With none, the start screen shows.
+2. WHEN the page loads, THE SYSTEM SHALL show the start screen. If a project is saved, "Pick up where you left off" (R1.6) shows it, and Continue opens the editor with it, on the scene that was on the canvas (changed 2026-11-26 with the v8 start screen; it used to open the editor straight away). Each save records when it was made.
 3. Pictures SHALL be stored as files in the browser (IndexedDB), never sent anywhere.
 4. Starting a new project from the start screen SHALL replace the saved one (the start screen is reached with the Draw Motion logo).
 5. IF storage is not available or full, THEN THE SYSTEM SHALL keep working and show a toast once: "Your work can't be saved in this browser".
