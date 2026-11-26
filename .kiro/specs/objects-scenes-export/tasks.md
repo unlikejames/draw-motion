@@ -62,3 +62,5 @@ After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (an
 - [x] 23. Custom size window **[UI]** (Figma 321:6020): Width and Height (200-3,840, odd rounds up to even), keep the ratio, the rule and the result, the live preview, Cancel and "Use this size" (a blank scene at once), Enter, Escape, focus kept inside, the last size remembered and shown on the Custom card. R1.4.
 - [x] 24. Dim behind the Custom size, New scene and Export windows: black at 70%, no blur (Figma 321:6262). R1.4.
 - [x] 25. "‹ Path n" hover #2A2622 and the arrow 2 px left. R4.7.
+- [x] 26. Path lines while editing: 2 px, every line and pause marker drawn after all objects; export unchanged. R12.2b.
+- [x] 27. One shared dim (`.dm-dim`: black at 70% and a blur) and one shared window shadow (`.dm-window`) for the New scene, Custom size and Export windows and any later window. R1.4.

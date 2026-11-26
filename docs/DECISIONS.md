@@ -439,3 +439,8 @@
 - The size cards are one radio group and Custom is a plain button, because Custom no longer stays picked: it opens the window and then the editor.
 - The dim lost its 6 px blur: Figma 321:6262 is plain black at 70%.
 - The "‹ Path n" arrow steps 2 px with no transition, so it adds no motion for reduced-motion users and the stylesheet keeps its short list of transitions.
+
+## 2026-11-26 Lines on top, one window style
+- Drawing order while editing: (A) each layer's line, then its objects (before); (B) all objects, then all lines and markers. Choice: B (James). A layer's objects can now cover nothing of any line; the objects keep their own layer order, so the export is unchanged.
+- Clicks: the pause markers' click circles were already a layer above the canvas and the drawing layer, so no click code changed; a test now holds that order.
+- Windows: the dim is one class, `.dm-dim` (black at 70% and a 6 px blur, James), and the lift one class, `.dm-window` (the New scene window's shadow). This puts the blur back (it was taken out an hour earlier to match Figma 321:6262, which has none) and replaces the Custom size window's Figma shadow (0 20 48 black at 50%) with the shared one.
