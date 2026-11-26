@@ -30,7 +30,8 @@ function setup() {
   return onOpen
 }
 const card = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name},`) })
-const rule = (sel: string) => new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*{([^}]*)}`).exec(editorCss)?.[1] ?? ''
+// every block whose selector ends with `sel`, joined
+const rule = (sel: string) => [...editorCss.matchAll(new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*{([^}]*)}`, 'g'))].map((m) => m[1]).join('\n')
 
 describe('start screen (Figma 00, R1)', () => {
   it('shows the logo, the banner with the formats (Reel chosen) and the five template cards with their lines', () => {
@@ -95,6 +96,27 @@ describe('start screen (Figma 00, R1)', () => {
     expect(logoSvg).not.toMatch(/<text|font-family|<image/)
     expect(logoSvg).not.toMatch(/fill="#1E1E1E"|fill="#404040"/)
     expect(logoSvg).toMatch(/id="Draw Motion" d="M/)
+  })
+
+  it('"Pick up where you left off" shows only with a saved project; Continue reopens it', () => {
+    setup()
+    expect(screen.queryByText('Pick up where you left off')).toBeNull()
+    cleanup()
+    const onContinue = vi.fn()
+    const project = {
+      version: 1 as const,
+      scenes: [{ id: 's1', name: "Mary's sneaker reel", scene: buildTemplate('product-reveal', 'reel'), hiddenPathIds: [] }],
+      currentSceneId: 's1',
+      moreOptionsOpen: false,
+      recentColours: [],
+      savedAt: 1_000_000 - 5 * 60_000,
+    }
+    render(<StartScreen onOpen={vi.fn()} images={new ImageStore()} saved={{ project, images: new ImageStore() }} onContinue={onContinue} now={() => 1_000_000} />)
+    expect(screen.getByRole('heading', { level: 2, name: 'Pick up where you left off' })).toBeTruthy()
+    expect(screen.getByText("Mary's sneaker reel")).toBeTruthy()
+    expect(screen.getByText('Reel 9:16 · 1 scene · edited 5 min ago')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: "Continue Mary's sneaker reel" }))
+    expect(onContinue).toHaveBeenCalledTimes(1)
   })
 
   it('a still card shows where the motion comes to rest', () => {

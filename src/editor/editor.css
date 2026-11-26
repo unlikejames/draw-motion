@@ -2752,8 +2752,7 @@
   font-family: Inter, system-ui, sans-serif;
 }
 .dm-start__top,
-.dm-start__band,
-.dm-start__templates {
+.dm-start__band {
   position: relative;
   zoom: var(--dm-ui-scale);
 }
@@ -2957,15 +2956,81 @@
   outline: 2px solid #6b3fd8;
   outline-offset: 1px;
 }
-/* "Start with a template" (78:635): Bold 20/20 at x 218, 30 under the band; cards 188 wide, 16 apart */
-.dm-start__templates {
+/* Under the banner (v8 307:24671): 1004 wide at x 218, y 358 (45 under the banner); the Continue row, 10, then the templates */
+.dm-start__main {
+  position: relative;
   z-index: 1;
+  zoom: var(--dm-ui-scale);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   width: 1004px;
-  margin: 58px auto 0;
+  margin: 45.1px auto 0;
+}
+/* "Start with a template" (310:610) 28 into its frame; headings Semi Bold 18/20 */
+.dm-start__templates {
+  padding-top: 28px;
 }
 .dm-start__heading {
   margin: 0 0 14px;
-  font: 700 20px/20px Inter, system-ui, sans-serif;
+  font: 600 18px/20px Inter, system-ui, sans-serif;
+}
+/* "Pick up where you left off" (310:765): the heading, 12, the card */
+.dm-start__continue .dm-start__heading {
+  margin-bottom: 12px;
+}
+/* The card (310:767): white at 6%, 14 px corners, padding 10/12/10/10, 14 apart */
+.dm-start__continue-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px 10px 10px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 6%);
+}
+/* Thumbnail (310:768): 64, white at 6%, 8 px corners; the scene fitted in 52, 3.8 px corners */
+.dm-start__continue-thumb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 6%);
+}
+.dm-start__continue-pic {
+  display: block;
+  overflow: hidden;
+  border-radius: 3.8px;
+}
+/* Text (310:781): name Semi Bold 15 white, line Regular 13 #A8A29E, 4 apart, 24 room on the right */
+.dm-start__continue-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 24px;
+  white-space: nowrap;
+}
+.dm-start__continue-name {
+  font: 600 15px/normal Inter, system-ui, sans-serif;
+}
+.dm-start__continue-line {
+  color: var(--dm-panel-muted);
+  font: 400 13px/normal Inter, system-ui, sans-serif;
+}
+/* Continue (310:784): #6B3FD8, 8/16, 10 px corners, Semi Bold 14 white */
+.dm-start__continue-go {
+  margin-left: auto;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #6b3fd8;
+  color: var(--dm-white);
+  font: 600 14px/normal Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-start__continue-go:hover {
+  filter: brightness(0.92);
 }
 .dm-start__cards {
   display: flex;

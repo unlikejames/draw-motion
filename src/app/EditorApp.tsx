@@ -9,9 +9,10 @@ import type { Scene } from '../render/scene'
 import { EditorStoreProvider } from '../store/StoreContext'
 import { startAutosave } from '../store/autosave'
 import { createEditorStore } from '../store/editorStore'
-import { CANT_SAVE, MemoryStorage, appStorage, projectImageIds, snapshotProject, toRestored } from '../store/projectStorage'
+import { CANT_SAVE, MemoryStorage, appStorage, projectImageIds, snapshotProject, stamped, toRestored } from '../store/projectStorage'
 import type { ProjectStorage, SavedProject } from '../store/projectStorage'
 import { TEMPLATE_IMAGES } from '../templates/images'
+import { buildTemplate } from '../templates/templates'
 import { MIN_EDITOR_WIDTH } from './routes'
 import { StartScreen } from './start/StartScreen'
 import type { Opened } from './start/StartScreen'
@@ -91,7 +92,7 @@ export function EditorApp({ initial, restored, library: given, storage }: { init
       // a new project replaces the saved one
       void storage
         .clear()
-        .then(() => storage.saveProject(snapshotProject(store.getState())))
+        .then(() => storage.saveProject(stamped(snapshotProject(store.getState()), Date.now())))
         .catch(() => store.getState().showToast('error', CANT_SAVE))
     }
     return () => {
@@ -116,7 +117,20 @@ export function EditorApp({ initial, restored, library: given, storage }: { init
   )
 }
 
-type Boot = { kind: 'loading' } | { kind: 'start' } | { kind: 'new'; opened: Opened; n: number } | { kind: 'saved'; project: SavedProject; library: ImageLibrary }
+type Saved = { project: SavedProject; library: ImageLibrary }
+type Boot = { kind: 'loading' } | { kind: 'start'; saved: Saved | null } | { kind: 'new'; opened: Opened; n: number } | ({ kind: 'saved' } & Saved)
+
+/**
+ * In development, `?start=1&saved=1` puts a sample project in the in-memory storage, so the visual check shows the
+ * "Pick up where you left off" row (Figma 310:765) without touching real saved work.
+ */
+export function devSeed(storage: ProjectStorage, search: string = typeof window === 'undefined' ? '' : window.location.search): Promise<void> {
+  if (!import.meta.env.DEV || !devOpensStart(search) || !new URLSearchParams(search).has('saved')) return Promise.resolve()
+  const store = createEditorStore(buildTemplate('product-reveal', 'reel'), { sceneName: "Mary's sneaker reel" })
+  store.getState().addScene(buildTemplate('price-tag-drop', 'reel'), 'Price drop')
+  store.getState().switchScene(store.getState().scenes[0]?.id ?? '')
+  return storage.saveProject(stamped(snapshotProject(store.getState()), Date.now() - 5 * 60_000))
+}
 
 /** Reads the saved project and puts its pictures back, ready to open. Null when there is none (or it cannot be read). */
 export async function loadSaved(storage: ProjectStorage): Promise<{ project: SavedProject; library: ImageLibrary } | null> {
@@ -140,13 +154,14 @@ export function App({ storage: given }: { storage?: ProjectStorage }) {
   const width = useWindowWidth()
   const storage = useMemo(() => given ?? (devOpensStart() ? new MemoryStorage() : appStorage().storage), [given])
   const sample = devOpensSample()
-  const [boot, setBoot] = useState<Boot>(() => (sample ? { kind: 'start' } : { kind: 'loading' }))
+  const [boot, setBoot] = useState<Boot>(() => (sample ? { kind: 'start', saved: null } : { kind: 'loading' }))
   useEffect(() => {
     if (sample) return
     let alive = true
-    loadSaved(storage)
-      .then((saved) => alive && setBoot((b) => (b.kind === 'loading' ? (saved ? { kind: 'saved', ...saved } : { kind: 'start' }) : b)))
-      .catch(() => alive && setBoot((b) => (b.kind === 'loading' ? { kind: 'start' } : b)))
+    devSeed(storage)
+      .then(() => loadSaved(storage))
+      .then((saved) => alive && setBoot((b) => (b.kind === 'loading' ? { kind: 'start', saved } : b)))
+      .catch(() => alive && setBoot((b) => (b.kind === 'loading' ? { kind: 'start', saved: null } : b)))
     return () => {
       alive = false
     }
@@ -157,5 +172,13 @@ export function App({ storage: given }: { storage?: ProjectStorage }) {
   if (boot.kind === 'loading') return <main className="dm-start" aria-busy="true" aria-label="Opening your project" />
   if (boot.kind === 'saved') return <EditorApp restored={boot.project} library={boot.library} storage={storage} />
   if (boot.kind === 'new') return <EditorApp key={boot.n} initial={boot.opened.scene} storage={storage} />
-  return <StartScreen onOpen={(opened) => setBoot({ kind: 'new', opened, n: Date.now() })} />
+  // the start screen first (v8, 310:598); with a saved project it offers "Pick up where you left off" (Continue reopens it)
+  const saved = boot.saved
+  return (
+    <StartScreen
+      saved={saved ? { project: saved.project, images: saved.library.store } : null}
+      onContinue={saved ? () => setBoot({ kind: 'saved', ...saved }) : undefined}
+      onOpen={(opened) => setBoot({ kind: 'new', opened, n: Date.now() })}
+    />
+  )
 }
