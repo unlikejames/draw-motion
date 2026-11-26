@@ -3092,7 +3092,7 @@
 }
 
 /* ---------- Template tile (start screen v8 310:613 and New scene 305:704): 188 square, the format's flat screen inside ---------- */
-.dm-tile {
+.dm-ttile {
   position: relative;
   display: block;
   flex: none;
@@ -3102,11 +3102,11 @@
   background: var(--dm-panel);
 }
 /* The New scene window's tiles: white at 6% on the window */
-.dm-tile--glass {
+.dm-ttile--glass {
   background: rgb(255 255 255 / 6%);
 }
 /* The edge sits on top, so the contents never move: 1 px white at 8%; hover 2 px #8B6CF0; picked 2 px #6B6BF5 (at 136) */
-.dm-tile::after {
+.dm-ttile::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -3114,13 +3114,13 @@
   border-radius: 14px;
   pointer-events: none;
 }
-.dm-tile--hover::after {
+.dm-ttile--hover::after {
   border: 2px solid #8b6cf0;
 }
-.dm-tile--picked::after {
+.dm-ttile--picked::after {
   border: 2.76px solid #6b6bf5;
 }
-.dm-tile__inner {
+.dm-ttile__inner {
   position: absolute;
   inset: 0;
   display: flex;
@@ -3130,7 +3130,7 @@
   border-radius: 14px;
 }
 /* Reel (310:623): a white 90 x 160 phone, 11 px corners, the screen 3 in (8 px corners, #E5E5EA) */
-.dm-tile__reel {
+.dm-ttile__reel {
   position: relative;
   display: block;
   width: 90px;
@@ -3140,46 +3140,46 @@
   background: var(--dm-white);
   box-shadow: 0 6px 14px 0 rgb(0 0 0 / 35%);
 }
-.dm-tile__reel .dm-tile__screen {
+.dm-ttile__reel .dm-ttile__screen {
   position: absolute;
   top: 3px;
   left: 3px;
   border-radius: 8px;
 }
-.dm-tile__screen {
+.dm-ttile__screen {
   position: relative;
   display: block;
   flex: none;
   overflow: hidden;
   background: #e5e5ea;
 }
-.dm-tile__screen canvas {
+.dm-ttile__screen canvas {
   position: absolute;
   inset: 0;
 }
 /* The Instagram logo 12 at 6,6; three round icons 9 (with their shadow, 13) at x 69, y 78/93/108 */
-.dm-tile__ig--reel {
+.dm-ttile__ig--reel {
   position: absolute;
   top: 6px;
   left: 6px;
 }
-.dm-tile__round {
+.dm-ttile__round {
   position: absolute;
   left: 67px;
 }
 /* Two caption bars: white at 95% 44 x 4 at 7,134 and at 75% 28 x 4 at 7,142 */
-.dm-tile__bar {
+.dm-ttile__bar {
   position: absolute;
   left: 7px;
   height: 4px;
   border-radius: 2px;
   background: rgb(255 255 255 / 95%);
 }
-.dm-tile__bar--lighter {
+.dm-ttile__bar--lighter {
   background: rgb(255 255 255 / 75%);
 }
 /* Post and Wide (312:5853, 312:6273): a white card, padding 8, 6 apart, 8 px corners: the logo and a line, the picture, two lines */
-.dm-tile__card {
+.dm-ttile__card {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -3189,39 +3189,39 @@
   background: var(--dm-white);
   box-shadow: 0 6px 14px 0 rgb(0 0 0 / 35%);
 }
-.dm-tile__head {
+.dm-ttile__head {
   display: flex;
   align-items: center;
   gap: 5px;
 }
-.dm-tile__head img {
+.dm-ttile__head img {
   display: block;
 }
-.dm-tile__screen--card {
+.dm-ttile__screen--card {
   border-radius: 4px;
 }
-.dm-tile__caption {
+.dm-ttile__caption {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-.dm-tile__skel {
+.dm-ttile__skel {
   display: block;
   height: 4px;
   border-radius: 2px;
   background: #d9d9de;
 }
-.dm-tile__skel--soft {
+.dm-ttile__skel--soft {
   background: #e8e8ec;
 }
 /* Blank (310:614): the shape dashed 1.5 px white at 35%, 10 px corners; the round + (36, white at 10%) in the middle */
-.dm-tile__blank {
+.dm-ttile__blank {
   display: block;
   box-sizing: border-box;
   border: 1.5px dashed rgb(255 255 255 / 35%);
   border-radius: 10px;
 }
-.dm-tile__plus {
+.dm-ttile__plus {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -3231,8 +3231,8 @@
   background: rgb(255 255 255 / 10%);
   transform: translate(-50%, -50%);
 }
-.dm-tile__plus::before,
-.dm-tile__plus::after {
+.dm-ttile__plus::before,
+.dm-ttile__plus::after {
   content: '';
   position: absolute;
   top: 17px;
@@ -3242,7 +3242,7 @@
   border-radius: 1px;
   background: var(--dm-white);
 }
-.dm-tile__plus::after {
+.dm-ttile__plus::after {
   transform: rotate(90deg);
 }
 
@@ -3380,18 +3380,24 @@
   color: var(--dm-panel-muted);
   font: 600 13px/normal Inter, system-ui, sans-serif;
 }
-/* Grid (90:1140): 592 wide, 32 down and 14 across; cards 184 wide */
+/* Size hint (305:598): Medium 13 #A8A29E, changes with the size */
+.dm-newscene__hint {
+  margin: 0;
+  color: var(--dm-panel-muted);
+  font: 500 13px/normal Inter, system-ui, sans-serif;
+}
+/* Grid (90:1140): 592 wide, 4 per row, 20 down and 16 across; cards 136 wide (the 188 tile drawn at 136, 305:704) */
 .dm-newscene__grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 32px 14px;
+  gap: 20px 16px;
   width: 592px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .dm-newscene__card {
-  width: 184px;
+  width: 136px;
 }
 .dm-newscene__pick {
   display: flex;
@@ -3405,39 +3411,15 @@
   text-align: left;
   cursor: pointer;
 }
-/* Thumbnail (90:1142): 166 x 93, 12 px corners; chosen: 3 px #6366F1 */
-.dm-newscene__thumb {
-  position: relative;
-  display: block;
-  width: 166px;
-  height: 93px;
-  overflow: hidden;
-  box-sizing: border-box;
-  border-radius: 12px;
-}
-.dm-newscene__thumb--on::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 3px solid var(--dm-accent);
-  border-radius: 12px;
-  pointer-events: none;
-}
-.dm-newscene__blank {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  height: 100%;
-  color: var(--dm-panel-muted);
-  font: 500 14.4px/20px Inter, system-ui, sans-serif;
-}
+/* Name (90:1149): Semi Bold 14/24.4 white, 2 px in, 8 under the tile */
 .dm-newscene__name {
   padding-left: 2px;
-  font: 600 15px/24px Inter, system-ui, sans-serif;
+  font: 600 14px/24.386px Inter, system-ui, sans-serif;
 }
-.dm-newscene__pick:focus-visible .dm-newscene__thumb,
+.dm-newscene__pick:hover .dm-ttile--idle::after {
+  border-color: rgb(255 255 255 / 24%);
+}
+.dm-newscene__pick:focus-visible .dm-ttile,
 .dm-newscene__format:focus-visible,
 .dm-newscene__customsize:focus-visible,
 .dm-newscene__close:focus-visible,
@@ -3449,10 +3431,11 @@
   outline: 2px solid var(--dm-white);
   outline-offset: 2px;
 }
-/* Detail panel (90:1189): 320 wide, #292524, padding 20, gap 12 (24 before the name field) */
+/* Detail panel (90:1189): 320 wide, #292524, padding 20, gap 12 (24 before the name field), the full height of the window */
 .dm-newscene__detail {
   display: flex;
   flex-direction: column;
+  align-self: stretch;
   gap: 12px;
   width: 320px;
   padding: 20px;

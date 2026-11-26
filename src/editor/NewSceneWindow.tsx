@@ -15,9 +15,9 @@ import { TEMPLATE_IMAGES } from "../templates/images";
 import closeIcon from "./assets/figma/modal-close.svg";
 import pauseIcon from "./assets/figma/modal-pause.svg";
 import playIcon from "./assets/figma/modal-play.svg";
-import plusIcon from "./assets/figma/modal-plus.svg";
 import { useImageLibrary, useLibraryVersion } from "./imageLibrary";
 import { ScenePreview, prefersReducedMotion } from "./ScenePreview";
+import { TILE, TemplateTile } from "./TemplateTile";
 import { loadTemplateImages } from "./templateImages";
 
 type Choice = FormatId | "custom";
@@ -26,9 +26,20 @@ const FORMAT_TABS: readonly { id: FormatId; label: string }[] = [
   { id: "post", label: "Post 4:5" },
   { id: "wide", label: "Wide 16:9" },
 ];
-/** Gallery thumbnails (Figma 90:1142): 166 x 93; the live preview (90:1191): 280 x 157. */
-const THUMB = { width: 166, height: 93 };
+/** The gallery tiles (Figma 305:704): the start screen's 188 tile drawn at 136. The live preview (90:1191): 280 x 157. */
+const TILE_SCALE = 136 / TILE;
 const LIVE = { width: 280, height: 157 };
+
+/** The line under the size switch (Figma 305:598): what the size is for, and its pixels. */
+export function sizeHint(choice: Choice, px: { width: number; height: number }): string {
+  const what: Record<Choice, string> = {
+    reel: "Best for TikTok, Reels and Status",
+    post: "Best for Instagram and Facebook feeds",
+    wide: "Best for YouTube and websites",
+    custom: "Your own size",
+  };
+  return `${what[choice]} · ${px.width} × ${px.height}`;
+}
 /** The longest scene name (the store keeps 40). */
 export const MAX_SCENE_NAME = 40;
 
@@ -223,6 +234,9 @@ export function NewSceneWindow({ onClose }: { onClose: () => void }) {
                 </button>
               )}
             </div>
+            <p className="dm-newscene__hint" aria-live="polite">
+              {sizeHint(format, px)}
+            </p>
             <p className="dm-newscene__label">Templates</p>
             <ul
               className="dm-newscene__grid"
@@ -240,30 +254,20 @@ export function NewSceneWindow({ onClose }: { onClose: () => void }) {
                     onClick={() => setTemplate(t.id)}
                     onDoubleClick={create}
                   >
-                    <span
-                      className={
-                        template === t.id
-                          ? "dm-newscene__thumb dm-newscene__thumb--on"
-                          : "dm-newscene__thumb"
+                    <TemplateTile
+                      size={px}
+                      scene={
+                        t.id === "blank"
+                          ? null
+                          : (scenes.get(t.id) ?? buildTemplate(t.id, size))
                       }
-                      style={{ background: t.card }}
-                    >
-                      {t.id === "blank" ? (
-                        <span className="dm-newscene__blank">
-                          <img src={plusIcon} alt="" width={44} height={44} />
-                          Start from scratch
-                        </span>
-                      ) : (
-                        <ScenePreview
-                          scene={scenes.get(t.id) ?? buildTemplate(t.id, size)}
-                          width={THUMB.width}
-                          height={THUMB.height}
-                          images={library.store}
-                          version={version}
-                          playing={false}
-                        />
-                      )}
-                    </span>
+                      images={library.store}
+                      version={version}
+                      playing={false}
+                      scale={TILE_SCALE}
+                      tone="glass"
+                      state={template === t.id ? "picked" : "idle"}
+                    />
                     <span className="dm-newscene__name">{t.name}</span>
                   </button>
                 </li>
