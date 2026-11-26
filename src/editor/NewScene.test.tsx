@@ -46,6 +46,7 @@ describe('New scene window (Figma 05, 90:1120; R8.2)', () => {
       'Logo pop',
     ])
     expect((d.getByRole('textbox') as HTMLInputElement).value).toBe('Scene 2')
+    expect(d.getByRole('radio', { name: 'Product reveal' }).getAttribute('aria-checked')).toBe('true') // as in Figma 05
     expect(d.getByText('1920 × 1080 px')).toBeTruthy()
     fireEvent.click(d.getByRole('radio', { name: 'Product reveal' }))
     expect(d.getByText(/Swoops in on a curved path/)).toBeTruthy()
@@ -75,6 +76,7 @@ describe('New scene window (Figma 05, 90:1120; R8.2)', () => {
     const store = setup()
     openWindow()
     const d = within(dialog())
+    fireEvent.click(d.getByRole('radio', { name: 'Blank canvas' }))
     fireEvent.click(d.getByRole('button', { name: '+ Custom size' }))
     const w = d.getByLabelText('Custom width')
     fireEvent.change(w, { target: { value: '800' } })
