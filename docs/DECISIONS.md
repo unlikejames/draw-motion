@@ -414,3 +414,7 @@
 - Length: a scene that plays once exports one lap; a looping scene exports whole laps for about 6 s (Figma's example is 180 frames at 30 fps). There is no length control in Figma 09.
 - Files are made first and saved only on "Download MP4" (Figma 09c has that button), instead of saving at once like the dev page.
 - The bubbles are the Figma drawing's own bubble shapes, moved with one CSS animation; it is the only @keyframes in the app, and it stops for reduced motion.
+
+## 2026-11-26 Scene tabs and unused files (James)
+- James's decision: keep the scene tabs as they are, dark tabs above the wooden bar. No Figma frame is needed for them.
+- James approved deleting the 12 unused asset files listed in SPEC3_NOTES (nothing imported them). Deleted.
