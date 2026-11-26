@@ -345,3 +345,12 @@ Not checked: the 1430 x 757 size (the browser window was 1280 x 657).
 | px | 40 x 40 white, 1 px #D6D3D1 | Same; a label, not a button (only px exists) |
 | Swatches | 7 solid incl. Custom colour, 7 gradients | Same; ring on the one in use |
 Not checked side by side at 1440: the browser window was 1280 wide. `docs/figma/build-scene-card.png`.
+
+## 2026-11-26 Start screen (Figma 00, 78:598) at 1440 x 1024
+| Part | Figma | Build |
+|---|---|---|
+| Logo, banner, title, formats, webs, sky, graveyard | as in the frame | Same. `docs/figma/build-start-screen-1440x1024.png` |
+| Template cards | still pictures with faded copies along the path | the real template drawn live where it comes to rest; hover plays it (R1.2). No faded copies |
+| Custom size | not drawn | two fields on the band, after the format choice |
+| Hover on a format | not drawn | white at 8% |
+Not checked at 1430 x 757.

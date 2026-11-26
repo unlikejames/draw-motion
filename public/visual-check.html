@@ -19,7 +19,8 @@
       f.width = String(Math.round((Number(q.get('w') || '1440')) / zoom))
       f.height = String(Math.round((Number(q.get('h') || '1024')) / zoom))
       if (zoom !== 1) f.style.zoom = String(zoom)
-      f.src = q.get('path') || '/'
+      // the editor with the sample scene by default; ?path=/ shows the start screen
+      f.src = q.get('path') || '/?sample=1'
       document.body.appendChild(f)
       // ?demo=lift: grabs the first Motion Stack row and moves it down without letting go, for a mid-drag screenshot.
       if (q.get('demo') === 'lift') {

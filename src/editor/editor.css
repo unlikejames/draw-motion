@@ -2726,3 +2726,261 @@
   color: #000000;
   font: 600 14px/20px Inter, system-ui, sans-serif;
 }
+
+/* ---------- Spec 4 task 13: start screen (Figma 00 "Start screen v3" 78:598) ---------- */
+.dm-start {
+  --dm-ui-scale: 1;
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--dm-page);
+  color: var(--dm-white);
+  font-family: Inter, system-ui, sans-serif;
+}
+.dm-start__top,
+.dm-start__band,
+.dm-start__templates {
+  position: relative;
+  zoom: var(--dm-ui-scale);
+}
+/* Top (78:600): 72 high at y 19, the logo mark and "Draw Motion" (Extra Bold 18/28) 10 apart, centred */
+.dm-start__top {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 72px;
+  margin-top: 19px;
+}
+.dm-start__brand {
+  font: 800 18px/28px Inter, system-ui, sans-serif;
+}
+/* Hero band (78:809): 40 from each side, 212 high, 32 px corners, #6366F1 to #6200E1 (115.7%) top to bottom */
+.dm-start__band {
+  z-index: 1;
+  height: 212px;
+  margin: 15px 40px 0;
+  border-radius: 32px;
+  background: linear-gradient(to bottom, #6366f1 0%, #6200e1 115.7%);
+}
+.dm-start__web {
+  position: absolute;
+  top: 0;
+  width: 280px;
+  height: 270px;
+  pointer-events: none;
+}
+.dm-start__web--left {
+  left: 0;
+}
+.dm-start__web--right {
+  right: 0;
+}
+/* "What are you making today?" (79:7562): Extra Bold 40/48, -0.8 px, 44 from the top */
+.dm-start__title {
+  position: absolute;
+  top: 44px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  font: 800 40px/48px Inter, system-ui, sans-serif;
+  letter-spacing: -0.8px;
+  text-align: center;
+}
+/* Toolbar (79:7564): 44 high at y 124, centred, 12 apart */
+.dm-start__toolbar {
+  position: absolute;
+  top: 124px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 44px;
+}
+/* Format segmented (79:7586): #332761, padding 4, gap 4, 12 px corners */
+.dm-start__formats {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #332761;
+}
+.dm-start__format {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #dadaf5;
+  font: 600 14px/normal Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-start__format:hover:not(.dm-start__format--on) {
+  background: rgb(255 255 255 / 8%);
+}
+.dm-start__format--on {
+  background: var(--dm-white);
+  box-shadow: var(--dm-shadow-panel);
+  color: var(--dm-panel);
+}
+.dm-start__format:focus-visible,
+.dm-tcard__button:focus-visible,
+.dm-start__side input:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+/* The little shapes: Reel 8 x 14, Post 12 x 12, Wide 16 x 9, 1.5 px #C3C0BF lines, 2 px corners; the chosen one indigo */
+.dm-start__shape {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  border: 1.5px solid #c3c0bf;
+  border-radius: 2px;
+}
+.dm-start__shape--reel {
+  width: 8px;
+  height: 14px;
+}
+.dm-start__shape--post {
+  width: 12px;
+  height: 12px;
+}
+.dm-start__shape--wide {
+  width: 16px;
+  height: 9px;
+}
+.dm-start__format--on .dm-start__shape {
+  border-color: var(--dm-accent);
+  background: var(--dm-accent);
+}
+/* Custom size (not in Figma): two fields like the Scene card's, on the band */
+.dm-start__custom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #dadaf5;
+  font: 600 14px/normal Inter, system-ui, sans-serif;
+}
+.dm-start__side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dm-start__side input {
+  width: 72px;
+  height: 36px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 10px;
+  background: #332761;
+  color: var(--dm-white);
+  font: 600 14px/20px Inter, system-ui, sans-serif;
+}
+/* "Start with a template" (78:635): Bold 20/20 at x 218, 30 under the band; cards 188 wide, 16 apart */
+.dm-start__templates {
+  z-index: 1;
+  width: 1004px;
+  margin: 58px auto 0;
+}
+.dm-start__heading {
+  margin: 0 0 14px;
+  font: 700 20px/20px Inter, system-ui, sans-serif;
+}
+.dm-start__cards {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dm-tcard {
+  width: 188px;
+}
+.dm-tcard__button {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* The picture box (78:638): 188 x 334, 16 px corners */
+.dm-tcard__preview {
+  position: relative;
+  display: block;
+  width: 188px;
+  height: 334px;
+  overflow: hidden;
+  border-radius: 16px;
+}
+.dm-tcard__canvas {
+  display: block;
+}
+/* Blank (78:639): the plus and "Start from scratch" (Medium 13/18 #A8A29E), 10 apart, centred in 172 x 306 */
+.dm-tcard__blank {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 172px;
+  height: 306px;
+  color: var(--dm-panel-muted);
+  font: 500 13px/18px Inter, system-ui, sans-serif;
+}
+/* Hover overlay (78:658): black at 12%, the play mark 44 at 132,12, "Use template" 172 x 38 at 8,288 */
+.dm-tcard__hover {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: rgb(0 0 0 / 12%);
+}
+.dm-tcard__play {
+  position: absolute;
+  top: 12px;
+  left: 132px;
+}
+.dm-tcard__use {
+  position: absolute;
+  top: 288px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 172px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--dm-accent);
+  box-shadow: var(--dm-shadow-button);
+  font: 600 14px/normal Inter, system-ui, sans-serif;
+}
+/* Name (Semi Bold 15/22) and line (Medium 13, #A8A29E), 2 apart, 2 px in */
+.dm-tcard__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 2px;
+  white-space: nowrap;
+}
+.dm-tcard__name {
+  font: 600 15px/22px Inter, system-ui, sans-serif;
+}
+.dm-tcard__line {
+  color: var(--dm-panel-muted);
+  font: 500 13px/normal Inter, system-ui, sans-serif;
+}

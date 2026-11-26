@@ -42,7 +42,7 @@ After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (an
 
 ## Phase 4: Scenes, start screen, templates
 - [x] 12. Templates as data: Blank, Product reveal, Price-tag drop, Phone slide-in, Logo pop, for Reel, Post and Wide, pictures exported from Figma. **[PBT]** every template x format is a valid scene with everything inside it. R2.
-- [ ] 13. Start screen **[UI]** (Figma 00): formats, Custom size, template cards with hover preview, open a template. R1.
+- [x] 13. Start screen **[UI]** (Figma 00): formats, Custom size, template cards with hover preview, open a template. R1.
 - [ ] 14. New scene window and switching scenes **[UI]** (Figma 05, 79:7603): create, name, switch (next to "Create new scene" at the bottom, not in the top bar, R17.1); the label above the canvas shows the name. R8.2-R8.4.
 
 - [ ] 15. Autosave: `ProjectStorage` (IndexedDB and in-memory), save at most once a second and on page hide, restore on load (scene on the canvas, pictures), "More options" open or closed (R11.7), new project replaces it, storage failure toast. Tests with the in-memory storage. R11.
