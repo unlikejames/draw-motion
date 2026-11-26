@@ -455,3 +455,7 @@
 - Outline: James asked for 1 px; Figma 324:8045 draws 2 px. The build uses 1 px, 4 px outside the scene, 6 px corners as in Figma.
 - `SceneTabs.tsx` and its CSS are no longer used but are kept (no deleting without James). Ask James before removing them.
 - Time readout: whole seconds, to the nearest second, so the first number reaches the length at the end; the readout renders only when the second changes.
+
+## 2026-11-26 Active scene outline and the old scene tabs (James)
+- James's decision: the active scene's outline stays 1 px #8B6CF0. Figma 324:6125 is now updated to 1 px, so the build and Figma agree.
+- James approved deleting the unused scene tabs: `src/editor/SceneTabs.tsx` and its CSS (`.dm-scenetabs`, `.dm-scenetab*`). Nothing imported them; no test covered only the tabs (the tab test had already become the side-by-side test). Deleted.

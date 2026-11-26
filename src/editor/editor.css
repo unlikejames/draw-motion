@@ -3846,58 +3846,6 @@
   box-shadow: var(--dm-shadow-button);
 }
 
-/* Scene tabs (not in Figma; R8.4, R17.1): a row just above the wooden bar, one pill per scene, the one on the canvas purple */
-.dm-scenetabs {
-  z-index: 3;
-  position: absolute;
-  bottom: 122px;
-  left: 50%;
-  display: flex;
-  gap: 6px;
-  max-width: 900px;
-  padding: 4px;
-  overflow-x: auto;
-  border-radius: 12px;
-  background: var(--dm-panel);
-  box-shadow: var(--dm-shadow-panel);
-  transform: translateX(-50%);
-  zoom: var(--dm-ui-scale);
-}
-.dm-scenetab {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 4px 10px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--dm-panel-muted);
-  font: 600 13px/normal Inter, system-ui, sans-serif;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.dm-scenetab:hover:not(.dm-scenetab--on) {
-  background: #3c3835;
-}
-.dm-scenetab--on {
-  background: #6b3fd8;
-  color: var(--dm-white);
-}
-.dm-scenetab:focus-visible {
-  outline: 2px solid var(--dm-white);
-  outline-offset: 2px;
-}
-.dm-scenetab__number {
-  display: grid;
-  place-items: center;
-  min-width: 18px;
-  height: 18px;
-  border-radius: 5px;
-  background: rgb(255 255 255 / 12%);
-  font-size: 11px;
-}
-
 /* ---------- Spec 4 task 16: Export window (Figma 09 89:2443, 09b 89:3962, 09c 89:5450) ---------- */
 /* 520 wide, #1C1917, 24 px corners, XLarge shadow */
 .dm-exportwin {
