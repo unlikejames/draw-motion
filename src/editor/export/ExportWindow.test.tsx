@@ -214,6 +214,11 @@ describe('opened from the Export popover', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Export' }))
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Export video' })).getByRole('button', { name: 'Export 1 scene' }))
     expect(screen.getByRole('heading', { name: 'Export Scene 1' })).toBeTruthy()
+    // opening focuses the window itself, not its first button, so no ring shows until Tab
+    const win = screen.getByRole('dialog', { name: 'Export Scene 1' })
+    expect(document.activeElement).toBe(win)
+    fireEvent.keyDown(win, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement?.tagName).toBe('BUTTON')
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Export' })))
   })

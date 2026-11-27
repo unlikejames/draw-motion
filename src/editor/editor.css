@@ -3603,6 +3603,10 @@
 .dm-window {
   box-shadow: 0 20px 40px -8px rgb(16 24 40 / 10%);
 }
+/* Windows take focus themselves on opening; the box never shows a ring, its buttons do on Tab (:focus-visible) */
+.dm-window:focus {
+  outline: none;
+}
 
 /* ---------- Intro guide (Figma 338:7960): 520 wide, #1C1917, 20 px corners, the shared window shadow ---------- */
 .dm-guide {

@@ -467,3 +467,8 @@
 - The ground strip is never scaled (always 30 px); the edge groups keep their Figma size.
 - Wider than 1440, the banner stays 1360 wide, centred (nothing grows past Figma).
 - The editor's graveyard is unchanged. The old full graveyard file is still used by the editor.
+
+## 2026-11-27: What a window focuses when it opens
+- Options: (a) the first button, (b) the checked option, (c) the window box itself (`tabIndex={-1}`).
+- Choice: (c) for the intro guide, New scene and Export windows. The Custom size window keeps focusing its Width field.
+- Why: James wants the focus ring only after Tab. Browsers can treat programmatic focus on a button as `:focus-visible`, so (a) and (b) showed a ring on opening. Focusing the box keeps keyboard users inside the window (Tab reaches the first button next) with no ring until they move. The Width field is the one thing people type first, so it keeps focus.

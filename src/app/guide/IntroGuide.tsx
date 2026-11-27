@@ -31,10 +31,10 @@ export function IntroGuide({ onDone }: { onDone: () => void }) {
   const last = at === SLIDES.length - 1
   const calm = prefersReducedMotion()
 
-  // focus the main button of each slide
+  // focus goes into the guide itself, not a button, so no focus ring shows until someone presses Tab (:focus-visible)
   useEffect(() => {
-    box.current?.querySelector<HTMLButtonElement>('.dm-guide__next')?.focus()
-  }, [at])
+    box.current?.focus()
+  }, [])
 
   const next = () => (last ? onDone() : setAt((a) => a + 1))
   const back = () => setAt((a) => Math.max(0, a - 1))
@@ -55,7 +55,7 @@ export function IntroGuide({ onDone }: { onDone: () => void }) {
       const first = items[0]
       const end = items[items.length - 1]
       if (!first || !end) return
-      if (e.shiftKey && document.activeElement === first) {
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === box.current)) {
         e.preventDefault()
         end.focus()
       } else if (!e.shiftKey && document.activeElement === end) {
@@ -67,7 +67,7 @@ export function IntroGuide({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="dm-dim" onKeyDown={onKey}>
-      <div className="dm-guide dm-window" ref={box} role="dialog" aria-modal="true" aria-labelledby="dm-guide-title" aria-describedby="dm-guide-line">
+      <div className="dm-guide dm-window" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-guide-title" aria-describedby="dm-guide-line">
         <img key={at} className={calm ? 'dm-guide__picture' : 'dm-guide__picture dm-guide__picture--in'} src={slide.picture} alt="" width={520} height={240} aria-hidden="true" />
         <div className="dm-guide__content">
           <p className="dm-guide__count">

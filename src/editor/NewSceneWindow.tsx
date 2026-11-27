@@ -130,9 +130,8 @@ export function NewSceneWindow({ onClose }: { onClose: () => void }) {
       onClose();
     };
     window.addEventListener("keydown", onKey, true);
-    dialog.current
-      ?.querySelector<HTMLElement>('[aria-checked="true"]')
-      ?.focus();
+    // focus the window itself, not a control, so no focus ring shows until someone presses Tab (:focus-visible)
+    dialog.current?.focus();
     return () => window.removeEventListener("keydown", onKey, true);
   }, [onClose]);
 
@@ -162,6 +161,7 @@ export function NewSceneWindow({ onClose }: { onClose: () => void }) {
       <div
         className="dm-newscene dm-window"
         ref={dialog}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="dm-newscene-title"
