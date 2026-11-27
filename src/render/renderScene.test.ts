@@ -3,7 +3,7 @@ import fc from 'fast-check'
 import { PoseCache, preparePath, rawPose } from '../engine'
 import { makePath } from '../engine/testHelpers'
 import { ImageStore } from './imageStore'
-import { LINE_WIDTH, renderScene } from './renderScene'
+import { LINE_DASH, LINE_WIDTH, renderScene } from './renderScene'
 import type { Scene } from './scene'
 import { callsNamed, createFakeCtx } from './testCtx'
 
@@ -55,14 +55,32 @@ describe('renderScene', () => {
   it('sizes the guide by guideScale when it is given (a dense screen)', () => {
     const { ctx, calls } = createFakeCtx()
     renderScene(ctx, sceneWith([]), 0, { ...options, showPaths: true, scale: 0.5, guideScale: 0.25 })
-    expect(calls).toContainEqual(['set:lineWidth', LINE_WIDTH * 4]) // 2 px on screen
-    expect(LINE_WIDTH).toBe(2) // James, 2026-11-26 (was 2.1)
+    expect(calls).toContainEqual(['set:lineWidth', LINE_WIDTH * 4]) // 1.5 px on screen
+    expect(LINE_WIDTH).toBe(1.5) // James, 2026-11-27 (was 2)
+    expect(calls).toContainEqual(['setLineDash', LINE_DASH.map((d) => d * 4)]) // 6 on, 4 off on screen
+  })
+
+  it('the line is dashed, 1.5 px, in its colour, one stroke; the pause markers are never dashed', () => {
+    const withPause = sceneWith([], { pauses: [{ at: 0.5, seconds: 1 }] })
+    const { ctx, calls } = createFakeCtx()
+    renderScene(ctx, withPause, 0, { ...options, showPaths: true, scale: 1 })
+    const dash = calls.findIndex((c) => c[0] === 'setLineDash' && (c[1] as number[]).length === 2)
+    const lineStroke = calls.findIndex((c, i) => i > dash && c[0] === 'stroke')
+    const undash = calls.findIndex((c, i) => i > lineStroke && c[0] === 'setLineDash' && (c[1] as number[]).length === 0)
+    const marker = calls.findIndex((c) => c[0] === 'arc' && c[3] === 13)
+    expect(dash).toBeGreaterThan(-1)
+    expect(calls[dash]?.[1]).toEqual([6, 4])
+    expect(undash).toBeGreaterThan(lineStroke)
+    expect(marker).toBeGreaterThan(undash) // the marker's rim is drawn solid, as before
+    expect(calls.filter((c) => c[0] === 'set:strokeStyle' && c[1] === '#6366F1')).toHaveLength(1)
+    // no start dot or end arrow: the only arc is the pause marker
+    expect(callsNamed(calls, 'arc').filter((c) => c[3] !== 13 * 1)).toHaveLength(0)
   })
 
   it('keeps the guide the same size on screen when the preview is scaled down', () => {
     const { ctx, calls } = createFakeCtx()
     renderScene(ctx, sceneWith([]), 0, { ...options, showPaths: true, scale: 0.25 })
-    expect(calls).toContainEqual(['set:lineWidth', LINE_WIDTH * 4]) // 2.1 px on screen, 30% thinner than 3
+    expect(calls).toContainEqual(['set:lineWidth', LINE_WIDTH * 4]) // 1.5 px on screen
   })
 
   it('moves each object to the engine position and angle', () => {

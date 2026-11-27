@@ -512,3 +512,6 @@
 - James changed his 2026-11-25 rule "all scenes ticked": now only the scene being edited is ticked when the popover opens.
 - Scene names: options were (a) keep "Scene 3 · James" in the export list only, (b) one name everywhere. Choice: (b), `sceneDisplayName` in the store. Why: James asked for the same name in the list, the label above the canvas and the file names. The stored name already was "James" or "Scene 3", so only the list's prefix had to go.
 - Differs from Figma 287:6534 ("Scene 1 · Intro"); James's call.
+
+## 2026-11-27: The dash of the path line
+- James asked for a dashed 1.5 px line but gave no dash size. Choice: 6 px drawn, 4 px gap, in screen pixels (the same at any zoom), with flat ends so the dashes stay crisp. Easy to change: `LINE_DASH` in `renderScene.ts`.

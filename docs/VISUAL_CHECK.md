@@ -560,3 +560,6 @@ Intentional difference from Figma 287:6534: rows show the scene's own name ("Int
 
 ## 2026-11-27 Selection box handles 6 x 6
 Handles are now 6 x 6 black squares (James; were 3 x 3 in the row above). Everything else in "Thinner selection box" stays.
+
+## 2026-11-27 Dashed path lines
+Screenshot `docs/figma/check-dashed-path-lines.png` (1440 x 1024): 1.5 px dashed indigo lines over the objects, solid pause marker, no dots or arrows. James's call, not from a Figma frame. Where a line crosses an object of the same indigo, it cannot be seen there (same colour).
