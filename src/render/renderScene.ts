@@ -2,6 +2,7 @@ import { normalizePauses, pointAt, preparePath, smoothedPose } from '../engine'
 import type { Path, Pose, PoseCache, PreparedPath } from '../engine'
 import { drawObject } from './drawObject'
 import { fillBackground } from './fill'
+import { PATH_LINE_COLOR, pathLineColour } from './lineColour'
 import type { Ctx2D } from './drawObject'
 import type { ImageStore } from './imageStore'
 import { objectsOnPath, withoutHidden } from './scene'
@@ -32,7 +33,7 @@ export interface RenderOptions {
 
 /** While a new path is drawn, the other lines drop to this opacity. */
 export const GUIDE_FADE = 0.2
-const GUIDE_COLOR = '#6366F1'
+const GUIDE_COLOR = PATH_LINE_COLOR
 const GUIDE_RIM = '#FFFFFF'
 /** The path line in screen pixels: 1.5 px, dashed (James, 2026-11-27; was 2 px solid). */
 export const LINE_WIDTH = 1.5
@@ -46,12 +47,13 @@ export const MARKER_SELECTED = '#1E1B4B'
  * pause point (Figma 260:5790: a 26px disc with a 2.5px white rim and two 3 x 12 bars; the selected one is #1E1B4B).
  * No text. Sizes are in screen pixels (`unit` = 1 / scale), so the guide looks the same at any preview size.
  */
-function drawPathGuide(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: number, alpha = 1, selectedPauseIndex: number | null = null): void {
+function drawPathGuide(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: number, alpha = 1, selectedPauseIndex: number | null = null, lineColour = GUIDE_COLOR): void {
   if (path.points.length < 2) return
   ctx.save()
   if (alpha !== 1) ctx.globalAlpha = alpha
-  // one dashed stroke in the path's colour: no outline, no start dot, no end arrow (James, 2026-11-27)
-  ctx.strokeStyle = GUIDE_COLOR
+  // one dashed stroke in the path's colour (white on a background close to that purple): no outline, no start dot, no
+  // end arrow (James, 2026-11-27)
+  ctx.strokeStyle = lineColour
   ctx.lineWidth = LINE_WIDTH * unit
   ctx.lineJoin = 'round'
   ctx.lineCap = 'butt'
@@ -126,10 +128,12 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
   // While editing, every path line and its pause markers come after all the objects, so a big picture never covers a
   // marker (James, 2026-11-26). Same layer order among the lines. The export (showPaths false) draws no lines at all.
   if (showPaths) {
+    // worked out from the background each frame, so a new background colour switches the line at once
+    const lineColour = pathLineColour(scene.background)
     for (const { path, prepared } of layers) {
       // "Show line" off hides just this path's line and pause markers; its objects still move.
       if (path.showLine === false) continue
-      drawPathGuide(ctx, path, prepared, unit, focusPathId === undefined || focusPathId === path.id ? 1 : GUIDE_FADE, selectedPause?.pathId === path.id ? selectedPause.index : null)
+      drawPathGuide(ctx, path, prepared, unit, focusPathId === undefined || focusPathId === path.id ? 1 : GUIDE_FADE, selectedPause?.pathId === path.id ? selectedPause.index : null, lineColour)
     }
   }
   ctx.restore()

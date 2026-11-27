@@ -566,3 +566,6 @@ Screenshot `docs/figma/check-dashed-path-lines.png` (1440 x 1024): 1.5 px dashed
 
 ## 2026-11-27 Selection box on dark scenes
 White line and handles on dark backgrounds, black on light ones (James; not a Figma frame). Covered by tests in `SelectionInk.test.tsx`. Things I couldn't check: no side-by-side screenshot on a dark scene yet; the sample project has no dark scene.
+
+## 2026-11-27 Path line on purple scenes
+White dashed line when the background is close to the line's purple (James; not a Figma frame). Covered by tests. Things I couldn't check: no screenshot on a purple scene yet (the sample has none).

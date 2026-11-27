@@ -519,3 +519,7 @@
 ## 2026-11-27: When a background counts as dark
 - Options: (a) a fixed brightness cut-off (for example HSV value under 50%), (b) WCAG luminance: use whichever of black or white has more contrast with the background.
 - Choice: (b). Why: it follows how bright a colour looks to people (a bright purple like #6200E1 gets white, a bright orange gets black), and it is a known rule. A gradient counts by the average luminance of its two colours.
+
+## 2026-11-27: When the path line counts as too close to the background
+- Options: (a) contrast ratio, (b) how different the two colours look (CIE76 colour difference in Lab), as James asked ("by how close the two colours are").
+- Choice: (b), white when the difference is under 25. Examples: #5B5FEF 4, #8B6CF0 10, #6B3FD8 18 and #3B82F6 23 get white; #6200E1 43 and #1E1B4B 59 keep the purple. A gradient gets white when either colour is that close. The cut-off is one number, `LINE_MIN_DIFFERENCE`.
