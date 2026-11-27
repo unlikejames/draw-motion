@@ -26,6 +26,7 @@ Figma file `S7xg55ZnXUHVwIZBs4BHq8` decides how the UI looks. This section outra
 - Active tool colour: primary purple #6B3FD8 (Figma "Left panel — simplified, dark (25 Nov)" 271:2605). There is no Pen tool.
 - Light surfaces where used (canvas, cards): #FFFFFF and #EFE9E1.
 - Corners: 12px small controls, 18-20px panels and cards, 24px windows.
+- Windows over the dim (Custom size, New scene, Export, the intro guide and any later one) use the shared `.dm-window` look (James, 27 Nov): surface #292524, boxes inside #36312F, a 1 px white 8% border. The editor panels and the small popovers keep #1C1917.
 
 ## Layout (editor, desktop 1440 wide)
 - Left (Figma "AFTER" 275:21401, 240 wide, padding 12/12/6/12, 14 apart): no "Tools" heading; Move (V) and "Draw a path" (P) as full-width rows with the key letter on the right; a line; "Preset paths" with Line, Arc, Circle and Spiral tiles (45 x 45, names under them, full-name tooltips on hover or focus); a line; then "Paths" (list 230 wide).
