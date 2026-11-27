@@ -600,3 +600,6 @@ During a real MP4 export at 1440 x 1024: `docs/figma/check-cauldron-glow-strong.
 ## 2026-11-27 Export done window v3 (Figma 363:9392)
 Real MP4 of the sample (16:9) in the browser: `docs/figma/check-export-done-v3-wide.png`. Video plays on a loop with pause, progress and "0:07 / 0:07"; spec sheet File, Size, Length, Frame rate, File size from the file; Ready for YouTube, Websites; Download; x. Same values as Figma (padding 20 24 20 20, gap 28, sheet #36312F 12 px, Download #6B3FD8 12 px, x 28 square 8 px).
 Intentional differences: a wide video gets a 336 wide box and sits in the middle of the details (Figma shows only 9:16). The play icon is not in Figma (only pause is): it is the pause button's circle with the triangle from Figma's preview play button. Things I couldn't check: a 9:16 export in the browser (the sample is 16:9); the tests cover the 9:16 tags.
+
+## 2026-11-27 Export done v3, redrawn (Figma 363:9392)
+Real 9:16 MP4 (Product reveal) in the browser: `docs/figma/check-export-done-v3-reel.png`. Full-height dark panel on the left, the video 252 x 448 with 20 px round it, the details centred with Download 40 below the tags, x top right; window corners 32 as in Figma. Tags Reels, TikTok, WhatsApp Status. Intentional difference: the x sits 20 px from the edges (James's note; Figma has 19 and 15).
