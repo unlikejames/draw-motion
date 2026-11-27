@@ -3613,6 +3613,343 @@
     animation: none !important;
   }
 }
+.dm-guide__picture > svg {
+  display: block;
+}
+/* Each slide's picture moves to show what it teaches (James, 2026-11-27). Only the open slide's picture is drawn and it
+   starts fresh each time (a new element). Only position, size, turn and see-through change. `--live` is left off with
+   reduced motion, and the media query below stops everything too, so the picture is the still Figma frame. */
+.dm-guide__art--live .dm-ga-ghost {
+  animation: dm-ga-float 2.5s ease-in-out infinite;
+}
+.dm-guide__art--live .dm-ga-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dm-ga-spin 60s linear infinite;
+}
+.dm-guide__art--live .dm-ga-glow {
+  animation: dm-ga-glow 3s ease-in-out infinite;
+}
+@keyframes dm-ga-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes dm-ga-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes dm-ga-glow {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+/* Slide 2: the picked look goes Reel, Post, Wide, Post, one a second (a 4 s loop), with a 3 px lift */
+.dm-guide__art--live .dm-ga-size--reel,
+.dm-guide__art--live .dm-ga-size--wide {
+  animation: dm-ga-lift-once 4s ease-in-out infinite;
+}
+.dm-guide__art--live .dm-ga-size--reel > rect:first-child,
+.dm-guide__art--live .dm-ga-size--wide > rect:first-child {
+  animation: dm-ga-pick-once 4s ease-in-out infinite;
+}
+.dm-guide__art--live .dm-ga-size--post {
+  animation: dm-ga-lift-twice 4s ease-in-out infinite;
+}
+.dm-guide__art--live .dm-ga-size--post > rect:first-child {
+  animation: dm-ga-pick-twice 4s ease-in-out infinite;
+}
+.dm-guide__art--live .dm-ga-size--wide,
+.dm-guide__art--live .dm-ga-size--wide > rect:first-child {
+  animation-delay: -2s;
+}
+@keyframes dm-ga-pick-once {
+  0%,
+  21% {
+    fill-opacity: 1;
+  }
+  25%,
+  96% {
+    fill-opacity: 0.18;
+  }
+  100% {
+    fill-opacity: 1;
+  }
+}
+@keyframes dm-ga-lift-once {
+  0%,
+  21% {
+    transform: translateY(-3px);
+  }
+  25%,
+  96% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes dm-ga-pick-twice {
+  0%,
+  21%,
+  50%,
+  71%,
+  100% {
+    fill-opacity: 0.18;
+  }
+  25%,
+  46%,
+  75%,
+  96% {
+    fill-opacity: 1;
+  }
+}
+@keyframes dm-ga-lift-twice {
+  0%,
+  21%,
+  50%,
+  71%,
+  100% {
+    transform: translateY(0);
+  }
+  25%,
+  46%,
+  75%,
+  96% {
+    transform: translateY(-3px);
+  }
+}
+/* Slide 3: the line draws itself left to right, the dot rides it, rests at the end, and it starts again (4.5 s) */
+.dm-guide__art--live .dm-ga-line {
+  stroke-dasharray: 1;
+  animation: dm-ga-draw 4.5s ease-in-out infinite;
+}
+.dm-guide__art--live .dm-ga-dot {
+  cx: 0;
+  cy: 0;
+  offset-path: var(--dm-ga-route);
+  offset-rotate: 0deg;
+  animation: dm-ga-ride 4.5s ease-in-out infinite;
+}
+@keyframes dm-ga-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  35%,
+  92% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes dm-ga-ride {
+  0%,
+  34% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  38% {
+    offset-distance: 0%;
+    opacity: 1;
+  }
+  78%,
+  92% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+/* Slide 4: the pick goes Glide, Bounce, Zip, Steady, one a second; the dot slides along the line and stops at the pause
+   marker, which pulses as it stops (4 s) */
+.dm-guide__art--live .dm-ga-chip > rect {
+  animation: dm-ga-chip-fill 4s ease-in-out infinite;
+}
+.dm-guide__art--live .dm-ga-chip > .dm-ga-label--dark {
+  animation: dm-ga-chip-dark 4s ease-in-out infinite;
+}
+.dm-guide__art--live .dm-ga-chip > .dm-ga-label--light {
+  animation: dm-ga-chip-light 4s ease-in-out infinite;
+}
+/* each chip is a second further on (the extra class outranks the `animation` shorthand above) */
+.dm-guide__art--live .dm-ga-chip.dm-ga-chip--2 > * {
+  animation-delay: -3s;
+}
+.dm-guide__art--live .dm-ga-chip.dm-ga-chip--3 > * {
+  animation-delay: -2s;
+}
+.dm-guide__art--live .dm-ga-chip.dm-ga-chip--4 > * {
+  animation-delay: -1s;
+}
+@keyframes dm-ga-chip-fill {
+  0%,
+  21% {
+    fill-opacity: 1;
+  }
+  25%,
+  96% {
+    fill-opacity: 0.18;
+  }
+  100% {
+    fill-opacity: 1;
+  }
+}
+@keyframes dm-ga-chip-dark {
+  0%,
+  21% {
+    opacity: 1;
+  }
+  25%,
+  96% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes dm-ga-chip-light {
+  0%,
+  21% {
+    opacity: 0;
+  }
+  25%,
+  96% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.dm-guide__art--live .dm-ga-rider {
+  animation: dm-ga-rider 4s ease-in-out infinite;
+}
+.dm-guide__art--live .dm-ga-marker {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dm-ga-pulse 4s ease-in-out infinite;
+}
+/* the dot stops just left of the marker (its edge 1 px from the marker's), then goes on to the line's end */
+@keyframes dm-ga-rider {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  30%,
+  55% {
+    transform: translateX(127px);
+  }
+  88% {
+    transform: translateX(300px);
+    opacity: 1;
+  }
+  96%,
+  100% {
+    transform: translateX(300px);
+    opacity: 0;
+  }
+}
+@keyframes dm-ga-pulse {
+  0%,
+  30%,
+  46%,
+  100% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.15);
+  }
+}
+/* Slide 5: the back cards fan out a little and settle, the MP4 card lifts, the play icon pulses once (3 s) */
+.dm-guide__art--live .dm-ga-back {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+/* the back cards' own play icon and "MP4" sit behind the front card in Figma; fanned out they would peek out */
+.dm-guide__art--live .dm-ga-back > path {
+  opacity: 0;
+}
+.dm-guide__art--live .dm-ga-back--left {
+  animation: dm-ga-fan-left 3s ease-in-out infinite;
+}
+.dm-guide__art--live .dm-ga-back--right {
+  animation: dm-ga-fan-right 3s ease-in-out infinite;
+}
+.dm-guide__art--live .dm-ga-front {
+  animation: dm-ga-lift 3s ease-in-out infinite;
+}
+.dm-guide__art--live .dm-ga-play {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dm-ga-play 3s ease-in-out infinite;
+}
+@keyframes dm-ga-fan-left {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes dm-ga-fan-right {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes dm-ga-lift {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes dm-ga-play {
+  0%,
+  40%,
+  56%,
+  100% {
+    transform: scale(1);
+  }
+  48% {
+    transform: scale(1.18);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-guide__picture *,
+  .dm-guide__picture--in {
+    animation: none !important;
+  }
+}
 /* Content (336:7470): padding 24/28, 10 apart */
 .dm-guide__content {
   display: flex;

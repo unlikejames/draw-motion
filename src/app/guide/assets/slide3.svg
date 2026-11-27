@@ -4,8 +4,8 @@
 <rect width="520" height="455" rx="20" fill="#1C1917"/>
 <g id="Illustration">
 <rect width="520" height="240" fill="url(#paint0_linear_18_598)"/>
-<path id="Vector" d="M90 180C160 59.9999 260 220 330 110C360 59.9999 420 69.9999 440 79.9999" stroke-width="5" stroke-linecap="round" stroke="white"/>
-<circle id="Ellipse" cx="330" cy="109" r="16.917" fill="#FFB547"/>
+<path class="dm-ga-line" pathLength="1" id="Vector" d="M90 180C160 59.9999 260 220 330 110C360 59.9999 420 69.9999 440 79.9999" stroke-width="5" stroke-linecap="round" stroke="white"/>
+<circle class="dm-ga-dot" style="--dm-ga-route: path('M90 180C160 59.9999 260 220 330 110C360 59.9999 420 69.9999 440 79.9999')" id="Ellipse" cx="330" cy="109" r="16.917" fill="#FFB547"/>
 </g>
 </g>
 </g>

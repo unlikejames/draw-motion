@@ -97,6 +97,74 @@ describe('intro guide (Figma 338:7960)', () => {
     expect(document.activeElement).toBe(skip)
   })
 
+  it('each slide draws its Figma picture inline with the parts its animation moves; only the open one, fresh each time', () => {
+    render(<IntroGuide onDone={vi.fn()} />)
+    const parts = [
+      ['dm-ga-rays', 'dm-ga-glow', 'dm-ga-ghost'],
+      ['dm-ga-size--reel', 'dm-ga-size--post', 'dm-ga-size--wide'],
+      ['dm-ga-line', 'dm-ga-dot'],
+      ['dm-ga-chip--1', 'dm-ga-chip--4', 'dm-ga-rider', 'dm-ga-marker'],
+      ['dm-ga-back--left', 'dm-ga-back--right', 'dm-ga-front', 'dm-ga-play'],
+    ]
+    let before: Element | null = null
+    parts.forEach((names, i) => {
+      const pictures = document.querySelectorAll('.dm-guide__picture')
+      expect(pictures).toHaveLength(1)
+      const picture = pictures[0] as Element
+      expect(picture).not.toBe(before) // a new element: its animation starts from the beginning
+      expect(picture.className).toContain(`dm-guide__art--live dm-guide__art--${i + 1}`)
+      for (const name of names) expect(picture.querySelector(`.${name}`)).not.toBeNull()
+      // ids carry the slide's own prefix, so two pictures never share one
+      expect(picture.innerHTML).not.toContain('_18_598')
+      expect(picture.innerHTML).toContain(`_dm-guide-${i + 1}`)
+      before = picture
+      if (i < 4) fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    })
+  })
+
+  it('with reduced motion the picture is the still Figma frame (nothing is live)', () => {
+    const had = window.matchMedia
+    window.matchMedia = ((q: string) => ({ matches: q.includes('reduce'), media: q }) as MediaQueryList) as typeof window.matchMedia
+    try {
+      render(<IntroGuide onDone={vi.fn()} />)
+      expect(document.querySelector('.dm-guide__picture')).not.toBeNull()
+      expect(document.querySelector('.dm-guide__art--live')).toBeNull()
+    } finally {
+      window.matchMedia = had
+    }
+    expect(editorCss).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-guide__picture \*,\s*\.dm-guide__picture--in\s*{\s*animation:\s*none !important/)
+  })
+
+  it('the animations move only position, size, turn and see-through (no layout), at the asked speeds', () => {
+    const frames = [...editorCss.matchAll(/@keyframes (dm-ga-[\w-]+)\s*{([\s\S]*?)\n}/g)]
+    expect(frames.length).toBeGreaterThanOrEqual(15)
+    const allowed = new Set(['transform', 'opacity', 'fill-opacity', 'stroke-dashoffset', 'offset-distance'])
+    for (const [, name, body] of frames) {
+      const props = [...(body ?? '').matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1])
+      for (const p of props) expect(allowed.has(p as string), `${name}: ${p}`).toBe(true)
+    }
+    const rule = (sel: string) => new RegExp(`\\${sel}\\s*{([^}]*)}`).exec(editorCss)?.[1] ?? ''
+    expect(rule('.dm-guide__art--live .dm-ga-ghost')).toMatch(/dm-ga-float 2\.5s ease-in-out infinite/)
+    expect(editorCss).toMatch(/@keyframes dm-ga-float\s*{[\s\S]*?translateY\(-6px\)/)
+    expect(rule('.dm-guide__art--live .dm-ga-rays')).toMatch(/dm-ga-spin 60s linear infinite/)
+    expect(rule('.dm-guide__art--live .dm-ga-glow')).toMatch(/dm-ga-glow 3s/)
+    // slide 2 and 4: one pick a second (4 steps in 4 s); each chip a second further on
+    expect(rule('.dm-guide__art--live .dm-ga-chip > rect')).toMatch(/4s/)
+    expect(editorCss).toMatch(/\.dm-ga-chip\.dm-ga-chip--2 > \*\s*{\s*animation-delay:\s*-3s/)
+  })
+
+  it('slide 4: the dot rests just left of the pause marker while the marker pulses', () => {
+    const slide4 = slideSvgs['./assets/slide4.svg'] ?? ''
+    // the dot starts at the line's left end (110) with r 7; the marker's left edge is at 245
+    expect(slide4).toMatch(/<circle class="dm-ga-rider" cx="110" cy="163.5" r="7"/)
+    const stop = Number(/30%,\s*55%\s*{\s*transform:\s*translateX\((\d+)px\)/.exec(editorCss)?.[1])
+    expect(110 + stop + 7).toBeLessThan(245)
+    expect(110 + stop + 7).toBeGreaterThan(240)
+    expect(editorCss).toMatch(/@keyframes dm-ga-pulse\s*{[\s\S]*?38%\s*{\s*transform:\s*scale\(1\.15\)/)
+    // the still frame is Figma's: the dot is see-through, Bounce has its dark label showing
+    expect(slide4).toMatch(/class="dm-ga-rider"[^>]*opacity="0"/)
+  })
+
   it('matches Figma: 520 wide, #1C1917, 20 px corners; title Bold 24; line 15 white 80%; dots and buttons', () => {
     const rule = (sel: string) => new RegExp(`\\${sel}\\s*{([^}]*)}`).exec(editorCss)?.[1] ?? ''
     expect(rule('.dm-guide')).toMatch(/width:\s*520px[\s\S]*border-radius:\s*20px[\s\S]*background:\s*var\(--dm-panel\)/)
