@@ -590,3 +590,6 @@ Screenshot `docs/figma/check-window-custom-size-snap.png`: no line under the box
 
 ## 2026-11-27 Cauldron glow breathes
 During a real MP4 export at 1440 x 1024: `docs/figma/check-cauldron-glow-strong.png` (frame 48, wider, brighter glow) and `docs/figma/check-cauldron-glow-soft.png` (frame 144, softer). James's call, not a Figma frame.
+
+## 2026-11-27 Step tour on a blank canvas; preset tiles without tooltips
+`docs/figma/check-tour-blank-step2.png`: on a blank canvas, Next on step 1 added the starter Arc (selected, Undo on) and step 2 points at Image; steps 3 and 4 followed, and `check-tour-blank-step5.png` shows step 5 at Export. `check-preset-no-tooltip.png`: hovering Arc shows no tooltip. Intentional difference from Figma 338:8100 for the preset tiles (James).
