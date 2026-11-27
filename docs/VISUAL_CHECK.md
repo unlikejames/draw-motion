@@ -584,3 +584,6 @@ Intentional difference from Figma (windows #1C1917): James's call, 27 Nov.
 
 ## 2026-11-27 Custom size preview caption removed
 Intentional difference from Figma 321:6020: no "1200 × 800 · 3:2" caption under the preview (James). Screenshot `docs/figma/check-window-custom-size-nocaption.png`.
+
+## 2026-11-27 Custom size: no rule line, sizes snap
+Screenshot `docs/figma/check-window-custom-size-snap.png`: no line under the boxes; a typed 80050 became 3840 on leaving the box, and the preview turned tall. Intentional difference from Figma 321:6020 (James).

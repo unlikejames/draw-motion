@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import fc from 'fast-check'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CUSTOM_MAX, CUSTOM_MIN, helpText, keepRatio, loadLastCustom, parseSide, previewBox, previewLabel, ratioLabel, saveLastCustom } from './customSize'
+import { CUSTOM_MAX, CUSTOM_MIN, helpText, keepRatio, loadLastCustom, parseSide, previewBox, previewLabel, ratioLabel, saveLastCustom, snapSide } from './customSize'
 import { CustomSizeWindow } from './CustomSizeWindow'
 
 afterEach(() => cleanup())
@@ -41,6 +41,31 @@ describe('Custom size rules (Figma 321:6020)', () => {
           expect(v - n).toBeLessThanOrEqual(1)
           expect(v).toBeLessThanOrEqual(CUSTOM_MAX)
         }
+      }),
+    )
+  })
+
+  it('snapSide: out of range snaps to the nearest limit, odd rounds up to even, only a non-number is null', () => {
+    expect(snapSide('150')).toBe(200)
+    expect(snapSide('0')).toBe(200)
+    expect(snapSide('9000')).toBe(3840)
+    expect(snapSide('1081')).toBe(1082)
+    expect(snapSide('3,839')).toBe(3840)
+    expect(snapSide('')).toBeNull()
+    expect(snapSide('abc')).toBeNull()
+    expect(snapSide('12.5')).toBeNull()
+  })
+
+  it('[PBT] any whole number snaps to an even side inside the limits; inside them it matches parseSide', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 100000 }), (n) => {
+        const s = snapSide(String(n)) as number
+        expect(s % 2).toBe(0)
+        expect(s).toBeGreaterThanOrEqual(CUSTOM_MIN)
+        expect(s).toBeLessThanOrEqual(CUSTOM_MAX)
+        if (n < CUSTOM_MIN) expect(s).toBe(CUSTOM_MIN)
+        else if (n > CUSTOM_MAX) expect(s).toBe(CUSTOM_MAX)
+        else expect(s).toBe(parseSide(String(n)))
       }),
     )
   })
@@ -99,21 +124,65 @@ describe('Custom size window', () => {
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy()
   })
 
-  it('the preview redraws as you type; "Use this size" is off until both sides are valid', () => {
-    const { width, height, use, onUse } = setup()
+  it('the preview redraws as you type; no rule line and no error message under the boxes (James, 27 Nov)', () => {
+    const { width, height, use } = setup()
     fireEvent.change(width(), { target: { value: '1920' } })
     fireEvent.change(height(), { target: { value: '1080' } })
     expect(screen.queryByText('1920 × 1080 · 16:9')).toBeNull()
     const shape = document.querySelector('.dm-customwin__shape') as HTMLElement
     expect([shape.style.width, shape.style.height]).toEqual(['196px', '110px'])
+    expect(screen.queryByText(/Between 200 and 3,840/)).toBeNull()
+    expect(document.querySelector('.dm-customwin__help')).toBeNull()
+    expect(screen.getByRole('dialog').getAttribute('aria-describedby')).toBeNull()
+    // too small: no message, and the button still works
     fireEvent.change(height(), { target: { value: '150' } })
-    expect(use().disabled).toBe(true)
-    expect(height().getAttribute('aria-invalid')).toBe('true')
-    expect(screen.getByText('Between 200 and 3,840 px.')).toBeTruthy()
-    fireEvent.click(use())
-    expect(onUse).not.toHaveBeenCalled()
-    fireEvent.change(height(), { target: { value: '1081' } })
     expect(use().disabled).toBe(false)
+    expect(height().getAttribute('aria-invalid')).toBe('false')
+    // only a box with no number at all turns the button off
+    fireEvent.change(height(), { target: { value: '' } })
+    expect(use().disabled).toBe(true)
+  })
+
+  it('a size out of range snaps to the nearest limit when you leave the box, and the preview follows', () => {
+    const { width, height } = setup()
+    fireEvent.change(height(), { target: { value: '150' } })
+    fireEvent.blur(height())
+    expect(height().value).toBe('200')
+    fireEvent.change(width(), { target: { value: '9000' } })
+    fireEvent.blur(width())
+    expect(width().value).toBe('3840')
+    const shape = document.querySelector('.dm-customwin__shape') as HTMLElement
+    const want = previewBox({ width: 3840, height: 200 })
+    expect([shape.style.width, shape.style.height]).toEqual([`${want.width}px`, `${want.height}px`])
+    // an odd number shows as the even one it becomes; a number in range is left alone
+    fireEvent.change(width(), { target: { value: '1081' } })
+    fireEvent.blur(width())
+    expect(width().value).toBe('1082')
+    fireEvent.change(width(), { target: { value: '1200' } })
+    fireEvent.blur(width())
+    expect(width().value).toBe('1200')
+  })
+
+  it('"Use this size" and Enter snap too, so nobody gets stuck', () => {
+    const { width, height, use, onUse } = setup()
+    fireEvent.change(width(), { target: { value: '50' } })
+    fireEvent.change(height(), { target: { value: '5000' } })
+    fireEvent.click(use())
+    expect(onUse).toHaveBeenLastCalledWith({ width: 200, height: 3840 })
+    expect([width().value, height().value]).toEqual(['200', '3840'])
+    fireEvent.change(width(), { target: { value: '99999' } })
+    fireEvent.keyDown(width(), { key: 'Enter' })
+    expect(onUse).toHaveBeenLastCalledWith({ width: 3840, height: 3840 })
+  })
+
+  it('with the ratio kept, the other side follows the snapped number when you leave the box', () => {
+    const { width, height } = setup() // 1200 x 800, 3:2
+    fireEvent.click(screen.getByRole('button', { name: 'Keep the ratio' }))
+    fireEvent.change(width(), { target: { value: '18' } }) // half typed: the height does not jump
+    expect(height().value).toBe('800')
+    fireEvent.blur(width())
+    expect(width().value).toBe('200')
+    expect(height().value).toBe('200') // 200 / 1.5 = 133, held at the 200 limit
   })
 
   it('Enter uses the size, Escape closes, the x and Cancel close', () => {

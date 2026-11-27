@@ -539,3 +539,10 @@
 ## 2026-11-27: No caption under the Custom size preview
 - James's call: the caption "1200 × 800 · 3:2" repeated the Width and Height boxes, and the preview already takes the shape. The preview box stays. Differs from Figma 321:6020.
 - The now unused helpers (`previewLabel`, `ratioLabel`) and the `.dm-customwin__label` style were kept, since James asked that nothing else be deleted.
+
+## 2026-11-27: Custom size snaps instead of warning
+- James's call: no "Between 200 and 3,840 px" line and no error message. A number out of range snaps to the nearest limit when you leave the box or use the size, so nobody gets stuck. Differs from Figma 321:6020.
+- Also shown on leaving: an odd number becomes the even one it would be anyway (an MP4 needs even sizes). Before, the removed line told you; now the box shows it.
+- "Use this size" is off only while a box holds no number (empty or letters).
+- With the ratio kept, the other side follows only a number already in range while typing, so a half-typed "18" does not make it jump; on leaving the box it follows the snapped number.
+- `helpText` and its style stay, unused, since nothing else was to be deleted.

@@ -20,6 +20,17 @@ export function parseSide(raw: string): number | null {
   return n % 2 === 0 ? n : n + 1
 }
 
+/**
+ * A typed side snapped into range (James, 27 Nov): a whole number below 200 becomes 200, above 3,840 becomes 3,840, and an
+ * odd one rounds up to even. Null only when it is not a whole number at all (empty, letters), so nobody gets stuck.
+ */
+export function snapSide(raw: string): number | null {
+  const t = raw.trim().replace(/[\s,]/g, '')
+  if (!/^\d{1,9}$/.test(t)) return null
+  const n = Math.min(CUSTOM_MAX, Math.max(CUSTOM_MIN, Number(t)))
+  return n % 2 === 0 ? n : n + 1
+}
+
 /** "3,840" */
 export function grouped(n: number): string {
   return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
