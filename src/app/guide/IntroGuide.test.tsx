@@ -78,6 +78,25 @@ describe('intro guide (Figma 338:7960)', () => {
     expect(onDone).toHaveBeenCalledTimes(1)
   })
 
+  it('the focus ring only follows Tab: after a mouse click on Next, → hands focus back to the guide; after Tab it stays', () => {
+    render(<IntroGuide onDone={vi.fn()} />)
+    const d = screen.getByRole('dialog')
+    const nextButton = screen.getByRole('button', { name: 'Next' })
+    fireEvent.pointerDown(nextButton)
+    nextButton.focus()
+    fireEvent.click(nextButton)
+    fireEvent.keyDown(nextButton, { key: 'ArrowRight' })
+    expect(screen.getByText('3 of 5')).toBeTruthy()
+    expect(document.activeElement).toBe(d)
+    // reached with Tab: focus stays where the keyboard user put it
+    fireEvent.keyDown(d, { key: 'Tab' })
+    const skip = screen.getByRole('button', { name: 'Skip' })
+    skip.focus()
+    fireEvent.keyDown(skip, { key: 'ArrowRight' })
+    expect(screen.getByText('4 of 5')).toBeTruthy()
+    expect(document.activeElement).toBe(skip)
+  })
+
   it('matches Figma: 520 wide, #1C1917, 20 px corners; title Bold 24; line 15 white 80%; dots and buttons', () => {
     const rule = (sel: string) => new RegExp(`\\${sel}\\s*{([^}]*)}`).exec(editorCss)?.[1] ?? ''
     expect(rule('.dm-guide')).toMatch(/width:\s*520px[\s\S]*border-radius:\s*20px[\s\S]*background:\s*var\(--dm-panel\)/)
@@ -88,14 +107,30 @@ describe('intro guide (Figma 338:7960)', () => {
     expect(editorCss).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.dm-guide__picture--in\s*{\s*animation:\s*none !important/)
   })
 
+  it('slide 1 has the white rays over the glow and the #0B113C outline; slide 4 chips centred; slide 5 two see-through cards fanned behind', () => {
+    // Figma 344:7738: rays first, then the lavender glow ("Ellipse 1"), then the ghost
+    const rays = slide1Svg.indexOf('id="White radial rays')
+    const glow = slide1Svg.indexOf('id="Ellipse 1"')
+    expect(rays).toBeGreaterThan(-1)
+    expect(glow).toBeGreaterThan(rays)
+    expect(slide1Svg).toMatch(/<g id="Orange silhouette">\s*<use [^>]*fill="#0B113C"/)
+    const slide4 = slideSvgs['./assets/slide4.svg'] ?? ''
+    // Frame 10 (336:7551): 88 to 432 in a 520 wide picture, centred
+    expect(slide4).toMatch(/<rect x="88" y="78" width="70" height="38"/)
+    const slide5 = slideSvgs['./assets/slide5.svg'] ?? ''
+    const fanned = [...slide5.matchAll(/transform="rotate\((-?[\d.]+) [^"]*" fill="white" fill-opacity="0.5"/g)].map((m) => Number(m[1]))
+    expect(fanned).toHaveLength(2)
+    expect(fanned[0]).toBeLessThan(0)
+    expect(fanned[1]).toBeGreaterThan(0)
+  })
+
   it('the pictures are the Figma exports without backgrounds; only slide 1 has the glow; the ghost has no orange outline', () => {
     const files = Object.values(slideSvgs)
     expect(files).toHaveLength(5)
     for (const f of files) expect(f).not.toMatch(/fill="#1E1E1E"|fill="#404040"/)
     expect(files.filter((f) => /#D2D3FF/i.test(f))).toHaveLength(1)
     expect(slide1Svg).toMatch(/#D2D3FF/i)
-    // the outline colour is the one in the Figma frame (James is still choosing it); never the orange one
-    expect(slide1Svg).toMatch(/id="Orange silhouette"/)
+    // the outline colour is #0B113C (James, 2026-11-27); never the orange one
     expect(slide1Svg).not.toMatch(/#F26B1D|#F97316|#EA580C/i)
   })
 

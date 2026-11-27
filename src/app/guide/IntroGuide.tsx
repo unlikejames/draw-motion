@@ -39,6 +39,13 @@ export function IntroGuide({ onDone }: { onDone: () => void }) {
   const next = () => (last ? onDone() : setAt((a) => a + 1))
   const back = () => setAt((a) => Math.max(0, a - 1))
 
+  // Chrome shows :focus-visible on a focused button after any key press. Unless the button was reached with Tab,
+  // the arrow keys hand focus back to the guide box, so the ring only ever follows Tab (James, 2026-11-27).
+  const tabbed = useRef(false)
+  const calmFocus = () => {
+    if (!tabbed.current && document.activeElement !== box.current) box.current?.focus()
+  }
+
   const onKey = (e: ReactKeyboardEvent) => {
     if (e.key === 'Escape') {
       e.preventDefault()
@@ -46,11 +53,14 @@ export function IntroGuide({ onDone }: { onDone: () => void }) {
       onDone()
     } else if (e.key === 'ArrowRight' || (e.key === 'Enter' && (e.target as HTMLElement).tagName !== 'BUTTON')) {
       e.preventDefault()
+      calmFocus()
       next()
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault()
+      calmFocus()
       back()
     } else if (e.key === 'Tab' && box.current) {
+      tabbed.current = true
       const items = [...box.current.querySelectorAll<HTMLElement>('button')]
       const first = items[0]
       const end = items[items.length - 1]
@@ -66,7 +76,7 @@ export function IntroGuide({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <div className="dm-dim" onKeyDown={onKey}>
+    <div className="dm-dim" onKeyDown={onKey} onPointerDown={() => (tabbed.current = false)}>
       <div className="dm-guide dm-window" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-guide-title" aria-describedby="dm-guide-line">
         <img key={at} className={calm ? 'dm-guide__picture' : 'dm-guide__picture dm-guide__picture--in'} src={slide.picture} alt="" width={520} height={240} aria-hidden="true" />
         <div className="dm-guide__content">

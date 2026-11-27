@@ -508,3 +508,11 @@ Intentional difference: at 1280 wide the template row is drawn at 94% so it stay
 | Slides 2-5 | Pictures are the Figma illustrations exported as SVG; text, dots and buttons as in 338:7960 |
 | Focus on opening | No ring until Tab (the window takes focus) |
 Not yet settled: the ghost outline colour on slide 1 waits for James; it is kept as exported from the frame.
+
+## 2026-11-27 Intro guide, final design (Figma 338:7960; slide 1 is now 344:7737)
+| Slide | Change | Result at 1440 x 831 |
+|---|---|---|
+| 1 | White rays over the lavender glow, ghost outline #0B113C | Same as Figma (`docs/figma/check-intro-guide-1440x831.png`, replaced) |
+| 4 | Feel chips as one centred row (x 88 to 432 in 520) | Same as Figma |
+| 5 | Two white 50% cards behind the MP4 card, tilted -14.4° and 14° | Same as Figma |
+The outline colour question for slide 1 is settled (#0B113C). Found in the check: after a mouse click on Next, pressing → showed Chrome's focus ring on the button; fixed so the ring only follows Tab.
