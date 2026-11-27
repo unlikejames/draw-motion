@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { helpText, keepRatio, parseSide, previewBox, previewLabel } from './customSize'
+import { helpText, keepRatio, parseSide, previewBox } from './customSize'
 import type { Size } from './customSize'
 
 /**
  * The Custom size window (Figma 321:6020, modal 321:6263): Width and Height in px, the keep-the-ratio button, the rule and the
- * real result, a live preview of the shape with its size and ratio, Cancel and "Use this size" (off until both sides are
+ * real result, a live preview of the shape (no caption, James 27 Nov), Cancel and "Use this size" (off until both sides are
  * valid). Enter uses the size, Escape or the x closes, Tab stays inside. The page behind is dimmed black at 70% (321:6262).
  */
 export function CustomSizeWindow({ initial, onUse, onClose }: { initial: Size; onUse: (size: Size) => void; onClose: () => void }) {
@@ -98,8 +98,8 @@ export function CustomSizeWindow({ initial, onUse, onClose }: { initial: Size; o
           {helpText(size)}
         </p>
         <div className="dm-customwin__preview" aria-hidden="true">
+          {/* no caption under it (James, 27 Nov): the sizes are typed in above, and the box takes their shape */}
           {shown ? <span className="dm-customwin__shape" style={shown} /> : <span className="dm-customwin__empty" />}
-          <span className="dm-customwin__label">{size ? previewLabel(size) : '–'}</span>
         </div>
         <div className="dm-customwin__actions">
           <button type="button" className="dm-customwin__cancel" onClick={onClose}>

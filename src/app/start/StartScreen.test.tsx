@@ -101,7 +101,10 @@ describe('start screen (Figma 00, R1)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Custom size' }))
     const win = within(screen.getByRole('dialog', { name: 'Custom size' }))
     expect(win.getByText('Between 200 and 3,840 px. Your video will be 1200 × 800.')).toBeTruthy()
-    expect(win.getByText('1200 × 800 · 3:2')).toBeTruthy()
+    // the preview box has no caption under it (James, 27 Nov)
+    expect(win.queryByText('1200 × 800 · 3:2')).toBeNull()
+    expect(document.querySelector('.dm-customwin__preview .dm-customwin__shape')).not.toBeNull()
+    expect(document.querySelector('.dm-customwin__preview')?.textContent).toBe('')
     fireEvent.change(win.getByLabelText('Width in pixels'), { target: { value: '1081' } })
     // odd rounds up to even, and the text shows the real result
     expect(win.getByText('Between 200 and 3,840 px. Your video will be 1082 × 800.')).toBeTruthy()

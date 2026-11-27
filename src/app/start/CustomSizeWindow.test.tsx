@@ -92,7 +92,10 @@ describe('Custom size window', () => {
     expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy()
     expect(screen.getAllByText('px')).toHaveLength(2)
     expect(screen.getByRole('button', { name: 'Keep the ratio' }).getAttribute('aria-pressed')).toBe('false')
-    expect(screen.getByText('1200 × 800 · 3:2')).toBeTruthy()
+    // the preview box, with no caption under it (James, 27 Nov)
+    expect(document.querySelector('.dm-customwin__preview .dm-customwin__shape')).not.toBeNull()
+    expect(screen.queryByText('1200 × 800 · 3:2')).toBeNull()
+    expect(document.querySelector('.dm-customwin__label')).toBeNull()
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy()
   })
 
@@ -100,7 +103,7 @@ describe('Custom size window', () => {
     const { width, height, use, onUse } = setup()
     fireEvent.change(width(), { target: { value: '1920' } })
     fireEvent.change(height(), { target: { value: '1080' } })
-    expect(screen.getByText('1920 × 1080 · 16:9')).toBeTruthy()
+    expect(screen.queryByText('1920 × 1080 · 16:9')).toBeNull()
     const shape = document.querySelector('.dm-customwin__shape') as HTMLElement
     expect([shape.style.width, shape.style.height]).toEqual(['196px', '110px'])
     fireEvent.change(height(), { target: { value: '150' } })
