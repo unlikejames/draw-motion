@@ -10,7 +10,7 @@ inclusion: always
 - Drawing and playback: one HTML Canvas 2D for the scene, with SVG overlay only for editing handles.
 - Export: WebCodecs `VideoEncoder` (H.264) + `mp4-muxer` for MP4; `gifenc` for GIF.
 - Tests: Vitest for unit tests, fast-check for property-based tests on the motion maths.
-- Hosting: static build (Netlify), no backend.
+- Hosting: Vercel (live at trydrawmotion.vercel.app): the static build plus one serverless function, `api/setup` (Spec 5, see ai-setup.md). Everything else runs in the browser. Moved from Netlify to Vercel on 2026-11-27 (James).
 
 ## Folder layout
 ```
