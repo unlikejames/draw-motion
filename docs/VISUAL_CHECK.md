@@ -543,3 +543,14 @@ Intentional difference: the top bar and preset tooltips sit 12 px under their co
 | Resize area | 8 px round the old corner | 8 px round the new corner |
 | Grab, stretch, rotate areas | round the 8 px box | the same areas, unchanged |
 Screenshot: `docs/figma/check-selection-box-thin.png`. Intentional difference from Figma 03: these sizes come from James, not the frame. Exports never draw the box (it is the editing overlay only).
+
+## 2026-11-27 Intro guide animations (checked in the browser at 1440 x 831)
+| Slide | Seen moving |
+|---|---|
+| 1 | Ghost floats, rays turn, glow pulses; still frame = Figma |
+| 2 | Picked look on Post, lifted |
+| 3 | Line half drawn; later the dot at the line's end |
+| 4 | Dot resting at the marker; one chip picked at a time |
+| 5 | Back cards fanned out |
+Intentional differences: slide 4's moving dot is not in the Figma frame (the animation needs it; hidden when still). Slide 5's back-card icons are hidden while the cards move.
+Found in the check: the chips all changed together, because the `animation` shorthand outranked the per-chip delay. Fixed with a more specific delay rule.

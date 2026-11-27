@@ -1,15 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { prefersReducedMotion } from '../../editor/ScenePreview'
-import slide1 from './assets/slide1.svg'
-import slide2 from './assets/slide2.svg'
-import slide3 from './assets/slide3.svg'
-import slide4 from './assets/slide4.svg'
-import slide5 from './assets/slide5.svg'
+import slide1 from './assets/slide1.svg?raw'
+import slide2 from './assets/slide2.svg?raw'
+import slide3 from './assets/slide3.svg?raw'
+import slide4 from './assets/slide4.svg?raw'
+import slide5 from './assets/slide5.svg?raw'
+
+/**
+ * A slide's picture as markup to draw inline, so its parts can move (the `dm-ga-*` classes). Its ids get the slide's own
+ * prefix, so they never clash with another picture on the page. The markup is the project's own Figma export.
+ */
+export function slideMarkup(svg: string, slide: number): string {
+  return svg.replaceAll('_18_598', `_dm-guide-${slide}`)
+}
 
 /**
  * The five slides of the intro guide (Figma 338:7960, slide 1 over the start screen 338:7594). Each picture is the slide's
- * 520 x 240 illustration exported from Figma (the banner gradient with its picture; only slide 1 has the lavender glow).
+ * 520 x 240 illustration exported from Figma (the banner gradient with its picture; only slide 1 has the lavender glow),
+ * with the parts its animation moves tagged (James, 2026-11-27).
  */
 export const SLIDES: readonly { title: string; line: string; picture: string }[] = [
   { title: 'Welcome to Draw Motion', line: 'Make a short product video by drawing how it moves. No timeline, no keyframes.', picture: slide1 },
@@ -78,7 +87,13 @@ export function IntroGuide({ onDone }: { onDone: () => void }) {
   return (
     <div className="dm-dim" onKeyDown={onKey} onPointerDown={() => (tabbed.current = false)}>
       <div className="dm-guide dm-window" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-guide-title" aria-describedby="dm-guide-line">
-        <img key={at} className={calm ? 'dm-guide__picture' : 'dm-guide__picture dm-guide__picture--in'} src={slide.picture} alt="" width={520} height={240} aria-hidden="true" />
+        {/* key: a new slide mounts a new picture, so its animation starts fresh; only the open slide is drawn */}
+        <div
+          key={at}
+          className={calm ? 'dm-guide__picture' : `dm-guide__picture dm-guide__picture--in dm-guide__art--live dm-guide__art--${at + 1}`}
+          aria-hidden="true"
+          dangerouslySetInnerHTML={{ __html: slideMarkup(slide.picture, at + 1) }}
+        />
         <div className="dm-guide__content">
           <p className="dm-guide__count">
             {at + 1} of {SLIDES.length}

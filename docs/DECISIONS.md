@@ -496,3 +496,10 @@
 - Choice: (c). `BOX_PAD_PX` is 0 (the drawn box), `GRAB_PAD_PX` 8 grows it for grab, stretch and rotate.
 - Why: (a) would bury the stretch area under the path's own line, since the box now sits on it. (b) would leave the visible handles outside their own resize area. With (c) every area keeps its old size.
 - Side effect: on a flat line, a corner handle now sits on the line's end, where its first object rides. A press on that handle resizes the path; the rest of the object still selects it.
+
+## 2026-11-27: How the intro guide pictures move
+- Options: (a) rebuild each picture in CSS or React, (b) draw the Figma SVG inline and animate its own parts, (c) export animated files.
+- Choice: (b). Why: the pictures stay the Figma exports; only class names were added to the parts that move. Ids get a per-slide prefix so inline SVGs never clash.
+- Slide 4's chips change from white to dark text. Each chip has both label colours (the same Figma path, twice) and the pick fades between them, because only see-through may change.
+- Slide 4 has no dot in Figma, but the animation asks for one. It is a small dot (r 7) in slide 3's orange #FFB547, hidden in the still frame.
+- Slide 5's back cards have their own play icon and "MP4" behind the front card; they are hidden while the cards fan out, or they would peek out.
