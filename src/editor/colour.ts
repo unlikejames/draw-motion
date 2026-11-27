@@ -58,3 +58,26 @@ export function withRecent(list: readonly string[], hex: string, max = 5): strin
   if (!clean) return [...list]
   return [clean, ...list.filter((c) => c.toUpperCase() !== clean)].slice(0, max)
 }
+
+/** A colour's relative luminance (WCAG 2.x), 0 (black) to 1 (white). Unreadable input counts as white. */
+export function luminance(hex: string): number {
+  const clean = parseHex(hex)
+  if (!clean) return 1
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(clean.slice(i, i + 2), 16) / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }) as [number, number, number]
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** The contrast ratio of two luminances (WCAG), 1 to 21. */
+const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+
+/**
+ * The colour of the selection box on a scene background (James, 2026-11-27): white on a dark background, black on a light
+ * one, whichever stands out more. A gradient counts by the average brightness of its two colours.
+ */
+export function selectionInk(background: string | { from: string; to: string }): 'black' | 'white' {
+  const l = typeof background === 'string' ? luminance(background) : (luminance(background.from) + luminance(background.to)) / 2
+  return contrast(1, l) > contrast(0, l) ? 'white' : 'black'
+}
