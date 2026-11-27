@@ -102,3 +102,33 @@
   outline-offset: 2px;
   box-shadow: 0 0 0 6px #6366f1;
 }
+
+/* The one tooltip (Figma "Ghost tooltips" 338:8100): 27 high, padding 6 10 6 40, gap 6, 8 px corners, black at 90%,
+   Inter Medium 12 white, the shortcut white at 50%; the ghost (33 x 33) at x 5.2, y -10.3 peeks above the top-left corner.
+   Each control places it (position, top, left) and shows it on hover or keyboard focus. */
+.dm-tip {
+  position: absolute;
+  z-index: 6;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  padding: 6px 10px 6px 40px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 90%);
+  color: #ffffff;
+  font: 500 12px/normal Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.dm-tip__ghost {
+  position: absolute;
+  left: 5.2px;
+  top: -10.28px;
+  width: 33.26px;
+  height: 32.57px;
+}
+.dm-tip__keys {
+  font: inherit;
+  color: rgb(255 255 255 / 50%);
+}

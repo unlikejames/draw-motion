@@ -1,6 +1,7 @@
 import logo from './assets/logo-editor.svg'
 import { MotionStack } from './MotionStack'
 import { ToolsPanel } from './ToolsPanel'
+import { Tooltip } from '../ui/Tooltip'
 
 /** The words on the logo's tooltip, and its spoken name (Figma 314:9445). */
 export const HOME_TIP = 'Back to start screen'
@@ -19,9 +20,7 @@ export function LeftPanel({ onHome }: { onHome?: () => void }) {
             <button type="button" className="dm-home" aria-label={HOME_TIP} aria-describedby="dm-tip-home" onClick={onHome}>
               <img src={logo} alt="" width={133} height={34} draggable={false} />
             </button>
-            <span className="dm-home__tip" role="tooltip" id="dm-tip-home">
-              {HOME_TIP}
-            </span>
+            <Tooltip className="dm-home__tip" id="dm-tip-home" text={HOME_TIP} />
           </span>
         ) : (
           <img className="dm-home__logo" src={logo} alt="Draw Motion" width={133} height={34} draggable={false} />

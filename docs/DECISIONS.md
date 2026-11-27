@@ -484,3 +484,9 @@
 - When a target is missing (steps 2-4 need the Path panel): select the selected or first path; with no path at all, go to the Export step. Why: the user must never be left with a tour that shows nothing.
 - The dim lets clicks through (`pointer-events: none`), because step 1 asks the user to drag on the scene, which the dim covers.
 - Steps 1 and 5 draw the same ghost SVG mirrored with CSS (`scaleX(-1)`), as Figma mirrors that layer; one exported file.
+
+## 2026-11-27: One shared ghost tooltip
+- Options: (a) add the ghost to each of the three tooltip styles, (b) one `Tooltip` component in `src/ui`; each control keeps a small class that only places and shows it.
+- Choice: (b). Why: James asked for one shared component, and the white preset and top bar tooltips no longer match Figma 338:8100.
+- The shortcut format follows Figma ("Undo ⌘Z", "Redo ⇧⌘Z"), with "Ctrl+Z" and "Shift+Ctrl+Z" off a Mac.
+- Not changed: the browser's own `title` tooltips (feel descriptions, "the path is full"); they cannot carry a ghost. The Figma example "Draw a path P" has no tooltip in the app yet (the key letter is on the row), so none was added.
