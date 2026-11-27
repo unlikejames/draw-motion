@@ -472,3 +472,8 @@
 - Options: (a) the first button, (b) the checked option, (c) the window box itself (`tabIndex={-1}`).
 - Choice: (c) for the intro guide, New scene and Export windows. The Custom size window keeps focusing its Width field.
 - Why: James wants the focus ring only after Tab. Browsers can treat programmatic focus on a button as `:focus-visible`, so (a) and (b) showed a ring on opening. Focusing the box keeps keyboard users inside the window (Tab reaches the first button next) with no ring until they move. The Width field is the one thing people type first, so it keeps focus.
+
+## 2026-11-27: Arrow keys in the intro guide and the focus ring
+- Options: (a) leave focus on the clicked button (Chrome then shows the ring after →), (b) always move focus to the guide box on ← and →, (c) move it to the box only when the button was not reached with Tab.
+- Choice: (c).
+- Why: James wants the ring only after Tab. (b) would throw a keyboard user's place away; (c) keeps it for them and hides the ring for mouse users.
