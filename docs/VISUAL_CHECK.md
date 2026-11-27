@@ -500,3 +500,11 @@ Intentional differences: the outline is 1 px (James), not Figma's 2 px. The othe
 | 1280 x 720 | 48% | 176 | All fits |
 Screenshots: `docs/figma/check-start-noscroll-1440x831.png`, `-1430x757.png`, `-1280x720.png` (with the Continue row). In each, the template names end above the ground strip and clear of the edge groups, and nothing is cut off.
 Intentional difference: at 1280 wide the template row is drawn at 94% so it stays clear of the right edge group.
+
+## 2026-11-27 Intro guide (Figma 338:7960, slide 1 over the start screen 338:7594)
+| Check | Result |
+|---|---|
+| Slide 1 at 1440 x 831 over the start screen | Same as Figma 338:7594 (`docs/figma/check-intro-guide-1440x831.png`) |
+| Slides 2-5 | Pictures are the Figma illustrations exported as SVG; text, dots and buttons as in 338:7960 |
+| Focus on opening | No ring until Tab (the window takes focus) |
+Not yet settled: the ghost outline colour on slide 1 waits for James; it is kept as exported from the frame.
