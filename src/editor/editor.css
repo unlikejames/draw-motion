@@ -4546,6 +4546,193 @@
   background: var(--dm-window-surface);
   color: var(--dm-white);
 }
+/* The done window, v3 (James, 27 Nov; Figma "09e Export -- done v3" 363:9392): the video on the left, details on the right,
+   padding 20 24 20 20, 28 apart, 20 px corners. The shared .dm-window surface and border stay. */
+.dm-exportwin--done {
+  width: auto;
+  border-radius: 20px;
+}
+.dm-done {
+  position: relative;
+  display: flex;
+  /* a tall video is the tallest part anyway (Figma); a wide one sits in the middle of the details */
+  align-items: center;
+  gap: 28px;
+  padding: 20px 24px 20px 20px;
+}
+/* The exported video at its real shape (363:9393): 14 px corners, a dark gradient behind it while it loads */
+.dm-done__video {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(to bottom, #2a1f19, #0e0c0b);
+}
+.dm-done__media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* The controls on a soft dark gradient, 90 high at the bottom (363:9400): button 28, track 3 px, "0:01 / 0:03" 11 px */
+.dm-done__controls {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 90px;
+  padding: 0 12px 10px;
+  box-sizing: border-box;
+  align-items: flex-end;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0%), rgb(0 0 0 / 65%));
+}
+.dm-done__play {
+  display: block;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.dm-done__play img {
+  display: block;
+}
+.dm-done__play:focus-visible,
+.dm-done__close:focus-visible,
+.dm-done__download:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+.dm-done__track {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  margin-bottom: 12.5px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 25%);
+}
+.dm-done__progress {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 2px;
+  background: var(--dm-white);
+}
+.dm-done__time {
+  flex: none;
+  margin-bottom: 8px;
+  color: rgb(255 255 255 / 85%);
+  font: 500 11px/normal Inter, system-ui, sans-serif;
+}
+/* Details (363:9408): 348 wide, content and Download 40 apart, centred in the height */
+.dm-done__details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 40px;
+  align-self: stretch;
+  width: 348px;
+}
+.dm-done__content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.dm-done__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dm-done__title {
+  margin: 0;
+  padding-right: 36px;
+  color: var(--dm-white);
+  font: 700 24px/normal Inter, system-ui, sans-serif;
+  letter-spacing: -0.36px;
+}
+.dm-done__sub {
+  margin: 0;
+  color: #a8a29e;
+  font: 400 14px/normal Inter, system-ui, sans-serif;
+}
+/* Spec sheet (363:9419): #36312F, 12 px corners, padding 4 14; rows 8 apart with a white 6% line, 13 px */
+.dm-done__sheet {
+  margin: 0;
+  padding: 4px 14px;
+  border-radius: 12px;
+  background: var(--dm-window-box);
+  font: 400 13px/normal Inter, system-ui, sans-serif;
+}
+.dm-done__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 6%);
+}
+.dm-done__row:last-child {
+  border-bottom: 0;
+}
+.dm-done__row dt {
+  color: #a8a29e;
+}
+.dm-done__row dd {
+  margin: 0;
+  overflow: hidden;
+  color: #f5f5f4;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* "Ready for" and the outline tags (363:9435): 6 apart, 12 px, 1 px white 14%, 6 px corners */
+.dm-done__ready {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: #a8a29e;
+  font: 400 12px/normal Inter, system-ui, sans-serif;
+}
+.dm-done__tag {
+  padding: 3px 8px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 6px;
+  color: #e7e5e4;
+  font-weight: 500;
+}
+/* Download (363:9445): full width, #6B3FD8, 12 px corners, 13 px top and bottom, Semi Bold 15, the icon 8 before */
+.dm-done__download {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px 0;
+  border: 0;
+  border-radius: 12px;
+  background: #6b3fd8;
+  color: var(--dm-white);
+  font: 600 15px/normal Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+/* Close (363:9413): 28 x 28, #36312F, 8 px corners, 19 from the top and the right */
+.dm-done__close {
+  position: absolute;
+  top: 19px;
+  right: 19px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dm-window-box);
+  cursor: pointer;
+}
 .dm-exportwin__head {
   display: flex;
   align-items: center;

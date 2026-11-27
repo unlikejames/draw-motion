@@ -131,12 +131,59 @@ describe('rendering and done (Figma 09b, 09c; R9.3, R9.4)', () => {
     expect(document.querySelector('.dm-cauldron svg')).toBeTruthy()
     // the glow the breathing moves: the path filled with paint0_radial_0_4, inside the bubbling cauldron
     expect(document.querySelector('.dm-cauldron--bubbling #Vector')?.getAttribute('fill')).toBe('url(#paint0_radial_0_4)')
-    expect(await screen.findByText('Your MP4 is ready')).toBeTruthy()
+    // the done window, v3 (Figma 363:9392): the project name as the title, the scene line, the spec sheet
+    expect(await screen.findByRole('heading', { name: 'Intro' })).toBeTruthy()
+    expect(screen.getByText('Scene 1 · fresh out of the cauldron.')).toBeTruthy()
     expect(save).not.toHaveBeenCalled() // nothing is saved until Download
     fireEvent.click(screen.getByRole('button', { name: 'Download MP4' }))
     expect(save).toHaveBeenCalledWith(expect.any(Blob), 'draw-motion-1080x1920-30fps.mp4')
-    fireEvent.click(screen.getByRole('button', { name: 'Export again' }))
-    expect(screen.getByRole('button', { name: 'Export MP4' })).toBeTruthy()
+  })
+
+  it('done v3: the video plays on a loop, with pause and play; spec sheet from the real file; Ready for tags; x closes', async () => {
+    const { onClose } = setup([{ scene: once, name: 'Intro' }])
+    fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
+    await screen.findByRole('heading', { name: 'Intro' })
+    const win = screen.getByRole('dialog')
+    expect(win.className).toBe('dm-exportwin dm-exportwin--done dm-window')
+    const v = win.querySelector('video') as HTMLVideoElement
+    expect(v).not.toBeNull()
+    expect([v.autoplay, v.loop, v.muted]).toEqual([true, true, true])
+    // pause and play
+    v.pause = vi.fn()
+    v.play = vi.fn(() => Promise.resolve())
+    fireEvent.click(screen.getByRole('button', { name: 'Pause the video' }))
+    expect(v.pause).toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Play the video' }))
+    expect(v.play).toHaveBeenCalled()
+    // the time under it follows the video
+    Object.defineProperty(v, 'currentTime', { value: 1.2, configurable: true })
+    Object.defineProperty(v, 'duration', { value: 3, configurable: true })
+    fireEvent.timeUpdate(v)
+    expect(screen.getByText('0:01 / 0:03')).toBeTruthy()
+    // the spec sheet, from the export itself
+    const rows = [...win.querySelectorAll('.dm-done__row')].map((r) => [r.querySelector('dt')?.textContent, r.querySelector('dd')?.textContent])
+    expect(rows.map((r) => r[0])).toEqual(['File', 'Size', 'Length', 'Frame rate', 'File size'])
+    expect(rows[0]?.[1]).toBe('draw-motion-1080x1920-30fps.mp4')
+    expect(rows[1]?.[1]).toBe('1080 × 1920')
+    expect(rows[2]?.[1]).toMatch(/^\d+\.\d s · (loops|plays once)$/)
+    expect(rows[3]?.[1]).toBe('30 fps')
+    expect(rows[4]?.[1]).toBe('1 KB')
+    expect([...win.querySelectorAll('.dm-done__tag')].map((t) => t.textContent)).toEqual(['Reels', 'TikTok', 'WhatsApp Status'])
+    // no ghost, no sparkles, no "Back to editing", no "Exported just now", no old "is ready" line
+    expect(screen.queryByText(/Back to editing|Exported just now|is ready/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(onClose).toHaveBeenCalled()
+  })
+
+  it('done v3 looks as in Figma 363:9392', () => {
+    const rule = (sel: string) => new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*{([^}]*)}`).exec(editorCss)?.[1] ?? ''
+    expect(rule('.dm-done')).toMatch(/gap:\s*28px;[\s\S]*padding:\s*20px 24px 20px 20px/)
+    expect(rule('.dm-done__video')).toMatch(/border-radius:\s*14px/)
+    expect(rule('.dm-done__title')).toMatch(/font:\s*700 24px/)
+    expect(rule('.dm-done__sheet')).toMatch(/padding:\s*4px 14px;[\s\S]*border-radius:\s*12px;[\s\S]*background:\s*var\(--dm-window-box\)/)
+    expect(rule('.dm-done__download')).toMatch(/width:\s*100%[\s\S]*border-radius:\s*12px;[\s\S]*background:\s*#6b3fd8/)
+    expect(rule('.dm-done__close')).toMatch(/width:\s*28px;[\s\S]*height:\s*28px;[\s\S]*border-radius:\s*8px/)
+    expect(rule('.dm-done__controls')).toMatch(/linear-gradient\(to bottom, rgb\(0 0 0 \/ 0%\), rgb\(0 0 0 \/ 65%\)\)/)
   })
 
   it('Cancel export stops at once; nothing is saved', async () => {
@@ -155,8 +202,8 @@ describe('rendering and done (Figma 09b, 09c; R9.3, R9.4)', () => {
     const { save } = setup([{ scene: once, name: 'Intro' }, { scene: two, name: 'Big sale' }], deps, undefined, (st) => st.getState().toggleHidden('y')) // on the canvas now: Big sale
     expect(screen.getByRole('heading', { name: 'Export 2 scenes' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
-    expect(await screen.findByText('2 files, one per scene')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Download MP4' }))
+    expect(await screen.findByText('2 scenes · fresh out of the cauldron.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Download 2 MP4s' }))
     expect(save.mock.calls.map((c) => c[1])).toEqual(['intro-draw-motion-1080x1920-30fps.mp4', 'big-sale-draw-motion-1080x1920-30fps.mp4'])
     expect(deps.drawn[1]?.paths.map((p) => p.id)).toEqual(['x'])
   })
@@ -167,7 +214,7 @@ describe('rendering and done (Figma 09b, 09c; R9.3, R9.4)', () => {
     void store
     expect(screen.getByRole('heading', { name: 'Export Intro' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
-    await screen.findByText('Your MP4 is ready')
+    await screen.findByRole('button', { name: 'Download MP4' })
     expect(deps.drawn).toHaveLength(1)
   })
 })

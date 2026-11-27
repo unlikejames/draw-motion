@@ -596,3 +596,7 @@ During a real MP4 export at 1440 x 1024: `docs/figma/check-cauldron-glow-strong.
 
 ## 2026-11-27 Tour clean-up; cauldron box
 `docs/figma/check-tour-skip-blank.png`: blank canvas, Next (starter Arc), Skip: a blank white scene, "No paths yet", Undo greyed out. `check-cauldron-box.png`: the cauldron box during an export is #36312F, one step lighter than the window.
+
+## 2026-11-27 Export done window v3 (Figma 363:9392)
+Real MP4 of the sample (16:9) in the browser: `docs/figma/check-export-done-v3-wide.png`. Video plays on a loop with pause, progress and "0:07 / 0:07"; spec sheet File, Size, Length, Frame rate, File size from the file; Ready for YouTube, Websites; Download; x. Same values as Figma (padding 20 24 20 20, gap 28, sheet #36312F 12 px, Download #6B3FD8 12 px, x 28 square 8 px).
+Intentional differences: a wide video gets a 336 wide box and sits in the middle of the details (Figma shows only 9:16). The play icon is not in Figma (only pause is): it is the pause button's circle with the triangle from Figma's preview play button. Things I couldn't check: a 9:16 export in the browser (the sample is 16:9); the tests cover the 9:16 tags.
