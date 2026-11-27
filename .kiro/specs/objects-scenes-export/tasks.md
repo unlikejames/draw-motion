@@ -66,3 +66,4 @@ After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (an
 - [x] 27. One shared dim (`.dm-dim`: black at 70% and a blur) and one shared window shadow (`.dm-window`) for the New scene, Custom size and Export windows and any later window. R1.4.
 - [x] 28. Scenes side by side **[UI]** (Figma 324:6125): the row layout (`sceneRow`), names above each scene, the active outline, click to switch (the row stays still), new scenes to the right, Fit fits all, rename by double-click, no scene tabs. R8.1, R8.3, R8.5.
 - [x] 29. Time readout **[UI]** (Figma 317:9603): "● 00:03 / 00:08" on the active scene's name line, length from the longest path, dot only while playing, never in an export. R8.1b.
+- [x] 30. Start screen never scrolls **[UI]** (Figma 310:598 at 1440 x 831, graveyard 333:6305): `startLayout` (gaps first, then everything, centred on tall windows, the row clear of the edge groups), the start screen's own ground strip and two edge groups. R1.7.

@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import graveyard from '../../editor/assets/graveyard.svg'
+import type { CSSProperties } from 'react'
+import { startLayout } from './startLayout'
+import ground from './assets/graveyard/ground.svg'
+import gravesLeft from './assets/graveyard/left.svg'
+import gravesRight from './assets/graveyard/right.svg'
 import { NightSky } from '../../editor/sky/NightSky'
 import { ImageStore } from '../../render/imageStore'
 import { FORMAT_SIZES } from '../../render/scene'
@@ -92,11 +96,19 @@ export function StartScreen({
     onOpen({ template: 'blank', scene: buildTemplate('blank', size) })
   }
 
+  // never scrolls: fit everything in the window (startLayout.ts)
+  const win = useWindowSize()
+  const layout = startLayout(win.width, win.height, Boolean(saved && onContinue))
+  const fitStyle = { '--dm-start-gap': String(layout.gap), '--dm-start-k': String(layout.scale), '--dm-start-offset': `${layout.offset}px` } as CSSProperties
+
   return (
-    <main className="dm-start" aria-label="Start">
+    <main className="dm-start" aria-label="Start" style={fitStyle}>
       {/* a few shooting stars at a time, behind the banner and the cards; none with reduced motion */}
       <NightSky shower />
-      <img className="dm-graveyard dm-start__graveyard" src={graveyard} alt="" aria-hidden="true" />
+      {/* the start screen's own graveyard (Figma 333:6305): the ground strip and two small groups at the far edges */}
+      <img className="dm-start__ground" src={ground} alt="" aria-hidden="true" />
+      <img className="dm-start__graves dm-start__graves--left" src={gravesLeft} alt="" aria-hidden="true" />
+      <img className="dm-start__graves dm-start__graves--right" src={gravesRight} alt="" aria-hidden="true" />
       <header className="dm-start__top">
         <img className="dm-start__logo" src={logo} alt="Draw Motion" width={171} height={51} />
       </header>
@@ -158,6 +170,18 @@ export function StartScreen({
       {customOpen ? <CustomSizeWindow initial={lastCustom ?? DEFAULT_CUSTOM} onUse={useCustom} onClose={closeCustom} /> : null}
     </main>
   )
+}
+
+/** The window's size, kept up to date. */
+function useWindowSize(): { width: number; height: number } {
+  const read = () => ({ width: typeof window === 'undefined' ? 1440 : window.innerWidth, height: typeof window === 'undefined' ? 1024 : window.innerHeight })
+  const [size, setSize] = useState(read)
+  useEffect(() => {
+    const onResize = () => setSize(read())
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+  return size
 }
 
 /** The size a format choice stands for. */
