@@ -105,18 +105,16 @@ describe('ToolsPanel', () => {
     expect(decodeURIComponent(presetCircle)).toMatch(/stroke-width=.5\.5/) // a ring (an inside stroke), not a filled dot
   })
 
-  it('each preset tile has its name under it and the full name in a tooltip that shows on hover or keyboard focus only', async () => {
+  it('each preset tile has its name under it and no tooltip; screen readers still hear the full name (James, 27 Nov)', () => {
     setup()
     for (const [short, name] of [['Line', 'Line path'], ['Arc', 'Arc path'], ['Circle', 'Circle path'], ['Spiral', 'Spiral path']] as const) {
       const button = screen.getByRole('button', { name })
       expect(button.parentElement?.querySelector('.dm-shape__name')?.textContent).toBe(short)
       expect(button.getAttribute('aria-disabled')).toBeNull()
-      expect(button.getAttribute('title')).toBeNull()
-      expect(button.parentElement?.querySelector('[role="tooltip"]')?.textContent).toBe(name)
+      expect(button.getAttribute('title')).toBeNull() // no browser tooltip either
+      expect(button.getAttribute('aria-describedby')).toBeNull()
+      expect(button.parentElement?.querySelector('[role="tooltip"]')).toBeNull()
     }
-    const css = (await import('./editor.css?raw')).default
-    expect(css).toMatch(/\.dm-shape__tip\s*{[^}]*display:\s*none/)
-    expect(css).toMatch(/\.dm-shape__slot:hover \.dm-shape__tip,\s*\.dm-shape__slot:has\(\.dm-shape:focus-visible\) \.dm-shape__tip\s*{\s*display:\s*flex/)
   })
 
   it('undo takes the shape away again and the selection goes back to a path that is there', async () => {

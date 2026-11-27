@@ -9,6 +9,8 @@ import { EditorStoreProvider } from '../../store/StoreContext'
 import { createEditorStore } from '../../store/editorStore'
 import { EditorApp } from '../EditorApp'
 import { EditorTour } from './EditorTour'
+import { addShapePath } from '../../editor/ToolsPanel'
+import { buildTemplate } from '../../templates/templates'
 import { GUIDE_KEY } from './guideMemory'
 
 function memory(seen: Record<string, string> = {}) {
@@ -91,6 +93,39 @@ describe('the five steps', () => {
     expect(count()).toBe('5 of 5')
     fireEvent.click(document.querySelector('[data-tour="export"]') as Element)
     expect(onDone).toHaveBeenCalledTimes(1)
+  })
+
+  it('a brand-new blank project walks through all 5 steps: Next on step 1 adds the starter Arc, selected (James, 27 Nov)', async () => {
+    const store = createEditorStore(buildTemplate('blank', 'reel'))
+    expect(store.getState().document.paths).toHaveLength(0)
+    const onDone = vi.fn()
+    render(
+      <EditorStoreProvider store={store}>
+        <Editor>
+          <EditorTour onDone={onDone} />
+        </Editor>
+      </EditorStoreProvider>,
+    )
+    const seen: string[] = []
+    for (let i = 0; i < 5; i++) {
+      await waitFor(() => expect(count()).toBe(`${i + 1} of 5`))
+      seen.push(count() as string)
+      const target = ['draw', 'image', 'feel', 'pause', 'export'][i] as string
+      await waitFor(() => expect(document.querySelector(`[data-tour="${target}"]`)).not.toBeNull())
+      fireEvent.click(screen.getByRole('button', { name: i === 4 ? 'Done' : 'Next' }))
+    }
+    expect(seen).toEqual(['1 of 5', '2 of 5', '3 of 5', '4 of 5', '5 of 5'])
+    expect(onDone).toHaveBeenCalledTimes(1)
+    // the starter path is the Arc preset's, in the middle of the scene, selected; one undo takes it away
+    const { document: scene, selectedPathId } = store.getState()
+    expect(scene.paths).toHaveLength(1)
+    const arc = buildTemplate('blank', 'reel')
+    const viaPreset = createEditorStore(arc)
+    addShapePath(viaPreset, 'arc')
+    expect(scene.paths[0]?.points).toEqual(viaPreset.getState().document.paths[0]?.points)
+    expect(selectedPathId).toBe(scene.paths[0]?.id)
+    act(() => store.getState().undo())
+    expect(store.getState().document.paths).toHaveLength(0)
   })
 
   it('waits behind the Export popover and comes back when it closes', async () => {

@@ -551,3 +551,7 @@
 - James asked for more opacity and colour intensity, slowly, 2.4 s a breath.
 - Choice: animate two plain SVG values only: the glow shape's opacity (0.65 to 1) and its gradient's centre stop-opacity (the Figma 0.45 up to 0.75), so the green deepens without changing its hue. Rejected: a CSS filter on the SVG shape (uneven support on SVG parts) and swapping colours (it would not be the Figma green).
 - Same start and end values, ease-in-out, so it never jumps when it loops.
+
+## 2026-11-27: The step tour on a blank canvas, and no preset tooltips
+- Replaces "with no path at all, the tour goes to Export" (it showed only 2 of the 5 steps to new users). Choice (James): add a starter Arc, the Arc preset's own, in the middle of the scene and selected, so steps 2-4 can point at Image, Feel and Add a pause. It is a normal path: one undo removes it.
+- The preset path tiles lose their tooltips (James): the name under each tile says the same. The buttons keep their spoken names. Their tooltip style is kept, unused.

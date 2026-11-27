@@ -2,7 +2,6 @@ import type { KeyboardEvent } from 'react'
 import { useEditor, useEditorStoreApi } from '../store/StoreContext'
 import type { EditorStoreApi, ToolId } from '../store/editorStore'
 import { figma } from './figma'
-import { Tooltip } from '../ui/Tooltip'
 import { nextPathId, pathFromCurve } from './draw/newPath'
 import { shapeForScene } from './draw/shapes'
 import type { ShapeKind } from './draw/shapes'
@@ -34,7 +33,8 @@ export function addShapePath(store: EditorStoreApi, kind: ShapeKind): void {
 /**
  * The tools at the top of the left panel (Figma "AFTER" 275:21401): no heading; Move (V) and "Draw a path" (P) as
  * full-width rows, the active one primary purple; a line; then "Preset paths": Line, Arc, Circle and Spiral tiles with their
- * names under them and the full name in a tooltip. A click adds that path in the middle of the scene, selected.
+ * names under them (no tooltip, James 27 Nov; each keeps its spoken name, "Arc path"). A click adds that path in the middle
+ * of the scene, selected.
  */
 export function ToolsPanel() {
   const store = useEditorStoreApi()
@@ -88,10 +88,10 @@ export function ToolsPanel() {
               <button type="button" className="dm-shape" aria-label={shape.label} onClick={() => addShapePath(store, shape.kind)}>
                 <img src={shape.icon} alt="" width={24} height={24} />
               </button>
+              {/* no tooltip (James, 27 Nov): the name under the tile is enough; the button keeps its spoken name */}
               <span className="dm-shape__name" aria-hidden="true">
                 {shape.name}
               </span>
-              <Tooltip className="dm-shape__tip" id={`dm-shape-tip-${shape.kind}`} text={shape.label} />
             </span>
           ))}
         </div>

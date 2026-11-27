@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { CSSProperties } from 'react'
 import { useEditorStoreApi } from '../../store/StoreContext'
 import { UI_SCALE } from '../../editor/uiScale'
+import { addShapePath } from '../../editor/ToolsPanel'
 import ghost from './assets/tour-ghost.svg'
 import { BUBBLE_WIDTH, POINTER, TOUR_STEPS, bubbleAt, dimBoxes, progressOf, ringBox, stepDone } from './tourSteps'
 import type { Box, TourProgress } from './tourSteps'
@@ -54,15 +55,17 @@ export function EditorTour({ onDone }: { onDone: () => void }) {
     [onDone, store],
   )
 
-  // Steps 2 to 4 point into the Path panel: with no path selected, select the first one; with no path at all, go to Export.
+  // Steps 2 to 4 point into the Path panel, so all five steps always show (James, 27 Nov): with a path, select it (the
+  // selected one, or the first); with none at all (a blank canvas, Next on step 1 without drawing), add the starter Arc,
+  // the same one the Arc preset adds, in the middle of the scene and selected. It is a normal path: one undo removes it.
   useLayoutEffect(() => {
     if (step.target === 'draw' || step.target === 'export' || document.querySelector(`[data-tour="${step.target}"]`)) return
     const { document: scene, selectedPathId } = store.getState()
     const path = scene.paths.find((p) => p.id === selectedPathId) ?? scene.paths[0]
     // selecting the path also closes an object's card, so the Path panel shows
     if (path) store.getState().selectPath(path.id)
-    else go(TOUR_STEPS.length - 1)
-  }, [step, store, go])
+    else addShapePath(store, 'arc')
+  }, [step, store])
 
   // Follow the target as panels change (every frame, and whenever the page changes) and the window resizes.
   useEffect(() => {
