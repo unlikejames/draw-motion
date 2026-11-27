@@ -23,6 +23,30 @@ describe('one dim and one lift for every window (James, 2026-11-26)', () => {
     expect(r).toMatch(/position:\s*fixed/)
   })
 
+  it('.dm-window lightens every window the same way (James, 27 Nov): #292524 surface, #36312F boxes, 1 px white 8% border', () => {
+    const w = rule('.dm-window')
+    expect(w).toMatch(/--dm-window-surface:\s*#292524/)
+    expect(w).toMatch(/--dm-window-box:\s*#36312f/)
+    expect(w).toMatch(/background:\s*var\(--dm-window-surface\)/)
+    expect(rule('.dm-window::after')).toMatch(/inset:\s*0;[\s\S]*border:\s*1px solid rgb\(255 255 255 \/ 8%\);[\s\S]*border-radius:\s*inherit;[\s\S]*pointer-events:\s*none/)
+    // each window uses the shared surface, and its boxes the shared box colour
+    for (const s of ['.dm-customwin', '.dm-newscene', '.dm-exportwin', '.dm-guide']) expect(rule(s), s).toMatch(/background:\s*var\(--dm-window-surface\)/)
+    for (const s of ['.dm-customwin__box', '.dm-customwin__preview', '.dm-customwin__cancel', '.dm-newscene__detail', '.dm-newscene__input', '.dm-exportwin__field', '.dm-exportwin__note']) {
+      expect(rule(s), s).toMatch(/background:\s*var\(--dm-window-box\)/)
+    }
+    // the dim, the purple buttons, the panels and the small popovers stay as they were
+    expect(rule('.dm-customwin__use')).toMatch(/background:\s*#6b3fd8/)
+    for (const s of ['.dm-exportpop']) expect(rule(s), s).toMatch(/background:\s*var\(--dm-panel\)/)
+    expect(editorCss).toMatch(/--dm-panel:\s*#1c1917/i)
+  })
+
+  it('every window over the dim carries .dm-window', () => {
+    const files = [...tsxFiles('src/editor'), ...tsxFiles('src/app')].map((f) => readFileSync(f, 'utf8'))
+    for (const cls of ['dm-customwin', 'dm-newscene', 'dm-exportwin', 'dm-guide']) {
+      expect(files.some((f) => new RegExp(`${cls} dm-window|"${cls}[^"]*dm-window`).test(f)), cls).toBe(true)
+    }
+  })
+
   it('.dm-window carries the New scene window\'s soft drop shadow; no window sets its own', () => {
     expect(rule('.dm-window')).toMatch(/box-shadow:\s*0 20px 40px -8px rgb\(16 24 40 \/ 10%\)/)
     for (const w of ['.dm-newscene', '.dm-customwin', '.dm-exportwin']) expect(rule(w), w).not.toMatch(/box-shadow/)

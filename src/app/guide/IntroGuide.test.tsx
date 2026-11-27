@@ -167,7 +167,8 @@ describe('intro guide (Figma 338:7960)', () => {
 
   it('matches Figma: 520 wide, #1C1917, 20 px corners; title Bold 24; line 15 white 80%; dots and buttons', () => {
     const rule = (sel: string) => new RegExp(`\\${sel}\\s*{([^}]*)}`).exec(editorCss)?.[1] ?? ''
-    expect(rule('.dm-guide')).toMatch(/width:\s*520px[\s\S]*border-radius:\s*20px[\s\S]*background:\s*var\(--dm-panel\)/)
+    // the shared window surface (James, 27 Nov: #292524, was Figma's #1C1917)
+    expect(rule('.dm-guide')).toMatch(/width:\s*520px[\s\S]*border-radius:\s*20px[\s\S]*background:\s*var\(--dm-window-surface\)/)
     expect(rule('.dm-guide__title')).toMatch(/font:\s*700 24px/)
     expect(rule('.dm-guide__line')).toMatch(/rgb\(255 255 255 \/ 80%\)/)
     expect(rule('.dm-guide__dot--on')).toMatch(/#9b7bff/)

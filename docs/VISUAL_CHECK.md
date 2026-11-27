@@ -572,3 +572,12 @@ White dashed line when the background is close to the line's purple (James; not 
 
 ## 2026-11-27 Path line layering
 Screenshot `docs/figma/check-line-layering.png` (1440 x 1024): the selected path's dashed line runs over the star and "SALE"; another path's line runs under the orange square. Pause marker on top. James's call, not a Figma frame.
+
+## 2026-11-27 Lighter windows over the dim
+| Window | Screenshot | Result |
+|---|---|---|
+| Custom size | `docs/figma/check-window-custom-size.png` | lighter surface, boxes and preview stand out, border shows |
+| Intro guide | `docs/figma/check-window-intro-guide.png` | same |
+| New scene | `docs/figma/check-window-new-scene.png` | side panel one step lighter |
+| Export | `docs/figma/check-window-export.png` | Size field lighter |
+Intentional difference from Figma (windows #1C1917): James's call, 27 Nov.

@@ -529,3 +529,9 @@
 - Options: (a) every line on top (it crosses every picture and makes the scene busy), (b) every line under (a big picture hides the line while you edit it), (c) under by default, the selected path's line on top while it is selected.
 - Choice: (c), James's call. Why: the scene looks like the video when nothing is selected, and the path you are working on is always fully visible, so pause points can be added or moved along it. Canva does the same in its motion paths: the path sits under the object it moves.
 - Pause markers stay on top of the objects for every path, as before, so a big picture never covers one and a click on one always picks it. The line being drawn is on top too.
+
+## 2026-11-27: Lighter windows over the dim
+- James's call, 27 Nov. In Figma the windows are #1C1917 (Custom size #26221F); on the 70% dim they were hard to tell apart from the page.
+- Choice: one shared look in `.dm-window`, so every window and any later one gets it: surface #292524, boxes inside one step lighter #36312F (size preview, inputs, the Size field, notes, the Custom size Cancel, the New scene side panel), and a 1 px white 8% border drawn over the content (`::after`), so a full-width picture or side panel never hides it.
+- Kept: the 70% dim with its blur, the corners, the purple buttons, the text colours, and the controls that already sat lighter (#404040 tabs and Cancel).
+- Not changed: the editor panels and the small popovers (Export popover, pause card, font menu, colour picker) stay #1C1917.

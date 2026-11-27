@@ -3153,7 +3153,7 @@
   padding: 24px;
   box-sizing: border-box;
   border-radius: 20px;
-  background: #26221f;
+  background: var(--dm-window-surface);
   color: var(--dm-white);
   font-family: Inter, system-ui, sans-serif;
 }
@@ -3211,7 +3211,7 @@
   box-sizing: border-box;
   border: 1px solid rgb(255 255 255 / 50%);
   border-radius: 10px;
-  background: #2e2a25;
+  background: var(--dm-window-box);
   color: var(--dm-panel-muted);
   font: 500 14px/normal Inter, system-ui, sans-serif;
 }
@@ -3271,7 +3271,7 @@
   padding: 24px 0;
   box-sizing: border-box;
   border-radius: 14px;
-  background: #2e2a25;
+  background: var(--dm-window-box);
 }
 /* The shape (321:6284): #6B3FD8 at 18%, 1.5 px #9B7BFF, 6 px corners */
 .dm-customwin__shape {
@@ -3306,7 +3306,7 @@
   cursor: pointer;
 }
 .dm-customwin__cancel {
-  background: rgb(255 255 255 / 10%);
+  background: var(--dm-window-box);
 }
 .dm-customwin__use {
   background: #6b3fd8;
@@ -3658,8 +3658,24 @@
   background: rgb(0 0 0 / 70%);
   backdrop-filter: blur(6px);
 }
+/* Every window over the dim (James, 27 Nov: a little lighter than the #1C1917 of Figma, so it stands apart from the
+   dimmed page): the surface, the boxes inside it one step lighter, and a 1 px white 8% border. A new window gets it by
+   adding `dm-window`. The editor panels and the small popovers keep #1C1917. */
 .dm-window {
+  --dm-window-surface: #292524;
+  --dm-window-box: #36312f;
+  position: relative;
+  background: var(--dm-window-surface);
   box-shadow: 0 20px 40px -8px rgb(16 24 40 / 10%);
+}
+/* drawn over the window's own content, so a full-bleed picture or side panel never hides it */
+.dm-window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: inherit;
+  pointer-events: none;
 }
 /* Windows take focus themselves on opening; the box never shows a ring, its buttons do on Tab (:focus-visible) */
 .dm-window:focus {
@@ -3673,7 +3689,7 @@
   width: 520px;
   overflow: hidden;
   border-radius: 20px;
-  background: var(--dm-panel);
+  background: var(--dm-window-surface);
   color: var(--dm-white);
   font-family: Inter, system-ui, sans-serif;
 }
@@ -4249,7 +4265,7 @@
   width: 960px;
   overflow: hidden;
   border-radius: 24px;
-  background: var(--dm-panel);
+  background: var(--dm-window-surface);
   color: var(--dm-white);
 }
 /* Header (90:1121): 20/24/16, Bold 22 */
@@ -4422,7 +4438,7 @@
   width: 320px;
   padding: 20px;
   box-sizing: border-box;
-  background: #292524;
+  background: var(--dm-window-box);
 }
 .dm-newscene__live {
   position: relative;
@@ -4489,7 +4505,7 @@
   padding: 10px 12px;
   border: 1px solid #44403c;
   border-radius: 10px;
-  background: #292524;
+  background: var(--dm-window-box);
   color: var(--dm-white);
   font: 500 14px/normal Inter, system-ui, sans-serif;
 }
@@ -4527,7 +4543,7 @@
   width: 520px;
   overflow: hidden;
   border-radius: 24px;
-  background: var(--dm-panel);
+  background: var(--dm-window-surface);
   color: var(--dm-white);
 }
 .dm-exportwin__head {
@@ -4619,6 +4635,7 @@
   padding: 11px 14px;
   border: 1px solid #44403c;
   border-radius: 12px;
+  background: var(--dm-window-box);
   color: var(--dm-panel-muted);
   font: 500 13px/normal Inter, system-ui, sans-serif;
   white-space: nowrap;
@@ -4639,7 +4656,7 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #292524;
+  background: var(--dm-window-box);
   color: var(--dm-panel-muted);
   font: 500 13px/18px Inter, system-ui, sans-serif;
 }
