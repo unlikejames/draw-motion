@@ -129,7 +129,8 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 4. WHEN done, THE SYSTEM SHALL show "Your MP4 is ready" (or GIF), "Export again" and "Download MP4". The file name comes from `exportFileName`.
 5. THE export SHALL draw every frame with the same render function as the preview at 1/fps steps (Spec 1); hidden paths are left out (Spec 2); no path lines, points, boxes or other editing marks.
 6. THE window SHALL close with the x or Escape, trap keyboard focus while open, and give focus back to Export when it closes.
-7. Reduced motion: the cauldron does not bubble; the progress still shows.
+7. Reduced motion: the cauldron does not bubble and its glow does not breathe; the progress still shows.
+8. (James, 27 Nov) WHILE rendering, the green glow behind the cauldron (the shape filled with `paint0_radial_0_4` in export-cauldron.svg) SHALL breathe with the bubbles: it slowly gets stronger (more opacity, a deeper green at its centre), then fades back down, about 2.4 s a breath, ease-in-out, so it never flashes. Still with reduced motion. The cauldron is window art only and never part of an export.
 
 ### Requirement 11: Autosave (James, 2026-11-25)
 **User story:** As a user, I want my work kept if the page reloads.

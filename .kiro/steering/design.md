@@ -38,7 +38,7 @@ Figma file `S7xg55ZnXUHVwIZBs4BHq8` decides how the UI looks. This section outra
 ## Halloween touches (keep them functional, not noisy)
 - Spider webs in the start screen's top corners.
 - Graveyard silhouette at the bottom of every screen.
-- Export rendering shows a bubbling green cauldron while frames render.
+- Export rendering shows a bubbling green cauldron while frames render; the glow behind it breathes (2.4 s, James 27 Nov).
 
 ## Interaction
 - Clicking a template card opens it; hovering plays its motion.

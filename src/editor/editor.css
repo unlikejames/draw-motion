@@ -4745,7 +4745,34 @@
 .dm-cauldron--bubbling #Vector_17 {
   animation-delay: 0.6s;
 }
-/* Reduced motion (R9.7): the cauldron does not bubble; the progress still shows */
+/* The green glow behind the cauldron (#Vector, filled with paint0_radial_0_4) breathes while it renders (James, 27 Nov):
+   stronger (more see-through gone, and a deeper green at its centre), then back down, 2.4 s a breath, ease-in-out, so it
+   never flashes. Its still look is the Figma one (opacity 1 on the path, centre stop at 45%). */
+@keyframes dm-glow-breathe {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes dm-glow-deepen {
+  0%,
+  100% {
+    stop-opacity: 0.45;
+  }
+  50% {
+    stop-opacity: 0.75;
+  }
+}
+.dm-cauldron--bubbling #Vector {
+  animation: dm-glow-breathe 2.4s ease-in-out infinite;
+}
+.dm-cauldron--bubbling #paint0_radial_0_4 stop:first-child {
+  animation: dm-glow-deepen 2.4s ease-in-out infinite;
+}
+/* Reduced motion (R9.7): the cauldron does not bubble and the glow does not breathe; the progress still shows */
 @media (prefers-reduced-motion: reduce) {
   .dm-cauldron--bubbling * {
     animation: none !important;

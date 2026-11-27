@@ -152,6 +152,9 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
       '@keyframes dm-guide-in',
       '@keyframes dm-tour-float',
       '@keyframes dm-bubble',
+      // the glow behind the cauldron breathes with the bubbles, and stops with them (.dm-cauldron--bubbling *)
+      '@keyframes dm-glow-breathe',
+      '@keyframes dm-glow-deepen',
     ])
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-web-hang,\s*\.dm-web-thread\s*{\s*animation:\s*none !important/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-guide__picture \*/)

@@ -587,3 +587,6 @@ Intentional difference from Figma 321:6020: no "1200 × 800 · 3:2" caption unde
 
 ## 2026-11-27 Custom size: no rule line, sizes snap
 Screenshot `docs/figma/check-window-custom-size-snap.png`: no line under the boxes; a typed 80050 became 3840 on leaving the box, and the preview turned tall. Intentional difference from Figma 321:6020 (James).
+
+## 2026-11-27 Cauldron glow breathes
+During a real MP4 export at 1440 x 1024: `docs/figma/check-cauldron-glow-strong.png` (frame 48, wider, brighter glow) and `docs/figma/check-cauldron-glow-soft.png` (frame 144, softer). James's call, not a Figma frame.
