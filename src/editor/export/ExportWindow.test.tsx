@@ -13,6 +13,8 @@ import { createEditorStore, sceneDisplayName } from '../../store/editorStore'
 import { buildTemplate } from '../../templates/templates'
 import { FontLibraryProvider } from '../fonts/FontContext'
 import { FontLibrary } from '../fonts/fonts'
+import cauldronSvg from '../assets/figma/export-cauldron.svg?raw'
+import editorCss from '../editor.css?raw'
 import { ExportWindow } from './ExportWindow'
 import { expectedBytes, fileNameFor, lapsFor, planFor, runExportJob, sizeLabel, sizeName, timeLeftLabel } from './exportJob'
 import type { ExportDeps } from './exportJob'
@@ -100,6 +102,25 @@ describe('Export window settings (Figma 09, R9.1)', () => {
   })
 })
 
+describe('the cauldron glow breathes while it renders (James, 27 Nov)', () => {
+  const rule = (sel: string) => new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*{([^}]*)}`).exec(editorCss)?.[1] ?? ''
+  it('2.4 s a breath, ease-in-out, forever: the glow grows stronger and fades back, never flashing', () => {
+    expect(rule('.dm-cauldron--bubbling #Vector')).toMatch(/animation:\s*dm-glow-breathe 2\.4s ease-in-out infinite/)
+    expect(rule('.dm-cauldron--bubbling #paint0_radial_0_4 stop:first-child')).toMatch(/animation:\s*dm-glow-deepen 2\.4s ease-in-out infinite/)
+    // the same at the start and the end of a breath, strongest halfway: no jump when it loops
+    const frames = (name: string) => new RegExp(`@keyframes ${name}\\s*{\\s*0%,\\s*100%\\s*{\\s*([a-z-]+):\\s*([\\d.]+);\\s*}\\s*50%\\s*{\\s*\\1:\\s*([\\d.]+);`).exec(editorCss)
+    const breathe = frames('dm-glow-breathe')
+    const deepen = frames('dm-glow-deepen')
+    expect(breathe?.[1]).toBe('opacity')
+    expect(Number(breathe?.[3])).toBeGreaterThan(Number(breathe?.[2]))
+    expect(deepen?.[1]).toBe('stop-opacity')
+    expect(Number(deepen?.[2])).toBe(0.45) // the Figma centre stop at rest
+    expect(Number(deepen?.[3])).toBeGreaterThan(0.45)
+    // the export file never holds the cauldron: it is the window's art only
+    expect(cauldronSvg).toMatch(/<radialGradient id="paint0_radial_0_4"[\s\S]*?<stop stop-color="#22C55E" stop-opacity="0.45"\/>/)
+  })
+})
+
 describe('rendering and done (Figma 09b, 09c; R9.3, R9.4)', () => {
   it('renders with the cauldron and progress, then "Your MP4 is ready" and Download saves the file', async () => {
     const { save } = setup([{ scene: once, name: 'Intro' }], fakeDeps({ hold: true }))
@@ -108,6 +129,8 @@ describe('rendering and done (Figma 09b, 09c; R9.3, R9.4)', () => {
     expect(screen.getByRole('progressbar', { name: 'Export progress' })).toBeTruthy()
     expect(screen.getByText(/MP4 · 1080 × 1920 · 30 fps · .*Keep this tab open\./)).toBeTruthy()
     expect(document.querySelector('.dm-cauldron svg')).toBeTruthy()
+    // the glow the breathing moves: the path filled with paint0_radial_0_4, inside the bubbling cauldron
+    expect(document.querySelector('.dm-cauldron--bubbling #Vector')?.getAttribute('fill')).toBe('url(#paint0_radial_0_4)')
     expect(await screen.findByText('Your MP4 is ready')).toBeTruthy()
     expect(save).not.toHaveBeenCalled() // nothing is saved until Download
     fireEvent.click(screen.getByRole('button', { name: 'Download MP4' }))

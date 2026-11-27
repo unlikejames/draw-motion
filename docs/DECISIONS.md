@@ -546,3 +546,8 @@
 - "Use this size" is off only while a box holds no number (empty or letters).
 - With the ratio kept, the other side follows only a number already in range while typing, so a half-typed "18" does not make it jump; on leaving the box it follows the snapped number.
 - `helpText` and its style stay, unused, since nothing else was to be deleted.
+
+## 2026-11-27: How the cauldron glow breathes
+- James asked for more opacity and colour intensity, slowly, 2.4 s a breath.
+- Choice: animate two plain SVG values only: the glow shape's opacity (0.65 to 1) and its gradient's centre stop-opacity (the Figma 0.45 up to 0.75), so the green deepens without changing its hue. Rejected: a CSS filter on the SVG shape (uneven support on SVG parts) and swapping colours (it would not be the Figma green).
+- Same start and end values, ease-in-out, so it never jumps when it loops.
