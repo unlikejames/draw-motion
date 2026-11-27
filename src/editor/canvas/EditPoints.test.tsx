@@ -71,7 +71,7 @@ describe('no editable points (James, 2026-11-25)', () => {
     expect(screen.queryAllByTestId(/^point-/)).toHaveLength(0)
     expect(screen.queryAllByTestId(/^handle-/)).toHaveLength(0)
     expect(screen.queryByTestId('add-point-ghost')).toBeNull()
-    // the box (James, 2026-11-27): square corners; four 3 x 3 black square handles centred on its corners
+    // the box (James, 2026-11-27): square corners; four 6 x 6 black square handles centred on its corners
     const box = screen.getByTestId('move-box')
     expect(box.getAttribute('rx')).toBe(String(BOX_RADIUS))
     const corners = screen.getByTestId('move-box-frame').querySelectorAll('.dm-box__corner')
@@ -88,7 +88,8 @@ describe('no editable points (James, 2026-11-25)', () => {
       [x + w, y + h],
     ])
     for (const c of corners) {
-      expect(c.getAttribute('width')).toBe('3') // 3 x 3 (James, 2026-11-27; was 7 x 7)
+      expect(c.getAttribute('width')).toBe('6') // 6 x 6 (James, 2026-11-27; was 7 x 7, then 3 x 3)
+      expect(c.getAttribute('height')).toBe('6')
       expect(c.getAttribute('rx')).toBe(String(CORNER_RADIUS))
     }
     expect(BOX_RADIUS).toBe(0) // square corners (Figma 03, 2026-11-25)

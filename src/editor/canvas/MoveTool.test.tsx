@@ -93,8 +93,11 @@ describe('Move tool: box, move, resize', () => {
     expect(Number(box.getAttribute('x'))).toBe(VIEW.x + 300 * VIEW.scale)
     expect(Number(box.getAttribute('width'))).toBe(200 * VIEW.scale)
     const corner = screen.getByTestId('resize-handle')
-    expect(Number(corner.getAttribute('x')) + 1.5).toBe(VIEW.x + 500 * VIEW.scale)
-    expect(Number(corner.getAttribute('width'))).toBe(3)
+    // 6 x 6, centred on the corner
+    expect(Number(corner.getAttribute('x')) + 3).toBe(VIEW.x + 500 * VIEW.scale)
+    expect(Number(corner.getAttribute('y')) + 3).toBe(VIEW.y + 500 * VIEW.scale)
+    expect(Number(corner.getAttribute('width'))).toBe(6)
+    expect(Number(corner.getAttribute('height'))).toBe(6)
   })
 
   it('dragging inside the box moves the whole path in one undo step; pauses and objects stay', () => {
