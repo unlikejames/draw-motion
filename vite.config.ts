@@ -1,16 +1,47 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
+import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
+/**
+ * In development, `/api/setup` is served by the same `api/setup.ts` the host runs (Spec 5), so the start screen's
+ * "Describe it" box works with `npm run dev`. Loaded through Vite, so edits to the file apply without a restart.
+ */
+function devSetupApi(): Plugin {
+  return {
+    name: 'dm-dev-setup-api',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/api/setup', async (req, res) => {
+        const chunks: Buffer[] = []
+        for await (const chunk of req) chunks.push(chunk as Buffer)
+        const headers = new Headers()
+        for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v)
+        const mod = (await server.ssrLoadModule('/api/setup.ts')) as {
+          POST: (r: Request) => Promise<Response>
+          GET: () => Response
+        }
+        const answer =
+          req.method === 'POST'
+            ? await mod.POST(new Request('http://localhost/api/setup', { method: 'POST', headers, body: Buffer.concat(chunks) }))
+            : mod.GET()
+        res.statusCode = answer.status
+        answer.headers.forEach((v, k) => res.setHeader(k, v))
+        res.end(await answer.text())
+      })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), devSetupApi()],
   test: {
     environment: 'node',
     // Property tests that render a whole panel on every run can be slow on a busy machine.
     testTimeout: 30000,
     // Lets tests read the shared stylesheet as text (?raw).
     css: { include: [/(ui|editor)\.css/] },
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.ts', 'api/**/*.test.ts'],
     // the guides start as already seen in every test (src/testSetup.ts)
     setupFiles: ['src/testSetup.ts'],
   },
