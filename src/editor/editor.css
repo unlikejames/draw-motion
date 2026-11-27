@@ -3603,6 +3603,107 @@
 .dm-window {
   box-shadow: 0 20px 40px -8px rgb(16 24 40 / 10%);
 }
+
+/* ---------- Intro guide (Figma 338:7960): 520 wide, #1C1917, 20 px corners, the shared window shadow ---------- */
+.dm-guide {
+  display: flex;
+  flex-direction: column;
+  width: 520px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--dm-panel);
+  color: var(--dm-white);
+  font-family: Inter, system-ui, sans-serif;
+}
+/* The top 240: the banner's purple gradient with the slide's picture (exported from Figma as one SVG) */
+.dm-guide__picture {
+  display: block;
+  width: 520px;
+  height: 240px;
+}
+.dm-guide__picture--in {
+  animation: dm-guide-in 220ms ease-out;
+}
+@keyframes dm-guide-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-guide__picture--in {
+    animation: none !important;
+  }
+}
+/* Content (336:7470): padding 24/28, 10 apart */
+.dm-guide__content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 28px;
+}
+.dm-guide__count {
+  margin: 0;
+  color: var(--dm-panel-muted);
+  font: 500 13px/normal Inter, system-ui, sans-serif;
+}
+.dm-guide__title {
+  margin: 0;
+  font: 700 24px/normal Inter, system-ui, sans-serif;
+}
+.dm-guide__line {
+  min-height: 40px;
+  margin: 0;
+  color: rgb(255 255 255 / 80%);
+  font: 400 15px/normal Inter, system-ui, sans-serif;
+}
+/* Footer (336:7474): 12 above, the dots left and the buttons right */
+.dm-guide__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+}
+/* Dots: 7 px, white at 30%, 6 apart; the current one 20 wide #9B7BFF */
+.dm-guide__dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dm-guide__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 30%);
+}
+.dm-guide__dot--on {
+  width: 20px;
+  background: #9b7bff;
+}
+.dm-guide__buttons {
+  display: flex;
+  gap: 10px;
+}
+/* Skip white at 8%, 11/16; Next #6B3FD8, 11/20; 10 px corners, Semi Bold 15 */
+.dm-guide__skip,
+.dm-guide__next {
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 8%);
+  color: var(--dm-white);
+  font: 600 15px/normal Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-guide__next {
+  padding: 11px 20px;
+  background: #6b3fd8;
+}
+.dm-guide__skip:focus-visible,
+.dm-guide__next:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
 /* 960 wide, #1C1917, 24 px corners, XLarge shadow */
 .dm-newscene {
   zoom: var(--dm-ui-scale);
