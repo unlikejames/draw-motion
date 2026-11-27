@@ -11,5 +11,7 @@ export default defineConfig({
     // Lets tests read the shared stylesheet as text (?raw).
     css: { include: [/(ui|editor)\.css/] },
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.ts'],
+    // the guides start as already seen in every test (src/testSetup.ts)
+    setupFiles: ['src/testSetup.ts'],
   },
 })

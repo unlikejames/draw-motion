@@ -1,0 +1,33 @@
+<svg width="520" height="240" viewBox="0 0 520 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Intro guide &#226;&#128;&#148; all 5 slides + ghost tooltips (proposal)" clip-path="url(#clip0_18_598)">
+<g id="Intro guide &#226;&#128;&#148; slide 5" filter="url(#filter0_d_18_598)">
+<rect width="520" height="455" rx="20" fill="#1C1917"/>
+<g id="Illustration">
+<rect width="520" height="240" fill="url(#paint0_linear_18_598)"/>
+<g id="Frame">
+<rect x="200" y="45" width="120" height="150" rx="14" fill="white"/>
+<path id="Polygon" d="M276 106L253.5 120.722V91.2776L276 106Z" fill="#6B3FD8"/>
+<path id="MP4" d="M243.011 156.364H246.045L249.25 164.182H249.386L252.591 156.364H255.625V168H253.239V160.426H253.142L250.131 167.943H248.506L245.494 160.398H245.398V168H243.011V156.364ZM257.652 168V156.364H262.243C263.125 156.364 263.877 156.532 264.499 156.869C265.12 157.203 265.593 157.667 265.919 158.261C266.249 158.852 266.413 159.534 266.413 160.307C266.413 161.08 266.247 161.761 265.913 162.352C265.58 162.943 265.097 163.403 264.464 163.733C263.836 164.062 263.074 164.227 262.18 164.227H259.254V162.256H261.783C262.256 162.256 262.646 162.174 262.953 162.011C263.264 161.845 263.495 161.616 263.646 161.324C263.802 161.028 263.879 160.689 263.879 160.307C263.879 159.92 263.802 159.583 263.646 159.295C263.495 159.004 263.264 158.778 262.953 158.619C262.643 158.456 262.249 158.375 261.771 158.375H260.112V168H257.652ZM267.767 165.955V164.017L272.625 156.364H274.295V159.045H273.307L270.244 163.892V163.983H277.148V165.955H267.767ZM273.352 168V165.364L273.398 164.506V156.364H275.705V168H273.352Z" fill="#3B1E8F"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_18_598" x="-48" y="-28" width="616" height="551" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="20"/>
+<feGaussianBlur stdDeviation="24"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_18_598"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_18_598" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_18_598" x1="260" y1="0" x2="260" y2="277.681" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6366F1"/>
+<stop offset="1" stop-color="#6200E1"/>
+</linearGradient>
+<clipPath id="clip0_18_598">
+<rect width="3046" height="535" fill="white" transform="translate(-2280 -40)"/>
+</clipPath>
+</defs>
+</svg>

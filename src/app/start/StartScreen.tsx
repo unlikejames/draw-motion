@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { startLayout } from './startLayout'
+import { IntroGuide } from '../guide/IntroGuide'
+import { browserMemory, devGuideOverride, hasSeen, markSeen } from '../guide/guideMemory'
+import type { GuideMemory } from '../guide/guideMemory'
 import ground from './assets/graveyard/ground.svg'
 import gravesLeft from './assets/graveyard/left.svg'
 import gravesRight from './assets/graveyard/right.svg'
@@ -54,6 +57,7 @@ export function StartScreen({
   now = Date.now,
   initialFormat = 'reel',
   memory,
+  guideMemory = browserMemory(),
 }: {
   onOpen: (opened: Opened) => void
   images?: ImageStore
@@ -63,8 +67,16 @@ export function StartScreen({
   initialFormat?: FormatChoice
   /** Where the last custom size is kept (the browser's local storage by default). */
   memory?: Pick<Storage, 'getItem' | 'setItem'> | null
+  /** Where "the intro guide was seen" is kept (the browser's local storage by default). */
+  guideMemory?: GuideMemory | null
 }) {
   const [format, setFormat] = useState<FormatChoice>(initialFormat)
+  // the intro guide opens once, the first time (Figma 338:7960)
+  const [intro, setIntro] = useState(() => devGuideOverride() ?? !hasSeen('intro', guideMemory))
+  const endIntro = () => {
+    markSeen('intro', guideMemory)
+    setIntro(false)
+  }
   const [lastCustom, setLastCustom] = useState<Size | null>(() => loadLastCustom(memory))
   const [customOpen, setCustomOpen] = useState(false)
   const customButton = useRef<HTMLButtonElement>(null)
@@ -168,6 +180,7 @@ export function StartScreen({
         </section>
       </div>
       {customOpen ? <CustomSizeWindow initial={lastCustom ?? DEFAULT_CUSTOM} onUse={useCustom} onClose={closeCustom} /> : null}
+      {intro ? <IntroGuide onDone={endIntro} /> : null}
     </main>
   )
 }
