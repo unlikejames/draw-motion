@@ -34,13 +34,15 @@ export interface RenderOptions {
 export const GUIDE_FADE = 0.2
 const GUIDE_COLOR = '#6366F1'
 const GUIDE_RIM = '#FFFFFF'
-/** The path line in screen pixels: 2 px (James, 2026-11-26; was 2.1). */
-export const LINE_WIDTH = 2
+/** The path line in screen pixels: 1.5 px, dashed (James, 2026-11-27; was 2 px solid). */
+export const LINE_WIDTH = 1.5
+/** The dashes of the path line in screen pixels: 6 drawn, 4 gap. The pause markers are never dashed. */
+export const LINE_DASH: readonly [number, number] = [6, 4]
 /** A selected pause marker: Primary 950 (Figma "Pause point marker" 260:5790, Selected), no ring. */
 export const MARKER_SELECTED = '#1E1B4B'
 
 /**
- * Draws one path's guide: the line (no start or end dots, James 2026-11-25) and a marker for each
+ * Draws one path's guide: the line (1.5 px, dashed; no start dot or end arrow, James 2026-11-25 and 2026-11-27) and a marker for each
  * pause point (Figma 260:5790: a 26px disc with a 2.5px white rim and two 3 x 12 bars; the selected one is #1E1B4B).
  * No text. Sizes are in screen pixels (`unit` = 1 / scale), so the guide looks the same at any preview size.
  */
@@ -48,13 +50,16 @@ function drawPathGuide(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: num
   if (path.points.length < 2) return
   ctx.save()
   if (alpha !== 1) ctx.globalAlpha = alpha
+  // one dashed stroke in the path's colour: no outline, no start dot, no end arrow (James, 2026-11-27)
   ctx.strokeStyle = GUIDE_COLOR
   ctx.lineWidth = LINE_WIDTH * unit
   ctx.lineJoin = 'round'
-  ctx.lineCap = 'round'
+  ctx.lineCap = 'butt'
+  ctx.setLineDash(LINE_DASH.map((d) => d * unit))
   ctx.beginPath()
   path.points.forEach((p, k) => (k === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
   ctx.stroke()
+  ctx.setLineDash([])
   const selectedPause = selectedPauseIndex === null ? undefined : path.pauses[selectedPauseIndex]
   const selectedAt = selectedPause ? Math.min(1, Math.max(0, selectedPause.at)) : null
   for (const stop of normalizePauses(path.pauses)) {

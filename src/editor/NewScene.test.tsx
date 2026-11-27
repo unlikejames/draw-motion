@@ -120,6 +120,23 @@ describe('New scene window (Figma 05, 90:1120; R8.2)', () => {
   })
 })
 
+describe('path lines show in the scene being edited only (James, 2026-11-27)', () => {
+  it('a frame draws the dashed lines of the active scene; the scene beside it draws none', async () => {
+    const fake = createFakeCtx()
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(fake.ctx as unknown as CanvasRenderingContext2D)
+    const store = setup()
+    act(() => store.getState().addScene(makeSampleScene(), 'Second'))
+    const visible = store.getState().document.paths.filter((p) => p.showLine !== false).length
+    expect(visible).toBeGreaterThan(0)
+    // the last full frame: everything after its last clearRect
+    await new Promise((r) => setTimeout(r, 50))
+    const start = fake.calls.map((c) => c[0]).lastIndexOf('clearRect')
+    const frame = fake.calls.slice(start)
+    const dashed = frame.filter((c) => c[0] === 'setLineDash' && (c[1] as number[]).length === 2)
+    expect(dashed).toHaveLength(visible) // the other scene (the same sample, so as many paths) adds none
+  })
+})
+
 describe('scenes side by side (Figma 324:6125; replaces the scene tabs)', () => {
   it('every scene has its name above it; the active one is marked; a click on another scene\'s name makes it active', () => {
     const store = setup()
