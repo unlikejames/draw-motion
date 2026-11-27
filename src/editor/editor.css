@@ -2901,10 +2901,10 @@
   width: 171px;
   height: auto;
 }
-/* Hero band (v8 310:711): 40 from each side at y 126.9, 186 high, 32 px corners, #6366F1 to #6200E1 (115.7%) top to bottom */
+/* Hero band (360:7632): 40 from each side at y 126.9, 276 high, 32 px corners, #6366F1 to #6200E1 (115.7%) top to bottom */
 .dm-start__band {
   z-index: 1;
-  height: 186px;
+  height: 276px;
   margin: calc(21.4px * var(--dm-start-gap, 1)) 40px 0;
   border-radius: 32px;
   background: linear-gradient(to bottom, #6366f1 0%, #6200e1 115.7%);
@@ -3015,132 +3015,286 @@
   letter-spacing: -0.8px;
   text-align: center;
 }
-/* Size picker (v8 310:786): at y 94 in the banner, centred, 10 apart, 59 high */
-.dm-start__sizes {
-  /* above the spider webs, never behind them (Figma 310:598, updated) */
+/* ---------- Spec 5: "Describe it" (Figma 360:7868 idle, 362:7771 typed, 362:8190 setting up) ---------- */
+/* The prompt box: 720 x 120 at x 320, y 86 in the banner (centred), white, 20 px corners, drop shadow 0 12 16 #290A73 at 35%.
+   Above the spider webs. The ghost (360:7887, 72 x 66 at 350, 48) sits behind it and peeks over its top-left edge. */
+.dm-describe {
   z-index: 1;
   position: absolute;
-  top: 94px;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  height: 59px;
+  top: 86px;
+  left: 50%;
+  width: 720px;
+  margin-left: -360px;
 }
-/* A size card (310:795): 212 wide, solid #7549EB, 12 px corners, padding 12/18/12/14, the shape and the text 12 apart */
-.dm-start__size {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 212px;
-  padding: 12px 18px 12px 14px;
-  box-sizing: border-box;
-  border: 0;
-  border-radius: 12px;
-  background: #7549eb;
-  color: var(--dm-white);
-  text-align: left;
-  cursor: pointer;
-}
-.dm-start__size:hover:not(.dm-start__size--on) {
-  filter: brightness(1.08);
-}
-/* Picked (310:787): solid white with a soft shadow, dark text */
-.dm-start__size--on {
-  background: var(--dm-white);
-  box-shadow: 0 6px 16px 0 rgb(31 10 89 / 35%);
-  color: #1c1530;
-  cursor: default;
-}
-.dm-start__sizebox {
-  position: relative;
-  flex: none;
-  width: 28px;
-  height: 28px;
-}
-/* The shapes (310:789, 310:797, 310:805): 1.6 px white at 90%, 3 px corners; picked: #6B3FD8 on #6B3FD8 at 15% */
-.dm-start__shape {
+.dm-describe__ghost {
   position: absolute;
+  left: 30px;
+  top: -38px;
+  width: 73px;
+  height: 66px;
+  pointer-events: none;
+}
+.dm-describe__box {
+  position: relative;
+  height: 120px;
   box-sizing: border-box;
-  border: 1.6px solid rgb(255 255 255 / 90%);
-  border-radius: 3px;
+  border-radius: 20px;
+  background: var(--dm-white);
+  box-shadow: 0 12px 16px 0 rgb(41 10 115 / 35%);
 }
-.dm-start__shape--reel {
-  left: 8px;
-  top: 3.5px;
-  width: 12px;
-  height: 21px;
+/* Setting up (362:8190): a 2 px #B9A4F5 edge inside the box */
+.dm-describe__box--busy {
+  box-shadow:
+    inset 0 0 0 2px #b9a4f5,
+    0 12px 16px 0 rgb(41 10 115 / 35%);
 }
-.dm-start__shape--post {
-  left: 6px;
-  top: 4px;
-  width: 16px;
-  height: 20px;
+/* The words (360:7869): Regular 18 at 22, 22; the placeholder #1C1530 at 45%; sent words at 55% */
+.dm-describe__field {
+  position: absolute;
+  left: 22px;
+  top: 22px;
+  width: 620px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: #1c1530;
+  font: 400 18px/22px Inter, system-ui, sans-serif;
 }
-.dm-start__shape--wide {
-  left: 2px;
-  top: 7px;
-  width: 24px;
-  height: 14px;
+.dm-describe__field::placeholder {
+  color: rgb(28 21 48 / 45%);
 }
-.dm-start__size--on .dm-start__shape {
-  border-color: #6b3fd8;
-  background: rgb(107 63 216 / 15%);
+.dm-describe__box--busy .dm-describe__field {
+  color: rgb(28 21 48 / 55%);
 }
-.dm-start__sizetext {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  white-space: nowrap;
-}
-/* "Reel" Semi Bold 15 and "9:16" Medium 13, 6 apart; the use Regular 12 (white at 80%, picked #4B4560) */
-.dm-start__sizename {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font: 500 13px/normal Inter, system-ui, sans-serif;
-}
-.dm-start__sizename strong {
-  font: 600 15px/normal Inter, system-ui, sans-serif;
-}
-.dm-start__size:not(.dm-start__size--on) .dm-start__sizename span {
-  color: rgb(255 255 255 / 70%);
-}
-.dm-start__sizeuse {
-  color: rgb(255 255 255 / 80%);
-  font: 400 12px/normal Inter, system-ui, sans-serif;
-}
-.dm-start__size--on .dm-start__sizeuse {
-  color: #4b4560;
-}
-/* "+ Custom size" (310:811): #7549EB, dashed 1 px white at 55%, 12 px corners, 18 each side, Semi Bold 14 white */
-.dm-start__customsize {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 18px;
-  border: 1px dashed rgb(255 255 255 / 55%);
-  border-radius: 12px;
-  background: #7549eb;
-  color: var(--dm-white);
-  font: 600 14px/normal Inter, system-ui, sans-serif;
-  white-space: pre;
-  cursor: pointer;
-}
-.dm-start__customsize:hover {
-  filter: brightness(1.08);
-}
-.dm-start__size:focus-visible,
-.dm-start__customsize:focus-visible,
-.dm-tcard__button:focus-visible,
-.dm-start__continue-go:focus-visible {
+.dm-describe__box:has(.dm-describe__field:focus-visible) {
   outline: 2px solid var(--dm-white);
   outline-offset: 2px;
 }
-/* The three size cards are one radio group; it takes no room of its own, so the row stays 10 apart */
-.dm-start__sizegroup {
-  display: contents;
+/* The chips row (360:7871) and the steps row (362:8389): at 16, 72, 8 apart */
+.dm-describe__options,
+.dm-describe__steps {
+  position: absolute;
+  left: 16px;
+  top: 72px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A chip (360:7872): #F3F0FB, 1 px #E4DDF7, 10 px corners, padding 7/12/7/10, 6 apart, Medium 13 #3B2F63 */
+.dm-describe__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px 7px 10px;
+  border: 1px solid #e4ddf7;
+  border-radius: 10px;
+  background: #f3f0fb;
+  color: #3b2f63;
+  font: 500 13px/16px Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dm-describe__chip > img {
+  flex: none;
+}
+button.dm-describe__chip:hover {
+  border-color: #b9a4f5;
+}
+/* Photo attached (362:7774): padding-left 5, the 20 px photo with 5 px corners, the file name, the 12 px x */
+.dm-describe__chip--photo {
+  padding-left: 5px;
+  cursor: default;
+}
+.dm-describe__thumb {
+  border-radius: 5px;
+  object-fit: cover;
+}
+.dm-describe__filename {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the x keeps a 24 px click area round its 12 px mark */
+.dm-describe__remove {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -6px -8px -6px -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+/* Steps (362:8390): done chips padding-left 8 with the 14 px check; "Writing…" white, dashed 1 px #E4DDF7, #6B3FD8 */
+.dm-describe__steps .dm-describe__chip {
+  padding-left: 8px;
+  cursor: default;
+}
+.dm-describe__chip--working {
+  border-style: dashed;
+  background: var(--dm-white);
+  color: #6b3fd8;
+}
+.dm-describe__spin {
+  animation: dm-describe-spin 0.9s linear infinite;
+}
+@keyframes dm-describe-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.dm-describe__chip--done {
+  animation: dm-describe-in 0.2s ease-out;
+}
+@keyframes dm-describe-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-describe__spin,
+  .dm-describe__chip--done {
+    animation: none;
+  }
+}
+/* The size menu (not drawn in Figma): a white list under the chip, rows 32 high in the chip's words */
+.dm-describe__sizewrap {
+  position: relative;
+}
+.dm-describe__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 100%;
+  padding: 4px;
+  box-sizing: border-box;
+  border: 1px solid #e4ddf7;
+  border-radius: 12px;
+  background: var(--dm-white);
+  box-shadow: 0 12px 16px 0 rgb(41 10 115 / 35%);
+}
+.dm-describe__menuitem {
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #3b2f63;
+  font: 500 13px/16px Inter, system-ui, sans-serif;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dm-describe__menuitem:hover,
+.dm-describe__menuitem[aria-checked='true'] {
+  background: #f3f0fb;
+}
+/* The counter shows near the limit, left of the send button */
+.dm-describe__count {
+  position: absolute;
+  right: 66px;
+  top: 80px;
+  color: rgb(28 21 48 / 45%);
+  font: 500 12px/16px Inter, system-ui, sans-serif;
+}
+/* Send (360:7884): 40 round at 664, 68; pale #6B3FD8 at 25% until there are words, then #6B3FD8; the white arrow 18 */
+.dm-describe__send {
+  position: absolute;
+  left: 664px;
+  top: 68px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: #6b3fd8;
+  cursor: pointer;
+}
+.dm-describe__send:disabled {
+  background: rgb(107 63 216 / 25%);
+  cursor: default;
+}
+/* Stop (362:8205): #1C1530 with a 12 px white square, 3 px corners */
+.dm-describe__send--stop {
+  background: #1c1530;
+}
+.dm-describe__stopmark {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--dm-white);
+}
+.dm-describe__chip:focus-visible,
+.dm-describe__remove:focus-visible,
+.dm-describe__menuitem:focus-visible,
+.dm-describe__send:focus-visible {
+  outline: 2px solid #6b3fd8;
+  outline-offset: 2px;
+}
+/* "Try:" (360:7914): 18 under the box, centred, 8 apart; "Try:" Medium 13 white at 70%; chips white at 14%, 1 px white at
+   22%, round, padding 6/12, Medium 13 white */
+.dm-describe__try {
+  position: absolute;
+  top: 138px;
+  left: -20px;
+  right: -20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.dm-describe__trylabel {
+  color: rgb(255 255 255 / 70%);
+  font: 500 13px/16px Inter, system-ui, sans-serif;
+}
+.dm-describe__suggestion {
+  padding: 6px 12px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 14%);
+  color: var(--dm-white);
+  font: 500 13px/16px Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dm-describe__suggestion:hover {
+  background: rgb(255 255 255 / 22%);
+}
+.dm-describe__suggestion:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+/* The status line (362:8411) and the kind error lines: Medium 13 white at 80%, centred, where the "Try:" row was */
+.dm-describe__line {
+  position: absolute;
+  top: 145px;
+  left: -100px;
+  right: -100px;
+  margin: 0;
+  color: rgb(255 255 255 / 80%);
+  font: 500 13px/16px Inter, system-ui, sans-serif;
+  text-align: center;
+}
+.dm-tcard__button:focus-visible,
+.dm-cpill__go:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
 }
 
 /* ---------- Custom size window (Figma 321:6020, modal 321:6263) ---------- */
@@ -3322,16 +3476,23 @@
   outline: 2px solid var(--dm-white);
   outline-offset: 2px;
 }
-/* Under the banner (v8 307:24671): 1004 wide at x 218, y 358 (45 under the banner); the Continue row, 10, then the templates */
+/* Under the banner (360:7717): 1004 wide at x 218, 4 under the banner. While it sets up, the templates fade to 35% */
 .dm-start__main {
   position: relative;
   z-index: 1;
   zoom: var(--dm-start-k, 1);
-  display: flex;
-  flex-direction: column;
-  gap: calc(10px * var(--dm-start-gap, 1));
   width: 1004px;
-  margin: calc(35.1px * var(--dm-start-gap, 1)) auto 0;
+  margin: calc(4px * var(--dm-start-gap, 1)) auto 0;
+  transition: opacity 0.2s ease-out;
+}
+.dm-start__main--busy {
+  opacity: 0.35;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-start__main {
+    transition: none;
+  }
 }
 /* The start screen's own graveyard (Figma 333:6305): a 30 px ground strip across the bottom and two small groups in the far
    corners at their Figma size; the middle is clear, so the template names never sit on anything. The editor keeps its own. */
@@ -3365,69 +3526,76 @@
     margin-right: auto;
   }
 }
-/* "Start with a template" (310:610) 28 into its frame; headings Semi Bold 18/20 */
+/* "Start with a template" (360:7740) 28 into its frame; the row is as high as the pill, so 14.5 above it */
 .dm-start__templates {
-  padding-top: calc(28px * var(--dm-start-gap, 1));
+  padding-top: calc(14.5px * var(--dm-start-gap, 1));
+}
+/* The heading row (360:7739): "Start with a template", and the Continue pill on its right, centred on it. The row is as
+   high as the pill (47), so a short window never pushes the pill onto the banner; 28 clear above the tiles */
+.dm-start__headrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 47px;
+  margin-bottom: calc(27.5px * var(--dm-start-gap, 1));
 }
 .dm-start__heading {
-  margin: 0 0 calc(14px * var(--dm-start-gap, 1));
+  margin: 0;
   font: 600 18px/20px Inter, system-ui, sans-serif;
 }
-/* "Pick up where you left off" (310:765): the heading, 12, the card */
-.dm-start__continue .dm-start__heading {
-  margin-bottom: calc(12px * var(--dm-start-gap, 1));
-}
-/* The card (310:767): white at 6%, 14 px corners, padding 10/12/10/10, 14 apart */
-.dm-start__continue-card {
-  display: inline-flex;
+/* The Continue pill (361:7552): white at 6%, 1 px white at 8%, 12 px corners, padding 6, 12 apart */
+.dm-cpill {
+  display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 10px 12px 10px 10px;
-  border-radius: 14px;
+  gap: 12px;
+  padding: 6px;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 12px;
   background: rgb(255 255 255 / 6%);
 }
-/* Thumbnail (310:768): 64, white at 6%, 8 px corners; the scene fitted in 52, 3.8 px corners */
-.dm-start__continue-thumb {
+/* Thumbnail (361:7553): 32, white at 6%, 4 px corners; the scene fitted in 26 */
+.dm-cpill__thumb {
   display: grid;
   place-items: center;
   flex: none;
-  width: 64px;
-  height: 64px;
-  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
   background: rgb(255 255 255 / 6%);
 }
-.dm-start__continue-pic {
+.dm-cpill__pic {
   display: block;
   overflow: hidden;
-  border-radius: 3.8px;
+  border-radius: 2px;
 }
-/* Text (310:781): name Semi Bold 15 white, line Regular 13 #A8A29E, 4 apart, 24 room on the right */
-.dm-start__continue-text {
+/* Text (361:7566): name Semi Bold 13 white, "Edited 5 min ago" Regular 12 #A8A29E, 2 apart */
+.dm-cpill__text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding-right: 24px;
+  gap: 2px;
+  max-width: 180px;
   white-space: nowrap;
 }
-.dm-start__continue-name {
-  font: 600 15px/normal Inter, system-ui, sans-serif;
+.dm-cpill__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 600 13px/16px Inter, system-ui, sans-serif;
 }
-.dm-start__continue-line {
+.dm-cpill__line {
   color: var(--dm-panel-muted);
-  font: 400 13px/normal Inter, system-ui, sans-serif;
+  font: 400 12px/15px Inter, system-ui, sans-serif;
 }
-/* Continue (310:784): #6B3FD8, 8/16, 10 px corners, Semi Bold 14 white */
-.dm-start__continue-go {
-  margin-left: auto;
-  padding: 8px 16px;
+/* Continue (361:7569): #6B3FD8, 8/14, 9 px corners, Semi Bold 13 white */
+.dm-cpill__go {
+  padding: 8px 14px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 9px;
   background: #6b3fd8;
   color: var(--dm-white);
-  font: 600 14px/normal Inter, system-ui, sans-serif;
+  font: 600 13px/16px Inter, system-ui, sans-serif;
   cursor: pointer;
 }
-.dm-start__continue-go:hover {
+.dm-cpill__go:hover {
   filter: brightness(0.92);
 }
 .dm-start__cards {

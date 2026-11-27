@@ -8,15 +8,22 @@ import ground from './assets/graveyard/ground.svg'
 import gravesLeft from './assets/graveyard/left.svg'
 import gravesRight from './assets/graveyard/right.svg'
 import { NightSky } from '../../editor/sky/NightSky'
+import { ImageLibrary } from '../../editor/imageLibrary'
 import { ImageStore } from '../../render/imageStore'
 import { FORMAT_SIZES } from '../../render/scene'
 import type { FormatId, Scene } from '../../render/scene'
-import { TEMPLATES, buildTemplate } from '../../templates/templates'
+import { TEMPLATES, buildTemplate, closestFormat } from '../../templates/templates'
 import type { TemplateId } from '../../templates/templates'
+import { buildFromRecipe } from '../../ai/buildFromRecipe'
+import type { RecipePhoto } from '../../ai/buildFromRecipe'
+import type { Recipe } from '../../ai/recipe'
+import type { SetupAsk, SetupOptions, SetupResult } from '../../ai/setupClient'
 import logo from './assets/logo.svg'
 import web from './assets/web-v8.svg?raw'
-import { ContinueCard } from './ContinueCard'
+import { ContinuePill } from './ContinuePill'
 import { CustomSizeWindow } from './CustomSizeWindow'
+import { DescribeBox } from './DescribeBox'
+import type { SizeChoice } from './DescribeBox'
 import { loadLastCustom, saveLastCustom } from './customSize'
 import type { Size } from './customSize'
 import { projectImageIds } from '../../store/projectStorage'
@@ -31,28 +38,29 @@ export function webMarkup(side: 'left' | 'right'): string {
   return web.replaceAll('_18_598', `_dm-web-${side}`)
 }
 
-/** The size cards (Figma v8 "Size picker" 310:786), in order: name, shape and what it is for. Then "+ Custom size". */
-export const SIZE_CARDS: readonly { id: FormatId; name: string; ratio: string; use: string }[] = [
-  { id: 'reel', name: 'Reel', ratio: '9:16', use: 'TikTok, Reels, Status' },
-  { id: 'post', name: 'Post', ratio: '4:5', use: 'IG & Facebook feed' },
-  { id: 'wide', name: 'Wide', ratio: '16:9', use: 'YouTube & websites' },
-]
-
 /** The Custom size window opens with the last size used, or this one. */
 export const DEFAULT_CUSTOM: Size = { width: 1200, height: 800 }
 
-/** What the start screen hands the app when a template is opened. */
+/** What the start screen hands the app when a template or a set-up scene is opened. */
 export interface Opened {
   template: TemplateId
   scene: Scene
+  /** "Describe it" with a photo: the pictures the scene already uses, and their files to keep with the project. */
+  library?: ImageLibrary
+  files?: { id: string; blob: Blob }[]
+}
+
+/** The real size of a size choice. */
+export function sizeOfChoice(choice: SizeChoice): Size {
+  return choice.kind === 'custom' ? choice.size : FORMAT_SIZES[choice.id]
 }
 
 /**
- * The start screen (Figma v8 310:598): the Draw Motion logo, the banner "What are you making today?" with the size cards and
- * "+ Custom size" (it opens the Custom size window, 321:6020; "Use this size" opens a blank scene at that size), "Pick up where
- * you left off" when a project is saved, and "Start with a template" with the five tiles. A tile opens the editor with that
- * template at the picked size (R1). Halloween touches: the night sky with its shooting stars, the two spider webs and the
- * graveyard.
+ * The start screen (Figma 360:7525 "Describe it"): the Draw Motion logo; the banner "What are you making today?" with the
+ * prompt box (its size chip picks the size for everything, Custom opens the Custom size window 321:6020) and the "Try:"
+ * chips; then "Start with a template" with the Continue pill on its right when a project is saved, and the five tiles. A tile
+ * opens the editor with that template at the picked size; a description opens the scene it set up (Spec 5). Halloween
+ * touches: the night sky with its shooting stars, the two spider webs, the peeking ghost and the graveyard.
  */
 export function StartScreen({
   onOpen,
@@ -63,6 +71,8 @@ export function StartScreen({
   initialFormat = 'reel',
   memory,
   guideMemory = browserMemory(),
+  request,
+  makeLibrary = () => new ImageLibrary(),
 }: {
   onOpen: (opened: Opened) => void
   images?: ImageStore
@@ -74,8 +84,18 @@ export function StartScreen({
   memory?: Pick<Storage, 'getItem' | 'setItem'> | null
   /** Where "the intro guide was seen" is kept (the browser's local storage by default). */
   guideMemory?: GuideMemory | null
+  /** Asks for a recipe (the `/api/setup` client by default). */
+  request?: (ask: SetupAsk, opts?: SetupOptions) => Promise<SetupResult>
+  /** A new picture library for a set-up scene's photo. */
+  makeLibrary?: () => ImageLibrary
 }) {
-  const [format, setFormat] = useState<FormatChoice>(initialFormat)
+  const [size, setSize] = useState<SizeChoice>({ kind: 'format', id: initialFormat })
+  const [busy, setBusy] = useState(false)
+  // while it sets up, the faded templates cannot be clicked or reached with Tab
+  const main = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    main.current?.toggleAttribute('inert', busy)
+  }, [busy])
   // the intro guide opens once, the first time (Figma 338:7960)
   const [intro, setIntro] = useState(() => devGuideOverride() ?? !hasSeen('intro', guideMemory))
   const endIntro = () => {
@@ -84,7 +104,7 @@ export function StartScreen({
   }
   const [lastCustom, setLastCustom] = useState<Size | null>(() => loadLastCustom(memory))
   const [customOpen, setCustomOpen] = useState(false)
-  const customButton = useRef<HTMLButtonElement>(null)
+  const opener = useRef<HTMLElement | null>(null)
   const images = useMemo(() => given ?? new ImageStore(), [given])
   const [imageVersion, setImageVersion] = useState(0)
   const [openedAt] = useState(now)
@@ -100,23 +120,45 @@ export function StartScreen({
     }
   }, [images, saved])
 
-  const open = (id: TemplateId) => onOpen({ template: id, scene: buildTemplate(id, format) })
+  const open = (id: TemplateId) => onOpen({ template: id, scene: buildTemplate(id, size.kind === 'custom' ? size.size : size.id) })
+  const openCustom = () => {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setCustomOpen(true)
+  }
   const closeCustom = () => {
     setCustomOpen(false)
-    customButton.current?.focus()
+    opener.current?.focus()
   }
-  // "Use this size": remembered, then straight into the editor with a blank scene at that size
-  const useCustom = (size: Size) => {
-    saveLastCustom(size, memory)
-    setLastCustom(size)
-    setCustomOpen(false)
-    onOpen({ template: 'blank', scene: buildTemplate('blank', size) })
+  // "Use this size": remembered, and it becomes the size for the box and the tiles
+  const useCustom = (picked: Size) => {
+    saveLastCustom(picked, memory)
+    setLastCustom(picked)
+    setSize({ kind: 'custom', size: picked })
+    closeCustom()
+  }
+
+  // the steps are done: the photo goes into a new picture library (it never leaves the browser), then the scene opens
+  const openRecipe = async (recipe: Recipe, file: File | null) => {
+    let library: ImageLibrary | undefined
+    let photo: RecipePhoto | undefined
+    if (file) {
+      const lib = makeLibrary()
+      const id = await lib.addFile(file).catch(() => null)
+      const entry = id ? lib.store.get(id) : undefined
+      if (id && entry) {
+        library = lib
+        photo = { imageId: id, width: entry.width, height: entry.height, fileName: file.name }
+      }
+    }
+    const scene = buildFromRecipe(recipe, { size: sizeOfChoice(size), photo })
+    onOpen({ template: recipe.template, scene, ...(library && photo && file ? { library, files: [{ id: photo.imageId, blob: file }] } : {}) })
   }
 
   // never scrolls: fit everything in the window (startLayout.ts)
   const win = useWindowSize()
-  const layout = startLayout(win.width, win.height, Boolean(saved && onContinue))
+  const layout = startLayout(win.width, win.height)
   const fitStyle = { '--dm-start-gap': String(layout.gap), '--dm-start-k': String(layout.scale), '--dm-start-offset': `${layout.offset}px` } as CSSProperties
+  const tileSize: FormatId = size.kind === 'custom' ? closestFormat(size.size) : size.id
 
   return (
     <main className="dm-start" aria-label="Start" style={fitStyle}>
@@ -136,51 +178,19 @@ export function StartScreen({
         <h1 id="dm-start-title" className="dm-start__title">
           What are you making today?
         </h1>
-        <div className="dm-start__sizes">
-          <div className="dm-start__sizegroup" role="radiogroup" aria-label="Format">
-            {SIZE_CARDS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                role="radio"
-                aria-checked={format === f.id}
-                aria-label={`${f.name} ${f.ratio}, ${f.use}`}
-                className={format === f.id ? 'dm-start__size dm-start__size--on' : 'dm-start__size'}
-                onClick={() => setFormat(f.id)}
-              >
-                <span className="dm-start__sizebox" aria-hidden="true">
-                  <span className={`dm-start__shape dm-start__shape--${f.id}`} />
-                </span>
-                <span className="dm-start__sizetext">
-                  <span className="dm-start__sizename">
-                    <strong>{f.name}</strong> <span>{f.ratio}</span>
-                  </span>
-                  <span className="dm-start__sizeuse">{f.use}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-          <button
-            ref={customButton}
-            type="button"
-            aria-haspopup="dialog"
-            aria-label={lastCustom ? `Custom size, last used ${lastCustom.width} × ${lastCustom.height}` : 'Custom size'}
-            className="dm-start__customsize"
-            onClick={() => setCustomOpen(true)}
-          >
-            {lastCustom ? `+\u00a0\u00a0${lastCustom.width} × ${lastCustom.height}` : '+\u00a0\u00a0Custom size'}
-          </button>
-        </div>
+        <DescribeBox size={size} onSize={setSize} onCustom={openCustom} onBusy={setBusy} onReady={openRecipe} request={request} />
       </section>
-      <div className="dm-start__main">
-        {saved && onContinue ? <ContinueCard project={saved.project} images={saved.images} imageVersion={imageVersion} now={openedAt} onContinue={onContinue} /> : null}
+      <div ref={main} className={busy ? 'dm-start__main dm-start__main--busy' : 'dm-start__main'} aria-busy={busy || undefined}>
         <section className="dm-start__templates" aria-labelledby="dm-start-templates">
-          <h2 id="dm-start-templates" className="dm-start__heading">
-            Start with a template
-          </h2>
+          <div className="dm-start__headrow">
+            <h2 id="dm-start-templates" className="dm-start__heading">
+              Start with a template
+            </h2>
+            {saved && onContinue ? <ContinuePill project={saved.project} images={saved.images} imageVersion={imageVersion} now={openedAt} onContinue={onContinue} /> : null}
+          </div>
           <ul className="dm-start__cards">
             {TEMPLATES.map((t) => (
-              <TemplateCard key={t.id} info={t} size={format} images={images} imageVersion={imageVersion} onOpen={() => open(t.id)} />
+              <TemplateCard key={t.id} info={t} size={tileSize} images={images} imageVersion={imageVersion} onOpen={() => open(t.id)} />
             ))}
           </ul>
         </section>
@@ -201,9 +211,4 @@ function useWindowSize(): { width: number; height: number } {
     return () => window.removeEventListener('resize', onResize)
   }, [])
   return size
-}
-
-/** The size a format choice stands for. */
-export function sizeOf(format: FormatChoice): { width: number; height: number } {
-  return FORMAT_SIZES[format]
 }
