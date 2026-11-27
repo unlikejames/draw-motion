@@ -73,6 +73,22 @@ describe('selection box colour by the scene background (James, 2026-11-27)', () 
     expect(marks().classList.contains('dm-editmarks--on-dark')).toBe(false)
   })
 
+  it('the dashed path line turns white at once when the background becomes the purple, and back again', async () => {
+    const fake = createFakeCtx()
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(fake.ctx as unknown as CanvasRenderingContext2D)
+    const store = setup('#EFE9E1')
+    const lineColour = async () => {
+      await new Promise((r) => setTimeout(r, 30))
+      const dash = fake.calls.map((c) => (c[0] === 'setLineDash' && (c[1] as number[]).length === 2 ? 1 : 0)).lastIndexOf(1)
+      return [...fake.calls.slice(0, dash)].reverse().find((c) => c[0] === 'set:strokeStyle')?.[1]
+    }
+    expect(await lineColour()).toBe('#6366F1')
+    act(() => store.getState().edit((s) => ({ ...s, background: '#6366F1' })))
+    expect(await lineColour()).toBe('#FFFFFF')
+    act(() => store.getState().edit((s) => ({ ...s, background: '#FFFFFF' })))
+    expect(await lineColour()).toBe('#6366F1')
+  })
+
   it('white is only the colour: line and handles, same sizes; the export never draws the box', () => {
     expect(editorCss).toMatch(/\.dm-editmarks--on-dark \.dm-box\s*{\s*stroke:\s*#ffffff;\s*}/)
     expect(editorCss).toMatch(/\.dm-editmarks--on-dark \.dm-box__corner\s*{\s*fill:\s*#ffffff;\s*}/)
