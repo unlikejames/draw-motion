@@ -70,5 +70,5 @@ After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (an
 
 ## Phase 8: Guides (James, 2026-11-27)
 - [x] 31. Intro guide **[UI]** (Figma 338:7960, 338:7594): five slides on the shared dim, the Figma illustrations as SVG, keys, focus kept inside (the window takes focus, ring only on Tab), seen once (`guideMemory`, localStorage), dev `?guide=`, tests start with the guides seen. R1.9.
-- [ ] 32. Editor step tour **[UI]** (Figma 337:6407, 337:8385, 337:10343, 337:12321, 337:14299; bubble 336:7334): five steps after the intro guide, spotlight ring and 55% dim, bubble with pointer and the floating ghost, moves on when the user does each step, Skip ends it, never during an export. R10.
+- [x] 32. Editor step tour **[UI]** (Figma 337:6407, 337:8385, 337:10343, 337:12321, 337:14299; bubble 336:7334): five steps after the intro guide, spotlight ring and 55% dim, bubble with pointer and the floating ghost, moves on when the user does each step, Skip ends it, never during an export. R1.10.
 - [ ] 33. Ghost tooltips **[UI]** (Figma 338:8100): one shared tooltip with the small ghost (outline #070707) for every hover tooltip. R10.

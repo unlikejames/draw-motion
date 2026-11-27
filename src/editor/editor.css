@@ -3708,6 +3708,144 @@
   outline: 2px solid var(--dm-white);
   outline-offset: 2px;
 }
+/* Editor step tour (Figma 337:6407 to 337:14299, bubble 336:7334). Drawn at the UI scale, in Figma units, over the editor;
+   the dim and the ring let every click through so the user can do each step. */
+.dm-tour {
+  zoom: var(--dm-ui-scale);
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+.dm-tour__dim {
+  position: absolute;
+  background: rgb(0 0 0 / 55%);
+}
+.dm-tour__ring {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #9b7bff;
+  border-radius: 12px;
+}
+/* 300 wide, #32302E, 16 px corners, padding 16 18 14, 10 apart; the shadow also falls under the pointer and the ghost */
+.dm-tour__bubble {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 300px;
+  padding: 16px 18px 14px;
+  border-radius: 16px;
+  background: #32302e;
+  filter: drop-shadow(0 12px 16px rgb(0 0 0 / 50%));
+  pointer-events: auto;
+  color: var(--dm-white);
+}
+.dm-tour__pointer {
+  position: absolute;
+  background: #32302e;
+}
+.dm-tour__pointer--right {
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+.dm-tour__pointer--left {
+  clip-path: polygon(100% 50%, 0 0, 0 100%);
+}
+.dm-tour__pointer--below {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.dm-tour__count {
+  margin: 0;
+  font: 500 12px Inter, sans-serif;
+  color: #a8a29e;
+}
+.dm-tour__title {
+  margin: 0;
+  font: 700 17px Inter, sans-serif;
+}
+.dm-tour__text {
+  margin: 0;
+  min-height: 40px;
+  font: 400 14px Inter, sans-serif;
+  color: rgb(255 255 255 / 85%);
+}
+.dm-tour__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dm-tour__dots {
+  display: flex;
+  gap: 5px;
+}
+.dm-tour__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 30%);
+}
+.dm-tour__dot--on {
+  width: 18px;
+  background: #9b7bff;
+}
+.dm-tour__buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Skip is text only in Figma; 4 px above and below make its click area 24 px high */
+.dm-tour__skip {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: 500 13px Inter, sans-serif;
+  color: rgb(255 255 255 / 60%);
+  cursor: pointer;
+}
+.dm-tour__next {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #6b3fd8;
+  font: 600 13px Inter, sans-serif;
+  color: var(--dm-white);
+  cursor: pointer;
+}
+.dm-tour__skip:focus-visible,
+.dm-tour__next:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+/* The ghost (337:8354, 65 x 64) peeks over the bubble's top corner and floats 4 px up and down, slow and smooth */
+.dm-tour__ghost {
+  position: absolute;
+  width: 65.36px;
+  height: 64px;
+  animation: dm-tour-float 2.5s ease-in-out infinite;
+}
+.dm-tour__ghostimg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dm-tour__ghostimg--flip {
+  transform: scaleX(-1);
+}
+@keyframes dm-tour-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-tour__ghost {
+    animation: none !important;
+  }
+}
 /* 960 wide, #1C1917, 24 px corners, XLarge shadow */
 .dm-newscene {
   zoom: var(--dm-ui-scale);

@@ -45,6 +45,7 @@ export function FeelSection({ pathId }: { pathId: string }) {
               tabIndex={selected ? 0 : -1}
               title={info.description}
               className={selected ? 'dm-feel dm-feel--selected' : 'dm-feel'}
+              data-tour={index === 0 ? 'feel' : undefined}
               onClick={() => choose(feel)}
               onKeyDown={(e) => onKeyDown(e, index)}
             >

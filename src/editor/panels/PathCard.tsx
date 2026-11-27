@@ -75,6 +75,7 @@ export function PathPanel({ pathId }: { pathId: string }) {
       <button
         type="button"
         className={pauseMode ? 'dm-add-pause dm-add-pause--on' : 'dm-add-pause'}
+        data-tour="pause"
         aria-pressed={pauseMode}
         disabled={hidden}
         onClick={() => store.getState().setSubTool('pausePoint')}
