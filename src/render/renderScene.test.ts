@@ -216,16 +216,32 @@ describe('layer order', () => {
     expect(fills.indexOf('#222222')).toBeLessThan(fills.indexOf('#111111'))
   })
 
-  it('while editing, every line and pause marker comes after every object; the export draws objects only, in the same order', () => {
+  it('while editing, lines sit under the objects, the selected path\'s line on top; pause markers always on top', () => {
     const withPause: Scene = { ...two, paths: two.paths.map((p) => ({ ...p, pauses: [{ at: 0.5, seconds: 1 }] })) }
-    const { ctx, calls } = createFakeCtx()
-    renderScene(ctx, withPause, 0, { ...options, showPaths: true })
-    const names = calls.map((c) => (c[0] === 'set:fillStyle' ? `fill ${String(c[1])}` : c[0]))
-    // the objects are circles too, so find the guide by its line colour (stroke #6366F1) and its marker discs (13 px)
-    const lastObject = Math.max(names.lastIndexOf('fill #111111'), names.lastIndexOf('fill #222222'))
-    const firstLine = calls.findIndex((c) => c[0] === 'set:strokeStyle' && c[1] === '#6366F1')
-    const markers = calls.map((c, i) => (c[0] === 'arc' && c[3] === 13 ? i : -1)).filter((i) => i >= 0)
-    expect(firstLine).toBeGreaterThan(lastObject)
+    const draw = (raised?: ReadonlySet<string>) => {
+      const { ctx, calls } = createFakeCtx()
+      renderScene(ctx, withPause, 0, { ...options, showPaths: true, raisedPathIds: raised })
+      const names = calls.map((c) => (c[0] === 'set:fillStyle' ? `fill ${String(c[1])}` : c[0]))
+      // the objects are circles too, so find the guide by its dashes and its marker discs (13 px)
+      const firstObject = Math.min(names.indexOf('fill #111111'), names.indexOf('fill #222222'))
+      const lastObject = Math.max(names.lastIndexOf('fill #111111'), names.lastIndexOf('fill #222222'))
+      const dashes = calls.map((c, i) => (c[0] === 'setLineDash' && (c[1] as number[]).length === 2 ? i : -1)).filter((i) => i >= 0)
+      const markers = calls.map((c, i) => (c[0] === 'arc' && c[3] === 13 ? i : -1)).filter((i) => i >= 0)
+      return { calls, firstObject, lastObject, dashes, markers }
+    }
+    // nothing selected: both lines under every object
+    const none = draw()
+    expect(none.dashes).toHaveLength(2)
+    for (const d of none.dashes) expect(d).toBeLessThan(none.firstObject)
+    // one selected: its line on top, the other still under (James, 2026-11-27)
+    const one = draw(new Set([two.paths[0]?.id as string]))
+    expect(one.dashes.filter((d) => d < one.firstObject)).toHaveLength(1)
+    expect(one.dashes.filter((d) => d > one.lastObject)).toHaveLength(1)
+    const firstLine = none.dashes[0] as number
+    const lastObject = none.lastObject
+    const markers = none.markers
+    const calls = none.calls
+    expect(firstLine).toBeLessThan(lastObject)
     expect(markers).toHaveLength(2)
     expect(Math.min(...markers)).toBeGreaterThan(lastObject)
     // one stroke per line: no outline or second, wider stroke

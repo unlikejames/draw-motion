@@ -523,3 +523,9 @@
 ## 2026-11-27: When the path line counts as too close to the background
 - Options: (a) contrast ratio, (b) how different the two colours look (CIE76 colour difference in Lab), as James asked ("by how close the two colours are").
 - Choice: (b), white when the difference is under 25. Examples: #5B5FEF 4, #8B6CF0 10, #6B3FD8 18 and #3B82F6 23 get white; #6200E1 43 and #1E1B4B 59 keep the purple. A gradient gets white when either colour is that close. The cut-off is one number, `LINE_MIN_DIFFERENCE`.
+
+## 2026-11-27: Path lines under the objects, the selected one on top
+- Replaces 2026-11-26 "every path line on top of the objects".
+- Options: (a) every line on top (it crosses every picture and makes the scene busy), (b) every line under (a big picture hides the line while you edit it), (c) under by default, the selected path's line on top while it is selected.
+- Choice: (c), James's call. Why: the scene looks like the video when nothing is selected, and the path you are working on is always fully visible, so pause points can be added or moved along it. Canva does the same in its motion paths: the path sits under the object it moves.
+- Pause markers stay on top of the objects for every path, as before, so a big picture never covers one and a click on one always picks it. The line being drawn is on top too.

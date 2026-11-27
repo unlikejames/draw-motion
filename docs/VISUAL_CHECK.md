@@ -569,3 +569,6 @@ White line and handles on dark backgrounds, black on light ones (James; not a Fi
 
 ## 2026-11-27 Path line on purple scenes
 White dashed line when the background is close to the line's purple (James; not a Figma frame). Covered by tests. Things I couldn't check: no screenshot on a purple scene yet (the sample has none).
+
+## 2026-11-27 Path line layering
+Screenshot `docs/figma/check-line-layering.png` (1440 x 1024): the selected path's dashed line runs over the star and "SALE"; another path's line runs under the orange square. Pause marker on top. James's call, not a Figma frame.

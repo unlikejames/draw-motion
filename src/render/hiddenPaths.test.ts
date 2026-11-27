@@ -154,14 +154,21 @@ function layerCalls(scene: Scene, pathId: string, t: number, focusPathId?: strin
 const SETUP_CALLS = START.length
 
 /**
- * The whole picture while editing (James, 2026-11-26): every layer's objects, bottom row first, then every layer's line and
- * pause markers, in the same order, so the lines and markers sit on top of all the objects.
+ * The whole picture while editing (James, 2026-11-27; replaces "every line on top"): the lines of the paths not raised,
+ * bottom row first; every layer's objects; the raised path's line (here the one being drawn); then every pause marker.
  */
 function editingPicture(scene: Scene, t: number, focusPathId?: string): Call[] {
   const rows = [...scene.paths].reverse()
+  const shown = rows.filter((p) => p.showLine !== false)
   const objectsOf = (id: string) => layerCalls({ ...scene, paths: scene.paths.map((p) => (p.id === id ? { ...p, showLine: false } : p)) }, id, t, focusPathId)
-  const guideOf = (id: string) => layerCalls({ ...scene, objects: [] }, id, t, focusPathId)
-  return [...rows.flatMap((p) => objectsOf(p.id)), ...rows.flatMap((p) => guideOf(p.id))]
+  const lineOf = (id: string) => layerCalls({ ...scene, objects: [], paths: scene.paths.map((p) => ({ ...p, pauses: [] })) }, id, t, focusPathId)
+  const markersOf = (id: string) => layerCalls({ ...scene, objects: [] }, id, t, focusPathId).slice(lineOf(id).length)
+  return [
+    ...shown.filter((p) => p.id !== focusPathId).flatMap((p) => lineOf(p.id)),
+    ...rows.flatMap((p) => objectsOf(p.id)),
+    ...shown.filter((p) => p.id === focusPathId).flatMap((p) => lineOf(p.id)),
+    ...shown.flatMap((p) => markersOf(p.id)),
+  ]
 }
 
 describe('Show line (one path)', () => {

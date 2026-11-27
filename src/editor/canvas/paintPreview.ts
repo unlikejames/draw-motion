@@ -23,6 +23,8 @@ export interface PreviewPaint {
   focusPathId?: string
   /** The selected pause point: its marker is drawn dark. */
   selectedPause?: { pathId: string; index: number } | null
+  /** The selected paths: their lines come on top of the objects; the others stay under (James, 2026-11-27). */
+  selectedPathIds?: readonly string[]
 }
 
 /** Draws one moment of the preview: the same render function as export, with path lines on except for hidden paths. */
@@ -41,5 +43,6 @@ export function paintPreview(ctx: Ctx2D, p: PreviewPaint): void {
     cache: p.cache,
     focusPathId: p.focusPathId,
     selectedPause: p.selectedPause,
+    raisedPathIds: p.selectedPathIds ? new Set(p.selectedPathIds) : undefined,
   })
 }
