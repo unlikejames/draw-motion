@@ -65,6 +65,7 @@ export function ToolsPanel() {
               aria-keyshortcuts={tool.key}
               tabIndex={isActive ? 0 : -1}
               className={`dm-tool dm-tool--${tool.id}${isActive ? ' dm-tool--active' : ''}`}
+              data-tour={tool.id === 'freehand' ? 'draw' : undefined}
               onClick={() => store.getState().setTool(tool.id)}
               onKeyDown={(e) => onKeyDown(e, index)}
             >

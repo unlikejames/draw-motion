@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Editor } from '../editor/Editor'
 import { loadSampleImages } from '../editor/canvas/PreviewCanvas'
 import type { LoadImages } from '../editor/canvas/PreviewCanvas'
@@ -13,6 +13,9 @@ import { CANT_SAVE, MemoryStorage, appStorage, projectImageIds, snapshotProject,
 import type { ProjectStorage, SavedProject } from '../store/projectStorage'
 import { TEMPLATE_IMAGES } from '../templates/images'
 import { buildTemplate } from '../templates/templates'
+import { EditorTour } from './guide/EditorTour'
+import { browserMemory, devGuideOverride, hasSeen, markSeen } from './guide/guideMemory'
+import type { GuideMemory } from './guide/guideMemory'
 import { MIN_EDITOR_WIDTH } from './routes'
 import { StartScreen } from './start/StartScreen'
 import type { Opened } from './start/StartScreen'
@@ -78,7 +81,35 @@ export function newLibrary(): ImageLibrary {
  * `restored` reopens the saved one (R11.2). With `storage` the project is saved as the user works (R11.1). Without either,
  * the sample scene (development and tests).
  */
-export function EditorApp({ initial, restored, library: given, storage, onHome }: { initial?: Scene; restored?: SavedProject; library?: ImageLibrary; storage?: ProjectStorage; onHome?: () => void }) {
+/**
+ * The step tour runs once, the first time someone opens the editor after the intro guide (James, 2026-11-27). Dev:
+ * `?guide=1` always shows it, `?guide=0` never.
+ */
+function TourGate({ memory }: { memory: GuideMemory | null }) {
+  const [open, setOpen] = useState(() => devGuideOverride() ?? (hasSeen('intro', memory) && !hasSeen('tour', memory)))
+  const done = useCallback(() => {
+    markSeen('tour', memory)
+    setOpen(false)
+  }, [memory])
+  return open ? <EditorTour onDone={done} /> : null
+}
+
+export function EditorApp({
+  initial,
+  restored,
+  library: given,
+  storage,
+  onHome,
+  guideMemory = browserMemory(),
+}: {
+  initial?: Scene
+  restored?: SavedProject
+  library?: ImageLibrary
+  storage?: ProjectStorage
+  onHome?: () => void
+  /** Where "the step tour was seen" is kept (the browser's local storage by default). */
+  guideMemory?: GuideMemory | null
+}) {
   // the saves that must land before the start screen reads the project back (the logo, R11.4)
   const pending = useRef<{ first: Promise<void>; flush: () => Promise<void> }>({ first: Promise.resolve(), flush: () => Promise.resolve() })
   const width = useWindowWidth()
@@ -134,7 +165,9 @@ export function EditorApp({ initial, restored, library: given, storage, onHome }
   if (width < MIN_EDITOR_WIDTH) return <SmallScreenNote />
   return (
     <EditorStoreProvider store={store}>
-      <Editor loadImages={loadImages} library={library} onHome={goHome} />
+      <Editor loadImages={loadImages} library={library} onHome={goHome}>
+        <TourGate memory={guideMemory} />
+      </Editor>
     </EditorStoreProvider>
   )
 }

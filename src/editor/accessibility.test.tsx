@@ -142,7 +142,9 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
     expect(transitions).toEqual(['.dm-stack__list--dragging .dm-row', '.dm-stack__list--dragging .dm-row--dragging', '.dm-lifted--settling', '@media (prefers-reduced-motion: reduce)'])
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-stack__list--dragging \.dm-row,\s*\.dm-lifted--settling\s*{\s*transition:\s*none/)
     // the animations: the export cauldron's bubbles (design.md) and the intro guide's slide-in; both stop for reduced motion
-    expect(css.match(/@keyframes [\w-]+/g)).toEqual(['@keyframes dm-guide-in', '@keyframes dm-bubble'])
+    // and the step tour ghost's float (2.5 s, 4 px), which stops too
+    expect(css.match(/@keyframes [\w-]+/g)).toEqual(['@keyframes dm-guide-in', '@keyframes dm-tour-float', '@keyframes dm-bubble'])
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-tour__ghost\s*{\s*animation:\s*none !important/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-guide__picture--in\s*{\s*animation:\s*none !important/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-cauldron--bubbling \*\s*{\s*animation:\s*none !important/)
     expect(css).not.toMatch(/prefers-reduced-motion[^{]*{[^}]*\.dm-workspace/) // the scene preview keeps moving

@@ -76,6 +76,7 @@ export function AddTiles({ pathId }: { pathId: string }) {
           <button
             type="button"
             className="dm-tile dm-tile--add"
+            data-tour={add.label === 'Image' ? 'image' : undefined}
             aria-disabled={full ? 'true' : undefined}
             title={full ? FULL_TIP : undefined}
             onClick={full ? undefined : add.onClick}

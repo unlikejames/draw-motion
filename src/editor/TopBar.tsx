@@ -64,6 +64,7 @@ export function TopBar({ onExport }: { onExport?: (sceneIds: string[]) => void }
         type="button"
         ref={exportRef}
         className="dm-export dm-hit"
+        data-tour="export"
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}

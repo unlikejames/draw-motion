@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import graveyard from "./assets/graveyard.svg";
 import { BottomBar } from "./BottomBar";
 import { LeftPanel } from "./LeftPanel";
@@ -28,12 +28,15 @@ export function Editor({
   library: given,
   fonts: givenFonts,
   onHome,
+  children,
 }: {
   loadImages?: LoadImages;
   library?: ImageLibrary;
   fonts?: FontLibrary;
   /** The logo at the top of the left panel: back to the start screen (R11.4). */
   onHome?: () => void;
+  /** Drawn last inside the editor, over everything (the step tour). */
+  children?: ReactNode;
 }) {
   useKeyboard();
   const gridRef = useRef<HTMLDivElement>(null);
@@ -104,6 +107,7 @@ export function Editor({
           <RightPanel />
           <BottomBar />
           <Toasts />
+          {children}
         </div>
       </ImageLibraryProvider>
     </FontLibraryProvider>

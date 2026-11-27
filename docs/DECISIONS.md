@@ -477,3 +477,10 @@
 - Options: (a) leave focus on the clicked button (Chrome then shows the ring after →), (b) always move focus to the guide box on ← and →, (c) move it to the box only when the button was not reached with Tab.
 - Choice: (c).
 - Why: James wants the ring only after Tab. (b) would throw a keyboard user's place away; (c) keeps it for them and hides the ring for mouse users.
+
+## 2026-11-27: How the step tour finds its targets and moves on
+- Options for finding targets: (a) CSS class names, (b) a `data-tour` attribute on each target. Choice: (b). Why: class names change with styling; the attribute says what it is for.
+- Options for moving on: (a) only the Next button, (b) watch the store (new path, new image, new pause, a feel changed) and clicks (any feel, Export). Choice: (b), Next still works. Why: James asked that a step moves on when the user does it.
+- When a target is missing (steps 2-4 need the Path panel): select the selected or first path; with no path at all, go to the Export step. Why: the user must never be left with a tour that shows nothing.
+- The dim lets clicks through (`pointer-events: none`), because step 1 asks the user to drag on the scene, which the dim covers.
+- Steps 1 and 5 draw the same ghost SVG mirrored with CSS (`scaleX(-1)`), as Figma mirrors that layer; one exported file.

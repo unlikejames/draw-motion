@@ -516,3 +516,14 @@ Not yet settled: the ghost outline colour on slide 1 waits for James; it is kept
 | 4 | Feel chips as one centred row (x 88 to 432 in 520) | Same as Figma |
 | 5 | Two white 50% cards behind the MP4 card, tilted -14.4° and 14° | Same as Figma |
 The outline colour question for slide 1 is settled (#0B113C). Found in the check: after a mouse click on Next, pressing → showed Chrome's focus ring on the button; fixed so the ring only follows Tab.
+
+## 2026-11-27 Editor step tour (Figma 337:6407, 337:8385, 337:10343, 337:12321, 337:14299)
+| Step | Target | Bubble, pointer, ghost | Result |
+|---|---|---|---|
+| 1 | Draw a path | right of it, pointer left, ghost mirrored | Same as Figma (`docs/figma/check-tour-step1-1440x1024.png`, `-1430x757.png`) |
+| 2 | Image tile | left of it, pointer right | Same (`check-tour-step2-1440x1024.png`) |
+| 3 | Glide (first feel) | left, pointer right | Same (`check-tour-step3-1440x1024.png`) |
+| 4 | Add a pause | left, pointer right | Same (`check-tour-step4-1440x1024.png`) |
+| 5 | Export | under it, centred, pointer up, ghost mirrored | Same (`check-tour-step5-1440x1024.png`) |
+Found in the check: Figma gives a mirrored layer's x at its right edge, so the first build put the ghost on steps 1 and 5 65 px too far right; fixed (left = x - 65.36).
+Intentional differences: Skip has 4 px above and below (text only in Figma) so its click area is 24 px high. Step 3 rings the first feel (Glide) as the frame does, not the whole feel row. The tour is drawn at the UI scale (0.9) like the rest of the chrome.
