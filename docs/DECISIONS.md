@@ -572,7 +572,7 @@
 
 ## 2026-11-27: Spec 5 "Describe it" choices
 - Model: Amazon Nova 2 Lite on Amazon Bedrock (James): Amazon's own model fits the AWS sponsor story better than one from another company. Region eu-north-1 through the `eu.amazon.nova-2-lite-v1:0` profile. Not switched on yet: the mock answers until `SETUP_PROVIDER=nova` and the SDK are added in `api/setup.ts`.
-- Host: the server function is a Vercel function, as James asked. tech.md still says Netlify static hosting; the static build is unchanged, and the function needs Vercel (or a port of the one file).
+- Host: the server function is a Vercel function, as James asked. tech.md still says Netlify static hosting; the static build is unchanged, and the function needs Vercel (or a port of the one file). (Later the same day: tech.md now says Vercel, see "Hosting is Vercel" below.)
 - Limits are counted in memory in the function, per instance, reset each day. Options: in memory, or a shared store (Vercel KV). In memory is enough for a demo and needs no account; a busy day across several instances lets a visitor go a little over 5. A shared store would make it exact.
 - Visitor: a random id kept in the browser (`x-dm-visitor`), falling back to the address. No login, nothing personal.
 - The size chip decides the size. The scene is built at the chip's size even if a model answers with another; the first step shows the chip's size.
@@ -584,3 +584,8 @@
 - The Continue pill replaces "Pick up where you left off". The heading row is as tall as the pill (47), so a short window never pushes the pill onto the banner.
 - Secrets: the git pre-commit hook blocks AWS-looking keys and only flags other model ids (a mention in a doc should not stop a commit). The hook file lives in `scripts/git-hooks/` and was copied into `.git/hooks`; git config was not changed.
 - `ContinueCard.tsx` is no longer used. It is left in place until James says it can be deleted.
+
+## 2026-11-27: Hosting is Vercel (James)
+- Options: Netlify (the first plan, static only) or Vercel. Choice: Vercel, live at trydrawmotion.vercel.app.
+- Why: the "Describe it" server function `api/setup` runs as a Vercel function, next to the static build.
+- tech.md now says Vercel. Older notes that mention Netlify are kept as history (for example the 2026-11-23 BUILD_LOG line about `public/_redirects`).
