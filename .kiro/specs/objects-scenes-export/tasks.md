@@ -67,3 +67,8 @@ After every task: `npm run check`, tick the task, update `docs/BUILD_LOG.md` (an
 - [x] 28. Scenes side by side **[UI]** (Figma 324:6125): the row layout (`sceneRow`), names above each scene, the active outline, click to switch (the row stays still), new scenes to the right, Fit fits all, rename by double-click, no scene tabs. R8.1, R8.3, R8.5.
 - [x] 29. Time readout **[UI]** (Figma 317:9603): "● 00:03 / 00:08" on the active scene's name line, length from the longest path, dot only while playing, never in an export. R8.1b.
 - [x] 30. Start screen never scrolls **[UI]** (Figma 310:598 at 1440 x 831, graveyard 333:6305): `startLayout` (gaps first, then everything, centred on tall windows, the row clear of the edge groups), the start screen's own ground strip and two edge groups. R1.7.
+
+## Phase 8: Guides (James, 2026-11-27)
+- [x] 31. Intro guide **[UI]** (Figma 338:7960, 338:7594): five slides on the shared dim, the Figma illustrations as SVG, keys, focus kept inside (the window takes focus, ring only on Tab), seen once (`guideMemory`, localStorage), dev `?guide=`, tests start with the guides seen. R1.9.
+- [ ] 32. Editor step tour **[UI]** (Figma 337:6407, 337:8385, 337:10343, 337:12321, 337:14299; bubble 336:7334): five steps after the intro guide, spotlight ring and 55% dim, bubble with pointer and the floating ghost, moves on when the user does each step, Skip ends it, never during an export. R10.
+- [ ] 33. Ghost tooltips **[UI]** (Figma 338:8100): one shared tooltip with the small ghost for every hover tooltip. R10.
