@@ -50,15 +50,18 @@ describe('top bar', () => {
 
   it('Undo and Redo have tooltips with their shortcuts', () => {
     renderEditor()
-    expect(historyTips('Cmd')).toEqual({ undo: 'Undo (Cmd+Z)', redo: 'Redo (Shift+Cmd+Z)' })
-    expect(historyTips('Ctrl')).toEqual({ undo: 'Undo (Ctrl+Z)', redo: 'Redo (Shift+Ctrl+Z)' })
+    // written as in Figma 338:8100 ("Undo ⌘Z"), Ctrl+Z off a Mac
+    expect(historyTips('Cmd')).toEqual({ undo: '⌘Z', redo: '⇧⌘Z' })
+    expect(historyTips('Ctrl')).toEqual({ undo: 'Ctrl+Z', redo: 'Shift+Ctrl+Z' })
     expect(modKey('MacIntel')).toBe('Cmd')
     expect(modKey('Win32')).toBe('Ctrl')
     for (const name of ['Undo', 'Redo']) {
       const button = screen.getByRole('button', { name })
       const tip = document.getElementById(button.getAttribute('aria-describedby') ?? '')
       expect(tip?.getAttribute('role')).toBe('tooltip')
-      expect(tip?.textContent).toMatch(new RegExp(`^${name} \\((Cmd|Ctrl)\\+Z|^${name} \\(Shift\\+(Cmd|Ctrl)\\+Z`))
+      expect(tip?.textContent).toMatch(new RegExp(`^${name} (⇧?⌘Z|(Shift\\+)?Ctrl\\+Z)$`))
+      expect(tip?.querySelector('.dm-tip__keys')).not.toBeNull()
+      expect(tip?.querySelector('.dm-tip__ghost')).not.toBeNull()
       expect(button.getAttribute('title')).toBeNull() // no second, browser tooltip
     }
   })

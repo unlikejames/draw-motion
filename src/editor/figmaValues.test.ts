@@ -36,7 +36,8 @@ describe('values copied from Figma', () => {
     expect(r).toMatch(/border-radius:\s*20px 20px 16px 16px/)
     expect(r).toMatch(/padding:\s*12px 12px 6px;/)
     expect(r).toMatch(/gap:\s*14px/)
-    expect(rule('.dm-home__tip')).toMatch(/background:\s*rgb\(0 0 0 \/ 90%\)/)
+    // the logo tooltip is the shared ghost tooltip (src/ui Tooltip, black at 90%; tested in ui.test.tsx)
+    expect(rule('.dm-home__tip')).toMatch(/left:\s*187px/)
     expect(rule('.dm-divider')).toMatch(/background:\s*rgb\(255 255 255 \/ 12%\)/)
   })
 

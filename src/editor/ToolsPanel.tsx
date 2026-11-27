@@ -2,6 +2,7 @@ import type { KeyboardEvent } from 'react'
 import { useEditor, useEditorStoreApi } from '../store/StoreContext'
 import type { EditorStoreApi, ToolId } from '../store/editorStore'
 import { figma } from './figma'
+import { Tooltip } from '../ui/Tooltip'
 import { nextPathId, pathFromCurve } from './draw/newPath'
 import { shapeForScene } from './draw/shapes'
 import type { ShapeKind } from './draw/shapes'
@@ -90,9 +91,7 @@ export function ToolsPanel() {
               <span className="dm-shape__name" aria-hidden="true">
                 {shape.name}
               </span>
-              <span className="dm-shape__tip" role="tooltip" id={`dm-shape-tip-${shape.kind}`}>
-                {shape.label}
-              </span>
+              <Tooltip className="dm-shape__tip" id={`dm-shape-tip-${shape.kind}`} text={shape.label} />
             </span>
           ))}
         </div>

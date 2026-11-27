@@ -221,25 +221,16 @@
   outline: 2px solid var(--dm-white);
   outline-offset: 3px;
 }
-/* Tooltip (314:9445): black at 90%, 6/10, 8 px corners, Medium 12 white, to the right of the logo (x 217 in the frame) */
+/* The ghost tooltip (src/ui Tooltip, Figma 338:8100) to the right of the logo (x 217 in 314:9445) */
 .dm-home__tip {
-  z-index: 6;
-  position: absolute;
   top: 50%;
   left: 187px;
   display: none;
   transform: translateY(-50%);
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: rgb(0 0 0 / 90%);
-  color: var(--dm-white);
-  font: 500 12px/normal Inter, system-ui, sans-serif;
-  white-space: nowrap;
-  pointer-events: none;
 }
 .dm-home__slot:hover .dm-home__tip,
 .dm-home__slot:has(.dm-home:focus-visible) .dm-home__tip {
-  display: block;
+  display: flex;
 }
 .dm-divider {
   width: 100%;
@@ -371,24 +362,16 @@
   height: 24px;
 }
 /* "Line path" and the others: on hover or keyboard focus only, like the sub-tool tooltip (137:2574) */
+/* the ghost tooltip under the tile; 12 below so the ghost's head clears the tile */
 .dm-shape__tip {
-  z-index: 5;
-  position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 12px);
   left: 50%;
   display: none;
   transform: translateX(-50%);
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--dm-white);
-  color: var(--dm-panel);
-  font: 500 12px/normal Inter, system-ui, sans-serif;
-  white-space: nowrap;
-  pointer-events: none;
 }
 .dm-shape__slot:hover .dm-shape__tip,
 .dm-shape__slot:has(.dm-shape:focus-visible) .dm-shape__tip {
-  display: block;
+  display: flex;
 }
 
 /* Paths list (271:2633, 271:2636) */
@@ -705,23 +688,14 @@
 }
 /* Undo and Redo tooltips with their shortcuts: on hover or keyboard focus only, the same look as the preset tooltips */
 .dm-topbar__tip {
-  z-index: 5;
-  position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 12px);
   left: 50%;
   display: none;
   transform: translateX(-50%);
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--dm-white);
-  color: var(--dm-panel);
-  font: 500 12px/normal Inter, system-ui, sans-serif;
-  white-space: nowrap;
-  pointer-events: none;
 }
 .dm-topbar__slot:hover .dm-topbar__tip,
 .dm-topbar__slot:has(.dm-round-button:focus-visible) .dm-topbar__tip {
-  display: block;
+  display: flex;
 }
 
 /* ---------- Export popover (Figma 287:6527): 300 wide, 8 px under the bar, centred on it (and so on the scene) ---------- */

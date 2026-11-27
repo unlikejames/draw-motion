@@ -3,6 +3,7 @@ import { useEditor, useEditorStoreApi } from '../store/StoreContext'
 import { ExportPopover } from './ExportPopover'
 import { ExportWindow } from './export/ExportWindow'
 import { figma } from './figma'
+import { Tooltip } from '../ui/Tooltip'
 
 export const COMING_SOON = 'Coming soon'
 
@@ -11,9 +12,9 @@ export function modKey(platform: string = typeof navigator === 'undefined' ? '' 
   return /mac|iphone|ipad/i.test(platform) ? 'Cmd' : 'Ctrl'
 }
 
-/** The tooltips under Undo and Redo, with their shortcuts (Notes — Top bar). */
+/** The shortcuts shown in the Undo and Redo tooltips, written as in Figma 338:8100 ("Undo ⌘Z"); Ctrl+Z off a Mac. */
 export function historyTips(mod: 'Cmd' | 'Ctrl' = modKey()): { undo: string; redo: string } {
-  return { undo: `Undo (${mod}+Z)`, redo: `Redo (Shift+${mod}+Z)` }
+  return mod === 'Cmd' ? { undo: '⌘Z', redo: '⇧⌘Z' } : { undo: 'Ctrl+Z', redo: 'Shift+Ctrl+Z' }
 }
 
 function HistoryButton({ label, tip, icon, disabled, onClick }: { label: string; tip: string; icon: string; disabled: boolean; onClick: () => void }) {
@@ -23,9 +24,7 @@ function HistoryButton({ label, tip, icon, disabled, onClick }: { label: string;
       <button type="button" className="dm-round-button dm-hit" aria-label={label} aria-describedby={id} disabled={disabled} onClick={onClick}>
         <img src={icon} alt="" width={24} height={24} />
       </button>
-      <span className="dm-topbar__tip" role="tooltip" id={id}>
-        {tip}
-      </span>
+      <Tooltip className="dm-topbar__tip" id={id} text={label} keys={tip} />
     </span>
   )
 }

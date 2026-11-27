@@ -116,7 +116,7 @@ describe('ToolsPanel', () => {
     }
     const css = (await import('./editor.css?raw')).default
     expect(css).toMatch(/\.dm-shape__tip\s*{[^}]*display:\s*none/)
-    expect(css).toMatch(/\.dm-shape__slot:hover \.dm-shape__tip,\s*\.dm-shape__slot:has\(\.dm-shape:focus-visible\) \.dm-shape__tip\s*{\s*display:\s*block/)
+    expect(css).toMatch(/\.dm-shape__slot:hover \.dm-shape__tip,\s*\.dm-shape__slot:has\(\.dm-shape:focus-visible\) \.dm-shape__tip\s*{\s*display:\s*flex/)
   })
 
   it('undo takes the shape away again and the selection goes back to a path that is there', async () => {

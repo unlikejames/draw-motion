@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import css from './ui.css?raw'
-import { Button, Select, Slider, Toggle } from './index'
+import { Button, Select, Slider, Toggle, Tooltip } from './index'
+import ghostSvg from './assets/tooltip-ghost.svg?raw'
 
 const noop = () => undefined
 
@@ -83,5 +84,27 @@ describe('shared styles', () => {
     expect(css).toContain('#404040') // controls
     expect(css).toContain('border-radius: 12px')
     expect(css).toContain('Inter')
+  })
+})
+
+describe('Tooltip (Figma "Ghost tooltips" 338:8100)', () => {
+  it('a tooltip with the ghost, the text, and the shortcut as its own dimmer part', () => {
+    const html = renderToStaticMarkup(<Tooltip id="t" text="Undo" keys="⌘Z" className="here" />)
+    expect(html).toMatch(/^<span class="dm-tip here" role="tooltip" id="t">/)
+    expect(html).toContain('class="dm-tip__ghost"')
+    expect(html).toContain('<span class="dm-tip__text">Undo</span> <kbd class="dm-tip__keys">⌘Z</kbd>')
+    expect(renderToStaticMarkup(<Tooltip id="h" text="Back to start screen" />)).not.toContain('dm-tip__keys')
+  })
+
+  it('black at 90%, 8 px corners, Medium 12, text 40 px in; shortcut white at 50%; ghost 33 px above the top-left corner', () => {
+    const rule = (sel: string) => new RegExp(`\\${sel}\\s*{([^}]*)}`).exec(css)?.[1] ?? ''
+    expect(rule('.dm-tip')).toMatch(/gap:\s*6px[\s\S]*padding:\s*6px 10px 6px 40px[\s\S]*border-radius:\s*8px[\s\S]*background:\s*rgb\(0 0 0 \/ 90%\)[\s\S]*font:\s*500 12px/)
+    expect(rule('.dm-tip__keys')).toMatch(/rgb\(255 255 255 \/ 50%\)/)
+    expect(rule('.dm-tip__ghost')).toMatch(/left:\s*5\.2px;\s*top:\s*-10\.28px;\s*width:\s*33\.26px/)
+  })
+
+  it('the ghost is the one without the pen, outlined #070707 (James, 2026-11-27)', () => {
+    expect(ghostSvg).toMatch(/id="Orange silhouette"[^>]*fill="#070707"/)
+    expect(ghostSvg).not.toMatch(/Pen/)
   })
 })
