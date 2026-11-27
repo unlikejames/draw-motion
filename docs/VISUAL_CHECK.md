@@ -603,3 +603,13 @@ Intentional differences: a wide video gets a 336 wide box and sits in the middle
 
 ## 2026-11-27 Export done v3, redrawn (Figma 363:9392)
 Real 9:16 MP4 (Product reveal) in the browser: `docs/figma/check-export-done-v3-reel.png`. Full-height dark panel on the left, the video 252 x 448 with 20 px round it, the details centred with Download 40 below the tags, x top right; window corners 32 as in Figma. Tags Reels, TikTok, WhatsApp Status. Intentional difference: the x sits 20 px from the edges (James's note; Figma has 19 and 15).
+
+## 2026-11-27 Spec 5 "Describe it" (Figma 360:7525 idle, 362:7552 typed, 362:7971 setting up)
+Browser window 1280 x 657 (the gaps shrink, as the layout rules say), compared with Figma at 1440 x 831: `docs/figma/check-describe-idle.png`, `check-describe-typed.png`, `check-describe-setting-up.png` (lavender edge, "Reel 9:16" and "Arc path" done, Stop, status line, templates at 35%), `check-describe-opened.png` (the editor with Price-tag drop, an Arc path, Bounce and "20% off"). Prompt box, chips, send, "Try:" chips, ghost and Continue pill match Figma's sizes and colours.
+Intentional differences:
+- The ghost has no outline: that Figma layer (360:7888) would not export.
+- The size menu is not in Figma (a small white list in the chips' look).
+- "Reading your words…" shows while the answer is on its way (Figma has only the recipe's steps).
+- The send and stop buttons are 40 px as drawn, under the 44 px for main buttons; they sit inside the box. The Continue button is 32 px high as drawn.
+- The Continue pill's heading row is 47 high (the pill's height) instead of 20, with the gaps moved so 1440 x 831 is unchanged; a short window then never pushes the pill onto the banner.
+- Not checked at 1440 x 1024 or 1430 x 757: the browser window here is 1280 x 657. The layout tests cover those sizes.

@@ -139,7 +139,16 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-reel__spin\s*{[^}]*transform:\s*none !important/)
     // the only other motion is reordering a Motion Stack row (rows slide, the lifted copy settles), and it stops too
     const transitions = (css.match(/[^{}]+\{[^}]*transition:[^}]*\}/g) ?? []).map((r) => r.split('{')[0].split('*/').pop()?.trim())
-    expect(transitions).toEqual(['.dm-stack__list--dragging .dm-row', '.dm-stack__list--dragging .dm-row--dragging', '.dm-lifted--settling', '@media (prefers-reduced-motion: reduce)'])
+    // and the start screen's templates fading while "Describe it" sets up (Spec 5), which stops too
+    expect(transitions).toEqual([
+      '.dm-stack__list--dragging .dm-row',
+      '.dm-stack__list--dragging .dm-row--dragging',
+      '.dm-lifted--settling',
+      '@media (prefers-reduced-motion: reduce)',
+      '.dm-start__main',
+      '@media (prefers-reduced-motion: reduce)',
+    ])
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-start__main\s*{\s*transition:\s*none/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-stack__list--dragging \.dm-row,\s*\.dm-lifted--settling\s*{\s*transition:\s*none/)
     // the animations: the export cauldron's bubbles (design.md) and the intro guide's slide-in; both stop for reduced motion
     // and the step tour ghost's float (2.5 s, 4 px), which stops too
@@ -149,6 +158,9 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
       '@keyframes dm-web-bob',
       '@keyframes dm-web-stretch-long',
       '@keyframes dm-web-stretch-short',
+      // "Describe it": the working step's spinner and a done step's arrival (Spec 5), which stop too
+      '@keyframes dm-describe-spin',
+      '@keyframes dm-describe-in',
       '@keyframes dm-guide-in',
       '@keyframes dm-tour-float',
       '@keyframes dm-bubble',
@@ -157,6 +169,7 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
       '@keyframes dm-glow-deepen',
     ])
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-web-hang,\s*\.dm-web-thread\s*{\s*animation:\s*none !important/)
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-describe__spin,\s*\.dm-describe__chip--done\s*{\s*animation:\s*none/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-guide__picture \*/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-tour__ghost\s*{\s*animation:\s*none !important/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-guide__picture--in\s*{\s*animation:\s*none !important/)

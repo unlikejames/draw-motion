@@ -135,3 +135,8 @@
 
 ## 2026-11-26 The check timed out on a busy machine
 - After the time readout, two runs of `npm run check` failed with no code change: first 5 test workers did not start in time, then 2 tests that render the whole editor ran past 30 s. The machine's load average was 97. The same two test files passed when run on their own, and the last full check before the docs commit had passed with the same code. Only docs and the spec changed after it, so the docs commit went in. If it happens again on James's machine, it is the load, not the code.
+
+## 2026-11-27 Spec 5: three small snags
+- The first property tests for `parseRecipe` failed on a valid recipe. The test body was an arrow that returned `expect(...)`, and fast-check read that return value as "false". Fixed by giving the bodies braces so they return nothing.
+- The Figma asset host still timed out from the shell (curl exit 28), for icons and screenshots. Icons came through the plugin API (`exportAsync` as SVG). The peeking ghost's outline layer would not export, so the ghost is drawn without it. Screenshots came inline instead.
+- In the browser the whole set-up took under two seconds. Each browser step takes about a second, so waiting first missed the setting-up state twice. A click on a stale ref after a reload also did nothing. Clicking by position and taking the screenshot straight after sending caught it.

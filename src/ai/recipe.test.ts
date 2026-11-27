@@ -37,7 +37,7 @@ describe('parseRecipe (Spec 5, R3.2): strict', () => {
       { ...valid, path: 'zigzag' },
       { ...valid, feel: 'wobble' },
       { ...valid, extra: 1 },
-      (({ feel: _f, ...rest }) => rest)(valid),
+      Object.fromEntries(Object.entries(valid).filter(([k]) => k !== 'feel')),
       { ...valid, pauses: [0.2, 0.4, 0.6] },
       { ...valid, pauses: [0] },
       { ...valid, pauses: [1] },

@@ -59,7 +59,7 @@ describe('the logo in the editor (Figma 314:5615, hover 314:7530; R11.4)', () =>
     expect(logoSvg).toMatch(/id="DrawMotion"/)
   })
 
-  it('goes straight back to the start screen; the work is saved and "Pick up where you left off" brings it back', async () => {
+  it('goes straight back to the start screen; the work is saved and the Continue pill brings it back', async () => {
     const storage = new MemoryStorage()
     render(<App storage={storage} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Logo pop,/ }))
@@ -68,7 +68,7 @@ describe('the logo in the editor (Figma 314:5615, hover 314:7530; R11.4)', () =>
     expect(undo.hasAttribute('disabled')).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: HOME_TIP }))
     expect(await screen.findByRole('heading', { name: 'What are you making today?' })).toBeTruthy()
-    expect(await screen.findByRole('heading', { name: 'Pick up where you left off' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /^Continue / })).toBeTruthy()
     expect(storage.project?.scenes[0]?.scene.background).toBe('#FEF3C7')
     fireEvent.click(screen.getByRole('button', { name: /^Continue / }))
     expect(await screen.findByRole('button', { name: HOME_TIP })).toBeTruthy()
