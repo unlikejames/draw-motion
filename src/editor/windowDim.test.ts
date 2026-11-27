@@ -31,7 +31,7 @@ describe('one dim and one lift for every window (James, 2026-11-26)', () => {
     expect(rule('.dm-window::after')).toMatch(/inset:\s*0;[\s\S]*border:\s*1px solid rgb\(255 255 255 \/ 8%\);[\s\S]*border-radius:\s*inherit;[\s\S]*pointer-events:\s*none/)
     // each window uses the shared surface, and its boxes the shared box colour
     for (const s of ['.dm-customwin', '.dm-newscene', '.dm-exportwin', '.dm-guide']) expect(rule(s), s).toMatch(/background:\s*var\(--dm-window-surface\)/)
-    for (const s of ['.dm-customwin__box', '.dm-customwin__preview', '.dm-customwin__cancel', '.dm-newscene__detail', '.dm-newscene__input', '.dm-exportwin__field', '.dm-exportwin__note']) {
+    for (const s of ['.dm-customwin__box', '.dm-customwin__preview', '.dm-customwin__cancel', '.dm-newscene__detail', '.dm-newscene__input', '.dm-exportwin__field', '.dm-exportwin__note', '.dm-exportwin__preview']) {
       expect(rule(s), s).toMatch(/background:\s*var\(--dm-window-box\)/)
     }
     // the dim, the purple buttons, the panels and the small popovers stay as they were

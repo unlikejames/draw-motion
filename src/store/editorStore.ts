@@ -5,6 +5,7 @@ import { objectsOnPath } from '../render/scene'
 import type { MotionObject, Scene } from '../render/scene'
 import type { View } from '../editor/canvas/view'
 import { pushHistory, redoHistory, undoHistory } from './history'
+import { forgetPath } from './forgetPath'
 import { addObject as addObjectEdit, removeObject as removeObjectEdit } from './objectEdits'
 import { withRecent } from '../editor/colour'
 import { sceneRow, viewAfterSwitch } from './sceneRow'
@@ -108,6 +109,8 @@ export interface EditorActions {
   endGesture(): void
   undo(): void
   redo(): void
+  /** Takes a path out of the scene on the canvas and out of its undo and redo history, leaving no step behind (the tour's starter Arc). */
+  forgetPath(id: string): void
   selectPath(id: string | null): void
   /** Shift-click: adds a path to the selection, or takes it out. */
   toggleSelectPath(id: string): void
@@ -306,6 +309,14 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
         const step = undoHistory({ undo: state.undoStack, redo: state.redoStack }, state.document)
         if (!step) return
         set({ document: step.value, undoStack: step.history.undo, redoStack: step.history.redo, ...repairSelection(state, step.value) })
+      },
+
+      forgetPath: (id) => {
+        settle()
+        const state = get()
+        if (!state.document.paths.some((p) => p.id === id) && !state.undoStack.some((s) => s.paths.some((p) => p.id === id))) return
+        const next = forgetPath({ document: state.document, undo: state.undoStack, redo: state.redoStack }, id)
+        set({ document: next.document, undoStack: next.undo, redoStack: next.redo, ...repairSelection(state, next.document) })
       },
 
       redo: () => {

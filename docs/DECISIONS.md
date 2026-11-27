@@ -555,3 +555,9 @@
 ## 2026-11-27: The step tour on a blank canvas, and no preset tooltips
 - Replaces "with no path at all, the tour goes to Export" (it showed only 2 of the 5 steps to new users). Choice (James): add a starter Arc, the Arc preset's own, in the middle of the scene and selected, so steps 2-4 can point at Image, Feel and Add a pause. It is a normal path: one undo removes it.
 - The preset path tiles lose their tooltips (James): the name under each tile says the same. The buttons keep their spoken names. Their tooltip style is kept, unused.
+
+## 2026-11-27: The tour takes back its starter Arc
+- James's call: when the tour ends (Skip, or Done on the last step), what the tour added goes, so a blank project is blank again, and no undo step is left behind.
+- How: `forgetPath` takes the path out of the scene and out of every undo and redo snapshot, then drops any step that became the same as its neighbour. Rejected: an ordinary delete (it would leave an undo step that brings the Arc back).
+- Never the user's work. Their own paths stay. If they put an object or a pause on the starter Arc, it has become theirs and stays too: removing it would delete their picture. This follows "never remove objects or pauses the user made", which James also asked for.
+- Opening Export on step 5 also ends the tour, but keeps everything: the user is exporting what they see.
