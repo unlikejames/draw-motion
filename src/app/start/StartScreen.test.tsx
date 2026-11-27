@@ -35,19 +35,28 @@ function setup() {
   return onOpen
 }
 const card = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name},`) })
+const sizeChip = () => screen.getByRole('button', { name: /^Size: / })
+// the size chip's menu replaces the size cards (Spec 5)
+const pickSize = (label: string) => {
+  fireEvent.click(sizeChip())
+  fireEvent.click(screen.getByRole('menuitemradio', { name: label }))
+}
 // every block whose selector ends with `sel`, joined
 const rule = (sel: string) => [...editorCss.matchAll(new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*{([^}]*)}`, 'g'))].map((m) => m[1]).join('\n')
 
 describe('start screen (Figma 00, R1)', () => {
-  it('shows the logo, the banner with the formats (Reel chosen) and the five template cards with their lines', () => {
+  it('shows the logo, the banner with the prompt box (Reel picked) and the five template cards with their lines', () => {
     setup()
     expect(screen.getByRole('img', { name: 'Draw Motion' })).toBeTruthy()
     expect(screen.getByRole('heading', { level: 1, name: 'What are you making today?' })).toBeTruthy()
-    const formats = within(screen.getByRole('radiogroup', { name: 'Format' })).getAllByRole('radio')
-    expect(formats.map((f) => f.getAttribute('aria-label'))).toEqual(['Reel 9:16, TikTok, Reels, Status', 'Post 4:5, IG & Facebook feed', 'Wide 16:9, YouTube & websites'])
-    expect(formats.map((f) => f.textContent)).toEqual(['Reel 9:16TikTok, Reels, Status', 'Post 4:5IG & Facebook feed', 'Wide 16:9YouTube & websites'])
-    expect(screen.getByRole('button', { name: 'Custom size' }).textContent).toBe('+\u00a0\u00a0Custom size')
-    expect(screen.getByRole('radio', { name: /^Reel 9:16/ }).getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByRole('textbox', { name: 'Describe your post' }).getAttribute('placeholder')).toBe("Describe your post and I'll set it up…")
+    // the size chip replaces the size cards
+    expect(screen.queryByRole('radiogroup', { name: 'Format' })).toBeNull()
+    expect(sizeChip().textContent).toBe('Reel 9:16')
+    fireEvent.click(sizeChip())
+    expect(screen.getAllByRole('menuitemradio').map((i) => i.textContent)).toEqual(['Reel 9:16', 'Post 4:5', 'Wide 16:9', 'Custom…'])
+    fireEvent.keyDown(screen.getByRole('menu', { name: 'Size' }), { key: 'Escape' })
+    expect(screen.queryByRole('menu')).toBeNull()
     expect(screen.queryByText(/Best for/)).toBeNull()
     expect(screen.getByRole('heading', { level: 2, name: 'Start with a template' })).toBeTruthy()
     const cards = screen.getAllByRole('listitem').map((li) => li.textContent)
@@ -68,10 +77,10 @@ describe('start screen (Figma 00, R1)', () => {
     expect([outline().width, outline().height]).toEqual(['90px', '160px'])
     expect(document.querySelectorAll('.dm-ttile__ig--reel')).toHaveLength(4)
     expect(document.querySelectorAll('.dm-ttile__round')).toHaveLength(12)
-    fireEvent.click(screen.getByRole('radio', { name: /^Post 4:5/ }))
+    pickSize('Post 4:5')
     expect(mockups()).toEqual(['blank', 'post', 'post', 'post', 'post'])
     expect([outline().width, outline().height]).toEqual(['124px', '155px'])
-    fireEvent.click(screen.getByRole('radio', { name: /^Wide 16:9/ }))
+    pickSize('Wide 16:9')
     expect(mockups()).toEqual(['blank', 'wide', 'wide', 'wide', 'wide'])
     expect([outline().width, outline().height]).toEqual(['160px', '90px'])
     // the screens the templates are drawn in (Figma 310:624, 312:5840, 312:6260)
@@ -82,23 +91,26 @@ describe('start screen (Figma 00, R1)', () => {
     expect(rule('.dm-ttile--hover::after')).toMatch(/border:\s*2px solid #8b6cf0/)
   })
 
-  it('clicking a card opens that template in the chosen format', () => {
+  it('clicking a card opens that template at the size the chip picked', () => {
     const onOpen = setup()
-    fireEvent.click(screen.getByRole('radio', { name: /^Wide 16:9/ }))
-    expect(screen.getByRole('radio', { name: /^Wide 16:9/ }).getAttribute('aria-checked')).toBe('true')
-    expect(screen.getByRole('radio', { name: /^Reel 9:16/ }).getAttribute('aria-checked')).toBe('false')
+    pickSize('Wide 16:9')
+    expect(sizeChip().textContent).toBe('Wide 16:9')
+    fireEvent.click(sizeChip())
+    expect(screen.getByRole('menuitemradio', { name: 'Wide 16:9' }).getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByRole('menuitemradio', { name: 'Reel 9:16' }).getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(sizeChip())
     fireEvent.click(card('Product reveal'))
     expect(onOpen).toHaveBeenCalledWith({ template: 'product-reveal', scene: buildTemplate('product-reveal', 'wide') })
     fireEvent.click(card('Blank canvas'))
     expect(onOpen.mock.calls[1]?.[0].scene).toMatchObject({ width: 1920, height: 1080, paths: [], objects: [] })
   })
 
-  it('"+ Custom size" opens the Custom size window (Figma 321:6020); "Use this size" opens a blank scene at once and is remembered', () => {
+  it('"Custom…" in the size menu opens the Custom size window (Figma 321:6020); "Use this size" sets the size and is remembered', () => {
     const onOpen = vi.fn<(o: Opened) => void>()
     const kept = new Map<string, string>()
     const memory = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) }
     render(<StartScreen onOpen={onOpen} images={new ImageStore()} memory={memory} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Custom size' }))
+    pickSize('Custom…')
     const win = within(screen.getByRole('dialog', { name: 'Custom size' }))
     // no rule line under the boxes (James, 27 Nov)
     expect(win.queryByText(/Between 200 and 3,840/)).toBeNull()
@@ -111,13 +123,17 @@ describe('start screen (Figma 00, R1)', () => {
     fireEvent.blur(win.getByLabelText('Width in pixels'))
     expect((win.getByLabelText('Width in pixels') as HTMLInputElement).value).toBe('1082')
     fireEvent.click(win.getByRole('button', { name: 'Use this size' }))
-    expect(onOpen).toHaveBeenCalledWith({ template: 'blank', scene: buildTemplate('blank', { width: 1082, height: 800 }) })
+    expect(onOpen).not.toHaveBeenCalled()
     expect(screen.queryByRole('dialog', { name: 'Custom size' })).toBeNull()
-    // the Custom card now shows the last size, and a new start screen remembers it
-    expect(screen.getByRole('button', { name: 'Custom size, last used 1082 × 800' }).textContent).toBe('+\u00a0\u00a01082 × 800')
+    // the chip shows the size; the tiles use the closest shape, and a tile opens at that size
+    expect(sizeChip().textContent).toBe('1082 × 800')
+    expect(document.querySelector('.dm-start__cards .dm-ttile:not([data-mockup="blank"])')?.getAttribute('data-mockup')).toBe('wide')
+    fireEvent.click(card('Blank canvas'))
+    expect(onOpen).toHaveBeenCalledWith({ template: 'blank', scene: buildTemplate('blank', { width: 1082, height: 800 }) })
+    // a new start screen remembers the last size in the window
     cleanup()
     render(<StartScreen onOpen={onOpen} images={new ImageStore()} memory={memory} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Custom size, last used 1082 × 800' }))
+    pickSize('Custom…')
     expect((screen.getByLabelText('Width in pixels') as HTMLInputElement).value).toBe('1082')
   })
 
@@ -142,9 +158,9 @@ describe('start screen (Figma 00, R1)', () => {
     expect(logoSvg).toMatch(/id="Draw Motion" d="M/)
   })
 
-  it('"Pick up where you left off" shows only with a saved project; Continue reopens it', () => {
+  it('the Continue pill (Figma 361:7552) sits right of "Start with a template", only with a saved project; Continue reopens it', () => {
     setup()
-    expect(screen.queryByText('Pick up where you left off')).toBeNull()
+    expect(document.querySelector('.dm-cpill')).toBeNull()
     cleanup()
     const onContinue = vi.fn()
     const project = {
@@ -156,9 +172,11 @@ describe('start screen (Figma 00, R1)', () => {
       savedAt: 1_000_000 - 5 * 60_000,
     }
     render(<StartScreen onOpen={vi.fn()} images={new ImageStore()} saved={{ project, images: new ImageStore() }} onContinue={onContinue} now={() => 1_000_000} />)
-    expect(screen.getByRole('heading', { level: 2, name: 'Pick up where you left off' })).toBeTruthy()
-    expect(screen.getByText("Mary's sneaker reel")).toBeTruthy()
-    expect(screen.getByText('Reel 9:16 · 1 scene · edited 5 min ago')).toBeTruthy()
+    expect(screen.queryByText('Pick up where you left off')).toBeNull()
+    const row = document.querySelector('.dm-start__headrow') as HTMLElement
+    expect(within(row).getByRole('heading', { level: 2, name: 'Start with a template' })).toBeTruthy()
+    expect(within(row).getByText("Mary's sneaker reel")).toBeTruthy()
+    expect(within(row).getByText('Edited 5 min ago')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: "Continue Mary's sneaker reel" }))
     expect(onContinue).toHaveBeenCalledTimes(1)
   })
@@ -172,18 +190,15 @@ describe('start screen (Figma 00, R1)', () => {
     expect(rule('.dm-start__band')).toMatch(/border-radius:\s*32px/)
     expect(rule('.dm-start__band')).toMatch(/linear-gradient\(to bottom, #6366f1 0%, #6200e1 115.7%\)/)
     expect(rule('.dm-start__title')).toMatch(/font:\s*800 40px\/48px/)
-    expect(rule('.dm-start__band')).toMatch(/height:\s*186px/)
-    expect(rule('.dm-start__size')).toMatch(/width:\s*212px/)
-    // not picked: solid #7549EB (Figma 310:795 updated); picked: solid white; + Custom size the same purple with its dashed edge
-    expect(rule('.dm-start__size')).toMatch(/background:\s*#7549eb/)
-    expect(rule('.dm-start__size')).not.toMatch(/rgb\(255 255 255 \/ 12%\)/)
-    expect(rule('.dm-start__size--on')).toMatch(/background:\s*var\(--dm-white\)/)
-    expect(rule('.dm-start__customsize')).toMatch(/background:\s*#7549eb/)
-    // the cards sit above the spider webs: they come after the webs and have their own layer
-    expect(rule('.dm-start__sizes')).toMatch(/z-index:\s*1/)
+    expect(rule('.dm-start__band')).toMatch(/height:\s*276px/)
+    // the prompt box (360:7868) sits above the spider webs: it has its own layer, the webs none
+    expect(rule('.dm-describe')).toMatch(/z-index:\s*1/)
     expect(rule('.dm-start__web')).not.toMatch(/z-index/)
-    expect(rule('.dm-start__size--on')).toMatch(/box-shadow:\s*0 6px 16px 0 rgb\(31 10 89 \/ 35%\)/)
-    expect(rule('.dm-start__customsize')).toMatch(/border:\s*1px dashed rgb\(255 255 255 \/ 55%\)/)
+    // the Continue pill (361:7552) and the 41 px to the tiles
+    expect(rule('.dm-cpill')).toMatch(/border-radius:\s*12px/)
+    expect(rule('.dm-cpill')).toMatch(/border:\s*1px solid rgb\(255 255 255 \/ 8%\)/)
+    expect(rule('.dm-cpill__go')).toMatch(/padding:\s*8px 14px[\s\S]*border-radius:\s*9px/)
+    expect(rule('.dm-start__headrow')).toMatch(/height:\s*47px[\s\S]*margin-bottom:\s*calc\(27\.5px \* var\(--dm-start-gap, 1\)\)/)
     expect(rule('.dm-tcard__use')).toMatch(/width:\s*156px/)
     expect(rule('.dm-tcard__use')).toMatch(/background:\s*#6b3fd8/)
     expect(rule('.dm-start__cards')).toMatch(/gap:\s*16px/)
@@ -224,15 +239,13 @@ describe('the start screen never scrolls (James, 2026-11-27; replaces "short win
     expect(r).not.toMatch(/min-height|padding-bottom/)
   })
 
-  it('at 1440 x 831 it is exactly Figma 310:598: no shrinking, no offset, the block ends on the ground', () => {
-    expect(startLayout(1440, DESIGN_HEIGHT, true)).toEqual({ gap: 1, scale: 1, offset: 0 })
-    expect(blockHeight(startLayout(1440, DESIGN_HEIGHT, true), true) + GROUND).toBeCloseTo(DESIGN_HEIGHT, 6)
-    // without the Continue row the top stays where Figma has it
-    expect(startLayout(1440, DESIGN_HEIGHT, false)).toEqual({ gap: 1, scale: 1, offset: 0 })
+  it('at 1440 x 831 it is exactly Figma 360:7525: no shrinking, no offset, the block ends on the ground', () => {
+    expect(startLayout(1440, DESIGN_HEIGHT)).toEqual({ gap: 1, scale: 1, offset: 0 })
+    expect(blockHeight(startLayout(1440, DESIGN_HEIGHT)) + GROUND).toBeCloseTo(DESIGN_HEIGHT, 6)
   })
 
   it('a taller window keeps Figma size and centres the block; the graveyard stays at the bottom', () => {
-    const tall = startLayout(1440, 1024, true)
+    const tall = startLayout(1440, 1024)
     expect([tall.gap, tall.scale]).toEqual([1, 1])
     expect(tall.offset).toBeCloseTo((1024 - DESIGN_HEIGHT) / 2, 6)
     expect(rule('.dm-start__graves')).toMatch(/bottom:\s*0/) // the ground and both groups share this rule
@@ -240,28 +253,28 @@ describe('the start screen never scrolls (James, 2026-11-27; replaces "short win
 
   it('a shorter window shrinks the gaps first, then everything; tiles stay about 150 px or more', () => {
     // 1430 x 757: only the gaps shrink
-    const mid = startLayout(1430, 757, true)
+    const mid = startLayout(1430, 757)
     expect(mid.scale).toBe(1)
     expect(mid.gap).toBeLessThan(1)
     expect(mid.gap).toBeGreaterThan(MIN_GAP_SHARE)
     // 1280 x 720: the gaps shrink, and the row narrows just enough to clear the edge groups
-    const small = startLayout(1280, 720, true)
+    const small = startLayout(1280, 720)
     expect(small.gap).toBeLessThan(1)
     expect(small.scale * 188).toBeGreaterThanOrEqual(150)
     // a very short window: the gaps reach their least, then everything shrinks
-    const short = startLayout(1440, 600, true)
+    const short = startLayout(1440, 600)
     expect(short.gap).toBe(MIN_GAP_SHARE)
     expect(short.scale).toBeLessThan(1)
   })
 
   it('[PBT] from 1280 x 720 up, the names always end above the full graveyard, nothing is bigger than Figma, and the width fits', () => {
     fc.assert(
-      fc.property(fc.integer({ min: 1280, max: 3840 }), fc.integer({ min: 720, max: 2400 }), fc.boolean(), (w, h, cont) => {
-        const l = startLayout(w, h, cont)
+      fc.property(fc.integer({ min: 1280, max: 3840 }), fc.integer({ min: 720, max: 2400 }), (w, h) => {
+        const l = startLayout(w, h)
         expect(l.scale).toBeLessThanOrEqual(1)
         expect(l.gap).toBeLessThanOrEqual(1)
         // the block (logo to the template names and the gap under them) fits above the ground strip
-        expect(blockHeight(l, cont) + GROUND).toBeLessThanOrEqual(h + 1e-6)
+        expect(blockHeight(l) + GROUND).toBeLessThanOrEqual(h + 1e-6)
         // the 1004 px template row fits across and stays clear of the two edge groups
         expect(1004 * l.scale).toBeLessThanOrEqual(w - 2 * EDGE_GROUPS.right.width + 1e-6)
       }),
@@ -284,7 +297,7 @@ describe('the start screen never scrolls (James, 2026-11-27; replaces "short win
     Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 1280 })
     setup()
     const main = screen.getByRole('main', { name: 'Start' })
-    const l = startLayout(1280, 720, false)
+    const l = startLayout(1280, 720)
     expect(main.style.getPropertyValue('--dm-start-k')).toBe(String(l.scale))
     expect(main.style.getPropertyValue('--dm-start-gap')).toBe(String(l.gap))
     expect(rule('.dm-start__main')).toMatch(/zoom:\s*var\(--dm-start-k, 1\)/)

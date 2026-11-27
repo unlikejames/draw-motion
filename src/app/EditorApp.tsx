@@ -71,7 +71,11 @@ export function devStartFormat(search: string = typeof window === 'undefined' ? 
 
 /** A library that knows every template picture's address (for the Objects tiles). */
 export function newLibrary(): ImageLibrary {
-  const lib = new ImageLibrary()
+  return withTemplateUrls(new ImageLibrary())
+}
+
+/** Teaches a library every template picture's address (a set-up scene's library starts with only its photo). */
+export function withTemplateUrls(lib: ImageLibrary): ImageLibrary {
   for (const i of Object.values(TEMPLATE_IMAGES)) lib.setUrl(i.id, i.url)
   return lib
 }
@@ -101,9 +105,12 @@ export function EditorApp({
   storage,
   onHome,
   guideMemory = browserMemory(),
+  initialFiles,
 }: {
   initial?: Scene
   restored?: SavedProject
+  /** Pictures a new project already uses (a set-up scene's photo), kept with it once the old project is cleared. */
+  initialFiles?: { id: string; blob: Blob }[]
   library?: ImageLibrary
   storage?: ProjectStorage
   onHome?: () => void
@@ -134,6 +141,8 @@ export function EditorApp({
       pending.current.first = storage
         .clear()
         .then(() => storage.saveProject(stamped(snapshotProject(store.getState()), Date.now())))
+        .then(() => Promise.all((initialFiles ?? []).map((f) => storage.saveImage(f.id, f.blob))))
+        .then(() => undefined)
         .catch(() => {
           store.getState().showToast('error', CANT_SAVE)
         })
@@ -143,6 +152,7 @@ export function EditorApp({
       autosave.stop()
       library.onAdded = null
     }
+    // initialFiles only matter for the first save of this new project, so they are not a reason to run again
   }, [store, storage, library, restored])
 
   const loadImages = useMemo<LoadImages>(() => {
@@ -235,7 +245,10 @@ export function App({ storage: given }: { storage?: ProjectStorage }) {
   if (sample) return <EditorApp />
   if (boot.kind === 'loading') return <main className="dm-start" aria-busy="true" aria-label="Opening your project" />
   if (boot.kind === 'saved') return <EditorApp restored={boot.project} library={boot.library} storage={storage} onHome={home} />
-  if (boot.kind === 'new') return <EditorApp key={boot.n} initial={boot.opened.scene} storage={storage} onHome={home} />
+  if (boot.kind === 'new') {
+    const { scene, library, files } = boot.opened
+    return <EditorApp key={boot.n} initial={scene} library={library} initialFiles={files} storage={storage} onHome={home} />
+  }
   // the start screen first (v8, 310:598); with a saved project it offers "Pick up where you left off" (Continue reopens it)
   const saved = boot.saved
   return (
@@ -243,7 +256,7 @@ export function App({ storage: given }: { storage?: ProjectStorage }) {
       initialFormat={devStartFormat()}
       saved={saved ? { project: saved.project, images: saved.library.store } : null}
       onContinue={saved ? () => setBoot({ kind: 'saved', ...saved }) : undefined}
-      onOpen={(opened) => setBoot({ kind: 'new', opened, n: Date.now() })}
+      onOpen={(opened) => setBoot({ kind: 'new', opened: opened.library ? { ...opened, library: withTemplateUrls(opened.library) } : opened, n: Date.now() })}
     />
   )
 }
