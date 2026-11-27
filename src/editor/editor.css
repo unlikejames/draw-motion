@@ -1801,6 +1801,13 @@
 .dm-box__corner {
   fill: #000000;
 }
+/* On a dark scene background the line and the handles are white instead (James, 2026-11-27; `selectionInk`) */
+.dm-editmarks--on-dark .dm-box {
+  stroke: #ffffff;
+}
+.dm-editmarks--on-dark .dm-box__corner {
+  fill: #ffffff;
+}
 /* The selection rectangle (James, 2026-11-25): a thin black outline with a light grey fill. Not in Figma. */
 .dm-marquee {
   position: absolute;

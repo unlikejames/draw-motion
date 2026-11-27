@@ -13,6 +13,7 @@ import { objectBox, objectBoxHit, resizeObjectFrom, rotateObjectFrom } from '../
 import type { OrientedBox } from '../draw/transformPath'
 import { BOX_PAD_PX } from '../draw/hitTest'
 import { objectNames } from '../objectLabel'
+import { selectionInk } from '../colour'
 import type { BoxCorner, BoxSide } from '../draw/transformPath'
 import type { MotionObject } from '../../render/scene'
 import { nearestOnPolyline } from '../draw/bezier'
@@ -374,7 +375,7 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
       onClick={(e) => e.stopPropagation()}
     >
       {tl && br && (
-        <svg className="dm-editmarks" width="100%" height="100%" aria-label={selectedObjectId !== null ? 'Selected object' : isGroup ? 'Selected paths' : 'Selected path'}>
+        <svg className={selectionInk(scene.background) === 'white' ? 'dm-editmarks dm-editmarks--on-dark' : 'dm-editmarks'} width="100%" height="100%" aria-label={selectedObjectId !== null ? 'Selected object' : isGroup ? 'Selected paths' : 'Selected path'}>
           <g data-testid="move-box-frame" transform={boxTurn}>
             <rect
               className="dm-box"

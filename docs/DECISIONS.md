@@ -515,3 +515,7 @@
 
 ## 2026-11-27: The dash of the path line
 - James asked for a dashed 1.5 px line but gave no dash size. Choice: 6 px drawn, 4 px gap, in screen pixels (the same at any zoom), with flat ends so the dashes stay crisp. Easy to change: `LINE_DASH` in `renderScene.ts`.
+
+## 2026-11-27: When a background counts as dark
+- Options: (a) a fixed brightness cut-off (for example HSV value under 50%), (b) WCAG luminance: use whichever of black or white has more contrast with the background.
+- Choice: (b). Why: it follows how bright a colour looks to people (a bright purple like #6200E1 gets white, a bright orange gets black), and it is a known rule. A gradient counts by the average luminance of its two colours.
