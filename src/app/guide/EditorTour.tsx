@@ -46,13 +46,30 @@ export function EditorTour({ onDone }: { onDone: () => void }) {
   const start = useRef<TourProgress>(progressOf(store.getState().document))
   const [seen, setSeen] = useState<Seen>(() => measure(step.target))
 
+  // The starter Arc the tour added, if it did (James, 27 Nov).
+  const starter = useRef<string | null>(null)
+
+  /**
+   * Skip, or Done on the last step: the tour takes back what it added itself, so a blank project is a blank white scene
+   * again. The starter Arc goes, with no undo step left behind. Never the user's own work: their paths stay, and if they
+   * put an object or a pause on the starter Arc it has become theirs and stays too.
+   */
+  const finish = useCallback(() => {
+    const id = starter.current
+    starter.current = null
+    const path = id ? store.getState().document.paths.find((p) => p.id === id) : undefined
+    const used = path ? path.pauses.length > 0 || store.getState().document.objects.some((o) => o.pathId === path.id) : true
+    if (id && !used) store.getState().forgetPath(id)
+    onDone()
+  }, [onDone, store])
+
   const go = useCallback(
     (next: number) => {
-      if (next >= TOUR_STEPS.length) return onDone()
+      if (next >= TOUR_STEPS.length) return finish()
       start.current = progressOf(store.getState().document)
       setAt(next)
     },
-    [onDone, store],
+    [finish, store],
   )
 
   // Steps 2 to 4 point into the Path panel, so all five steps always show (James, 27 Nov): with a path, select it (the
@@ -64,7 +81,10 @@ export function EditorTour({ onDone }: { onDone: () => void }) {
     const path = scene.paths.find((p) => p.id === selectedPathId) ?? scene.paths[0]
     // selecting the path also closes an object's card, so the Path panel shows
     if (path) store.getState().selectPath(path.id)
-    else addShapePath(store, 'arc')
+    else {
+      addShapePath(store, 'arc')
+      starter.current = store.getState().selectedPathId
+    }
   }, [step, store])
 
   // Follow the target as panels change (every frame, and whenever the page changes) and the window resizes.
@@ -150,7 +170,7 @@ export function EditorTour({ onDone }: { onDone: () => void }) {
             ))}
           </span>
           <span className="dm-tour__buttons">
-            <button type="button" className="dm-tour__skip" onClick={onDone}>
+            <button type="button" className="dm-tour__skip" onClick={finish}>
               Skip
             </button>
             <button type="button" className="dm-tour__next" onClick={() => go(at + 1)}>

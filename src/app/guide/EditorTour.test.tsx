@@ -11,6 +11,7 @@ import { EditorApp } from '../EditorApp'
 import { EditorTour } from './EditorTour'
 import { addShapePath } from '../../editor/ToolsPanel'
 import { buildTemplate } from '../../templates/templates'
+import { makePath } from '../../engine/testHelpers'
 import { GUIDE_KEY } from './guideMemory'
 
 function memory(seen: Record<string, string> = {}) {
@@ -112,20 +113,89 @@ describe('the five steps', () => {
       seen.push(count() as string)
       const target = ['draw', 'image', 'feel', 'pause', 'export'][i] as string
       await waitFor(() => expect(document.querySelector(`[data-tour="${target}"]`)).not.toBeNull())
+      if (i === 1) {
+        // the starter path is the Arc preset's, in the middle of the scene, selected
+        const { document: scene, selectedPathId } = store.getState()
+        expect(scene.paths).toHaveLength(1)
+        const viaPreset = createEditorStore(buildTemplate('blank', 'reel'))
+        addShapePath(viaPreset, 'arc')
+        expect(scene.paths[0]?.points).toEqual(viaPreset.getState().document.paths[0]?.points)
+        expect(selectedPathId).toBe(scene.paths[0]?.id)
+      }
       fireEvent.click(screen.getByRole('button', { name: i === 4 ? 'Done' : 'Next' }))
     }
     expect(seen).toEqual(['1 of 5', '2 of 5', '3 of 5', '4 of 5', '5 of 5'])
     expect(onDone).toHaveBeenCalledTimes(1)
-    // the starter path is the Arc preset's, in the middle of the scene, selected; one undo takes it away
-    const { document: scene, selectedPathId } = store.getState()
-    expect(scene.paths).toHaveLength(1)
-    const arc = buildTemplate('blank', 'reel')
-    const viaPreset = createEditorStore(arc)
-    addShapePath(viaPreset, 'arc')
-    expect(scene.paths[0]?.points).toEqual(viaPreset.getState().document.paths[0]?.points)
-    expect(selectedPathId).toBe(scene.paths[0]?.id)
+    // Done takes the starter Arc back out (James, 27 Nov): a blank project is blank again
+    expect(store.getState().document.paths).toHaveLength(0)
+  })
+
+  function blankTour() {
+    const store = createEditorStore(buildTemplate('blank', 'reel'))
+    const onDone = vi.fn()
+    render(
+      <EditorStoreProvider store={store}>
+        <Editor>
+          <EditorTour onDone={onDone} />
+        </Editor>
+      </EditorStoreProvider>,
+    )
+    return { store, onDone }
+  }
+
+  it('blank project, Next to step 2 (starter Arc), Skip: the scene is blank and white again, and undo cannot bring the Arc back', async () => {
+    const { store, onDone } = blankTour()
+    const white = store.getState().document.background
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    await waitFor(() => expect(store.getState().document.paths).toHaveLength(1))
+    expect(count()).toBe('2 of 5')
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    expect(onDone).toHaveBeenCalledTimes(1)
+    const s = store.getState()
+    expect(s.document.paths).toHaveLength(0)
+    expect(s.document.objects).toHaveLength(0)
+    expect(s.document.background).toBe(white)
+    expect(String(white).toUpperCase()).toMatch(/^#F{6}$|^#FFF$/)
+    expect(s.undoStack).toHaveLength(0) // no step left behind
     act(() => store.getState().undo())
     expect(store.getState().document.paths).toHaveLength(0)
+    expect(store.getState().selectedPathId).toBeNull()
+  })
+
+  it('the user\'s own path stays when the tour ends; only the starter Arc goes, and undo still undoes the user\'s path', async () => {
+    const { store, onDone } = blankTour()
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    await waitFor(() => expect(store.getState().document.paths).toHaveLength(1))
+    const starterId = store.getState().document.paths[0]?.id
+    // the user draws their own path
+    const mine = makePath({ id: 'mine', points: [{ x: 100, y: 100 }, { x: 500, y: 700 }] })
+    act(() => store.getState().addFinishedPath(mine))
+    // and finishes the tour with Done
+    for (let i = 0; i < 5 && onDone.mock.calls.length === 0; i++) {
+      const button = screen.queryByRole('button', { name: 'Done' }) ?? screen.queryByRole('button', { name: 'Next' })
+      if (button) fireEvent.click(button)
+      await new Promise((r) => setTimeout(r, 0))
+    }
+    expect(onDone).toHaveBeenCalledTimes(1)
+    const s = store.getState()
+    expect(s.document.paths.map((p) => p.id)).toEqual(['mine'])
+    expect(s.undoStack.some((snap) => snap.paths.some((p) => p.id === starterId))).toBe(false)
+    act(() => store.getState().undo())
+    expect(store.getState().document.paths).toHaveLength(0) // one undo takes the user's path back out, as usual
+  })
+
+  it('a starter Arc the user put a picture on has become theirs: it stays', async () => {
+    const { store } = blankTour()
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    await waitFor(() => expect(store.getState().document.paths).toHaveLength(1))
+    const arc = store.getState().document.paths[0]?.id as string
+    act(() => {
+      store.getState().addObject({ id: 'pic', pathId: arc, kind: 'image', imageId: 'shoe', width: 200, height: 120 })
+    })
+    // adding the picture moves the tour on to step 3, which brings the Path panel back
+    fireEvent.click(await screen.findByRole('button', { name: 'Skip' }))
+    expect(store.getState().document.paths.map((p) => p.id)).toEqual([arc])
+    expect(store.getState().document.objects.map((o) => o.id)).toEqual(['pic'])
   })
 
   it('waits behind the Export popover and comes back when it closes', async () => {
