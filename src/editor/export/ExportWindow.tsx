@@ -102,7 +102,8 @@ export function ExportWindow({ sceneIds, onClose, deps = realDeps, save = saveBl
   }, [first, settings.fps, deps])
 
   useEffect(() => {
-    box.current?.querySelector<HTMLElement>('button')?.focus()
+    // Focus the window itself, so no ring shows until someone presses Tab
+    box.current?.focus()
     return () => abort.current?.abort()
   }, [])
 
@@ -151,7 +152,7 @@ export function ExportWindow({ sceneIds, onClose, deps = realDeps, save = saveBl
     const firstItem = items[0]
     const lastItem = items[items.length - 1]
     if (!firstItem || !lastItem) return
-    if (e.shiftKey && document.activeElement === firstItem) {
+    if (e.shiftKey && (document.activeElement === firstItem || document.activeElement === box.current)) {
       e.preventDefault()
       lastItem.focus()
     } else if (!e.shiftKey && document.activeElement === lastItem) {
@@ -168,7 +169,7 @@ export function ExportWindow({ sceneIds, onClose, deps = realDeps, save = saveBl
   const root = (typeof document !== 'undefined' && document.querySelector('.dm-editor')) || document.body
   return createPortal(
     <div className="dm-dim" onKeyDown={onKey}>
-      <div className="dm-exportwin dm-window" ref={box} role="dialog" aria-modal="true" aria-labelledby="dm-export-title">
+      <div className="dm-exportwin dm-window" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-export-title">
         <header className="dm-exportwin__head">
           <h2 id="dm-export-title" className="dm-exportwin__title">
             {title}

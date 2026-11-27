@@ -69,7 +69,9 @@ describe('intro guide (Figma 338:7960)', () => {
     expect(screen.getByText('3 of 5')).toBeTruthy()
     fireEvent.keyDown(d, { key: 'ArrowLeft' })
     expect(screen.getByText('2 of 5')).toBeTruthy()
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Next' }))
+    // opening focuses the guide itself, not a button (no focus ring until Tab)
+    expect(document.activeElement).toBe(d)
+    screen.getByRole('button', { name: 'Next' }).focus()
     fireEvent.keyDown(document.activeElement as Element, { key: 'Tab' })
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Skip' }))
     fireEvent.keyDown(d, { key: 'Escape' })
@@ -92,7 +94,8 @@ describe('intro guide (Figma 338:7960)', () => {
     for (const f of files) expect(f).not.toMatch(/fill="#1E1E1E"|fill="#404040"/)
     expect(files.filter((f) => /#D2D3FF/i.test(f))).toHaveLength(1)
     expect(slide1Svg).toMatch(/#D2D3FF/i)
-    expect(slide1Svg).toMatch(/id="Orange silhouette"[^>]*fill="#32302E"/)
+    // the outline colour is the one in the Figma frame (James is still choosing it); never the orange one
+    expect(slide1Svg).toMatch(/id="Orange silhouette"/)
     expect(slide1Svg).not.toMatch(/#F26B1D|#F97316|#EA580C/i)
   })
 
