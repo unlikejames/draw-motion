@@ -14,7 +14,7 @@ import type { FormatId, Scene } from '../../render/scene'
 import { TEMPLATES, buildTemplate } from '../../templates/templates'
 import type { TemplateId } from '../../templates/templates'
 import logo from './assets/logo.svg'
-import web from './assets/web-v8.svg'
+import web from './assets/web-v8.svg?raw'
 import { ContinueCard } from './ContinueCard'
 import { CustomSizeWindow } from './CustomSizeWindow'
 import { loadLastCustom, saveLastCustom } from './customSize'
@@ -25,6 +25,11 @@ import { TemplateCard } from './TemplateCard'
 import { loadTemplateImages } from '../../editor/templateImages'
 
 export type FormatChoice = FormatId
+
+/** One spider web (the project's own Figma export, v8) as inline markup, its ids prefixed with its side so the two never clash. */
+export function webMarkup(side: 'left' | 'right'): string {
+  return web.replaceAll('_18_598', `_dm-web-${side}`)
+}
 
 /** The size cards (Figma v8 "Size picker" 310:786), in order: name, shape and what it is for. Then "+ Custom size". */
 export const SIZE_CARDS: readonly { id: FormatId; name: string; ratio: string; use: string }[] = [
@@ -125,8 +130,9 @@ export function StartScreen({
         <img className="dm-start__logo" src={logo} alt="Draw Motion" width={171} height={51} />
       </header>
       <section className="dm-start__band" aria-labelledby="dm-start-title">
-        <img className="dm-start__web dm-start__web--left" src={web} alt="" aria-hidden="true" />
-        <img className="dm-start__web dm-start__web--right" src={web} alt="" aria-hidden="true" />
+        {/* drawn inline so the pumpkin and the star can bounce on their threads; each copy gets its own ids */}
+        <span className="dm-start__web dm-start__web--left" aria-hidden="true" dangerouslySetInnerHTML={{ __html: webMarkup('left') }} />
+        <span className="dm-start__web dm-start__web--right" aria-hidden="true" dangerouslySetInnerHTML={{ __html: webMarkup('right') }} />
         <h1 id="dm-start-title" className="dm-start__title">
           What are you making today?
         </h1>

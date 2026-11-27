@@ -503,3 +503,7 @@
 - Slide 4's chips change from white to dark text. Each chip has both label colours (the same Figma path, twice) and the pick fades between them, because only see-through may change.
 - Slide 4 has no dot in Figma, but the animation asks for one. It is a small dot (r 7) in slide 3's orange #FFB547, hidden in the still frame.
 - Slide 5's back cards have their own play icon and "MP4" behind the front card; they are hidden while the cards fan out, or they would peek out.
+
+## 2026-11-27: Making the web's threads follow their pumpkin and star
+- Options: (a) move the thread with the object (its top would come loose), (b) stretch the thread from its top by the same distance.
+- Choice: (b). The three threads were one path in the Figma export; the pumpkin's and the star's threads are now their own paths (the same lines), so they can stretch alone. The spider's thread stays still, because only the pumpkin and the star were asked for.

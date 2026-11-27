@@ -144,7 +144,16 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
     // the animations: the export cauldron's bubbles (design.md) and the intro guide's slide-in; both stop for reduced motion
     // and the step tour ghost's float (2.5 s, 4 px), which stops too
     // the intro guide slides' own animations (dm-ga-*, James 2026-11-27) stop too (see IntroGuide.test.tsx)
-    expect(css.match(/@keyframes [\w-]+/g)?.filter((k) => !k.startsWith('@keyframes dm-ga-'))).toEqual(['@keyframes dm-guide-in', '@keyframes dm-tour-float', '@keyframes dm-bubble'])
+    // and the start screen webs' pumpkins and stars (dm-web-*, see StartScreen.test.tsx), which stop too
+    expect(css.match(/@keyframes [\w-]+/g)?.filter((k) => !k.startsWith('@keyframes dm-ga-'))).toEqual([
+      '@keyframes dm-web-bob',
+      '@keyframes dm-web-stretch-long',
+      '@keyframes dm-web-stretch-short',
+      '@keyframes dm-guide-in',
+      '@keyframes dm-tour-float',
+      '@keyframes dm-bubble',
+    ])
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-web-hang,\s*\.dm-web-thread\s*{\s*animation:\s*none !important/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-guide__picture \*/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-tour__ghost\s*{\s*animation:\s*none !important/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-guide__picture--in\s*{\s*animation:\s*none !important/)

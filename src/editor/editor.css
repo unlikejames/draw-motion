@@ -2905,9 +2905,86 @@
 .dm-start__web {
   position: absolute;
   top: 0;
+  display: block;
+  overflow: hidden;
   width: 280px;
   height: 270px;
   pointer-events: none;
+}
+.dm-start__web > svg {
+  display: block;
+}
+/* The pumpkin and the star bounce softly on their threads, 4 px, each at its own pace and start (James, 2026-11-27).
+   The thread grows from its top by the same 4 px (46 and 22 long in the file), so it never looks cut. Still with
+   reduced motion. */
+.dm-web-hang {
+  animation: dm-web-bob var(--dm-bob-time) ease-in-out var(--dm-bob-delay) infinite;
+}
+.dm-web-thread {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: var(--dm-bob-stretch) var(--dm-bob-time) ease-in-out var(--dm-bob-delay) infinite;
+}
+.dm-web-thread--pumpkin {
+  --dm-bob-stretch: dm-web-stretch-long;
+}
+.dm-web-thread--star {
+  --dm-bob-stretch: dm-web-stretch-short;
+}
+.dm-start__web--left .dm-web-hang--star,
+.dm-start__web--left .dm-web-thread--star {
+  --dm-bob-time: 2.4s;
+  --dm-bob-delay: -0.3s;
+}
+.dm-start__web--left .dm-web-hang--pumpkin,
+.dm-start__web--left .dm-web-thread--pumpkin {
+  --dm-bob-time: 3.2s;
+  --dm-bob-delay: -1.7s;
+}
+.dm-start__web--right .dm-web-hang--pumpkin,
+.dm-start__web--right .dm-web-thread--pumpkin {
+  --dm-bob-time: 2.8s;
+  --dm-bob-delay: -0.9s;
+}
+.dm-start__web--right .dm-web-hang--star,
+.dm-start__web--right .dm-web-thread--star {
+  --dm-bob-time: 3.6s;
+  --dm-bob-delay: -2.5s;
+}
+@keyframes dm-web-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+/* (46 + 4) / 46 */
+@keyframes dm-web-stretch-long {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.087);
+  }
+}
+/* (22 + 4) / 22 */
+@keyframes dm-web-stretch-short {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.1818);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-web-hang,
+  .dm-web-thread {
+    animation: none !important;
+  }
 }
 /* The webs sit in the banner's top corners (v8 307:24190, 310:731), clipped to its 32 px corner, and hang below it */
 .dm-start__web--left {
