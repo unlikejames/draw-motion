@@ -557,3 +557,6 @@ Found in the check: the chips all changed together, because the `animation` shor
 
 ## 2026-11-27 Export popover rows
 Intentional difference from Figma 287:6534: rows show the scene's own name ("Intro", "James"), not "Scene 1 · Intro" (James). Only the scene being edited is ticked when it opens.
+
+## 2026-11-27 Selection box handles 6 x 6
+Handles are now 6 x 6 black squares (James; were 3 x 3 in the row above). Everything else in "Thinner selection box" stays.

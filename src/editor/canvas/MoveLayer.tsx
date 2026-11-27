@@ -24,8 +24,8 @@ import type { View } from './view'
 
 /** A drag only starts after the pointer moved this far (screen pixels), so a click never moves anything. */
 export const DRAG_START_PX = 3
-/** The corner handles of the box (James, 2026-11-27; was 7 x 7 from Figma 03): 3 x 3 screen pixels, square, black. */
-export const CORNER_PX = 3
+/** The corner handles of the box (James, 2026-11-27; 7 x 7 in Figma 03, then 3 x 3): 6 x 6 screen pixels, square, black. */
+export const CORNER_PX = 6
 export const CORNER_RADIUS = 0
 /** The box itself (Figma 03 "Selection" 18:5177, 2026-11-25): square corners; each handle is centred on its corner. */
 export const BOX_RADIUS = 0

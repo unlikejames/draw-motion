@@ -1796,7 +1796,7 @@
   stroke-width: 2px;
   stroke: var(--dm-pen);
 }
-/* Its four corner handles: 3 x 3 black squares (no line round them, so they stay exactly 3 px), centred on the corners.
+/* Its four corner handles: 6 x 6 black squares (no line round them, so they stay exactly 6 px), centred on the corners.
    The area that resizes stays 8 px round each corner (HIT_PX). */
 .dm-box__corner {
   fill: #000000;
