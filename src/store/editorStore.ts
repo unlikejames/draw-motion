@@ -206,6 +206,15 @@ function repairSelection(view: ViewState, scene: Scene): SelectionFields {
   }
 }
 
+/**
+ * The one name a scene shows everywhere: the Export list, the label above the canvas, the exported file names (James,
+ * 2026-11-27). A renamed scene shows only its own name ("James"); one never renamed keeps its "Scene <n>". A blank name,
+ * which the store never keeps, falls back to "Scene <n>" by its place.
+ */
+export function sceneDisplayName(name: string, index: number): string {
+  return name.trim() || `Scene ${index + 1}`
+}
+
 /** The first free "Scene <n>" name. */
 export function nextSceneName(slots: readonly { name: string }[]): string {
   const used = new Set(slots.map((s) => s.name))

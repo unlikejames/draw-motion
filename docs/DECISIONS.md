@@ -507,3 +507,8 @@
 ## 2026-11-27: Making the web's threads follow their pumpkin and star
 - Options: (a) move the thread with the object (its top would come loose), (b) stretch the thread from its top by the same distance.
 - Choice: (b). The three threads were one path in the Figma export; the pumpkin's and the star's threads are now their own paths (the same lines), so they can stretch alone. The spider's thread stays still, because only the pumpkin and the star were asked for.
+
+## 2026-11-27: What the Export popover ticks, and one scene name
+- James changed his 2026-11-25 rule "all scenes ticked": now only the scene being edited is ticked when the popover opens.
+- Scene names: options were (a) keep "Scene 3 · James" in the export list only, (b) one name everywhere. Choice: (b), `sceneDisplayName` in the store. Why: James asked for the same name in the list, the label above the canvas and the file names. The stored name already was "James" or "Scene 3", so only the list's prefix had to go.
+- Differs from Figma 287:6534 ("Scene 1 · Intro"); James's call.

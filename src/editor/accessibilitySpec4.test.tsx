@@ -108,6 +108,8 @@ describe('accessibility of the Spec 4 screens (R10.2)', () => {
     void store
     fireEvent.click(screen.getByRole('button', { name: 'Export' }))
     checkControls(screen.getByRole('dialog', { name: 'Export video' }), 'Export popover')
+    // only the scene being edited starts ticked (James, 2026-11-27); tick All to export both
+    fireEvent.click(screen.getByRole('checkbox', { name: 'All' }))
     fireEvent.click(screen.getByRole('button', { name: 'Export 2 scenes' }))
     const win = screen.getByRole('dialog', { name: 'Export 2 scenes' })
     expect(win.getAttribute('aria-modal')).toBe('true')

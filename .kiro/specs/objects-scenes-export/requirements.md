@@ -118,6 +118,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 5. EACH scene SHALL keep its own selection-free state; switching scenes clears the selection and the sub-tool; the view stays where it is, so no scene moves on screen.
 6. Undo and redo SHALL work in the current scene only: each scene has its own history (James, 2026-11-25).
 7. Export SHALL export the scenes ticked in the Export popover (R17).
+8. (James, 2026-11-27) A scene SHALL show one name everywhere: the Export list, the window title, the label above the canvas and the exported file names. A renamed scene shows only its own name; one never renamed keeps "Scene <n>".
 
 ### Requirement 9: Export window (Figma 09, 09b, 09c)
 **User story:** As Mary, I want an MP4 to post.
@@ -191,7 +192,7 @@ Terms: a **motion object** (on screen: "object") is what moves on a path: a pict
 
 ### Requirement 17: Top bar and Export popover (James, 2026-11-25; Figma 287:2913, 287:4720, popover 287:6527, "Notes — Top bar" 287:6550)
 1. THE top bar SHALL read Undo, Redo, a thin line (1 x 24, white at 15%), then Export (Figma "Top bar (new)" 287:4718: 10/8 padding, 16 px gaps). No "Scenes to export" picker. It stays centred on the canvas.
-2. Export SHALL open a popover 8 px under the bar, centred on it and on the scene: 300 wide, #1C1917, 16 px corners, 16 px padding, 20 px gaps, soft shadow. Inside: "Export video" (Inter Bold 16); an "All" row with the purple #6B3FD8 tick box; a thin line; one row per scene ("Scene 1 · Intro", just "Scene 1" when it has no name of its own), all ticked when it opens; then the full-width Export button.
+2. Export SHALL open a popover 8 px under the bar, centred on it and on the scene: 300 wide, #1C1917, 16 px corners, 16 px padding, 20 px gaps, soft shadow. Inside: "Export video" (Inter Bold 16); an "All" row with the purple #6B3FD8 tick box; a thin line; one row per scene, named as everywhere else (James, 2026-11-27: a renamed scene shows only its own name, "James", not "Scene 3 · James"; one never renamed keeps "Scene 1", "Scene 2"); when it opens only the scene being edited is ticked, and "All" is ticked only when there is just one scene (James, 2026-11-27; replaces "all ticked when it opens" of 2026-11-25); then the full-width Export button.
 3. THE button SHALL say what will happen ("Export 3 scenes", "Export 1 scene") and be off when nothing is ticked. "All" ticks or unticks every scene and shows ticked only when all are.
 4. THE button SHALL start the export with the ticked scenes, in scene order, and close the popover. Until the Export window exists (task 16) it shows the hint "Export is coming soon". Escape, a press outside or a second click on Export closes it; Escape there does not unselect anything.
 5. Undo and Redo SHALL show tooltips with their shortcuts ("Undo (Cmd+Z)", "Redo (Shift+Cmd+Z)"; Ctrl off a Mac) on hover or keyboard focus, and look greyed out (icon at 35%) when there is nothing to undo or redo.

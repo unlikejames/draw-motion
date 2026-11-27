@@ -9,7 +9,7 @@ import { createFakeCtx } from '../../render/testCtx'
 import { ImageStore } from '../../render/imageStore'
 import type { MotionObject, Scene } from '../../render/scene'
 import { EditorStoreProvider } from '../../store/StoreContext'
-import { createEditorStore } from '../../store/editorStore'
+import { createEditorStore, sceneDisplayName } from '../../store/editorStore'
 import { buildTemplate } from '../../templates/templates'
 import { FontLibraryProvider } from '../fonts/FontContext'
 import { FontLibrary } from '../fonts/fonts'
@@ -221,6 +221,30 @@ describe('opened from the Export popover', () => {
     expect(document.activeElement?.tagName).toBe('BUTTON')
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Export' })))
+  })
+
+  it('a renamed scene shows only its own name in the list, the window title and the file names (James, 2026-11-27)', async () => {
+    const { TopBar } = await import('../TopBar')
+    const store = createEditorStore(once)
+    act(() => {
+      store.getState().addScene(once)
+      store.getState().renameScene(store.getState().scenes[1]?.id ?? '', 'James')
+      store.getState().switchScene(store.getState().scenes[1]?.id ?? '')
+    })
+    render(
+      <EditorStoreProvider store={store}>
+        <TopBar />
+      </EditorStoreProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Export' }))
+    const pop = screen.getByRole('dialog', { name: 'Export video' })
+    expect(within(pop).getByRole('checkbox', { name: 'James' })).toBeTruthy()
+    expect(within(pop).getByRole('checkbox', { name: 'Scene 1' })).toBeTruthy()
+    fireEvent.click(within(pop).getByRole('button', { name: 'Export 1 scene' }))
+    expect(screen.getByRole('heading', { name: 'Export James' })).toBeTruthy()
+    const plan = { width: 2, height: 2, fps: 30, loops: 1, lapMs: 1, durationMs: 1, frameCount: 1 }
+    expect(fileNameFor(plan, 'mp4', sceneDisplayName('James', 2), true)).toBe('james-draw-motion-2x2-30fps.mp4')
+    expect(fileNameFor(plan, 'mp4', sceneDisplayName('Scene 1', 0), true)).toBe('scene-1-draw-motion-2x2-30fps.mp4')
   })
 })
 
