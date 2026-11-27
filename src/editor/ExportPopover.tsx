@@ -1,12 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { useEditor } from '../store/StoreContext'
 import { figma } from './figma'
+import { sceneDisplayName } from '../store/editorStore'
 
-/** A scene row's words (Figma 287:6534): "Scene 1 · Intro", or just "Scene 1" when the scene has no name of its own. */
+/**
+ * A scene row's words: the scene's own name, the same everywhere (James, 2026-11-27; replaces Figma 287:6534's
+ * "Scene 1 · Intro"). A renamed scene reads "James"; one never renamed reads "Scene 1".
+ */
 export function sceneRowLabel(index: number, name: string): string {
-  const number = `Scene ${index + 1}`
-  const own = name.trim()
-  return own === '' || own === number ? number : `${number} · ${own}`
+  return sceneDisplayName(name, index)
+}
+
+/**
+ * What is ticked when the popover opens (James, 2026-11-27; replaces "all ticked" of 2026-11-25): only the scene on the
+ * canvas. With one scene that is all of them, so "All" shows ticked.
+ */
+export function initialTicked(ids: readonly string[], currentId: string): Set<string> {
+  return new Set(ids.includes(currentId) ? [currentId] : ids.slice(0, 1))
 }
 
 /** The button says what will happen: "Export 1 scene", "Export 3 scenes". */
@@ -33,13 +43,15 @@ function Check({ label, checked, onChange, strong = false }: { label: string; ch
 }
 
 /**
- * The Export popover (Figma 287:6527): "Export video", an "All" row, a line, one row per scene (all ticked when it opens),
+ * The Export popover (Figma 287:6527): "Export video", an "All" row, a line, one row per scene (only the scene on the
+ * canvas ticked when it opens),
  * then the Export button, which says how many scenes and is off when none is ticked. Escape or a press outside closes it.
  */
 export function ExportPopover({ onClose, onExport, anchor }: { onClose: () => void; onExport: (sceneIds: string[]) => void; anchor: HTMLElement | null }) {
   const scenes = useEditor((s) => s.scenes)
+  const currentId = useEditor((s) => s.currentSceneId)
   const ids = scenes.map((s) => s.id)
-  const [ticked, setTicked] = useState<Set<string>>(() => new Set(ids))
+  const [ticked, setTicked] = useState<Set<string>>(() => initialTicked(ids, currentId))
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {

@@ -13,7 +13,7 @@ import { Editor } from './Editor'
 import { makeSampleScene } from './sampleScene'
 import { keyAction } from './useKeyboard'
 import { TopBar, historyTips, modKey } from './TopBar'
-import { exportButtonLabel, sceneRowLabel, toggleAll } from './ExportPopover'
+import { exportButtonLabel, initialTicked, sceneRowLabel, toggleAll } from './ExportPopover'
 import type { KeyInfo } from './useKeyboard'
 
 let fake = createFakeCtx()
@@ -96,8 +96,9 @@ describe('Export popover (Figma 287:6527)', () => {
   const openExport = () => userEvent.click(screen.getByRole('button', { name: 'Export' }))
   const box = (name: string) => screen.getByRole('checkbox', { name }) as HTMLInputElement
 
-  it('opens under the bar: "Export video", All, a line, one ticked row per scene, and "Export 3 scenes"', async () => {
-    threeScenes()
+  it('opens under the bar with only the scene being edited ticked; renamed scenes show only their own name', async () => {
+    const store = threeScenes()
+    act(() => store.getState().switchScene(store.getState().scenes[1]?.id ?? ''))
     const button = screen.getByRole('button', { name: 'Export' })
     expect(button.getAttribute('aria-expanded')).toBe('false')
     await openExport()
@@ -105,27 +106,38 @@ describe('Export popover (Figma 287:6527)', () => {
     const dialog = screen.getByRole('dialog', { name: 'Export video' })
     expect(dialog.parentElement).toBe(screen.getByRole('banner'))
     const rows = Array.from(dialog.querySelectorAll('label')).map((l) => l.textContent)
-    expect(rows).toEqual(['All', 'Scene 1 · Intro', 'Scene 2 · Sale', 'Scene 3 · Ending'])
+    // James, 2026-11-27: "Intro", not "Scene 1 · Intro"
+    expect(rows).toEqual(['All', 'Intro', 'Sale', 'Ending'])
     expect(dialog.querySelector('.dm-exportpop__line')).toBeTruthy()
-    for (const name of rows as string[]) expect(box(name).checked).toBe(true)
-    expect(dialog.querySelectorAll('.dm-exportpop__box img')).toHaveLength(4) // the Figma tick (export-check.svg)
-    expect(screen.getByRole('button', { name: 'Export 3 scenes' })).toBeTruthy()
+    expect(['All', 'Intro', 'Sale', 'Ending'].map((n) => box(n).checked)).toEqual([false, false, true, false])
+    expect(dialog.querySelectorAll('.dm-exportpop__box img')).toHaveLength(1) // the Figma tick (export-check.svg)
+    expect(screen.getByRole('button', { name: 'Export 1 scene' })).toBeTruthy()
   })
 
   it('the button counts the ticked scenes and is off with none; All ticks or unticks every scene', async () => {
-    threeScenes()
+    const store = threeScenes()
+    act(() => store.getState().switchScene('scene-1'))
     await openExport()
-    await userEvent.click(box('Scene 2 · Sale'))
+    expect(box('Intro').checked).toBe(true)
+    await userEvent.click(box('Sale'))
     expect(box('All').checked).toBe(false)
     expect(screen.getByRole('button', { name: 'Export 2 scenes' })).toBeTruthy()
-    await userEvent.click(box('Scene 3 · Ending'))
-    expect(screen.getByRole('button', { name: 'Export 1 scene' })).toBeTruthy()
-    await userEvent.click(box('All'))
+    await userEvent.click(box('Ending'))
     expect(box('All').checked).toBe(true)
-    expect(box('Scene 2 · Sale').checked).toBe(true)
+    expect(screen.getByRole('button', { name: 'Export 3 scenes' })).toBeTruthy()
     await userEvent.click(box('All'))
-    expect(box('Scene 1 · Intro').checked).toBe(false)
+    expect(box('Intro').checked).toBe(false)
     expect((screen.getByRole('button', { name: 'Export 0 scenes' }) as HTMLButtonElement).disabled).toBe(true)
+    await userEvent.click(box('All'))
+    expect(box('Sale').checked).toBe(true)
+  })
+
+  it('with one scene, that scene and All are ticked', async () => {
+    renderEditor()
+    await openExport()
+    expect(box('All').checked).toBe(true)
+    expect(box('Scene 1').checked).toBe(true)
+    expect(screen.getByRole('button', { name: 'Export 1 scene' })).toBeTruthy()
   })
 
   it('the button hands over the ticked scenes in order and closes the popover', async () => {
@@ -139,11 +151,14 @@ describe('Export popover (Figma 287:6527)', () => {
         <TopBar onExport={onExport} />
       </EditorStoreProvider>,
     )
+    act(() => store.getState().switchScene(store.getState().scenes[1]?.id ?? ''))
     await openExport()
-    expect(box('Scene 1').checked).toBe(true) // no name of its own: just the number
+    // never renamed: "Scene 1", "Scene 2"; only the scene being edited is ticked
+    expect(box('Scene 1').checked).toBe(false)
+    expect(box('Scene 2').checked).toBe(true)
     await userEvent.click(box('Scene 1'))
-    await userEvent.click(screen.getByRole('button', { name: 'Export 1 scene' }))
-    expect(onExport).toHaveBeenCalledWith([store.getState().scenes[1]?.id])
+    await userEvent.click(screen.getByRole('button', { name: 'Export 2 scenes' }))
+    expect(onExport).toHaveBeenCalledWith(store.getState().scenes.map((s) => s.id))
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
@@ -163,10 +178,14 @@ describe('Export popover (Figma 287:6527)', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('labels: number and name, and the button words', () => {
-    expect(sceneRowLabel(0, 'Intro')).toBe('Scene 1 · Intro')
+  it('labels: the scene\'s one name, and the button words', () => {
+    expect(sceneRowLabel(0, 'Intro')).toBe('Intro')
+    expect(sceneRowLabel(2, 'James')).toBe('James')
     expect(sceneRowLabel(1, 'Scene 2')).toBe('Scene 2')
     expect(sceneRowLabel(2, '  ')).toBe('Scene 3')
+    expect([...initialTicked(['a', 'b', 'c'], 'b')]).toEqual(['b'])
+    expect([...initialTicked(['a'], 'a')]).toEqual(['a'])
+    expect([...initialTicked(['a', 'b'], 'gone')]).toEqual(['a'])
     expect(exportButtonLabel(1)).toBe('Export 1 scene')
     expect(exportButtonLabel(3)).toBe('Export 3 scenes')
     expect([...toggleAll(new Set(['a']), ['a', 'b'])]).toEqual(['a', 'b'])

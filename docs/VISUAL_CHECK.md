@@ -554,3 +554,6 @@ Screenshot: `docs/figma/check-selection-box-thin.png`. Intentional difference fr
 | 5 | Back cards fanned out |
 Intentional differences: slide 4's moving dot is not in the Figma frame (the animation needs it; hidden when still). Slide 5's back-card icons are hidden while the cards move.
 Found in the check: the chips all changed together, because the `animation` shorthand outranked the per-chip delay. Fixed with a more specific delay rule.
+
+## 2026-11-27 Export popover rows
+Intentional difference from Figma 287:6534: rows show the scene's own name ("Intro", "James"), not "Scene 1 · Intro" (James). Only the scene being edited is ticked when it opens.

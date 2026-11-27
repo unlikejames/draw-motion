@@ -6,6 +6,7 @@ import { MP4_MISSING_MESSAGE } from '../../export/support'
 import type { Fps } from '../../export/types'
 import { withoutHidden } from '../../render/scene'
 import { useEditorStoreApi } from '../../store/StoreContext'
+import { sceneDisplayName } from '../../store/editorStore'
 import { templateImageIds } from '../../templates/templates'
 import cauldronSvg from '../assets/figma/export-cauldron.svg?raw'
 import doneIcon from '../assets/figma/export-done.svg'
@@ -67,10 +68,11 @@ export function ExportWindow({ sceneIds, onClose, deps = realDeps, save = saveBl
   const scenes = useMemo<ExportScene[]>(() => {
     const st = store.getState()
     const hidden = (id: string) => (id === st.currentSceneId ? st.hiddenPathIds : st.scenes.find((s) => s.id === id)?.hiddenPathIds)
+    // the same name the scene shows everywhere: the window's title and the file names (sceneDisplayName)
     return st
       .projectScenes()
+      .map((s, i) => ({ id: s.id, name: sceneDisplayName(s.name, i), scene: withoutHidden(s.scene, hidden(s.id)) }))
       .filter((s) => sceneIds.includes(s.id))
-      .map((s) => ({ id: s.id, name: s.name, scene: withoutHidden(s.scene, hidden(s.id)) }))
   }, [store, sceneIds])
   const first = scenes[0]
   const [settings, setSettings] = useState<ExportSettings>({ format: 'mp4', fps: 30, quality: 'high' })

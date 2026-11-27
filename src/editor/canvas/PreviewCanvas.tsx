@@ -15,6 +15,7 @@ import { SAMPLE_IMAGE_ID, loadSampleImage } from '../../app/dev/devScene'
 import { removePause } from '../../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import type { PauseSelection } from '../../store/editorStore'
+import { sceneDisplayName } from '../../store/editorStore'
 import { isTyping } from '../useKeyboard'
 import { UI_SCALE, fitInsets, fitMaxScale } from '../uiScale'
 import { DrawLayer } from './DrawLayer'
@@ -372,10 +373,10 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       <canvas ref={canvasRef} className="dm-workspace__canvas" style={{ width: size.width, height: size.height }} aria-label="Your scene" role="img" />
       {/* The active scene's 1 px purple outline (Figma 324:8045), 4 px outside it; it never takes a click */}
       {activeRect ? <div className="dm-stage__ring" aria-hidden="true" style={{ left: activeRect.left - 4, top: activeRect.top - 4, width: activeRect.width + 8, height: activeRect.height + 8 }} /> : null}
-      {slots.map((s) => {
+      {slots.map((s, i) => {
         const r = sceneRect(row, activeId, view, s.id)
         if (!r) return null
-        return <SceneLabel key={s.id} id={s.id} name={s.name} active={s.id === activeId} style={unscaled(r.left, r.top - LABEL_SPACE * UI_SCALE)} onPick={() => storeApi.getState().switchScene(s.id)} onRename={(name) => storeApi.getState().renameScene(s.id, name)} />
+        return <SceneLabel key={s.id} id={s.id} name={sceneDisplayName(s.name, i)} active={s.id === activeId} style={unscaled(r.left, r.top - LABEL_SPACE * UI_SCALE)} onPick={() => storeApi.getState().switchScene(s.id)} onRename={(name) => storeApi.getState().renameScene(s.id, name)} />
       })}
       {/* "● 00:03 / 00:08" above the active scene's top-right corner, on its name's line (Figma 317:9603); never in an export */}
       {activeRect ? (
