@@ -1,0 +1,6 @@
+#!/bin/sh
+# Draw Motion pre-commit hook (Spec 5): block AWS-looking keys, flag model ids other than Amazon Nova 2 Lite.
+# Install (once, in this clone): cp scripts/git-hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+root="$(git rev-parse --show-toplevel)" || exit 1
+node_bin="$(command -v node || echo /usr/local/bin/node)"
+exec "$node_bin" "$root/scripts/kiro-hooks/secrets-check.mjs"
