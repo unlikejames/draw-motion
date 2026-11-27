@@ -14,7 +14,7 @@ import groundSvg from './assets/graveyard/ground.svg?raw'
 import leftSvg from './assets/graveyard/left.svg?raw'
 import rightSvg from './assets/graveyard/right.svg?raw'
 import { MemoryStorage } from '../../store/projectStorage'
-import { StartScreen } from './StartScreen'
+import { StartScreen, webMarkup } from './StartScreen'
 import type { Opened } from './StartScreen'
 import { restTime } from './TemplateCard'
 import { loadTemplateImages } from '../../editor/templateImages'
@@ -184,6 +184,30 @@ describe('start screen (Figma 00, R1)', () => {
     expect(rule('.dm-start__cards')).toMatch(/gap:\s*16px/)
     // the right web is the left one flipped (Figma 102:698); the graveyard gets its own room under the cards (y 794, 230 high)
     expect(rule('.dm-start__web--right')).toMatch(/transform:\s*scaleX\(-1\)/)
+  })
+
+  it('the pumpkin and star on each web bounce 4 px on their threads, each at its own pace; still with reduced motion', () => {
+    setup()
+    for (const side of ['left', 'right'] as const) {
+      const webEl = document.querySelector(`.dm-start__web--${side}`) as Element
+      expect(webEl.querySelectorAll('.dm-web-hang')).toHaveLength(2)
+      expect(webEl.querySelectorAll('.dm-web-thread')).toHaveLength(2)
+      expect(webEl.innerHTML).toContain(`_dm-web-${side}`)
+      expect(webEl.innerHTML).not.toContain('_18_598')
+    }
+    // each thread ends where its pumpkin or star hangs (the stem at 196.5, the star's top point at 210.9)
+    expect(webMarkup('left')).toMatch(/class="dm-web-thread dm-web-thread--pumpkin" d="M108\.623 150\.512V196\.512"/)
+    expect(webMarkup('left')).toMatch(/class="dm-web-thread dm-web-thread--star" d="M63\.2696 188\.9V210\.9"/)
+    expect(webMarkup('left')).toMatch(/class="dm-web-hang dm-web-hang--star" id="Vector_8" d="M63\.2696 210\.9/)
+    // the thread grows by exactly the 4 px its pumpkin (46 long) or star (22 long) moves
+    const frame = (name: string) => new RegExp(`@keyframes ${name}\\s*{[\\s\\S]*?50%\\s*{\\s*transform:\\s*([a-zA-Z]+)\\(([\\d.]+)(px)?\\)`).exec(editorCss)
+    expect(Number(frame('dm-web-bob')?.[2])).toBe(4)
+    expect(Number(frame('dm-web-stretch-long')?.[2])).toBeCloseTo(50 / 46, 3)
+    expect(Number(frame('dm-web-stretch-short')?.[2])).toBeCloseTo(26 / 22, 3)
+    // four different paces and starts
+    const times = [...editorCss.matchAll(/--dm-bob-time:\s*([\d.]+)s;\s*--dm-bob-delay:\s*(-?[\d.]+)s/g)].map((m) => [m[1], m[2]])
+    expect(times).toEqual([['2.4', '-0.3'], ['3.2', '-1.7'], ['2.8', '-0.9'], ['3.6', '-2.5']])
+    expect(editorCss).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-web-hang,\s*\.dm-web-thread\s*{\s*animation:\s*none !important/)
   })
 })
 
