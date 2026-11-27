@@ -89,6 +89,34 @@ describe('selection box colour by the scene background (James, 2026-11-27)', () 
     expect(await lineColour()).toBe('#6366F1')
   })
 
+  it('the selected path\'s line comes on top of its objects; clicked away, it goes back under (James, 2026-11-27)', async () => {
+    const fake = createFakeCtx()
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(fake.ctx as unknown as CanvasRenderingContext2D)
+    const store = createEditorStore({ ...scene('#EFE9E1'), objects: [{ id: 'o', pathId: 'p', kind: 'shape', shape: 'square', size: 80, fill: '#F97316' }] })
+    store.getState().setView({ scale: 0.5, x: 100, y: 50 })
+    render(
+      <EditorStoreProvider store={store}>
+        <PreviewCanvas loadImages={() => Promise.resolve()} />
+      </EditorStoreProvider>,
+    )
+    // in the last frame: is the dashed line drawn after the object (on top)?
+    const lineOnTop = async () => {
+      await new Promise((r) => setTimeout(r, 30))
+      const frame = fake.calls.slice(fake.calls.map((c) => c[0]).lastIndexOf('clearRect'))
+      const dash = frame.findIndex((c) => c[0] === 'setLineDash' && (c[1] as number[]).length === 2)
+      const object = frame.findIndex((c) => c[0] === 'set:fillStyle' && c[1] === '#F97316')
+      expect(dash).toBeGreaterThan(-1)
+      expect(object).toBeGreaterThan(-1)
+      return dash > object
+    }
+    act(() => store.getState().selectPath(null))
+    expect(await lineOnTop()).toBe(false)
+    act(() => store.getState().selectPath('p'))
+    expect(await lineOnTop()).toBe(true)
+    act(() => store.getState().selectPath(null))
+    expect(await lineOnTop()).toBe(false)
+  })
+
   it('white is only the colour: line and handles, same sizes; the export never draws the box', () => {
     expect(editorCss).toMatch(/\.dm-editmarks--on-dark \.dm-box\s*{\s*stroke:\s*#ffffff;\s*}/)
     expect(editorCss).toMatch(/\.dm-editmarks--on-dark \.dm-box__corner\s*{\s*fill:\s*#ffffff;\s*}/)

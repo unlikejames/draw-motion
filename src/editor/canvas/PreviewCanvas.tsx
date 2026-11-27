@@ -97,6 +97,8 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   const hidden = useEditor((s) => s.hiddenPathIds)
   const playing = useEditor((s) => s.playing)
   const selectedPause = useEditor((s) => s.selectedPause)
+  // the selected path's line comes on top of the objects, so a new selection redraws the scene
+  const selectedPathIds = useEditor((s) => s.selectedPathIds)
   const storedView = useEditor((s) => s.view)
   const draft = useEditor((s) => s.draft)
   // every scene of the project, side by side (Figma 324:6125); the active one is the one being edited
@@ -160,7 +162,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
     const ratio = window.devicePixelRatio || 1
-    const { document, hiddenPathIds, draft: drawing, selectedPause: pause, currentSceneId } = storeApi.getState()
+    const { document, hiddenPathIds, draft: drawing, selectedPause: pause, currentSceneId, selectedPathIds } = storeApi.getState()
     const v = viewRef.current
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, canvas.width, canvas.height)
@@ -183,6 +185,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       t: timeRef.current,
       hiddenPathIds,
       selectedPause: pause,
+      selectedPathIds,
       scale: v.scale,
       origin: { x: v.x, y: v.y },
       pixelRatio: ratio,
@@ -200,7 +203,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       canvas.height = Math.round(size.height * ratio)
     }
     draw()
-  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion, libraryVersion, fontVersion, draft, selectedPause, others, row])
+  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion, libraryVersion, fontVersion, draft, selectedPause, selectedPathIds, others, row])
 
   // Pressing Play on a finished scene starts it again.
   useEffect(() => {

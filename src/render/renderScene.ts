@@ -25,6 +25,8 @@ export interface RenderOptions {
    * path are drawn at 20% opacity so the new line stands out. Objects are never faded.
    */
   focusPathId?: string
+  /** The selected paths (preview only): their lines are drawn on top of the objects; every other line is under them. */
+  raisedPathIds?: ReadonlySet<string>
   /** The selected pause point (preview only): its marker is filled with the darkest primary shade (Figma 260:5790 "Selected"). */
   selectedPause?: { pathId: string; index: number } | null
   /** Optional. Pass one for playback or export so smoothing only runs the new steps. */
@@ -43,16 +45,13 @@ export const LINE_DASH: readonly [number, number] = [6, 4]
 export const MARKER_SELECTED = '#1E1B4B'
 
 /**
- * Draws one path's guide: the line (1.5 px, dashed; no start dot or end arrow, James 2026-11-25 and 2026-11-27) and a marker for each
- * pause point (Figma 260:5790: a 26px disc with a 2.5px white rim and two 3 x 12 bars; the selected one is #1E1B4B).
- * No text. Sizes are in screen pixels (`unit` = 1 / scale), so the guide looks the same at any preview size.
+ * Draws one path's line: 1.5 px, dashed, one stroke in its colour (white on a background close to that purple), no
+ * outline, no start dot or end arrow (James, 2026-11-25 and 2026-11-27). Sizes are in screen pixels (`unit` = 1 / scale).
  */
-function drawPathGuide(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: number, alpha = 1, selectedPauseIndex: number | null = null, lineColour = GUIDE_COLOR): void {
+function drawPathLine(ctx: Ctx2D, path: Path, unit: number, alpha = 1, lineColour = GUIDE_COLOR): void {
   if (path.points.length < 2) return
   ctx.save()
   if (alpha !== 1) ctx.globalAlpha = alpha
-  // one dashed stroke in the path's colour (white on a background close to that purple): no outline, no start dot, no
-  // end arrow (James, 2026-11-27)
   ctx.strokeStyle = lineColour
   ctx.lineWidth = LINE_WIDTH * unit
   ctx.lineJoin = 'round'
@@ -62,6 +61,17 @@ function drawPathGuide(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: num
   path.points.forEach((p, k) => (k === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
   ctx.stroke()
   ctx.setLineDash([])
+  ctx.restore()
+}
+
+/**
+ * Draws a marker for each of a path's pause points (Figma 260:5790: a 26px disc with a 2.5px white rim and two 3 x 12
+ * bars; the selected one is #1E1B4B). No text.
+ */
+function drawPauseMarkers(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: number, alpha = 1, selectedPauseIndex: number | null = null): void {
+  if (path.points.length < 2 || path.pauses.length === 0) return
+  ctx.save()
+  if (alpha !== 1) ctx.globalAlpha = alpha
   const selectedPause = selectedPauseIndex === null ? undefined : path.pauses[selectedPauseIndex]
   const selectedAt = selectedPause ? Math.min(1, Math.max(0, selectedPause.at)) : null
   for (const stop of normalizePauses(path.pauses)) {
@@ -98,7 +108,7 @@ export function facingVersion(path: Path): Path {
  * Never throws: a missing image becomes a placeholder.
  */
 export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: RenderOptions): void {
-  const { scale, showPaths, images, cache, hiddenPathIds, guideScale, focusPathId, origin, selectedPause } = options
+  const { scale, showPaths, images, cache, hiddenPathIds, guideScale, focusPathId, origin, selectedPause, raisedPathIds } = options
   // A hidden layer is left out completely: its line, its pause markers and its objects.
   const scene = withoutHidden(fullScene, hiddenPathIds)
   const guide = guideScale ?? scale
@@ -116,6 +126,13 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
   // Layer order: the first path in the list is the top row of the Motion Stack, so its objects are drawn last, on top.
   const unit = guide > 0 ? 1 / guide : 1
   const layers = [...scene.paths].reverse().map((path) => ({ path, prepared: preparePath(path.points) }))
+  // While editing (James, 2026-11-27; replaces "every line on top" of 2026-11-26): a path's line sits under the objects,
+  // except the selected path's (and the one being drawn), which comes on top of everything. The export draws no lines.
+  const lineColour = pathLineColour(scene.background)
+  const fade = (path: Path) => (focusPathId === undefined || focusPathId === path.id ? 1 : GUIDE_FADE)
+  const raised = (path: Path) => path.id === focusPathId || (raisedPathIds?.has(path.id) ?? false)
+  const shown = showPaths ? layers.filter(({ path }) => path.showLine !== false) : []
+  for (const { path } of shown) if (!raised(path)) drawPathLine(ctx, path, unit, fade(path), lineColour)
   for (const { path, prepared } of layers) {
     // Face direction is per object (Spec 4). The pose is always worked out facing the path (the same path object every
     // frame, so the smoothing cache keeps running); an object that stays upright just leaves the angle out.
@@ -125,16 +142,9 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
       drawObject(ctx, object, pose, images, object.faceDirection ?? path.motion.faceDirection)
     })
   }
-  // While editing, every path line and its pause markers come after all the objects, so a big picture never covers a
-  // marker (James, 2026-11-26). Same layer order among the lines. The export (showPaths false) draws no lines at all.
-  if (showPaths) {
-    // worked out from the background each frame, so a new background colour switches the line at once
-    const lineColour = pathLineColour(scene.background)
-    for (const { path, prepared } of layers) {
-      // "Show line" off hides just this path's line and pause markers; its objects still move.
-      if (path.showLine === false) continue
-      drawPathGuide(ctx, path, prepared, unit, focusPathId === undefined || focusPathId === path.id ? 1 : GUIDE_FADE, selectedPause?.pathId === path.id ? selectedPause.index : null, lineColour)
-    }
-  }
+  // The selected path's line on top of every object; then every pause marker, on top as before (James, 2026-11-26), so a
+  // big picture never covers a marker and a click on one always picks it. "Show line" off hides a path's line and markers.
+  for (const { path } of shown) if (raised(path)) drawPathLine(ctx, path, unit, fade(path), lineColour)
+  for (const { path, prepared } of shown) drawPauseMarkers(ctx, path, prepared, unit, fade(path), selectedPause?.pathId === path.id ? selectedPause.index : null)
   ctx.restore()
 }
