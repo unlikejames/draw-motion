@@ -7,15 +7,25 @@ import type { BoxCorner, BoxSide, OrientedBox } from './transformPath'
 
 /** How near (in screen pixels) the pointer must be to the box corner or a line. */
 export const HIT_PX = 8
-/** The Move box sits this far (screen pixels) outside the path, so it never sits on the line (Figma 10: about 6px). */
-export const BOX_PAD_PX = 8
+/** The box hugs what it selects (James, 2026-11-27): its edges sit on the path's or object's own bounds, no gap. */
+export const BOX_PAD_PX = 0
+/**
+ * The area you can grab still reaches this far (screen pixels) outside the box, as it did when the box itself sat 8 px out,
+ * so the thinner box and tiny handles are just as easy to hit. Rotating starts just outside this area's corners.
+ */
+export const GRAB_PAD_PX = 8
+
+/** `box` grown by `pad` scene units on every side (the grab area round a hugging box). */
+export function grownBox(box: OrientedBox, pad: number): OrientedBox {
+  return { ...box, hw: box.hw + pad, hh: box.hh + pad }
+}
 /**
  * Just outside each corner of the box, up to this far (screen pixels, at the UI scale), the pointer rotates the path,
  * like Figma. On a corner handle itself it resizes.
  */
 export const ROTATE_RING_PX = 16 * UI_SCALE
 
-/** The Move box of a path as drawn: turned with the path, BOX_PAD_PX outside its points, in scene units. */
+/** The Move box of a path as drawn: turned with the path, on its points' own bounds (BOX_PAD_PX), in scene units. */
 export function moveBox(path: { points: readonly Point[]; rotation?: number }, zoom: number): OrientedBox | null {
   return orientedBox(path.points, path.rotation ?? 0, BOX_PAD_PX / (zoom > 0 ? zoom : 1))
 }
@@ -91,10 +101,12 @@ export function hitTest(p: Point, ctx: HitContext): Hit {
       }
     })
     if (best >= 0) return { kind: 'corner', pathId: selected.id, corner: best as BoxCorner }
-    const local = toBoxFrame(box, p)
-    inside = Math.abs(local.x) <= box.hw && Math.abs(local.y) <= box.hh
+    // the grab and rotate areas keep their old size: they are measured from the box grown by GRAB_PAD_PX
+    const grab = grownBox(box, GRAB_PAD_PX / zoom)
+    const local = toBoxFrame(grab, p)
+    inside = Math.abs(local.x) <= grab.hw && Math.abs(local.y) <= grab.hh
     const ring = ROTATE_RING_PX / zoom
-    if (!inside && corners.some((c) => dist(p, c) <= ring)) return { kind: 'rotate', pathId: selected.id }
+    if (!inside && boxCorners(grab).some((c) => dist(p, c) <= ring)) return { kind: 'rotate', pathId: selected.id }
   }
   for (const path of visible) {
     const near = nearestOnPolyline(path.points, p)
@@ -102,8 +114,11 @@ export function hitTest(p: Point, ctx: HitContext): Hit {
   }
   // The edge lines stretch the selected path (James, 2026-11-25): the whole line is the target, with HIT_PX of slack either
   // side. A path line under the pointer comes first, so a path can still be grabbed where it touches its box.
+  // The stretch areas stay where they were (round the grab area's edges, GRAB_PAD_PX out), so a box that now sits on the
+  // path's own line can still be stretched just outside it.
   if (selected && box) {
-    const side = edgeAt(box, toBoxFrame(box, p), r)
+    const grab = grownBox(box, GRAB_PAD_PX / zoom)
+    const side = edgeAt(grab, toBoxFrame(grab, p), r)
     if (side) return { kind: 'edge', pathId: selected.id, side }
   }
   if (selected && inside) return { kind: 'box', pathId: selected.id }

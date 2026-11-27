@@ -490,3 +490,9 @@
 - Choice: (b). Why: James asked for one shared component, and the white preset and top bar tooltips no longer match Figma 338:8100.
 - The shortcut format follows Figma ("Undo ⌘Z", "Redo ⇧⌘Z"), with "Ctrl+Z" and "Shift+Ctrl+Z" off a Mac.
 - Not changed: the browser's own `title` tooltips (feel descriptions, "the path is full"); they cannot carry a ghost. The Figma example "Draw a path P" has no tooltip in the app yet (the key letter is on the row), so none was added.
+
+## 2026-11-27: A hugging selection box with the old hit areas
+- Options: (a) move every hit area in with the box, (b) keep every hit area exactly where it was, (c) put the resize area on the new tiny handles and keep the grab, stretch and rotate areas where they were.
+- Choice: (c). `BOX_PAD_PX` is 0 (the drawn box), `GRAB_PAD_PX` 8 grows it for grab, stretch and rotate.
+- Why: (a) would bury the stretch area under the path's own line, since the box now sits on it. (b) would leave the visible handles outside their own resize area. With (c) every area keeps its old size.
+- Side effect: on a flat line, a corner handle now sits on the line's end, where its first object rides. A press on that handle resizes the path; the rest of the object still selects it.

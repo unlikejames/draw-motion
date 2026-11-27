@@ -5,7 +5,7 @@ import { makePath } from '../../engine/testHelpers'
 import type { Scene } from '../../render/scene'
 import { FLATNESS, flatten, nearestOnPolyline } from './bezier'
 import { fitTolerance, freehandToCurve, nextPathId, pathFromCurve } from './newPath'
-import { HIT_PX, hitTest } from './hitTest'
+import { BOX_PAD_PX, GRAB_PAD_PX, HIT_PX, hitTest, moveBox } from './hitTest'
 import type { HitContext } from './hitTest'
 import { squareCurve } from './testShapes'
 import { pointArb } from './testArbs'
@@ -68,7 +68,9 @@ describe('hitTest', () => {
   const ctx = (over: Partial<HitContext> = {}): HitContext => ({ scene, selectedPathId: 'sq', hiddenPathIds: new Set(), zoom: 1, ...over })
 
   it('finds the box corner, a line, inside the box, empty; never a point (paths have no editable points)', () => {
-    expect(hitTest({ x: 402, y: 401 }, ctx()).kind).toBe('line')
+    // the box hugs the square, so its top-left corner handle sits on the path's corner and wins there
+    expect(hitTest({ x: 402, y: 401 }, ctx())).toEqual({ kind: 'corner', pathId: 'sq', corner: 0 })
+    expect(hitTest({ x: 450, y: 401 }, ctx()).kind).toBe('line')
     expect(hitTest({ x: 500, y: 100 }, ctx())).toMatchObject({ kind: 'line', pathId: 'line' })
     expect(hitTest({ x: 500, y: 500 }, ctx())).toEqual({ kind: 'box', pathId: 'sq' })
     expect(hitTest({ x: 50, y: 900 }, ctx())).toEqual({ kind: 'empty' })
@@ -77,7 +79,36 @@ describe('hitTest', () => {
   it('the box corner wins over a point that is not there and over the line', () => {
     const tri = pathFromCurve('tri', [{ p: { x: 0, y: 0 }, smooth: false }, { p: { x: 100, y: 50 }, smooth: false }, { p: { x: 50, y: 100 }, smooth: false }], true)
     const s: Scene = { ...scene, paths: [tri] }
-    expect(hitTest({ x: 108, y: 107 }, { ...ctx(), scene: s, selectedPathId: 'tri' })).toEqual({ kind: 'corner', pathId: 'tri', corner: 2 })
+    expect(hitTest({ x: 101, y: 101 }, { ...ctx(), scene: s, selectedPathId: 'tri' })).toEqual({ kind: 'corner', pathId: 'tri', corner: 2 })
+  })
+
+  it('the box hugs the path, but what you can grab, resize and rotate keeps its old size (James, 2026-11-27)', () => {
+    const box = moveBox(square, 1)
+    expect(box).toMatchObject({ center: { x: 500, y: 500 }, hw: 100, hh: 100 })
+    expect(BOX_PAD_PX).toBe(0)
+    // resize: HIT_PX round each of the box's own corners
+    expect(hitTest({ x: 600 + HIT_PX * 0.7, y: 600 + HIT_PX * 0.7 }, ctx()).kind).toBe('corner')
+    // stretch: still GRAB_PAD_PX + HIT_PX out from the line, as when the box sat GRAB_PAD_PX outside it
+    expect(hitTest({ x: 600 + GRAB_PAD_PX + HIT_PX - 1, y: 500 }, ctx())).toEqual({ kind: 'edge', pathId: 'sq', side: 'right' })
+    expect(hitTest({ x: 600 + GRAB_PAD_PX + HIT_PX + 1, y: 500 }, ctx()).kind).toBe('empty')
+    // rotate: the ring round the old corners, GRAB_PAD_PX out
+    expect(hitTest({ x: 600 + GRAB_PAD_PX + 10, y: 400 - GRAB_PAD_PX - 4 }, ctx()).kind).toBe('rotate')
+  })
+
+  it('[PBT] at any zoom, the grab area reaches GRAB_PAD_PX (screen) outside the hugging box on every side', () => {
+    fc.assert(
+      fc.property(fc.double({ min: 0.2, max: 6, noNaN: true }), fc.double({ min: 0, max: 0.99, noNaN: true }), fc.constantFrom(0, 1, 2, 3), (zoom, share, side) => {
+        const out = (GRAB_PAD_PX * share) / zoom
+        const at = [
+          { x: 600 + out, y: 520 },
+          { x: 400 - out, y: 520 },
+          { x: 520, y: 600 + out },
+          { x: 520, y: 400 - out },
+        ][side] as { x: number; y: number }
+        // just outside the line: an edge (stretch) or still the line itself, never empty
+        expect(['edge', 'line']).toContain(hitTest(at, ctx({ zoom })).kind)
+      }),
+    )
   })
 
   it('the top-most path wins where lines cross, and hidden paths are skipped', () => {

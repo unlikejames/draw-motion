@@ -71,7 +71,7 @@ describe('no editable points (James, 2026-11-25)', () => {
     expect(screen.queryAllByTestId(/^point-/)).toHaveLength(0)
     expect(screen.queryAllByTestId(/^handle-/)).toHaveLength(0)
     expect(screen.queryByTestId('add-point-ghost')).toBeNull()
-    // the box is Figma 03 "Selection" (18:5177): square corners; four 7 x 7 black square handles centred on its corners (18:5178-81)
+    // the box (James, 2026-11-27): square corners; four 3 x 3 black square handles centred on its corners
     const box = screen.getByTestId('move-box')
     expect(box.getAttribute('rx')).toBe(String(BOX_RADIUS))
     const corners = screen.getByTestId('move-box-frame').querySelectorAll('.dm-box__corner')
@@ -88,14 +88,15 @@ describe('no editable points (James, 2026-11-25)', () => {
       [x + w, y + h],
     ])
     for (const c of corners) {
-      expect(c.getAttribute('width')).toBe('7')
+      expect(c.getAttribute('width')).toBe('3') // 3 x 3 (James, 2026-11-27; was 7 x 7)
       expect(c.getAttribute('rx')).toBe(String(CORNER_RADIUS))
     }
     expect(BOX_RADIUS).toBe(0) // square corners (Figma 03, 2026-11-25)
     expect(CORNER_RADIUS).toBe(0)
-    expect(editorCss).toMatch(/\.dm-box\s*{[^}]*fill:\s*none;[^}]*stroke:\s*#000000;[^}]*stroke-width:\s*1\.5px/)
+    // a 1 px black line (was 1.5); the handles are plain black squares with no line round them, so they stay 3 px
+    expect(editorCss).toMatch(/\.dm-box\s*{[^}]*fill:\s*none;[^}]*stroke:\s*#000000;[^}]*stroke-width:\s*1px/)
     expect(editorCss).not.toMatch(/\.dm-box\s*{[^}]*dasharray/)
-    expect(editorCss).toMatch(/\.dm-box__corner\s*{[^}]*fill:\s*#000000;[^}]*stroke:\s*#000000;[^}]*stroke-width:\s*1\.5px/)
+    expect(editorCss).toMatch(/\.dm-box__corner\s*{\s*fill:\s*#000000;\s*}/)
     click(400, 300)
     expect(screen.queryAllByTestId(/^handle-/)).toHaveLength(0)
   })
@@ -130,7 +131,7 @@ describe('no editable points (James, 2026-11-25)', () => {
     click(500, 750) // the square's top line
     expect(store.getState().selectedPathId).toBe('sq')
     const before = anchors(store, 'sq').map((a) => a.p)
-    drag([450, 750], [430, 700])
+    drag([500, 750], [480, 700]) // on the line, away from the corner handle that now sits on the square's corner
     expect(anchors(store, 'sq').map((a) => a.p)).toEqual(before.map((p) => ({ x: p.x - 20, y: p.y - 50 })))
   })
 

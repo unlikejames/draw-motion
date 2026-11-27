@@ -217,10 +217,10 @@ describe('Move tool: one box round a group', () => {
     both(store)
     const box = screen.getByTestId('move-box')
     expect(box.getAttribute('aria-label')).toMatch(/^2 paths selected/)
-    // scene 100..900 x 300..800, 16 units outside, at scale 0.5 and offset 100,50
-    expect(Number(box.getAttribute('x'))).toBeCloseTo(100 + (100 - 16) * 0.5)
-    expect(Number(box.getAttribute('width'))).toBeCloseTo((800 + 32) * 0.5)
-    expect(Number(box.getAttribute('height'))).toBeCloseTo((500 + 32) * 0.5)
+    // exactly round scene 100..900 x 300..800 (no gap), at scale 0.5 and offset 100,50
+    expect(Number(box.getAttribute('x'))).toBeCloseTo(100 + 100 * 0.5)
+    expect(Number(box.getAttribute('width'))).toBeCloseTo(800 * 0.5)
+    expect(Number(box.getAttribute('height'))).toBeCloseTo(500 * 0.5)
   })
 
   it('dragging a selected line moves every path of the group, in one undo step', () => {
@@ -238,7 +238,7 @@ describe('Move tool: one box round a group', () => {
   it('a corner resizes the whole group with its objects; the opposite corner stays', () => {
     const store = setup()
     both(store)
-    drag([916, 816], [1316, 816])
+    drag([900, 800], [1300, 800])
     expect(boundsOf(pathOf(store, 'line').points)).toEqual({ left: 100, top: 1050, right: 1300, bottom: 1050 })
     expect(boundsOf(pathOf(store, 'sq').points)).toEqual({ left: 400, top: 300, right: 700, bottom: 600 })
     expect(sizeOf(store, 'o')).toBeCloseTo(120)
