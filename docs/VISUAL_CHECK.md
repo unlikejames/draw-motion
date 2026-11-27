@@ -491,3 +491,12 @@ Intentional differences: the outline is 1 px (James), not Figma's 2 px. The othe
 ## Things I couldn't check (added 2026-11-26, night)
 - Rename a scene by double-clicking its name in the browser (tested in jsdom only).
 - Many scenes (5 or more): Fit makes them small; pan along the row.
+
+## 2026-11-27 Start screen never scrolls (Figma 310:598 at 1440 x 831, graveyard 333:6305)
+| Window | Gaps | Tiles | Result |
+|---|---|---|---|
+| 1440 x 831 | Figma | 188 | Same as Figma |
+| 1430 x 757 | 65% | 188 | All fits |
+| 1280 x 720 | 48% | 176 | All fits |
+Screenshots: `docs/figma/check-start-noscroll-1440x831.png`, `-1430x757.png`, `-1280x720.png` (with the Continue row). In each, the template names end above the ground strip and clear of the edge groups, and nothing is cut off.
+Intentional difference: at 1280 wide the template row is drawn at 94% so it stays clear of the right edge group.

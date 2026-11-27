@@ -8,6 +8,11 @@ import { TEMPLATE_IMAGES } from '../../templates/images'
 import editorCss from '../../editor/editor.css?raw'
 import logoSvg from './assets/logo.svg?raw'
 import { App, devStartFormat } from '../EditorApp'
+import fc from 'fast-check'
+import { DESIGN_HEIGHT, EDGE_GROUPS, GROUND, MIN_GAP_SHARE, blockHeight, startLayout } from './startLayout'
+import groundSvg from './assets/graveyard/ground.svg?raw'
+import leftSvg from './assets/graveyard/left.svg?raw'
+import rightSvg from './assets/graveyard/right.svg?raw'
 import { MemoryStorage } from '../../store/projectStorage'
 import { StartScreen } from './StartScreen'
 import type { Opened } from './StartScreen'
@@ -179,15 +184,84 @@ describe('start screen (Figma 00, R1)', () => {
     expect(rule('.dm-start__cards')).toMatch(/gap:\s*16px/)
     // the right web is the left one flipped (Figma 102:698); the graveyard gets its own room under the cards (y 794, 230 high)
     expect(rule('.dm-start__web--right')).toMatch(/transform:\s*scaleX\(-1\)/)
-    expect(rule('.dm-start')).toMatch(/padding-bottom:\s*calc\(100% \* 230 \/ 1440\)/)
   })
 })
 
-describe('short windows (v8, 1430 x 757)', () => {
-  it('the page keeps the graveyard its own room under the cards and scrolls instead of covering them', () => {
-    expect(rule('.dm-start')).toMatch(/min-height:\s*100vh/)
-    expect(rule('.dm-start')).toMatch(/padding-bottom:\s*calc\(100% \* 230 \/ 1440\)/)
-    expect(rule('.dm-start')).not.toMatch(/(^|[\s;])height:\s*100vh|overflow-y:\s*hidden/)
+describe('the start screen never scrolls (James, 2026-11-27; replaces "short windows scroll")', () => {
+  it('the page is exactly the window and clips, both ways', () => {
+    const r = rule('.dm-start')
+    expect(r).toMatch(/(^|[\s;])height:\s*100vh/)
+    expect(r).toMatch(/overflow:\s*hidden/)
+    expect(r).not.toMatch(/min-height|padding-bottom/)
+  })
+
+  it('at 1440 x 831 it is exactly Figma 310:598: no shrinking, no offset, the block ends on the ground', () => {
+    expect(startLayout(1440, DESIGN_HEIGHT, true)).toEqual({ gap: 1, scale: 1, offset: 0 })
+    expect(blockHeight(startLayout(1440, DESIGN_HEIGHT, true), true) + GROUND).toBeCloseTo(DESIGN_HEIGHT, 6)
+    // without the Continue row the top stays where Figma has it
+    expect(startLayout(1440, DESIGN_HEIGHT, false)).toEqual({ gap: 1, scale: 1, offset: 0 })
+  })
+
+  it('a taller window keeps Figma size and centres the block; the graveyard stays at the bottom', () => {
+    const tall = startLayout(1440, 1024, true)
+    expect([tall.gap, tall.scale]).toEqual([1, 1])
+    expect(tall.offset).toBeCloseTo((1024 - DESIGN_HEIGHT) / 2, 6)
+    expect(rule('.dm-start__graves')).toMatch(/bottom:\s*0/) // the ground and both groups share this rule
+  })
+
+  it('a shorter window shrinks the gaps first, then everything; tiles stay about 150 px or more', () => {
+    // 1430 x 757: only the gaps shrink
+    const mid = startLayout(1430, 757, true)
+    expect(mid.scale).toBe(1)
+    expect(mid.gap).toBeLessThan(1)
+    expect(mid.gap).toBeGreaterThan(MIN_GAP_SHARE)
+    // 1280 x 720: the gaps shrink, and the row narrows just enough to clear the edge groups
+    const small = startLayout(1280, 720, true)
+    expect(small.gap).toBeLessThan(1)
+    expect(small.scale * 188).toBeGreaterThanOrEqual(150)
+    // a very short window: the gaps reach their least, then everything shrinks
+    const short = startLayout(1440, 600, true)
+    expect(short.gap).toBe(MIN_GAP_SHARE)
+    expect(short.scale).toBeLessThan(1)
+  })
+
+  it('[PBT] from 1280 x 720 up, the names always end above the full graveyard, nothing is bigger than Figma, and the width fits', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1280, max: 3840 }), fc.integer({ min: 720, max: 2400 }), fc.boolean(), (w, h, cont) => {
+        const l = startLayout(w, h, cont)
+        expect(l.scale).toBeLessThanOrEqual(1)
+        expect(l.gap).toBeLessThanOrEqual(1)
+        // the block (logo to the template names and the gap under them) fits above the ground strip
+        expect(blockHeight(l, cont) + GROUND).toBeLessThanOrEqual(h + 1e-6)
+        // the 1004 px template row fits across and stays clear of the two edge groups
+        expect(1004 * l.scale).toBeLessThanOrEqual(w - 2 * EDGE_GROUPS.right.width + 1e-6)
+      }),
+    )
+  })
+
+  it('uses its own graveyard (Figma 333:6305): the ground strip and two edge groups, exported without backgrounds', () => {
+    setup()
+    const imgs = [...document.querySelectorAll('.dm-start img[aria-hidden="true"]')].map((i) => i.getAttribute('class'))
+    expect(imgs).toEqual(expect.arrayContaining(['dm-start__ground', 'dm-start__graves dm-start__graves--left', 'dm-start__graves dm-start__graves--right']))
+    expect(document.querySelector('.dm-start .dm-graveyard')).toBeNull()
+    for (const svg of [groundSvg, leftSvg, rightSvg]) expect(svg).not.toMatch(/fill="#1E1E1E"|fill="#404040"/)
+    expect(groundSvg).toMatch(/viewBox="0 0 1440 30"/)
+    expect(leftSvg).toMatch(/viewBox="0 0 157 120"/)
+    expect(rightSvg).toMatch(/viewBox="0 0 170 172"/)
+  })
+
+  it('the start screen sets the sizes on the page from the window', () => {
+    Object.defineProperty(window, 'innerHeight', { configurable: true, writable: true, value: 720 })
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 1280 })
+    setup()
+    const main = screen.getByRole('main', { name: 'Start' })
+    const l = startLayout(1280, 720, false)
+    expect(main.style.getPropertyValue('--dm-start-k')).toBe(String(l.scale))
+    expect(main.style.getPropertyValue('--dm-start-gap')).toBe(String(l.gap))
+    expect(rule('.dm-start__main')).toMatch(/zoom:\s*var\(--dm-start-k, 1\)/)
+    expect(rule('.dm-start__band')).toMatch(/margin:\s*calc\(21\.4px \* var\(--dm-start-gap, 1\)\)/)
+    Object.defineProperty(window, 'innerHeight', { configurable: true, writable: true, value: 768 })
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 1440 })
   })
 
   it('dev links can open the start screen with Post or Wide picked', () => {

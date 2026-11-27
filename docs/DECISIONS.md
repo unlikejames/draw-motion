@@ -459,3 +459,11 @@
 ## 2026-11-26 Active scene outline and the old scene tabs (James)
 - James's decision: the active scene's outline stays 1 px #8B6CF0. Figma 324:6125 is now updated to 1 px, so the build and Figma agree.
 - James approved deleting the unused scene tabs: `src/editor/SceneTabs.tsx` and its CSS (`.dm-scenetabs`, `.dm-scenetab*`). Nothing imported them; no test covered only the tabs (the tab test had already become the side-by-side test). Deleted.
+
+## 2026-11-27 The start screen never scrolls (James; replaces "short windows scroll")
+- James's decision: the start screen never scrolls; everything fits at once. His redesign gives the start screen its own graveyard (Figma 333:6305): a ground strip and two small edge groups, so the middle is clear. Design height 831.
+- How it fits: one plain function, `startLayout(width, height, withContinue)`, sets three page values: the gap share (gaps shrink first, down to a quarter), the scale (then everything shrinks together; drawn with CSS zoom), and an offset that centres the Figma block on a tall window.
+- The template row also narrows so it never reaches the right edge group (170 px): at 1280 wide that is scale 0.94, tiles 176 px.
+- The ground strip is never scaled (always 30 px); the edge groups keep their Figma size.
+- Wider than 1440, the banner stays 1360 wide, centred (nothing grows past Figma).
+- The editor's graveyard is unchanged. The old full graveyard file is still used by the editor.
