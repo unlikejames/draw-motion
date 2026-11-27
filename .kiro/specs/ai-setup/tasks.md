@@ -7,4 +7,4 @@
 - [x] 5. Start screen **[UI]** (Figma 360:7525, 362:7552): prompt box, chips, size menu (replaces the size cards and sets the tiles' size), send, counter, suggestions, the peeking ghost, the Continue pill, the new layout heights. R1.
 - [x] 6. Setting up **[UI]** (Figma 362:7971): lavender border, the steps one by one, stop, the status line, the templates at 35%; open the editor with the built scene and the photo. R2.
 - [x] 7. Kiro: steering `ai-setup.md`; the secrets and model-id hook. R6.
-- [ ] 8. Docs and `npm run check`; commit on `spec5-ai-setup` (not pushed). R7.
+- [x] 8. Docs and `npm run check`; commit on `spec5-ai-setup` (not pushed). R7.

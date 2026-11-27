@@ -120,19 +120,19 @@ describe('saving the project (R11)', () => {
 })
 
 describe('the app with a saved project (R11.2, R11.4)', () => {
-  it('opens on the start screen; with a saved project "Pick up where you left off" shows, and Continue reopens it on the saved scene (v8)', async () => {
+  it('opens on the start screen; with a saved project the Continue pill shows, and Continue reopens it on the saved scene (Spec 5)', async () => {
     const storage = new MemoryStorage()
     render(<App storage={storage} />)
     expect(await screen.findByRole('heading', { name: 'What are you making today?' })).toBeTruthy()
-    expect(screen.queryByRole('heading', { name: 'Pick up where you left off' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Continue / })).toBeNull()
     cleanup()
     const store = createEditorStore(scene)
     store.getState().addScene({ ...scene, width: 1920, height: 1080 }, 'Ending')
     await storage.saveProject(stamped(snapshotProject(store.getState()), Date.now() - 5 * 60_000))
     render(<App storage={storage} />)
-    expect(await screen.findByRole('heading', { name: 'Pick up where you left off' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Continue Ending' })).toBeTruthy()
     expect(screen.getByText('Ending')).toBeTruthy()
-    expect(screen.getByText('Wide 16:9 · 2 scenes · edited 5 min ago')).toBeTruthy()
+    expect(screen.getByText('Edited 5 min ago')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Continue Ending' }))
     expect(await screen.findByText('Ending', { selector: '.dm-stage__label--on .dm-stage__name' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Undo' }).hasAttribute('disabled')).toBe(true)
