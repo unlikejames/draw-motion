@@ -561,3 +561,11 @@
 - How: `forgetPath` takes the path out of the scene and out of every undo and redo snapshot, then drops any step that became the same as its neighbour. Rejected: an ordinary delete (it would leave an undo step that brings the Arc back).
 - Never the user's work. Their own paths stay. If they put an object or a pause on the starter Arc, it has become theirs and stays too: removing it would delete their picture. This follows "never remove objects or pauses the user made", which James also asked for.
 - Opening Export on step 5 also ends the tour, but keeps everything: the user is exporting what they see.
+
+## 2026-11-27: Export done window v3 choices
+- Title: projects have no name of their own, so the title is the exported scene's own name ("Mary's sneaker reel"), or "Your video" when the scene was never renamed (so it does not repeat "Scene 1" under it).
+- Ready for tags (James asked for sensible ones): 4:5 is Instagram feed and Facebook; 16:9 is YouTube and Websites, as the start screen's size cards say; a custom size shows no tags.
+- A wide video gets a 336 wide box (252 would make it tiny); tall and square ones are 252 wide as in Figma, never taller than 448.
+- Several scenes: the first one plays; the button says "Download 2 MP4s" and saves every file.
+- A GIF shows as a picture with no play controls (a browser cannot pause a GIF).
+- "Export again" is gone (James: the x goes back to editing; Export can be pressed again from the top bar).

@@ -9,7 +9,7 @@ import { useEditorStoreApi } from '../../store/StoreContext'
 import { sceneDisplayName } from '../../store/editorStore'
 import { templateImageIds } from '../../templates/templates'
 import cauldronSvg from '../assets/figma/export-cauldron.svg?raw'
-import doneIcon from '../assets/figma/export-done.svg'
+import { ExportDone } from './ExportDone'
 import { useFontLibrary } from '../fonts/FontContext'
 import { waitForFonts } from '../fonts/fonts'
 import { useImageLibrary } from '../imageLibrary'
@@ -169,6 +169,30 @@ export function ExportWindow({ sceneIds, onClose, deps = realDeps, save = saveBl
   const fallbackNote = fellBack.length ? `${fellBack.join(', ')} could not load, so ${fellBack.length === 1 ? 'it was' : 'they were'} drawn in Inter.` : null
 
   const root = (typeof document !== 'undefined' && document.querySelector('.dm-editor')) || document.body
+  // the done window (v3, Figma 363:9392) has its own layout, with no header: the x sits in its top-right corner
+  if (view.kind === 'done') {
+    const all = store.getState().projectScenes()
+    const place = first ? all.findIndex((s) => s.id === first.id) : -1
+    const number = `Scene ${place + 1}`
+    const own = first && first.name !== number ? first.name : 'Your video'
+    return createPortal(
+      <div className="dm-dim" onKeyDown={onKey}>
+        <div className="dm-exportwin dm-exportwin--done dm-window" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-export-title">
+          <ExportDone
+            files={view.files}
+            kind={kind}
+            title={own}
+            sceneLabel={scenes.length > 1 ? `${scenes.length} scenes` : number}
+            loops={first ? first.scene.paths.some((p) => p.motion.loop) : false}
+            note={fallbackNote}
+            onDownload={() => view.files.forEach((f) => save(f.blob, f.fileName))}
+            onClose={close}
+          />
+        </div>
+      </div>,
+      root,
+    )
+  }
   return createPortal(
     <div className="dm-dim" onKeyDown={onKey}>
       <div className="dm-exportwin dm-window" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-export-title">
@@ -258,24 +282,7 @@ export function ExportWindow({ sceneIds, onClose, deps = realDeps, save = saveBl
             </div>
           </div>
         ) : null}
-        {view.kind === 'done' ? (
-          <div className="dm-exportwin__body dm-exportwin__body--done">
-            <div className="dm-exportwin__done">
-              <img src={doneIcon} alt="" width={56} height={56} />
-              <p className="dm-exportwin__ready">Your {kind} is ready</p>
-              {view.files.length > 1 ? <p className="dm-exportwin__hint">{view.files.length} files, one per scene</p> : null}
-              {fallbackNote ? <p className="dm-exportwin__note">{fallbackNote}</p> : null}
-            </div>
-            <div className="dm-exportwin__footer">
-              <button type="button" className="dm-exportwin__cancel dm-exportwin__cancel--grey" onClick={() => setView({ kind: 'settings' })}>
-                Export again
-              </button>
-              <button type="button" className="dm-exportwin__go" onClick={() => view.files.forEach((f) => save(f.blob, f.fileName))}>
-                Download {kind}
-              </button>
-            </div>
-          </div>
-        ) : null}
+
         {view.kind === 'error' ? (
           <div className="dm-exportwin__body">
             <p className="dm-exportwin__note" role="alert">

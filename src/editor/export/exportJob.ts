@@ -110,6 +110,10 @@ export const realDeps: ExportDeps = {
 export interface Rendered {
   fileName: string
   blob: Blob
+  /** What was made: size, frame rate and length (the done window's spec sheet). */
+  plan?: ExportPlan
+  /** The scene it came from. */
+  sceneId?: string
 }
 
 export type JobResult = { status: 'done'; files: Rendered[] } | { status: 'cancelled' } | { status: 'unavailable'; message: string } | { status: 'error'; message: string }
@@ -151,7 +155,7 @@ export async function runExportJob(
       }
       if (result.status === 'cancelled') return { status: 'cancelled' }
       if (result.status === 'error') return { status: 'error', message: result.message }
-      files.push({ fileName: fileNameFor(result.plan, settings.format, item.name, several), blob: result.blob })
+      files.push({ fileName: fileNameFor(result.plan, settings.format, item.name, several), blob: result.blob, plan: result.plan, sceneId: item.id })
       before += counts[i] as number
       onProgress(before, total)
     }
