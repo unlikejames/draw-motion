@@ -535,3 +535,7 @@
 - Choice: one shared look in `.dm-window`, so every window and any later one gets it: surface #292524, boxes inside one step lighter #36312F (size preview, inputs, the Size field, notes, the Custom size Cancel, the New scene side panel), and a 1 px white 8% border drawn over the content (`::after`), so a full-width picture or side panel never hides it.
 - Kept: the 70% dim with its blur, the corners, the purple buttons, the text colours, and the controls that already sat lighter (#404040 tabs and Cancel).
 - Not changed: the editor panels and the small popovers (Export popover, pause card, font menu, colour picker) stay #1C1917.
+
+## 2026-11-27: No caption under the Custom size preview
+- James's call: the caption "1200 × 800 · 3:2" repeated the Width and Height boxes, and the preview already takes the shape. The preview box stays. Differs from Figma 321:6020.
+- The now unused helpers (`previewLabel`, `ratioLabel`) and the `.dm-customwin__label` style were kept, since James asked that nothing else be deleted.

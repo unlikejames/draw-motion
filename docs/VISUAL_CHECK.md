@@ -581,3 +581,6 @@ Screenshot `docs/figma/check-line-layering.png` (1440 x 1024): the selected path
 | New scene | `docs/figma/check-window-new-scene.png` | side panel one step lighter |
 | Export | `docs/figma/check-window-export.png` | Size field lighter |
 Intentional difference from Figma (windows #1C1917): James's call, 27 Nov.
+
+## 2026-11-27 Custom size preview caption removed
+Intentional difference from Figma 321:6020: no "1200 × 800 · 3:2" caption under the preview (James). Screenshot `docs/figma/check-window-custom-size-nocaption.png`.
