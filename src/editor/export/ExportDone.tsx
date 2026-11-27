@@ -60,6 +60,7 @@ export function ExportDone({ files, kind, title, sceneLabel, loops, note, onDown
 
   return (
     <div className="dm-done">
+      <div className="dm-done__stage">
       <div className="dm-done__video" style={{ width: box.width, height: box.height }}>
         {kind === 'MP4' ? (
           <video
@@ -89,6 +90,7 @@ export function ExportDone({ files, kind, title, sceneLabel, loops, note, onDown
             </span>
           </div>
         ) : null}
+      </div>
       </div>
       <div className="dm-done__details">
         <div className="dm-done__content">

@@ -4550,15 +4550,24 @@
    padding 20 24 20 20, 28 apart, 20 px corners. The shared .dm-window surface and border stay. */
 .dm-exportwin--done {
   width: auto;
-  border-radius: 20px;
+  border-radius: 32px;
 }
+/* No outer padding (Figma 363:9392, redrawn 27 Nov): a full-height dark panel on the left, the details on the right */
 .dm-done {
   position: relative;
   display: flex;
-  /* a tall video is the tallest part anyway (Figma); a wide one sits in the middle of the details */
-  align-items: center;
+  align-items: stretch;
   gap: 28px;
-  padding: 20px 24px 20px 20px;
+}
+/* The left panel (373:10686): #1C1917, flush with the window's left, top and bottom edges (the window's corners clip it);
+   the video sits in its middle with 20 px around */
+.dm-done__stage {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--dm-panel);
 }
 /* The exported video at its real shape (363:9393): 14 px corners, a dark gradient behind it while it loads */
 .dm-done__video {
@@ -4627,14 +4636,15 @@
   color: rgb(255 255 255 / 85%);
   font: 500 11px/normal Inter, system-ui, sans-serif;
 }
-/* Details (363:9408): 348 wide, content and Download 40 apart, centred in the height */
+/* Details (363:9408): 348 wide with 20 px on the right; the content and Download grouped in the middle, 40 apart */
 .dm-done__details {
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 40px;
-  align-self: stretch;
   width: 348px;
+  padding: 20px 20px 20px 0;
+  box-sizing: border-box;
 }
 .dm-done__content {
   display: flex;
@@ -4718,11 +4728,11 @@
   font: 600 15px/normal Inter, system-ui, sans-serif;
   cursor: pointer;
 }
-/* Close (363:9413): 28 x 28, #36312F, 8 px corners, 19 from the top and the right */
+/* Close (363:9413): 28 x 28, #36312F, 8 px corners, 20 from the top and the right (James, 27 Nov) */
 .dm-done__close {
   position: absolute;
-  top: 19px;
-  right: 19px;
+  top: 20px;
+  right: 20px;
   display: grid;
   place-items: center;
   width: 28px;

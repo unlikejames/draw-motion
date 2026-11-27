@@ -177,7 +177,14 @@ describe('rendering and done (Figma 09b, 09c; R9.3, R9.4)', () => {
 
   it('done v3 looks as in Figma 363:9392', () => {
     const rule = (sel: string) => new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*{([^}]*)}`).exec(editorCss)?.[1] ?? ''
-    expect(rule('.dm-done')).toMatch(/gap:\s*28px;[\s\S]*padding:\s*20px 24px 20px 20px/)
+    // redrawn 27 Nov: no outer padding; a full-height #1C1917 panel on the left with 20 px round the video
+    expect(rule('.dm-done')).toMatch(/align-items:\s*stretch;[\s\S]*gap:\s*28px/)
+    expect(rule('.dm-done')).not.toMatch(/padding/)
+    expect(rule('.dm-done__stage')).toMatch(/padding:\s*20px;[\s\S]*background:\s*var\(--dm-panel\)/)
+    expect(rule('.dm-done__details')).toMatch(/justify-content:\s*center;[\s\S]*gap:\s*40px;[\s\S]*width:\s*348px;[\s\S]*padding:\s*20px 20px 20px 0/)
+    expect(rule('.dm-exportwin--done')).toMatch(/border-radius:\s*32px/)
+    expect(rule('.dm-exportwin')).toMatch(/overflow:\s*hidden/) // the panel follows the window's left corners
+    expect(rule('.dm-done__close')).toMatch(/top:\s*20px;\s*right:\s*20px/)
     expect(rule('.dm-done__video')).toMatch(/border-radius:\s*14px/)
     expect(rule('.dm-done__title')).toMatch(/font:\s*700 24px/)
     expect(rule('.dm-done__sheet')).toMatch(/padding:\s*4px 14px;[\s\S]*border-radius:\s*12px;[\s\S]*background:\s*var\(--dm-window-box\)/)
