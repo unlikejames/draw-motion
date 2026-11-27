@@ -1784,22 +1784,22 @@
   overflow: visible;
   pointer-events: none;
 }
-/* The selection box (Figma 03 "Selection" 18:5177): a solid 1.5px black line, square corners */
+/* The selection box (James, 2026-11-27; was 1.5px from Figma 03 18:5177): a solid 1px black line, square corners, on the
+   bounds of what it selects. Editing marks only: never in an export. */
 .dm-box {
   fill: none;
   stroke: #000000;
-  stroke-width: 1.5px;
+  stroke-width: 1px;
   outline: none;
 }
 .dm-box:focus-visible {
   stroke-width: 2px;
   stroke: var(--dm-pen);
 }
-/* Its four corner handles (18:5178-18:5181): 7 x 7, black with a 1.5px black line, square, centred on the corners */
+/* Its four corner handles: 3 x 3 black squares (no line round them, so they stay exactly 3 px), centred on the corners.
+   The area that resizes stays 8 px round each corner (HIT_PX). */
 .dm-box__corner {
   fill: #000000;
-  stroke: #000000;
-  stroke-width: 1.5px;
 }
 /* The selection rectangle (James, 2026-11-25): a thin black outline with a light grey fill. Not in Figma. */
 .dm-marquee {

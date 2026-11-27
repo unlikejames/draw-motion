@@ -89,12 +89,12 @@ describe('Move tool: box, move, resize', () => {
   it('draws the Figma 03 box round the selected path, with a resize handle on each corner, in screen pixels', () => {
     setup()
     const box = screen.getByTestId('move-box')
-    // 8 screen pixels outside the path, so the corner handle never covers a point
-    expect(Number(box.getAttribute('x'))).toBe(VIEW.x + 300 * VIEW.scale - 8)
-    expect(Number(box.getAttribute('width'))).toBe(200 * VIEW.scale + 16)
+    // the box hugs the path (James, 2026-11-27): its edges sit on the path's own bounds, no gap
+    expect(Number(box.getAttribute('x'))).toBe(VIEW.x + 300 * VIEW.scale)
+    expect(Number(box.getAttribute('width'))).toBe(200 * VIEW.scale)
     const corner = screen.getByTestId('resize-handle')
-    expect(Number(corner.getAttribute('x')) + 3.5).toBe(VIEW.x + 500 * VIEW.scale + 8)
-    expect(Number(corner.getAttribute('width'))).toBe(7)
+    expect(Number(corner.getAttribute('x')) + 1.5).toBe(VIEW.x + 500 * VIEW.scale)
+    expect(Number(corner.getAttribute('width'))).toBe(3)
   })
 
   it('dragging inside the box moves the whole path in one undo step; pauses and objects stay', () => {
@@ -119,7 +119,7 @@ describe('Move tool: box, move, resize', () => {
 
   it('the corner handle resizes about the top-left and keeps the proportions, in one undo step', () => {
     const store = setup()
-    drag([516, 516], [716, 616])
+    drag([500, 500], [700, 600])
     expect(boundsOf(sq(store)?.points ?? [])).toEqual({ left: 300, top: 300, right: 700, bottom: 700 })
     expect(sq(store)?.pauses).toEqual(square.pauses)
     expect(store.getState().undoStack).toHaveLength(1)
@@ -127,9 +127,9 @@ describe('Move tool: box, move, resize', () => {
 
   it('every corner handle resizes like the bottom-right one; the opposite corner stays fixed (James, 2026-11-25)', () => {
     const cases: [[number, number], [number, number], { left: number; top: number; right: number; bottom: number }][] = [
-      [[284, 284], [84, 184], { left: 100, top: 100, right: 500, bottom: 500 }], // top-left: bottom-right stays
-      [[516, 284], [716, 184], { left: 300, top: 100, right: 700, bottom: 500 }], // top-right: bottom-left stays
-      [[284, 516], [84, 616], { left: 100, top: 300, right: 500, bottom: 700 }], // bottom-left: top-right stays
+      [[300, 300], [100, 200], { left: 100, top: 100, right: 500, bottom: 500 }], // top-left: bottom-right stays
+      [[500, 300], [700, 200], { left: 300, top: 100, right: 700, bottom: 500 }], // top-right: bottom-left stays
+      [[300, 500], [100, 600], { left: 100, top: 300, right: 500, bottom: 700 }], // bottom-left: top-right stays
     ]
     for (const [from, to, want] of cases) {
       const store = setup()
@@ -178,13 +178,13 @@ describe('Move tool: box, move, resize', () => {
     expect(layer().style.cursor).toBe('pointer') // on the path's own line (it touches its box): the line wins
     fireEvent.pointerMove(layer(), { pointerId: 1, ...at(400, 400) })
     expect(layer().style.cursor).toBe('move')
-    fireEvent.pointerMove(layer(), { pointerId: 1, ...at(516, 516) })
+    fireEvent.pointerMove(layer(), { pointerId: 1, ...at(500, 500) })
     expect(layer().style.cursor).toBe('nwse-resize') // corners still scale evenly
   })
 
   it('never resizes below the minimum size', () => {
     const store = setup()
-    drag([516, 516], [100, 100])
+    drag([500, 500], [84, 84])
     const b = boundsOf(sq(store)?.points ?? [])
     expect(b && b.right - b.left).toBeCloseTo(MIN_PATH_SIZE, 9)
   })
@@ -217,7 +217,7 @@ describe('Move tool: box, move, resize', () => {
 
   it('resizing scales the path\'s objects too, in one undo step, and preview and export draw them the same size', () => {
     const store = setup()
-    drag([516, 516], [716, 616]) // twice the size
+    drag([500, 500], [700, 600]) // twice the size
     const dot = store.getState().document.objects.find((o) => o.id === 'o')
     expect(dot?.kind === 'shape' && dot.size).toBe(160)
     expect(store.getState().undoStack).toHaveLength(1)
@@ -244,10 +244,12 @@ describe('Move tool: box, move, resize', () => {
       expect(layer().style.cursor).toBe(ROTATE_CURSOR)
     }
     for (const [x, y, cursor] of [
-      [516, 516, 'nwse-resize'],
-      [284, 284, 'nwse-resize'],
-      [516, 284, 'nesw-resize'],
-      [284, 516, 'nesw-resize'],
+      // on the tiny handles at the box's own corners, 8 px round each still resizes
+      [500, 500, 'nwse-resize'],
+      [300, 300, 'nwse-resize'],
+      [500, 300, 'nesw-resize'],
+      [300, 500, 'nesw-resize'],
+      [508, 508, 'nwse-resize'],
     ] as const) {
       fireEvent.pointerMove(layer(), { pointerId: 1, ...at(x, y) })
       expect(layer().style.cursor).toBe(cursor)

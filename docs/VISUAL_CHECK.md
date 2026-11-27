@@ -534,3 +534,12 @@ Intentional differences: Skip has 4 px above and below (text only in Figma) so i
 | Undo ⌘Z (hover, 1440 x 1024) | Same as Figma 338:8134 (`docs/figma/check-ghost-tooltip-undo.png`) |
 | Back to start screen, Redo, preset tiles | Same component, same look |
 Intentional difference: the top bar and preset tooltips sit 12 px under their control (was 8) so the ghost's head, 10 px above the tooltip, clears the control.
+
+## 2026-11-27 Thinner selection box (James; replaces the Figma 03 1.5 px line and 7 x 7 handles)
+| Part | Before | Now |
+|---|---|---|
+| Line | 1.5 px black, 8 px outside | 1 px black, on the bounds |
+| Handles | 7 x 7, black line | 3 x 3, black, no line |
+| Resize area | 8 px round the old corner | 8 px round the new corner |
+| Grab, stretch, rotate areas | round the 8 px box | the same areas, unchanged |
+Screenshot: `docs/figma/check-selection-box-thin.png`. Intentional difference from Figma 03: these sizes come from James, not the frame. Exports never draw the box (it is the editing overlay only).

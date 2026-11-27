@@ -30,8 +30,9 @@ const photo: MotionObject = { id: 'ph', pathId: 'a', kind: 'image', imageId: 'im
 const base: Scene = { width: 1000, height: 1000, background: '#fff', paths: [path], objects: [square] }
 const VIEW = { scale: 0.5, x: 100, y: 50 }
 const at = (x: number, y: number) => ({ clientX: VIEW.x + x * VIEW.scale, clientY: VIEW.y + y * VIEW.scale })
-// the box is BOX_PAD_PX (8 screen px = 16 scene units at 0.5) outside the object: the square's corners are at 100 ± 66, 500 ± 66
-const PAD = 16
+// the box hugs the object (James, 2026-11-27; BOX_PAD_PX is 0): the square's corners are at 100 ± 50, 500 ± 50. The grab and
+// rotate areas still reach 8 screen px (16 scene units at 0.5) outside it.
+const PAD = 0
 
 function setup(scene: Scene = base): EditorStoreApi {
   const store = createEditorStore(scene)
@@ -70,8 +71,10 @@ describe('object box maths', () => {
   it('hits: a corner resizes, just outside a corner rotates, inside keeps it; no edges', () => {
     const box = objectBox(base, 'sq', 0, 0.5)
     if (!box) throw new Error('no box')
-    expect(objectBoxHit({ x: 166, y: 566 }, box, 0.5)).toEqual({ kind: 'corner', corner: 2 })
-    expect(objectBoxHit({ x: 34, y: 434 }, box, 0.5)).toEqual({ kind: 'corner', corner: 0 })
+    expect(objectBoxHit({ x: 150, y: 550 }, box, 0.5)).toEqual({ kind: 'corner', corner: 2 })
+    expect(objectBoxHit({ x: 50, y: 450 }, box, 0.5)).toEqual({ kind: 'corner', corner: 0 })
+    // the grab area still reaches 16 scene units (8 screen px) outside the hugging box
+    expect(objectBoxHit({ x: 164, y: 500 }, box, 0.5)).toEqual({ kind: 'inside' })
     expect(objectBoxHit({ x: 186, y: 586 }, box, 0.5)).toEqual({ kind: 'rotate' })
     expect(objectBoxHit({ x: 100, y: 500 }, box, 0.5)).toEqual({ kind: 'inside' })
     expect(objectBoxHit({ x: 400, y: 500 }, box, 0.5)).toBeNull()
@@ -102,25 +105,26 @@ describe('object box maths', () => {
 describe('selecting an object on the canvas (R4.1)', () => {
   it('a click on an object selects it and its path, and its box replaces the path box', () => {
     const store = setup()
-    click(100, 500) // the square sits on the line's start; the object wins
+    // the square sits on the line's start, where the hugging box's corner handle now is; away from the handle the object wins
+    click(130, 540)
     expect(store.getState().selectedObjectId).toBe('sq')
     expect(store.getState().selectedPathId).toBe('a')
     expect(screen.getByLabelText('Selected object')).toBeTruthy()
     const box = screen.getByTestId('move-box')
     expect(box.getAttribute('aria-label')).toMatch(/^Square:/)
-    // 132 scene units wide at 0.5 = 66 screen px, starting at 100 + 34 * 0.5
-    expect(Number(box.getAttribute('width'))).toBeCloseTo(66)
-    expect(Number(box.getAttribute('x'))).toBeCloseTo(117)
+    // exactly the square: 100 scene units wide at 0.5 = 50 screen px, starting at 100 + 50 * 0.5
+    expect(Number(box.getAttribute('width'))).toBeCloseTo(50)
+    expect(Number(box.getAttribute('x'))).toBeCloseTo(125)
     expect(store.getState().undoStack).toHaveLength(0)
   })
 
   it('a click on the line or on empty space goes back to the path, or to nothing', () => {
     const store = setup()
-    click(100, 500)
+    click(130, 540)
     click(600, 500) // the line, away from the object
     expect(store.getState().selectedObjectId).toBeNull()
     expect(store.getState().selectedPathId).toBe('a')
-    click(100, 500)
+    click(130, 540)
     click(500, 900)
     expect(store.getState().selectedObjectId).toBeNull()
     expect(store.getState().selectedPathId).toBeNull()
@@ -138,8 +142,8 @@ describe('selecting an object on the canvas (R4.1)', () => {
 describe('resizing and turning an object (R4.3, R4.4, R4.6)', () => {
   it('dragging a corner resizes a shape from its centre, width and height apart, in one undo step', () => {
     const store = setup()
-    click(100, 500)
-    drag([166, 566], [216, 541]) // the corner goes 50 right and 25 up: twice as wide, half as high
+    click(130, 540)
+    drag([150, 550], [200, 525]) // the corner goes 50 right and 25 up: twice as wide, half as high
     expect(obj(store)).toMatchObject({ size: 200, height: 50 })
     expect(store.getState().undoStack).toHaveLength(1)
     act(() => store.getState().undo())
@@ -150,13 +154,13 @@ describe('resizing and turning an object (R4.3, R4.4, R4.6)', () => {
   it('a picture keeps its proportions when a corner is dragged', () => {
     const store = setup({ ...base, objects: [photo] })
     act(() => store.getState().selectObject('ph'))
-    drag([216, 566], [316, 566])
+    drag([200, 550], [300, 550])
     expect(obj(store, 'ph')).toMatchObject({ width: 400, height: 200 })
   })
 
   it('dragging just outside a corner turns it; Shift snaps; one undo step; the path does not move', () => {
     const store = setup()
-    click(100, 500)
+    click(130, 540)
     const before = store.getState().document.paths
     drag([186, 586], [14, 586], true) // a quarter turn about the centre, snapped
     expect(obj(store).rotation).toBe(90)
@@ -166,11 +170,11 @@ describe('resizing and turning an object (R4.3, R4.4, R4.6)', () => {
 
   it('the preview holds still during the drag and plays again after', () => {
     const store = setup()
-    click(100, 500)
+    click(130, 540)
     act(() => store.getState().setPlaying(true))
-    fireEvent.pointerDown(layer(), { button: 0, pointerId: 1, ...at(166, 566) })
+    fireEvent.pointerDown(layer(), { button: 0, pointerId: 1, ...at(150, 550) })
     expect(store.getState().playing).toBe(false)
-    fireEvent.pointerUp(layer(), { pointerId: 1, ...at(166, 566) })
+    fireEvent.pointerUp(layer(), { pointerId: 1, ...at(150, 550) })
     expect(store.getState().playing).toBe(true)
   })
 })

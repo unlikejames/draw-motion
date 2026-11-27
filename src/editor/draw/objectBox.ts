@@ -6,14 +6,15 @@ import { objectsOnPath } from '../../render/scene'
 import type { MotionObject, Scene } from '../../render/scene'
 import { updateObject } from '../../store/objectEdits'
 import type { SceneEdit } from '../../store/documentEdits'
-import { BOX_PAD_PX, HIT_PX, ROTATE_RING_PX } from './hitTest'
+import { BOX_PAD_PX, GRAB_PAD_PX, HIT_PX, ROTATE_RING_PX, grownBox } from './hitTest'
 import { halfSize } from './objectHit'
 import { SNAP_DEG, boxCorners, toBoxFrame } from './transformPath'
 import type { BoxCorner, OrientedBox } from './transformPath'
 
 /**
  * The box of a selected object (Spec 4 task 7): turned with the object as it is drawn at moment `t` (its turn along the path
- * when it faces its direction, plus its own rotation), BOX_PAD_PX outside it. Null when the object or its path is missing.
+ * when it faces its direction, plus its own rotation), hugging its own bounds (BOX_PAD_PX is 0). Null when the object or
+ * its path is missing.
  */
 export function objectBox(scene: Scene, objectId: string, t: number, zoom: number): OrientedBox | null {
   const object = scene.objects.find((o) => o.id === objectId)
@@ -43,10 +44,12 @@ export function objectBoxHit(p: Point, box: OrientedBox, zoom: number): ObjectHi
     }
   })
   if (best >= 0) return { kind: 'corner', corner: best as BoxCorner }
-  const local = toBoxFrame(box, p)
-  const inside = Math.abs(local.x) <= box.hw && Math.abs(local.y) <= box.hh
+  // the grab and rotate areas keep their old size round the hugging box (GRAB_PAD_PX)
+  const grab = grownBox(box, GRAB_PAD_PX / z)
+  const local = toBoxFrame(grab, p)
+  const inside = Math.abs(local.x) <= grab.hw && Math.abs(local.y) <= grab.hh
   if (inside) return { kind: 'inside' }
-  if (corners.some((c) => Math.hypot(p.x - c.x, p.y - c.y) <= ROTATE_RING_PX / z)) return { kind: 'rotate' }
+  if (boxCorners(grab).some((c) => Math.hypot(p.x - c.x, p.y - c.y) <= ROTATE_RING_PX / z)) return { kind: 'rotate' }
   return null
 }
 
