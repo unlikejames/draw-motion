@@ -9,7 +9,7 @@ import { buildFromRecipe } from '../../ai/buildFromRecipe'
 import type { Recipe } from '../../ai/recipe'
 import { LINES } from '../../ai/setupClient'
 import type { SetupAsk, SetupOptions, SetupResult } from '../../ai/setupClient'
-import { PLACEHOLDER, STATUS_LINE, STEP_MS, SUGGESTIONS, WAITING_STEP, stepsFor } from './DescribeBox'
+import { PLACEHOLDER, PRIVACY_LINE, STATUS_LINE, STEP_MS, SUGGESTIONS, WAITING_STEP, stepsFor } from './DescribeBox'
 import { StartScreen } from './StartScreen'
 import type { Opened } from './StartScreen'
 
@@ -68,6 +68,17 @@ describe('Describe it: empty and typed (Figma 360:7868, 362:7771)', () => {
     expect(request).toHaveBeenCalledWith({ prompt: 'New sneakers, 20% off, make it bouncy', size: 'reel', hasPhoto: false }, expect.anything())
     expect(rule('.dm-describe__send:disabled')).toMatch(/background:\s*rgb\(107 63 216 \/ 25%\)/)
     expect(rule('.dm-describe__send')).toMatch(/background:\s*#6b3fd8/)
+  })
+
+  it('the privacy line shows under the box, also while it sets up', async () => {
+    setup(held().request)
+    expect(screen.getByText(PRIVACY_LINE).className).toBe('dm-describe__privacy')
+    expect(PRIVACY_LINE).toBe("What you type is sent to Google's Gemini AI to set up your post. Your photo stays on your device.")
+    type('shoe')
+    fireEvent.click(send())
+    await wait(0)
+    expect(screen.getByText(PRIVACY_LINE)).toBeTruthy()
+    expect(rule('.dm-describe__privacy')).toMatch(/font:\s*400 11px/)
   })
 
   it('"Try:" chips fill the box', () => {

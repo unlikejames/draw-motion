@@ -6,9 +6,10 @@ scene for them: a size, a template, a path, a feel, up to two pauses and up to t
 a normal, editable, undoable scene. Designs: Figma file S7xg55ZnXUHVwIZBs4BHq8, page "Draw Motion -- use this", frames
 360:7525 (empty), 362:7552 (typed), 362:7971 (setting up), "00e Start screen -- Describe it" (James, 27 Nov).
 
-The AI is called through one server function, `api/setup` (a Vercel serverless function). For now it answers with a mock
-provider. The real provider will be Amazon Nova 2 Lite on Amazon Bedrock (region eu-north-1, inference profile
-`eu.amazon.nova-2-lite-v1:0`), credentials from environment variables only.
+The AI is called through one server function, `api/setup` (a Vercel serverless function). The first plan was Amazon Nova 2
+Lite on Amazon Bedrock (region eu-north-1, inference profile `eu.amazon.nova-2-lite-v1:0`). Changed 28 Nov (James): AWS
+had not enabled Bedrock on the account, so the live provider is Google's Gemini 3.5 Flash Lite (R4.5-R4.8), and Nova stays
+wired as the second option. Credentials come from environment variables only.
 
 ## Out of scope
 The real Bedrock call (a marked spot only), accounts, paying, storing prompts, uploading photos, images made by AI, text in
@@ -69,6 +70,18 @@ other languages than the prompt's own, pushing or merging this branch.
 3. A clearly marked spot SHALL hold the real provider: Amazon Nova 2 Lite on Amazon Bedrock, region eu-north-1, the
    `eu.amazon.nova-2-lite-v1:0` inference profile, credentials only from environment variables, never in code.
 4. THE server SHALL check the recipe the provider returns with the same strict rules before it answers.
+5. (28 Nov) THE live provider SHALL be Google's Gemini API, model `gemini-3.5-flash-lite`, called over REST with the key
+   from `GEMINI_API_KEY` (a host secret; never in code, logs or tests), with structured output (JSON and a schema matching
+   the recipe), the lowest thinking level, and the answer capped at about 400 tokens. The 10 s timeout, strict check,
+   limits and fallback stay as they are.
+6. (28 Nov) `SETUP_PROVIDER` SHALL pick the provider: `gemini` (the default when `GEMINI_API_KEY` is set), `nova` (kept,
+   unchanged) or `mock` (the default with no key, so local development and tests still work).
+7. (28 Nov) THE instructions to the model SHALL describe each template in one line (product-reveal: a product photo
+   glides in and is revealed; price-tag-drop: any post with a price, discount or offer; phone-slide-in: ONLY apps,
+   websites or phone screens; logo-pop: a brand, a shop opening or a logo intro; blank: when nothing fits) and give 3
+   short examples, one Nigerian. Texts SHALL reuse the seller's own words, prices and places, at most 30 characters, no
+   hashtags or emojis.
+8. (28 Nov) A rate limit from the provider (HTTP 429) SHALL show a kind line and leave the manual start working.
 
 ### Requirement 5: Limits and fallback
 1. A prompt is at most 200 characters; a counter shows near the limit (from 170) and the box takes no more.
@@ -81,7 +94,11 @@ other languages than the prompt's own, pushing or merging this branch.
 ### Requirement 6: Kiro
 1. A steering file `.kiro/steering/ai-setup.md`: we use Amazon Nova 2 Lite on Amazon Bedrock because it is Amazon's own
    model, which fits the AWS sponsor story better than a model from another company; never commit keys; all AI calls go
-   through `api/setup`.
+   through `api/setup`. (28 Nov: Gemini 3.5 Flash Lite is now the live model because AWS had not enabled Bedrock on the
+   account in time; Nova 2 Lite stays wired as the second option. The hook also allows `gemini-3.5-flash-lite` and blocks
+   anything that looks like a Google API key.)
+2. (28 Nov) THE start screen SHALL show one small grey line under the prompt box: "What you type is sent to Google's
+   Gemini AI to set up your post. Your photo stays on your device."
 2. A hook SHALL block a commit that contains anything that looks like an AWS access key or secret, and flag any model id
    other than Nova 2 Lite.
 

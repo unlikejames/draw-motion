@@ -140,3 +140,9 @@
 - The first property tests for `parseRecipe` failed on a valid recipe. The test body was an arrow that returned `expect(...)`, and fast-check read that return value as "false". Fixed by giving the bodies braces so they return nothing.
 - The Figma asset host still timed out from the shell (curl exit 28), for icons and screenshots. Icons came through the plugin API (`exportAsync` as SVG). The peeking ghost's outline layer would not export, so the ghost is drawn without it. Screenshots came inline instead.
 - In the browser the whole set-up took under two seconds. Each browser step takes about a second, so waiting first missed the setting-up state twice. A click on a stale ref after a reload also did nothing. Clicking by position and taking the screenshot straight after sending caught it.
+
+## 2026-11-28 AWS would not run Bedrock for us
+- The plan was Amazon Nova 2 Lite on Bedrock, our first choice for the AWS sponsor story. On James's account every Bedrock call failed with "ValidationException: Operation not allowed", for Nova 2 Lite and Nova Lite, in-region and cross-region. So it was the account, not the model or the region.
+- James opened AWS support case 179580318700155. It stayed unassigned for over 24 hours, with the deadline on 3 Dec.
+- What we did: the live provider became Google's Gemini 3.5 Flash Lite (one REST call in `api/setup.ts`, key in a Vercel secret). Nova stays wired as the second option behind `SETUP_PROVIDER=nova`. Because every AI call already went through one file, the switch touched only `api/setup.ts`, its tests, the privacy line, the steering file and the hook.
+- Also: the browser tool's screenshots stopped working ("secret_check_failed", then a capture timeout), so the new privacy line was checked by tests only, not by eye.

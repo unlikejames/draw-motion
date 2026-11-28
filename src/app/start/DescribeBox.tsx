@@ -30,6 +30,8 @@ export const SUGGESTIONS = ['New sneakers, 20% off, make it bouncy', 'Jollof ric
 
 export const PLACEHOLDER = "Describe your post and I'll set it up…"
 export const STATUS_LINE = 'Setting up your post. You can change everything after.'
+/** Always shown under the box (James, 28 Nov): what is sent where. */
+export const PRIVACY_LINE = "What you type is sent to Google's Gemini AI to set up your post. Your photo stays on your device."
 /** The step shown while the answer is on its way (not in Figma: it has only the steps of a recipe). */
 export const WAITING_STEP = 'Reading your words…'
 /** The steps appear this far apart (all at once with reduced motion). */
@@ -340,6 +342,7 @@ export function DescribeBox({
           ))}
         </div>
       )}
+      <p className="dm-describe__privacy">{PRIVACY_LINE}</p>
     </div>
   )
 }
