@@ -600,3 +600,9 @@
 - `SYSTEM_PROMPT` is shared by Gemini and Nova, so Nova gets the better instructions too. The Nova call itself is unchanged.
 - Privacy line: always shown, also in local dev where the mock answers. It sits under the "Try:" row, inside the banner (11 px, white at 60%). Not in Figma.
 - The secrets hook now allows `gemini-3.5-flash-lite` and Nova 2 Lite, and blocks Google API keys (`AIza` and 35 characters).
+
+## 2026-11-28: Job A ("Apple look") rules and choices
+- Privacy line removed on purpose (James): "What you type is sent to Google's Gemini AI to set up your post. Your photo stays on your device." was added in the Gemini job. It is not in Figma and James decided it is not needed. Its CSS and tests went with it.
+- Dollars and things everyone knows (James: the judges are global). No naira, Ankara or jollof anywhere in the app, examples, AI instructions, tests or demo data. The rotating examples: "Make a bouncy reel for my new sneakers, 20% off this week" / "My burgers are $12 each, make the price drop in" / "We're opening our new shop this Saturday, make it exciting" / "Show off my handmade leather bags, slow and classy". The AI example is now "Burgers, $12 each" -> price-tag-drop, steady, texts "Burgers" / "$12 each" / "Order now"; $ is the first price sign in the instructions. The price-tag template shows "$45". The mock still finds ₦, €, £ and $ prices, so any currency works.
+- The prompt box gets no outline, ring or glow on click or typing (James): it keeps its lavender 1.5 px edge. Buttons and chips keep their keyboard focus rings.
+- Figma wins over James's written list where they disagree (James's rule for Job A). So the prompt box uses Figma's own glass #1C1C1E at 86% and the chips #2C2C2E at 94%, added as tokens (`--dm-glass`, `--dm-chip-fill`), not our #1C1917 panel colour.

@@ -128,7 +128,8 @@ export function parseRequest(body: unknown): SetupRequest | null {
 const has = (text: string, words: RegExp): boolean => words.test(text)
 
 function mockTemplate(p: string): RecipeTemplate {
-  if (has(p, /price|sale|discount|deal|\d\s*off\b|₦|\$|£|€|%/)) return 'price-tag-drop'
+  // any currency sign counts, dollars first
+  if (has(p, /price|sale|discount|deal|\d\s*off\b|\$|€|£|₦|%/)) return 'price-tag-drop'
   if (has(p, /phone|\bapp\b|mobile|screen/)) return 'phone-slide-in'
   if (has(p, /logo|brand|opening|intro/)) return 'logo-pop'
   if (has(p, /shoe|sneaker|product|bag|dress|bottle|new\b/)) return 'product-reveal'
@@ -151,12 +152,12 @@ function mockPath(p: string, template: RecipeTemplate): RecipePath {
   return template === 'phone-slide-in' ? 'line' : 'arc'
 }
 
-/** Prices and percentages from the prompt ("₦3,500", "20% off"), plus anything in quotes, at most 3 lines of 30. */
+/** Prices and percentages from the prompt ("$12", "20% off"; any currency sign), plus anything in quotes, 3 lines of 30. */
 export function mockTexts(prompt: string): string[] {
   const found: string[] = []
   const quoted = prompt.match(/["“”']([^"“”']{1,60})["“”']/g) ?? []
   for (const q of quoted) found.push(q.slice(1, -1))
-  const money = prompt.match(/(?:[₦$£€]\s?\d[\d,]*(?:\.\d+)?)|(?:\d+(?:\.\d+)?\s?%(?:\s?off)?)/gi) ?? []
+  const money = prompt.match(/(?:[$€£₦]\s?\d[\d,]*(?:\.\d+)?)|(?:\d+(?:\.\d+)?\s?%(?:\s?off)?)/gi) ?? []
   found.push(...money)
   const lines = found.map((t) => t.replace(/\s+/g, ' ').trim().slice(0, 30).trim()).filter((t) => t.length > 0)
   return [...new Set(lines)].slice(0, 3)
@@ -191,7 +192,7 @@ export const SYSTEM_PROMPT = [
   '- size: reel | post | wide. Use the size you are given; if it is "custom", use "reel".',
   '- template, pick the one that fits best:',
   '  product-reveal = a product photo glides in and is revealed.',
-  '  price-tag-drop = any post with a price, discount or offer (₦, %, "off", "buy 2 get 1").',
+  '  price-tag-drop = any post with a price, discount or offer ($, %, "off", "buy 2 get 1").',
   '  phone-slide-in = ONLY apps, websites or phone screens.',
   '  logo-pop = a brand, a shop opening or a logo intro.',
   '  blank = when nothing fits.',
@@ -205,10 +206,10 @@ export const SYSTEM_PROMPT = [
   'Examples:',
   '"New sneakers just dropped, make it bouncy" ->',
   '{"size":"reel","template":"product-reveal","path":"arc","feel":"bounce","pauses":[],"texts":["New sneakers","Just dropped"]}',
-  '"Jollof rice, ₦3,500 a plate" ->',
-  '{"size":"reel","template":"price-tag-drop","path":"line","feel":"steady","pauses":[],"texts":["Jollof Rice","₦3,500 a plate","Order now"]}',
-  '"Grand opening of Ada\'s Salon in Lekki this Saturday" ->',
-  '{"size":"post","template":"logo-pop","path":"circle","feel":"bounce","pauses":[],"texts":["Ada\'s Salon","Grand opening","Lekki, this Saturday"]}',
+  '"Burgers, $12 each" ->',
+  '{"size":"reel","template":"price-tag-drop","path":"line","feel":"steady","pauses":[],"texts":["Burgers","$12 each","Order now"]}',
+  '"Grand opening of Ada\'s Salon this Saturday" ->',
+  '{"size":"post","template":"logo-pop","path":"circle","feel":"bounce","pauses":[],"texts":["Ada\'s Salon","Grand opening","This Saturday"]}',
 ].join('\n')
 
 /** The recipe as a JSON schema, for providers with structured output. `parseRecipe` still checks every answer. */

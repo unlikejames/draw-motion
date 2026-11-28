@@ -13,26 +13,18 @@ export interface TemplateInfo {
   id: TemplateId
   /** The card's name (Figma 78:645 and the others). */
   name: string
-  /** The line under it (Figma v8 310:620, 310:644, 310:666, 310:687, 310:710). */
-  line: string
   /** The preview card's background (Figma 78:638, 78:650, 78:670, 78:689, 78:704). */
   card: string
-  /** The line about it in the New scene window (Figma 90:1203 gives Product reveal's; the others are written to match). */
-  about: string
 }
 
+// The length lines ("3s · Plays once", "Draw your own path") and the descriptions were taken out (James, 28 Nov: no filler
+// text); the name says enough, and the tile shows the motion.
 export const TEMPLATES: readonly TemplateInfo[] = [
-  { id: 'blank', name: 'Blank canvas', line: 'Draw your own path', card: '#292524', about: 'An empty scene. Draw a path and drop in what moves.' },
-  {
-    id: 'product-reveal',
-    name: 'Product reveal',
-    line: '3s · Plays once',
-    card: '#2B2724',
-    about: 'Swoops in on a curved path and lands centre stage. Swap the shoe for your product photo.',
-  },
-  { id: 'price-tag-drop', name: 'Price-tag drop', line: '2s · Loops', card: '#EDE7FF', about: 'A price tag drops in on its string and bounces to a stop. Type your own price.' },
-  { id: 'phone-slide-in', name: 'Phone slide-in', line: '2.5s · Loops', card: '#FDE9D7', about: 'A phone slides in from the left and settles in the middle. Swap in your app or shop.' },
-  { id: 'logo-pop', name: 'Logo pop', line: '1.5s · Loops', card: '#FEF3C7', about: 'Your logo bobs in the middle with a bounce. Change the word and the colour.' },
+  { id: 'blank', name: 'Blank canvas', card: '#292524' },
+  { id: 'product-reveal', name: 'Product reveal', card: '#2B2724' },
+  { id: 'price-tag-drop', name: 'Price-tag drop', card: '#EDE7FF' },
+  { id: 'phone-slide-in', name: 'Phone slide-in', card: '#FDE9D7' },
+  { id: 'logo-pop', name: 'Logo pop', card: '#FEF3C7' },
 ]
 
 /** The speed for a moving time of `seconds` (tech.md: moving time ms = 10000 − speed × 98), rounded to a whole step. */
@@ -118,7 +110,7 @@ function priceTagDrop({ width: W, height: H }: Size): Scene {
     paths: [path('drop', [{ x, y: H * 0.04 + tagHeight * 0.1 }, { x, y: H * 0.58 }], 'bounce', { speed: speedFor(2), loop: true }, [{ at: 1, seconds: 0.6 }])],
     objects: [
       image('tag', 'drop', 'priceTag', tagHeight, 'Price tag'),
-      { id: 'price', pathId: 'drop', kind: 'text', text: '₦45,000', fontSize: Math.round(tagHeight * 0.105), fontWeight: 800, fill: '#4A2E14', fontFamily: 'Inter', rotation: 6, name: 'Price' },
+      { id: 'price', pathId: 'drop', kind: 'text', text: '$45', fontSize: Math.round(tagHeight * 0.105), fontWeight: 800, fill: '#4A2E14', fontFamily: 'Inter', rotation: 6, name: 'Price' },
     ],
   }
 }

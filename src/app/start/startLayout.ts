@@ -23,7 +23,7 @@ export const FIXED = {
   band: 276, // the Hero band with the prompt box (360:7632)
   headRow: 47, // "Start with a template" (20 high) centred in a row as high as the Continue pill (361:7552)
   tile: 188,
-  names: 39, // the name and the length line under a tile
+  names: 22, // the name under a tile (400:12550; no length line since 28 Nov)
 }
 
 /** The gaps, in Figma pixels. */
@@ -35,7 +35,7 @@ export const GAPS = {
   aboveHeading: 14.5, // 28 to the heading's text, less the pill's 13.5 above it
   underHeading: 27.5, // the pill keeps 28 clear above the tiles (41 from the heading's text)
   tileToNames: 12,
-  aboveGround: 66.1, // the names end at y 735; the ground starts at 801
+  aboveGround: 83.1, // the names end at y 718 (400:12519); the ground starts at 801
 }
 
 /** The template row (Figma 360:7741) is this wide. */

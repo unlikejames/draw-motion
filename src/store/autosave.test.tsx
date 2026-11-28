@@ -155,7 +155,7 @@ describe('the app with a saved project (R11.2, R11.4)', () => {
     const storage = new MemoryStorage()
     await storage.saveImage('picture-1', new Blob(['x'], { type: 'image/png' }))
     render(<App storage={storage} />)
-    fireEvent.click(await screen.findByRole('button', { name: /^Logo pop,/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Logo pop$/ }))
     await waitFor(() => expect(storage.project?.scenes[0]?.scene.background).toBe('#FEF3C7'))
     expect(storage.images.size).toBe(0)
   })

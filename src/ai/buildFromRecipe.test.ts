@@ -12,7 +12,7 @@ const recipeArb: fc.Arbitrary<Recipe> = fc.record({
   path: fc.constantFrom(...PATHS),
   feel: fc.constantFrom(...FEELS),
   pauses: fc.array(fc.double({ min: 0.01, max: 0.99, noNaN: true }), { maxLength: 2 }),
-  texts: fc.array(fc.constantFrom('20% off', '₦3,500', 'New in', 'Back in stock'), { maxLength: 3 }),
+  texts: fc.array(fc.constantFrom('20% off', '$35', 'New in', 'Back in stock'), { maxLength: 3 }),
 })
 const photo = { imageId: 'user-photo-1', width: 800, height: 600, fileName: 'red-shoe.jpg' }
 const sizeArb = fc.option(fc.record({ width: fc.integer({ min: 200, max: 3840 }), height: fc.integer({ min: 200, max: 3840 }) }), { nil: undefined })
@@ -45,7 +45,7 @@ describe('buildFromRecipe (R3.3)', () => {
   })
 
   it('the template keeps its look; its path takes the recipe shape', () => {
-    const r: Recipe = { size: 'reel', template: 'price-tag-drop', path: 'arc', feel: 'zip', pauses: [], texts: ['₦3,500'] }
+    const r: Recipe = { size: 'reel', template: 'price-tag-drop', path: 'arc', feel: 'zip', pauses: [], texts: ['$35'] }
     const scene = buildFromRecipe(r)
     const tpl = buildTemplate('price-tag-drop', 'reel')
     expect(scene.background).toBe(tpl.background)
@@ -55,7 +55,7 @@ describe('buildFromRecipe (R3.3)', () => {
     // the tag's end hold stays
     expect(scene.paths[0]?.pauses).toEqual(tpl.paths[0]?.pauses)
     // the price is replaced, not added
-    expect(scene.objects.filter((o) => o.kind === 'text').map((o) => (o.kind === 'text' ? o.text : ''))).toEqual(['₦3,500'])
+    expect(scene.objects.filter((o) => o.kind === 'text').map((o) => (o.kind === 'text' ? o.text : ''))).toEqual(['$35'])
     expect(scene.objects).toHaveLength(tpl.objects.length)
   })
 

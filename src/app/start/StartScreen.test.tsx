@@ -34,7 +34,7 @@ function setup() {
   render(<StartScreen onOpen={onOpen} images={new ImageStore()} />)
   return onOpen
 }
-const card = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name},`) })
+const card = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}$`) })
 const sizeChip = () => screen.getByRole('button', { name: /^Size: / })
 // the size chip's menu replaces the size cards (Spec 5)
 const pickSize = (label: string) => {
@@ -45,28 +45,23 @@ const pickSize = (label: string) => {
 const rule = (sel: string) => [...editorCss.matchAll(new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*{([^}]*)}`, 'g'))].map((m) => m[1]).join('\n')
 
 describe('start screen (Figma 00, R1)', () => {
-  it('shows the logo, the banner with the prompt box (Reel picked) and the five template cards with their lines', () => {
+  it('shows the logo, the banner with the prompt box (Reel picked) and the five template cards with their names only', () => {
     setup()
     expect(screen.getByRole('img', { name: 'Draw Motion' })).toBeTruthy()
     expect(screen.getByRole('heading', { level: 1, name: 'What are you making today?' })).toBeTruthy()
-    expect(screen.getByRole('textbox', { name: 'Describe your post' }).getAttribute('placeholder')).toBe("Describe your post and I'll set it up…")
+    // the rotating example takes the placeholder's place while the box is empty (Figma 394:12228)
+    expect(screen.getByRole('textbox', { name: 'Describe your post' }).getAttribute('placeholder')).toBe('')
     // the size chip replaces the size cards
     expect(screen.queryByRole('radiogroup', { name: 'Format' })).toBeNull()
     expect(sizeChip().textContent).toBe('Reel 9:16')
     fireEvent.click(sizeChip())
-    expect(screen.getAllByRole('menuitemradio').map((i) => i.textContent)).toEqual(['Reel 9:16', 'Post 4:5', 'Wide 16:9', 'Custom…'])
+    expect(screen.getAllByRole('menuitemradio').map((i) => i.getAttribute('aria-label') ?? i.textContent)).toEqual(['Reel 9:16', 'Post 4:5', 'Wide 16:9', 'Custom…'])
     fireEvent.keyDown(screen.getByRole('menu', { name: 'Size' }), { key: 'Escape' })
     expect(screen.queryByRole('menu')).toBeNull()
     expect(screen.queryByText(/Best for/)).toBeNull()
     expect(screen.getByRole('heading', { level: 2, name: 'Start with a template' })).toBeTruthy()
     const cards = screen.getAllByRole('listitem').map((li) => li.textContent)
-    expect(cards).toEqual([
-      'Blank canvasDraw your own path',
-      'Product reveal3s · Plays once',
-      'Price-tag drop2s · Loops',
-      'Phone slide-in2.5s · Loops',
-      'Logo pop1.5s · Loops',
-    ])
+    expect(cards).toEqual(['Blank canvas', 'Product reveal', 'Price-tag drop', 'Phone slide-in', 'Logo pop'])
   })
 
   it('every tile is a 188 square with a flat screen at the picked size; Blank is a dashed outline with a +', () => {
@@ -197,7 +192,8 @@ describe('start screen (Figma 00, R1)', () => {
     // the Continue pill (361:7552) and the 41 px to the tiles
     expect(rule('.dm-cpill')).toMatch(/border-radius:\s*12px/)
     expect(rule('.dm-cpill')).toMatch(/border:\s*1px solid rgb\(255 255 255 \/ 8%\)/)
-    expect(rule('.dm-cpill__go')).toMatch(/padding:\s*8px 14px[\s\S]*border-radius:\s*9px/)
+    // Continue is a pill (400:12660)
+    expect(rule('.dm-cpill__go')).toMatch(/padding:\s*8px 14px[\s\S]*border-radius:\s*var\(--dm-pill\)/)
     expect(rule('.dm-start__headrow')).toMatch(/height:\s*47px[\s\S]*margin-bottom:\s*calc\(27\.5px \* var\(--dm-start-gap, 1\)\)/)
     expect(rule('.dm-tcard__use')).toMatch(/width:\s*156px/)
     expect(rule('.dm-tcard__use')).toMatch(/background:\s*#6b3fd8/)
