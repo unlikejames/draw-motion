@@ -58,7 +58,9 @@ describe('mock provider (R4.3): keywords', () => {
   it('picks the template, feel and path from the words', () => {
     expect(mockRecipe(req('A bouncy video for my new sneakers'))).toMatchObject({ template: 'product-reveal', feel: 'bounce' })
     expect(mockRecipe(req('Sneakers 20% off this week'))).toMatchObject({ template: 'price-tag-drop', texts: ['20% off'] })
-    expect(mockRecipe(req('Shoes now ₦3,500'))).toMatchObject({ template: 'price-tag-drop', texts: ['₦3,500'] })
+    expect(mockRecipe(req('Shoes now $35'))).toMatchObject({ template: 'price-tag-drop', texts: ['$35'] })
+    // any currency sign still counts as a price
+    expect(mockRecipe(req('Shoes now €30'))).toMatchObject({ template: 'price-tag-drop', texts: ['€30'] })
     expect(mockRecipe(req('Show off my new app'))).toMatchObject({ template: 'phone-slide-in', path: 'line' })
     expect(mockRecipe(req('Opening for my brand'))).toMatchObject({ template: 'logo-pop' })
     expect(mockRecipe(req('fast product shot'))).toMatchObject({ feel: 'zip' })
@@ -176,14 +178,14 @@ describe('provider choice from env (R4.4, R4.5)', () => {
 
 describe('Gemini provider (live; fetch is mocked, the key is a stand-in)', () => {
   const KEY = 'test-key'
-  const good = mockRecipe(req('Jollof rice, ₦3,500 a plate'))
+  const good = mockRecipe(req('Burgers, $12 each'))
   const geminiAnswer = (text: string, status = 200) =>
     new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text }] } }] }), { status, headers: { 'content-type': 'application/json' } })
   const withFetch = (fetchFn: typeof fetch, timeoutMs?: number) => deps({ provider: geminiProvider(KEY, fetchFn), timeoutMs })
 
   it('asks gemini-3.5-flash-lite with the key in a header, JSON with the recipe schema, minimal thinking, 400 tokens', async () => {
     const fetchFn = vi.fn<typeof fetch>(async () => geminiAnswer(JSON.stringify(good)))
-    const answer = await handleSetup(req('Jollof rice, ₦3,500 a plate', { hasPhoto: true }), 'v:a', {}, withFetch(fetchFn))
+    const answer = await handleSetup(req('Burgers, $12 each', { hasPhoto: true }), 'v:a', {}, withFetch(fetchFn))
     expect(answer).toEqual({ status: 200, body: { recipe: good } })
     const [url, init] = fetchFn.mock.calls[0] ?? []
     expect(url).toBe(GEMINI_URL)
@@ -199,7 +201,7 @@ describe('Gemini provider (live; fetch is mocked, the key is a stand-in)', () =>
     })
     expect(body.generationConfig).not.toHaveProperty('temperature')
     // only the prompt, the size and the photo flag go out, never a photo
-    expect(JSON.parse(body.contents[0].parts[0].text)).toEqual({ prompt: 'Jollof rice, ₦3,500 a plate', size: 'reel', hasPhoto: true })
+    expect(JSON.parse(body.contents[0].parts[0].text)).toEqual({ prompt: 'Burgers, $12 each', size: 'reel', hasPhoto: true })
     expect(body.systemInstruction.parts[0].text).toBe(SYSTEM_PROMPT)
   })
 
@@ -233,10 +235,14 @@ describe('Gemini provider (live; fetch is mocked, the key is a stand-in)', () =>
     expect(geminiText({ candidates: [] })).toBe('')
   })
 
-  it('the instructions describe each template and carry the Nigerian example', () => {
+  it('the instructions describe each template and carry the burger example', () => {
     expect(SYSTEM_PROMPT).toMatch(/phone-slide-in = ONLY apps, websites or phone screens/)
     expect(SYSTEM_PROMPT).toMatch(/price-tag-drop = any post with a price, discount or offer/)
-    expect(SYSTEM_PROMPT).toContain('"Jollof rice, ₦3,500 a plate"')
+    expect(SYSTEM_PROMPT).toContain('"Burgers, $12 each"')
+    expect(SYSTEM_PROMPT).toContain('"texts":["Burgers","$12 each","Order now"]')
+    // dollars and things everyone knows (James, 28 Nov): no local currency or dishes in the instructions
+    expect(SYSTEM_PROMPT).not.toMatch(/₦|jollof|ankara|lekki/i)
+    expect(SYSTEM_PROMPT.indexOf('$')).toBeLessThan(SYSTEM_PROMPT.indexOf('%'))
     expect(SYSTEM_PROMPT).toMatch(/No hashtags, no emojis/)
     // every example in it is itself a valid recipe
     const examples = SYSTEM_PROMPT.split('\n').filter((l) => l.startsWith('{'))

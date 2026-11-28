@@ -62,7 +62,7 @@ describe('the logo in the editor (Figma 314:5615, hover 314:7530; R11.4)', () =>
   it('goes straight back to the start screen; the work is saved and the Continue pill brings it back', async () => {
     const storage = new MemoryStorage()
     render(<App storage={storage} />)
-    fireEvent.click(await screen.findByRole('button', { name: /^Logo pop,/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Logo pop$/ }))
     // a change that is still waiting to be saved
     const undo = screen.getByRole('button', { name: 'Undo' })
     expect(undo.hasAttribute('disabled')).toBe(true)

@@ -41,14 +41,9 @@ function problems(scene: Scene): string[] {
 }
 
 describe('templates (R2)', () => {
-  it('are the five cards of Figma 00, in order, with their names and lines', () => {
-    expect(TEMPLATES.map((t) => [t.name, t.line])).toEqual([
-      ['Blank canvas', 'Draw your own path'],
-      ['Product reveal', '3s · Plays once'],
-      ['Price-tag drop', '2s · Loops'],
-      ['Phone slide-in', '2.5s · Loops'],
-      ['Logo pop', '1.5s · Loops'],
-    ])
+  it('are the five cards of Figma 00, in order, with their names only (no length lines since 28 Nov)', () => {
+    expect(TEMPLATES.map((t) => t.name)).toEqual(['Blank canvas', 'Product reveal', 'Price-tag drop', 'Phone slide-in', 'Logo pop'])
+    for (const t of TEMPLATES) expect(Object.keys(t).sort()).toEqual(['card', 'id', 'name'])
   })
 
   it('[PBT] every template x format is a valid scene of that format with everything inside it', () => {

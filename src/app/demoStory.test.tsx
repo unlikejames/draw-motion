@@ -45,7 +45,7 @@ describe('demo story: Reel, Product reveal, swap the shoe, export MP4', () => {
 
     // 1. the start screen: Reel 9:16 is already chosen; she opens Product reveal
     expect((await screen.findByRole('button', { name: /^Size: / })).textContent).toBe('Reel 9:16')
-    fireEvent.click(screen.getByRole('button', { name: /^Product reveal,/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Product reveal$/ }))
 
     // 2. the editor shows the template; she picks the sneaker and swaps in her photo
     fireEvent.click(await screen.findByRole('button', { name: 'Select Sneaker' }))

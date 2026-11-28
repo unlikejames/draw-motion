@@ -25,6 +25,59 @@
   --dm-shadow-panel: 0 1px 4px rgb(0 0 0 / 5%), 0 7px 7px rgb(16 24 40 / 7%);
   --dm-shadow-button: 0 1px 4px rgb(0 0 0 / 25%), 0 4px 10.8px -2px rgb(16 24 40 / 15%);
   --dm-target: 44px;
+
+  /* ---- Tokens, "Apple look" (James, 28 Nov; measured on libraries.dev, Figma page 391:9344). One place for them. ---- */
+  --dm-pill: 999px;
+  /* Windows: 38 px corners, 31 px in at the top and 21 px on the sides and bottom, 20 between sections; the title is one
+     line of Medium 24 that ends with "…" when it is too long */
+  --dm-win-radius: 38px;
+  --dm-win-pad-top: 31px;
+  --dm-win-pad: 21px;
+  --dm-win-gap: 20px;
+  --dm-win-title-font: 500 24px/30px Inter, system-ui, sans-serif;
+  /* The info box in a window (Export): 24 px corners, white 4%, a 1 px white 10% edge, 1 px 14 px in; rows 44 high with
+     1 px white 5% lines between them; label Regular 14 grey, value Medium 14 white */
+  --dm-info-radius: 24px;
+  --dm-info-fill: rgb(255 255 255 / 4%);
+  --dm-info-edge: rgb(255 255 255 / 10%);
+  --dm-info-pad: 1px 14px;
+  --dm-info-row: 44px;
+  --dm-info-divider: rgb(255 255 255 / 5%);
+  --dm-info-label-font: 400 14px/17px Inter, system-ui, sans-serif;
+  --dm-info-value-font: 500 14px/17px Inter, system-ui, sans-serif;
+  /* Buttons are pills. Main actions 48 high, Medium 15; small ones 32 high, 0 12 px in, Medium 13. A button with an icon
+     and a label gets 4 px more room on the right than on the left. */
+  --dm-btn-main-h: 48px;
+  --dm-btn-main-pad: 0 20px;
+  --dm-btn-main-font: 500 15px/18px Inter, system-ui, sans-serif;
+  --dm-btn-small-h: 32px;
+  --dm-btn-small-pad: 0 12px;
+  --dm-btn-small-font: 500 13px/16px Inter, system-ui, sans-serif;
+  --dm-btn-icon-extra: 4px;
+  /* Segmented tabs (Reel / Post / Wide): 3 px inset and gap, tabs 30 high, 0 12 px in, Medium 13 */
+  --dm-seg-inset: 3px;
+  --dm-seg-tab-h: 30px;
+  --dm-seg-tab-pad: 0 12px;
+  --dm-seg-font: 500 13px/16px Inter, system-ui, sans-serif;
+  /* List rows: 40 high, 12 px corners, 8 px in and 8 apart, Medium 13 */
+  --dm-row-h: 40px;
+  --dm-row-radius: 12px;
+  --dm-row-pad: 8px;
+  --dm-row-gap: 8px;
+  --dm-row-font: 500 13px/16px Inter, system-ui, sans-serif;
+  /* Panels: the left and right panels 28 px corners; the top bar 20 px on its left corners and 28 px on its right */
+  --dm-side-panel-radius: 28px;
+  --dm-topbar-radius: 20px 28px 28px 20px;
+  /* Chips (the prompt box): 32 px pills, 10 px in on the left and 14 px on the right, 6 apart, 16 px icons, Medium 13 */
+  --dm-chip-h: 32px;
+  --dm-chip-pad: 0 14px 0 10px;
+  --dm-chip-gap: 6px;
+  --dm-chip-icon: 16px;
+  --dm-chip-font: 500 13px/16px Inter, system-ui, sans-serif;
+  /* Figma's glass and chip fills (400:12493 #1C1C1E at 86%, 400:12496 #2C2C2E at 94%), their 1 px white 12% edge */
+  --dm-glass: rgb(28 28 30 / 86%);
+  --dm-chip-fill: rgb(44 44 46 / 94%);
+  --dm-chip-edge: rgb(255 255 255 / 12%);
 }
 
 /* Inter, served from the project (no network): the Figma file uses Inter only. */
@@ -3015,9 +3068,11 @@
   letter-spacing: -0.8px;
   text-align: center;
 }
-/* ---------- Spec 5: "Describe it" (Figma 360:7868 idle, 362:7771 typed, 362:8190 setting up) ---------- */
-/* The prompt box: 720 x 120 at x 320, y 86 in the banner (centred), white, 20 px corners, drop shadow 0 12 16 #290A73 at 35%.
-   Above the spider webs. The ghost (360:7887, 72 x 66 at 350, 48) sits behind it and peeks over its top-left edge. */
+/* ---------- Spec 5: "Describe it" (Figma "Apple look" 400:12493 idle, 400:12908 typed, 414:12113 long, 400:13323 busy) ---------- */
+/* The prompt box: 720 x 120 at x 320, y 86 in the banner (centred), dark glass (our panel #1C1917 at 86% with a 30 px blur),
+   a 1.5 px #B9A4F5 edge inside, 20 px corners, shadow 0 12 32 #290A73 at 35%. Above the spider webs. While the AI works the
+   glow (voice-glow) is the host of these: it draws at z 4, and the box's content sits at z 5, so the beam passes behind the
+   words, chips and buttons. The ghost (72 x 66 at 350, 48) sits behind it and peeks over its top-left edge. */
 .dm-describe {
   z-index: 1;
   position: absolute;
@@ -3038,83 +3093,126 @@
   position: relative;
   height: 120px;
   box-sizing: border-box;
+  overflow: visible;
   border-radius: 20px;
-  background: var(--dm-white);
-  box-shadow: 0 12px 16px 0 rgb(41 10 115 / 35%);
-}
-/* Setting up (362:8190): a 2 px #B9A4F5 edge inside the box */
-.dm-describe__box--busy {
+  background: var(--dm-glass);
   box-shadow:
-    inset 0 0 0 2px #b9a4f5,
-    0 12px 16px 0 rgb(41 10 115 / 35%);
+    inset 0 0 0 1.5px #b9a4f5,
+    0 12px 32px 0 rgb(41 10 115 / 35%);
+  backdrop-filter: blur(30px);
 }
-/* The words (360:7869): Regular 18 at 22, 22; the placeholder #1C1530 at 45%; sent words at 55% */
+.dm-describe__content {
+  position: relative;
+  z-index: 5;
+  height: 100%;
+}
+/* The words (400:12909): Regular 15/22 white at 22, 20, in a fixed 44 px area. A long prompt never grows the box: it
+   scrolls inside, with a thin 4 px bar on the right (414:12309: track white 6%, thumb white 35%), and the caret stays in
+   view. The placeholder is white at 45%. */
 .dm-describe__field {
   position: absolute;
   left: 22px;
-  top: 22px;
-  width: 620px;
+  top: 20px;
+  width: 688px;
   height: 44px;
+  box-sizing: border-box;
   margin: 0;
-  padding: 0;
+  padding: 0 14px 0 0;
   border: 0;
   outline: none;
   resize: none;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 35%) rgb(255 255 255 / 6%);
   background: transparent;
-  color: #1c1530;
-  font: 400 18px/22px Inter, system-ui, sans-serif;
+  color: var(--dm-white);
+  caret-color: #c4b5fc;
+  font: 400 15px/22px Inter, system-ui, sans-serif;
+}
+.dm-describe__field::-webkit-scrollbar {
+  width: 4px;
+}
+.dm-describe__field::-webkit-scrollbar-track {
+  border-radius: 2px;
+  background: rgb(255 255 255 / 6%);
+}
+.dm-describe__field::-webkit-scrollbar-thumb {
+  border-radius: 2px;
+  background: rgb(255 255 255 / 35%);
 }
 .dm-describe__field::placeholder {
-  color: rgb(28 21 48 / 45%);
+  color: rgb(255 255 255 / 45%);
 }
-.dm-describe__box--busy .dm-describe__field {
-  color: rgb(28 21 48 / 55%);
+/* The example that types in while the box is empty (394:12228), where the placeholder would be */
+.dm-describe__example {
+  position: absolute;
+  left: 22px;
+  top: 20px;
+  width: 670px;
+  overflow: hidden;
+  color: rgb(255 255 255 / 45%);
+  font: 400 15px/22px Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
 }
-.dm-describe__box:has(.dm-describe__field:focus-visible) {
-  outline: 2px solid var(--dm-white);
-  outline-offset: 2px;
+/* Clicking or typing in the box adds no outline, ring or glow (James, 28 Nov): it keeps its resting look and shows the
+   caret. The buttons and chips keep their keyboard focus rings. */
+.dm-describe__field:focus,
+.dm-describe__field:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
-/* The chips row (360:7871) and the steps row (362:8389): at 16, 72, 8 apart */
-.dm-describe__options,
-.dm-describe__steps {
+/* The chips row (400:12495): at 16, 72, 8 apart */
+.dm-describe__options {
   position: absolute;
   left: 16px;
   top: 72px;
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
-/* A chip (360:7872): #F3F0FB, 1 px #E4DDF7, 10 px corners, padding 7/12/7/10, 6 apart, Medium 13 #3B2F63 */
+/* A chip (400:12496): a 32 px pill, #292524 at 94% (our stone, for Figma's grey), 1 px white 12% inside, 10 px in on the
+   left and 14 px on the right, 6 apart, 16 px icons, Medium 13 white */
 .dm-describe__chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 12px 7px 10px;
-  border: 1px solid #e4ddf7;
-  border-radius: 10px;
-  background: #f3f0fb;
-  color: #3b2f63;
-  font: 500 13px/16px Inter, system-ui, sans-serif;
+  gap: var(--dm-chip-gap);
+  height: var(--dm-chip-h);
+  padding: var(--dm-chip-pad);
+  box-sizing: border-box;
+  border: 1px solid var(--dm-chip-edge);
+  border-radius: var(--dm-pill);
+  background: var(--dm-chip-fill);
+  color: var(--dm-white);
+  font: var(--dm-chip-font);
   white-space: nowrap;
   cursor: pointer;
 }
 .dm-describe__chip > img {
   flex: none;
+  width: var(--dm-chip-icon);
+  height: var(--dm-chip-icon);
 }
-button.dm-describe__chip:hover {
-  border-color: #b9a4f5;
+.dm-describe__chip > img[width='12'] {
+  width: 12px;
+  height: 12px;
 }
-/* Photo attached (362:7774): padding-left 5, the 20 px photo with 5 px corners, the file name, the 12 px x */
-.dm-describe__chip--photo {
-  padding-left: 5px;
+span.dm-describe__chip {
   cursor: default;
 }
+button.dm-describe__chip:hover {
+  border-color: rgb(255 255 255 / 24%);
+}
+/* Photo attached (400:12911): 6 px in on the left, the photo a 20 px circle, the file name, the 12 px x */
+.dm-describe__chip--photo {
+  padding-left: 6px;
+}
 .dm-describe__thumb {
-  border-radius: 5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
   object-fit: cover;
 }
 .dm-describe__filename {
@@ -3131,44 +3229,44 @@ button.dm-describe__chip:hover {
   margin: -6px -8px -6px -4px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--dm-pill);
   background: transparent;
   cursor: pointer;
 }
-/* Steps (362:8390): done chips padding-left 8 with the 14 px check; "Writing…" white, dashed 1 px #E4DDF7, #6B3FD8 */
-.dm-describe__steps .dm-describe__chip {
-  padding-left: 8px;
-  cursor: default;
+/* The status chip while it sets up (400:13355): dashed 1 px #E4DDF7, the diamond loader, the shimmering words */
+.dm-describe__chip--status {
+  border: 1px dashed #e4ddf7;
 }
-.dm-describe__chip--working {
-  border-style: dashed;
-  background: var(--dm-white);
-  color: #6b3fd8;
+/* Shimmering words next to the diamond loader (ai-effects-reference §2): white, a #D9CCFF sweep, 2.2 s; still with
+   reduced motion */
+.dm-shimmer {
+  background: linear-gradient(100deg, rgb(255 255 255 / 78%) 0%, rgb(255 255 255 / 78%) 34%, #ffffff 44%, #d9ccff 50%, #ffffff 56%, rgb(255 255 255 / 78%) 66%, rgb(255 255 255 / 78%) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 6px rgb(139 108 240 / 40%));
+  animation: dm-shine 2.2s linear infinite;
 }
-.dm-describe__spin {
-  animation: dm-describe-spin 0.9s linear infinite;
-}
-@keyframes dm-describe-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.dm-describe__chip--done {
-  animation: dm-describe-in 0.2s ease-out;
-}
-@keyframes dm-describe-in {
+@keyframes dm-shine {
   from {
-    opacity: 0;
-    transform: translateY(4px);
+    background-position: 125% 0;
   }
+  to {
+    background-position: -125% 0;
+  }
+}
+.dm-diamond {
+  display: block;
+  flex: none;
+  pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .dm-describe__spin,
-  .dm-describe__chip--done {
+  .dm-shimmer {
     animation: none;
   }
 }
-/* The size menu (not drawn in Figma): a white list under the chip, rows 32 high in the chip's words */
+/* The size menu (not drawn in Figma): a dark list under the chip, in the chips' look, rows 32 high */
 .dm-describe__sizewrap {
   position: relative;
 }
@@ -3176,42 +3274,56 @@ button.dm-describe__chip:hover {
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
-  z-index: 2;
+  z-index: 6;
   display: flex;
   flex-direction: column;
   min-width: 100%;
   padding: 4px;
   box-sizing: border-box;
-  border: 1px solid #e4ddf7;
-  border-radius: 12px;
-  background: var(--dm-white);
-  box-shadow: 0 12px 16px 0 rgb(41 10 115 / 35%);
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 16px;
+  background: var(--dm-panel);
+  box-shadow: 0 12px 32px 0 rgb(41 10 115 / 35%);
 }
 .dm-describe__menuitem {
   height: 32px;
-  padding: 0 10px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--dm-pill);
   background: transparent;
-  color: #3b2f63;
-  font: 500 13px/16px Inter, system-ui, sans-serif;
+  color: var(--dm-white);
+  font: var(--dm-chip-font);
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
 }
 .dm-describe__menuitem:hover,
 .dm-describe__menuitem[aria-checked='true'] {
-  background: #f3f0fb;
+  background: rgb(255 255 255 / 8%);
+}
+/* A size with its hint under it (the old size cards' lines): 44 high, 16 px corners, the hint Regular 12 grey */
+.dm-describe__menuitem--hint {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  height: 44px;
+  border-radius: 16px;
+}
+.dm-describe__menuhint {
+  color: var(--dm-panel-muted);
+  font: 400 12px/15px Inter, system-ui, sans-serif;
 }
 /* The counter shows near the limit, left of the send button */
 .dm-describe__count {
   position: absolute;
   right: 66px;
   top: 80px;
-  color: rgb(28 21 48 / 45%);
+  color: rgb(255 255 255 / 45%);
   font: 500 12px/16px Inter, system-ui, sans-serif;
 }
-/* Send (360:7884): 40 round at 664, 68; pale #6B3FD8 at 25% until there are words, then #6B3FD8; the white arrow 18 */
+/* Send (400:12922): 40 round at 664, 68; #6B3FD8 at 25% until there are words, then #6B3FD8 with a soft glow; the white
+   arrow 18 */
 .dm-describe__send {
   position: absolute;
   left: 664px;
@@ -3222,17 +3334,20 @@ button.dm-describe__chip:hover {
   height: 40px;
   padding: 0;
   border: 0;
-  border-radius: 20px;
+  border-radius: var(--dm-pill);
   background: #6b3fd8;
+  box-shadow: 0 4px 12px 0 rgb(107 64 217 / 45%);
   cursor: pointer;
 }
 .dm-describe__send:disabled {
   background: rgb(107 63 216 / 25%);
+  box-shadow: none;
   cursor: default;
 }
-/* Stop (362:8205): #1C1530 with a 12 px white square, 3 px corners */
+/* Stop (400:13337): #1C1530 with a 12 px white square, 3 px corners */
 .dm-describe__send--stop {
   background: #1c1530;
+  box-shadow: none;
 }
 .dm-describe__stopmark {
   width: 12px;
@@ -3244,64 +3359,19 @@ button.dm-describe__chip:hover {
 .dm-describe__remove:focus-visible,
 .dm-describe__menuitem:focus-visible,
 .dm-describe__send:focus-visible {
-  outline: 2px solid #6b3fd8;
-  outline-offset: 2px;
-}
-/* "Try:" (360:7914): 18 under the box, centred, 8 apart; "Try:" Medium 13 white at 70%; chips white at 14%, 1 px white at
-   22%, round, padding 6/12, Medium 13 white */
-.dm-describe__try {
-  position: absolute;
-  top: 138px;
-  left: -20px;
-  right: -20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-.dm-describe__trylabel {
-  color: rgb(255 255 255 / 70%);
-  font: 500 13px/16px Inter, system-ui, sans-serif;
-}
-.dm-describe__suggestion {
-  padding: 6px 12px;
-  border: 1px solid rgb(255 255 255 / 22%);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 14%);
-  color: var(--dm-white);
-  font: 500 13px/16px Inter, system-ui, sans-serif;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.dm-describe__suggestion:hover {
-  background: rgb(255 255 255 / 22%);
-}
-.dm-describe__suggestion:focus-visible {
   outline: 2px solid var(--dm-white);
   outline-offset: 2px;
 }
-/* The status line (362:8411) and the kind error lines: Medium 13 white at 80%, centred, where the "Try:" row was */
+/* The kind error lines: Medium 13 white at 80%, centred, under the box */
 .dm-describe__line {
   position: absolute;
-  top: 145px;
+  top: 130px;
   left: -100px;
   right: -100px;
   margin: 0;
   color: rgb(255 255 255 / 80%);
   font: 500 13px/16px Inter, system-ui, sans-serif;
   text-align: center;
-}
-/* The privacy line (James, 28 Nov; not in Figma): one small grey line under the "Try:" row, inside the banner */
-.dm-describe__privacy {
-  position: absolute;
-  top: 174px;
-  left: -100px;
-  right: -100px;
-  margin: 0;
-  color: rgb(255 255 255 / 60%);
-  font: 400 11px/14px Inter, system-ui, sans-serif;
-  text-align: center;
-  white-space: nowrap;
 }
 .dm-tcard__button:focus-visible,
 .dm-cpill__go:focus-visible {
@@ -3585,7 +3655,8 @@ button.dm-describe__chip:hover {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-width: 180px;
+  /* 400:12657: the name ends with "…" at 96 */
+  max-width: 96px;
   white-space: nowrap;
 }
 .dm-cpill__name {
@@ -3601,7 +3672,7 @@ button.dm-describe__chip:hover {
 .dm-cpill__go {
   padding: 8px 14px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--dm-pill);
   background: #6b3fd8;
   color: var(--dm-white);
   font: 600 13px/16px Inter, system-ui, sans-serif;
@@ -3648,25 +3719,20 @@ button.dm-describe__chip:hover {
   justify-content: center;
   width: 156px;
   height: 34px;
-  border-radius: 8px;
+  border-radius: var(--dm-pill);
   background: #6b3fd8;
   color: var(--dm-white);
   font: 600 13px/normal Inter, system-ui, sans-serif;
 }
-/* Name (Semi Bold 14/22) and line (Regular 12, #A8A29E), 2 apart, 2 px in, 12 under the tile (310:618) */
+/* Name only (400:12550: Semi Bold 14/22, 2 px in, 12 under the tile); the length line is gone (28 Nov) */
 .dm-tcard__text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
   padding-left: 2px;
   white-space: nowrap;
 }
 .dm-tcard__name {
   font: 600 14px/22px Inter, system-ui, sans-serif;
-}
-.dm-tcard__line {
-  color: var(--dm-panel-muted);
-  font: 400 12px/normal Inter, system-ui, sans-serif;
 }
 
 /* ---------- Template tile (start screen v8 310:613 and New scene 305:704): 188 square, the format's flat screen inside ---------- */

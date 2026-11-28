@@ -19,6 +19,7 @@ import type { GuideMemory } from './guide/guideMemory'
 import { MIN_EDITOR_WIDTH } from './routes'
 import { StartScreen } from './start/StartScreen'
 import type { Opened } from './start/StartScreen'
+import type { SetupAsk, SetupOptions, SetupResult } from '../ai/setupClient'
 
 export function SmallScreenNote() {
   return (
@@ -60,6 +61,18 @@ export function devOpensSample(search: string = typeof window === 'undefined' ? 
 export function devOpensStart(search: string = typeof window === 'undefined' ? '' : window.location.search): boolean {
   if (!import.meta.env.DEV) return false
   return new URLSearchParams(search).has('start')
+}
+
+/**
+ * In development, `?start=1&ai=hold` makes "Describe it" wait for ever after Send, so the visual check can take a picture of
+ * the setting-up state (Figma 400:13104). Anywhere else: undefined (the real `/api/setup` client).
+ */
+export function devHoldRequest(search: string = typeof window === 'undefined' ? '' : window.location.search): ((ask: SetupAsk, opts?: SetupOptions) => Promise<SetupResult>) | undefined {
+  if (!devOpensStart(search) || new URLSearchParams(search).get('ai') !== 'hold') return undefined
+  return (_ask, opts) =>
+    new Promise((resolve) => {
+      opts?.signal?.addEventListener('abort', () => resolve({ kind: 'stopped' }))
+    })
 }
 
 /** In development, `?start=1&format=post` (or `wide`) opens the start screen with that size picked, for the visual check. */
@@ -254,6 +267,7 @@ export function App({ storage: given }: { storage?: ProjectStorage }) {
   return (
     <StartScreen
       initialFormat={devStartFormat()}
+      request={devHoldRequest()}
       saved={saved ? { project: saved.project, images: saved.library.store } : null}
       onContinue={saved ? () => setBoot({ kind: 'saved', ...saved }) : undefined}
       onOpen={(opened) => setBoot({ kind: 'new', opened: opened.library ? { ...opened, library: withTemplateUrls(opened.library) } : opened, n: Date.now() })}

@@ -12,7 +12,8 @@ import {
 } from "../templates/templates";
 import type { TemplateId } from "../templates/templates";
 import { TEMPLATE_IMAGES } from "../templates/images";
-import closeIcon from "./assets/figma/modal-close.svg";
+// the white x (Figma 400:29572): the old dark one could not be seen on the dark window (James, 28 Nov)
+import closeIcon from "./assets/figma/window-close.svg";
 import pauseIcon from "./assets/figma/modal-pause.svg";
 import playIcon from "./assets/figma/modal-play.svg";
 import { useImageLibrary, useLibraryVersion } from "./imageLibrary";
@@ -30,16 +31,6 @@ const FORMAT_TABS: readonly { id: FormatId; label: string }[] = [
 const TILE_SCALE = 136 / TILE;
 const LIVE = { width: 280, height: 157 };
 
-/** The line under the size switch (Figma 305:598): what the size is for, and its pixels. */
-export function sizeHint(choice: Choice, px: { width: number; height: number }): string {
-  const what: Record<Choice, string> = {
-    reel: "Best for TikTok, Reels and Status",
-    post: "Best for Instagram and Facebook feeds",
-    wide: "Best for YouTube and websites",
-    custom: "Your own size",
-  };
-  return `${what[choice]} · ${px.width} × ${px.height}`;
-}
 /** The longest scene name (the store keeps 40). */
 export const MAX_SCENE_NAME = 40;
 
@@ -75,9 +66,9 @@ function SideInput({
 }
 
 /**
- * The New scene window (Figma 05 "New scene modal v3 — Dark" 90:1120): the formats and "+ Custom size", the templates, and on
- * the right a live preview of the chosen one with its name, a line about it and its size, the Scene name, Cancel and Create
- * scene (R8.2). Create scene adds the scene after the current one and puts it on the canvas (R8.3). Escape, the x or Cancel
+ * The New scene window (Figma "Apple look" 12, 400:27446): the formats and "+ Custom size", the templates, and on the right
+ * a live preview of the chosen one with its name and its size, the Scene name, Cancel and Create scene (R8.2). The "Best
+ * for…" line and the line about each template were taken out (James, 28 Nov). Create scene adds the scene after the current one and puts it on the canvas (R8.3). Escape, the x or Cancel
  * closes it without a change.
  */
 export function NewSceneWindow({ onClose }: { onClose: () => void }) {
@@ -176,7 +167,7 @@ export function NewSceneWindow({ onClose }: { onClose: () => void }) {
             aria-label="Close"
             onClick={onClose}
           >
-            <img src={closeIcon} alt="" width={16} height={16} />
+            <img src={closeIcon} alt="" width={12} height={12} />
           </button>
         </header>
         <div className="dm-newscene__line" aria-hidden="true" />
@@ -234,9 +225,6 @@ export function NewSceneWindow({ onClose }: { onClose: () => void }) {
                 </button>
               )}
             </div>
-            <p className="dm-newscene__hint" aria-live="polite">
-              {sizeHint(format, px)}
-            </p>
             <p className="dm-newscene__label">Templates</p>
             <ul
               className="dm-newscene__grid"
@@ -310,7 +298,6 @@ export function NewSceneWindow({ onClose }: { onClose: () => void }) {
             </div>
             <div className="dm-newscene__info">
               <p className="dm-newscene__infoname">{info.name}</p>
-              <p className="dm-newscene__about">{info.about}</p>
             </div>
             <p className="dm-newscene__size">
               <span>Size</span>
