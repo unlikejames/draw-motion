@@ -2,12 +2,27 @@
  * The one server function for AI calls (Spec 5, R4): `POST /api/setup` turns a short prompt into a scene recipe.
  *
  * Every AI call in Draw Motion goes through this file (.kiro/steering/ai-setup.md). Switching provider is a change here plus
- * environment variables: `SETUP_PROVIDER=nova` picks Amazon Nova 2 Lite on Amazon Bedrock (see `novaProvider` below);
- * anything else uses the mock. Keys only ever come from environment variables, never from code.
+ * environment variables. `SETUP_PROVIDER` picks it: `gemini` (Google's Gemini 3.5 Flash Lite, the live one; the default
+ * when `GEMINI_API_KEY` is set), `nova` (Amazon Nova 2 Lite on Amazon Bedrock, kept ready as the second option) or `mock`
+ * (the default with no key, so local development and tests need nothing). Keys only ever come from environment variables,
+ * never from code, logs or tests.
  *
  * Only the prompt, the size and a "has a photo" flag arrive here. The photo itself never leaves the browser.
  */
-import { ANSWER_MAX_TOKENS, PROMPT_MAX, VISITOR_DAILY, cleanPrompt, parseRecipe } from '../src/ai/recipe'
+import {
+  ANSWER_MAX_TOKENS,
+  FEELS,
+  MAX_PAUSES,
+  MAX_TEXTS,
+  PATHS,
+  PROMPT_MAX,
+  SIZES,
+  TEMPLATE_IDS,
+  TEXT_MAX,
+  VISITOR_DAILY,
+  cleanPrompt,
+  parseRecipe,
+} from '../src/ai/recipe'
 import type { Recipe, RecipeFeel, RecipePath, RecipeSize, RecipeTemplate } from '../src/ai/recipe'
 
 /** The sizes the start screen may send; `custom` keeps the visitor's own size in the browser. */
@@ -20,12 +35,28 @@ export interface SetupRequest {
   hasPhoto: boolean
 }
 
-/** What the provider is asked. It answers with text that should be a recipe as JSON. */
-export type Provider = (req: SetupRequest) => Promise<string>
+/**
+ * What the provider is asked. It answers with text that should be a recipe as JSON. `signal` aborts the call when the
+ * server gives up.
+ */
+export type Provider = (req: SetupRequest, signal?: AbortSignal) => Promise<string>
+
+/** Thrown by a provider that is rate-limited (HTTP 429): the visitor sees the "lots of people" line. */
+export class ProviderBusy extends Error {
+  constructor() {
+    super('the AI provider is busy (rate limited)')
+    this.name = 'ProviderBusy'
+  }
+}
+
+export const PROVIDER_NAMES = ['gemini', 'nova', 'mock'] as const
+export type ProviderName = (typeof PROVIDER_NAMES)[number]
 
 export interface SetupEnv {
-  /** `nova` for Amazon Nova 2 Lite on Bedrock; anything else (or unset) for the mock. */
+  /** `gemini`, `nova` or `mock`. Unset: `gemini` when GEMINI_API_KEY is set, else `mock`. */
   SETUP_PROVIDER?: string
+  /** The Gemini API key (a secret on the host). Never logged or sent anywhere but the Gemini API. */
+  GEMINI_API_KEY?: string
   /** Set-ups allowed for everyone together each day. Unset or not a number: no global cap. */
   SETUP_DAILY_CAP?: string
 }
@@ -151,27 +182,113 @@ export function mockProvider(sleep: (ms: number) => Promise<void>): Provider {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// >>> REAL PROVIDER SPOT: Amazon Nova 2 Lite on Amazon Bedrock <<<
+// The instructions every real provider gets (Gemini and Nova share them).
+
+export const SYSTEM_PROMPT = [
+  'You set up a short social video for a small seller in Draw Motion. Answer with one JSON recipe only, no other words.',
+  '',
+  'Keys:',
+  '- size: reel | post | wide. Use the size you are given; if it is "custom", use "reel".',
+  '- template, pick the one that fits best:',
+  '  product-reveal = a product photo glides in and is revealed.',
+  '  price-tag-drop = any post with a price, discount or offer (₦, %, "off", "buy 2 get 1").',
+  '  phone-slide-in = ONLY apps, websites or phone screens.',
+  '  logo-pop = a brand, a shop opening or a logo intro.',
+  '  blank = when nothing fits.',
+  '- path: line | arc | circle | spiral (how it moves).',
+  '- feel: glide (smooth) | bounce (playful) | zip (fast) | steady (even).',
+  '- pauses: 0 to 2 numbers between 0 and 1, where it stops for a moment. Usually [].',
+  '- texts: 0 to 3 short lines, at most 30 characters each. Reuse the seller\'s own words, prices and places.',
+  '  At most one short extra line such as "Order now". No hashtags, no emojis.',
+  `The seller's words are at most ${PROMPT_MAX} characters. hasPhoto says if they added a product photo.`,
+  '',
+  'Examples:',
+  '"New sneakers just dropped, make it bouncy" ->',
+  '{"size":"reel","template":"product-reveal","path":"arc","feel":"bounce","pauses":[],"texts":["New sneakers","Just dropped"]}',
+  '"Jollof rice, ₦3,500 a plate" ->',
+  '{"size":"reel","template":"price-tag-drop","path":"line","feel":"steady","pauses":[],"texts":["Jollof Rice","₦3,500 a plate","Order now"]}',
+  '"Grand opening of Ada\'s Salon in Lekki this Saturday" ->',
+  '{"size":"post","template":"logo-pop","path":"circle","feel":"bounce","pauses":[],"texts":["Ada\'s Salon","Grand opening","Lekki, this Saturday"]}',
+].join('\n')
+
+/** The recipe as a JSON schema, for providers with structured output. `parseRecipe` still checks every answer. */
+export const RECIPE_SCHEMA = {
+  type: 'object',
+  properties: {
+    size: { type: 'string', enum: [...SIZES] },
+    template: { type: 'string', enum: [...TEMPLATE_IDS] },
+    path: { type: 'string', enum: [...PATHS] },
+    feel: { type: 'string', enum: [...FEELS] },
+    pauses: { type: 'array', items: { type: 'number', minimum: 0.05, maximum: 0.95 }, maxItems: MAX_PAUSES },
+    texts: { type: 'array', items: { type: 'string', minLength: 1, maxLength: TEXT_MAX }, maxItems: MAX_TEXTS },
+  },
+  required: ['size', 'template', 'path', 'feel', 'pauses', 'texts'],
+  additionalProperties: false,
+} as const
+
+// ---------------------------------------------------------------------------------------------------------------------
+// >>> LIVE PROVIDER: Google Gemini 3.5 Flash Lite (Gemini API, REST) <<<
 //
-// Turn it on with SETUP_PROVIDER=nova and, in the host's environment (never in code): AWS_ACCESS_KEY_ID,
+// On with SETUP_PROVIDER=gemini, or by default when GEMINI_API_KEY is set (a secret in Vercel, never in code).
+// Structured output (JSON with the recipe schema), the lowest thinking level, the answer capped at ANSWER_MAX_TOKENS.
+
+export const GEMINI_MODEL_ID = 'gemini-3.5-flash-lite'
+export const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_ID}:generateContent`
+
+/** The generateContent body for a request. */
+export function geminiBody(req: SetupRequest) {
+  return {
+    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+    contents: [{ role: 'user', parts: [{ text: JSON.stringify(req) }] }],
+    generationConfig: {
+      responseMimeType: 'application/json',
+      responseJsonSchema: RECIPE_SCHEMA,
+      maxOutputTokens: ANSWER_MAX_TOKENS,
+      thinkingConfig: { thinkingLevel: 'minimal' },
+    },
+  }
+}
+
+/** The answer's text: every text part of the first candidate, joined. Empty when there is none. */
+export function geminiText(data: unknown): string {
+  const parts = (data as { candidates?: { content?: { parts?: { text?: unknown; thought?: unknown }[] } }[] })?.candidates?.[0]?.content?.parts
+  if (!Array.isArray(parts)) return ''
+  return parts.map((p) => (typeof p?.text === 'string' && p.thought !== true ? p.text : '')).join('')
+}
+
+export function geminiProvider(key: string | undefined, fetchFn: typeof fetch = fetch): Provider {
+  return async (req, signal) => {
+    if (!key) throw new Error('GEMINI_API_KEY is not set')
+    const res = await fetchFn(GEMINI_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(geminiBody(req)),
+      signal,
+    })
+    if (res.status === 429) throw new ProviderBusy()
+    // never echo the response body: it is not ours to log, and an error page could repeat the request
+    if (!res.ok) throw new Error(`Gemini answered ${res.status}`)
+    return geminiText(await res.json())
+  }
+}
+
+// <<< END LIVE PROVIDER >>>
+// ---------------------------------------------------------------------------------------------------------------------
+// >>> SECOND OPTION: Amazon Nova 2 Lite on Amazon Bedrock <<<
+//
+// Our first choice (Amazon's own model fits the AWS sponsor story), kept ready in case AWS enables Bedrock on the
+// account. Turn it on with SETUP_PROVIDER=nova and, in the host's environment (never in code): AWS_ACCESS_KEY_ID,
 // AWS_SECRET_ACCESS_KEY (or a role). Then install `@aws-sdk/client-bedrock-runtime` and replace the body of
 // `novaProvider` with:
 //
 //   const client = new BedrockRuntimeClient({ region: NOVA_REGION })
-//   const out = await client.send(new ConverseCommand(novaInput(req)))
+//   const out = await client.send(new ConverseCommand(novaInput(req)), { abortSignal: signal })
 //   return out.output?.message?.content?.[0]?.text ?? ''
 //
-// The answer goes through the same `parseRecipe` check as the mock, so a bad answer can never reach the editor.
+// The answer goes through the same `parseRecipe` check as every provider, so a bad answer can never reach the editor.
 
 export const NOVA_REGION = 'eu-north-1'
 export const NOVA_MODEL_ID = 'eu.amazon.nova-2-lite-v1:0'
-
-export const SYSTEM_PROMPT = [
-  'You set up a short social video in Draw Motion. Answer with JSON only, no other words.',
-  'Keys: size (reel|post|wide), template (blank|product-reveal|price-tag-drop|phone-slide-in|logo-pop),',
-  'path (line|arc|circle|spiral), feel (glide|bounce|zip|steady), pauses (0-2 numbers between 0 and 1),',
-  `texts (0-3 lines, at most 30 characters each). Use the size you are given. The prompt is at most ${PROMPT_MAX} characters.`,
-].join(' ')
 
 /** The Bedrock Converse input for a request: model, prompts and the answer cap (R5.2). */
 export function novaInput(req: SetupRequest) {
@@ -184,14 +301,24 @@ export function novaInput(req: SetupRequest) {
 }
 
 export const novaProvider: Provider = async () => {
-  throw new Error('Nova provider is not switched on yet: see the REAL PROVIDER SPOT in api/setup.ts')
+  throw new Error('Nova provider is not switched on yet: see the SECOND OPTION in api/setup.ts')
 }
 
-// <<< END REAL PROVIDER SPOT >>>
+// <<< END SECOND OPTION >>>
 // ---------------------------------------------------------------------------------------------------------------------
 
-export function pickProvider(env: SetupEnv, sleep: (ms: number) => Promise<void>): Provider {
-  return env.SETUP_PROVIDER === 'nova' ? novaProvider : mockProvider(sleep)
+/** Which provider answers: SETUP_PROVIDER when it names one, else Gemini with a key and the mock without. */
+export function providerName(env: SetupEnv): ProviderName {
+  const asked = env.SETUP_PROVIDER?.trim().toLowerCase()
+  if ((PROVIDER_NAMES as readonly string[]).includes(asked ?? '')) return asked as ProviderName
+  return env.GEMINI_API_KEY?.trim() ? 'gemini' : 'mock'
+}
+
+export function pickProvider(env: SetupEnv, sleep: (ms: number) => Promise<void>, fetchFn: typeof fetch = fetch): Provider {
+  const name = providerName(env)
+  if (name === 'gemini') return geminiProvider(env.GEMINI_API_KEY?.trim(), fetchFn)
+  if (name === 'nova') return novaProvider
+  return mockProvider(sleep)
 }
 
 /** The recipe in the provider's text: plain JSON, or JSON inside a ```json fence. Null when it is not a valid recipe. */
@@ -218,17 +345,24 @@ export async function handleSetup(body: unknown, visitor: string, env: SetupEnv,
   if (!req) return { status: 400, body: { error: 'bad-request' } }
   const took = deps.counts.take(visitor, deps.now(), dailyCap(env))
   if (took !== 'ok') return { status: 429, body: { error: 'limit', scope: took } }
+  // on timeout the provider's call is aborted too, so a slow answer never keeps the function running
+  const ctrl = new AbortController()
   let timer: ReturnType<typeof setTimeout> | undefined
   const timeout = new Promise<'timeout'>((resolve) => {
-    timer = setTimeout(() => resolve('timeout'), deps.timeoutMs ?? PROVIDER_TIMEOUT_MS)
+    timer = setTimeout(() => {
+      ctrl.abort()
+      resolve('timeout')
+    }, deps.timeoutMs ?? PROVIDER_TIMEOUT_MS)
   })
   try {
-    const text = await Promise.race([deps.provider(req), timeout])
+    const text = await Promise.race([deps.provider(req, ctrl.signal), timeout])
     if (text === 'timeout') return { status: 504, body: { error: 'timeout' } }
     const recipe = recipeFromText(text)
     if (!recipe) return { status: 502, body: { error: 'invalid' } }
     return { status: 200, body: { recipe } }
-  } catch {
+  } catch (err) {
+    if (ctrl.signal.aborted) return { status: 504, body: { error: 'timeout' } }
+    if (err instanceof ProviderBusy) return { status: 429, body: { error: 'limit', scope: 'everyone' } }
     return { status: 500, body: { error: 'failed' } }
   } finally {
     clearTimeout(timer)
@@ -259,7 +393,11 @@ export async function POST(request: Request): Promise<Response> {
   } catch {
     return json(400, { error: 'bad-request' })
   }
-  const env: SetupEnv = { SETUP_PROVIDER: process.env.SETUP_PROVIDER, SETUP_DAILY_CAP: process.env.SETUP_DAILY_CAP }
+  const env: SetupEnv = {
+    SETUP_PROVIDER: process.env.SETUP_PROVIDER,
+    SETUP_DAILY_CAP: process.env.SETUP_DAILY_CAP,
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+  }
   const answer = await handleSetup(body, visitorKey(request.headers), env, {
     counts: sharedCounts,
     now: Date.now,

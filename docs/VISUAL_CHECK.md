@@ -613,3 +613,6 @@ Intentional differences:
 - The send and stop buttons are 40 px as drawn, under the 44 px for main buttons; they sit inside the box. The Continue button is 32 px high as drawn.
 - The Continue pill's heading row is 47 high (the pill's height) instead of 20, with the gaps moved so 1440 x 831 is unchanged; a short window then never pushes the pill onto the banner.
 - Not checked at 1440 x 1024 or 1430 x 757: the browser window here is 1280 x 657. The layout tests cover those sizes.
+
+## 2026-11-28 Privacy line under the prompt box (James; not in Figma)
+"What you type is sent to Google's Gemini AI to set up your post. Your photo stays on your device." One line, Inter 11/14, white at 60%, centred, 174 px under the top of the box (band y 260 to 274, inside the 276 px banner), under the "Try:" row and the status line. Intentional difference from Figma 360:7525 (James's request). Things I couldn't check: a screenshot, because the browser tool's screenshots failed this session; tests cover the text, that it stays while setting up, and its font.

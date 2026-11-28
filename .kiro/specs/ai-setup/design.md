@@ -11,8 +11,8 @@
 | `src/app/start/DescribeBox.tsx` | The prompt box, chips, size menu, send/stop, suggestions, setting-up steps and the status line. |
 | `src/app/start/ContinuePill.tsx` | The small Continue pill next to the templates heading. |
 | `vite.config.ts` | In development, `/api/setup` is served by the same `api/setup.ts` (a small middleware), so the start screen works with `npm run dev`. |
-| `.kiro/steering/ai-setup.md` | Why Nova 2 Lite, no keys in code, one file for AI calls. |
-| `scripts/kiro-hooks/secrets-check.mjs` + `.kiro/hooks/secrets-check.json` + git `pre-commit` | Block commits with AWS-looking keys; flag other model ids. |
+| `.kiro/steering/ai-setup.md` | Gemini 3.5 Flash Lite live, Nova 2 Lite as the second option (and why), no keys in code, one file for AI calls. |
+| `scripts/kiro-hooks/secrets-check.mjs` + `.kiro/hooks/secrets-check.json` + git `pre-commit` | Block commits with AWS-looking keys or Google API keys; flag model ids other than the two allowed. |
 
 ## Flow
 1. Mary types and presses send. `DescribeBox` goes to `setting-up` and calls `requestSetup`.
@@ -28,10 +28,23 @@
 Counts are kept in memory in the function (per instance, reset each day by date). That is enough for a hackathon demo; a
 shared store (for example Vercel KV) would make them exact across instances. Noted in DECISIONS.
 
-## Real provider (later)
+## Live provider: Gemini 3.5 Flash Lite (28 Nov)
+`geminiProvider` in `api/setup.ts` posts to
+`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent` with the key in the
+`x-goog-api-key` header (never in the URL). Body: `systemInstruction` (`SYSTEM_PROMPT`), the request as JSON in one user
+turn, and `generationConfig` with `responseMimeType: application/json`, `responseJsonSchema: RECIPE_SCHEMA`,
+`maxOutputTokens: ANSWER_MAX_TOKENS`, `thinkingConfig.thinkingLevel: minimal`. No temperature (deprecated for this
+model). On the server timeout `handleSetup` aborts the call. A 429 throws `ProviderBusy`, which answers 429 with scope
+`everyone` (the "lots of people" line). Any other error answers 500. The response body is never logged.
+
+`providerName(env)`: `SETUP_PROVIDER` when it is `gemini`, `nova` or `mock`; otherwise `gemini` when `GEMINI_API_KEY`
+is set, else `mock`.
+
+## Second option: Nova 2 Lite
 Inside `api/setup.ts`, `novaProvider` is the marked spot: `@aws-sdk/client-bedrock-runtime` `ConverseCommand`, region
 `eu-north-1`, `modelId: 'eu.amazon.nova-2-lite-v1:0'`, `inferenceConfig.maxTokens: ANSWER_MAX_TOKENS`, credentials from
-`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` (or the role). Picked with `SETUP_PROVIDER=nova`. Not installed or called yet.
+`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` (or the role). Picked with `SETUP_PROVIDER=nova`. Not installed or called:
+Bedrock is not enabled on the account (DECISIONS, 28 Nov). It gets the same `SYSTEM_PROMPT`.
 
 ## Errors (friendly lines)
 | Case | Line |

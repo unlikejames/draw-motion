@@ -589,3 +589,14 @@
 - Options: Netlify (the first plan, static only) or Vercel. Choice: Vercel, live at trydrawmotion.vercel.app.
 - Why: the "Describe it" server function `api/setup` runs as a Vercel function, next to the static build.
 - tech.md now says Vercel. Older notes that mention Netlify are kept as history (for example the 2026-11-23 BUILD_LOG line about `public/_redirects`).
+
+## 2026-11-28: Live AI switched from Nova 2 Lite to Gemini 3.5 Flash Lite (James)
+- Why: James's AWS account is blocked from running any Bedrock model. Every call fails with "ValidationException: Operation not allowed", on Nova 2 Lite and Nova Lite, in-region and cross-region. AWS support case 179580318700155 had been unassigned for over 24 hours.
+- Options: wait for AWS (risky before the 3 Dec deadline), or switch to another provider and keep Nova ready. Choice: Google's Gemini API with `gemini-3.5-flash-lite` as the live provider; Nova 2 Lite stays wired as the second option, still our first choice for the AWS sponsor story. Switch back with `SETUP_PROVIDER=nova` if AWS unlocks the account before 3 Dec.
+- How: a REST call (no SDK, nothing to install), the key in the `x-goog-api-key` header from `GEMINI_API_KEY` (a Vercel secret). Structured output with a JSON schema of the recipe, thinking level `minimal`, `maxOutputTokens` 400. No temperature: the model ignores it and later models reject it. The answer still goes through `parseRecipe` on the server and in the browser.
+- Provider choice: `SETUP_PROVIDER` (`gemini`, `nova`, `mock`) wins; unset means `gemini` with a key and `mock` without, so local dev and tests need nothing.
+- A Gemini 429 shows the "Lots of people are setting up posts right now" line (it is a limit for everyone). It still counts toward the visitor's 5 a day; refunding it was not asked for.
+- On the server timeout the Gemini call is aborted, so a slow answer does not keep the function running.
+- `SYSTEM_PROMPT` is shared by Gemini and Nova, so Nova gets the better instructions too. The Nova call itself is unchanged.
+- Privacy line: always shown, also in local dev where the mock answers. It sits under the "Try:" row, inside the banner (11 px, white at 60%). Not in Figma.
+- The secrets hook now allows `gemini-3.5-flash-lite` and Nova 2 Lite, and blocks Google API keys (`AIza` and 35 characters).

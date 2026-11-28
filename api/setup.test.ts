@@ -1,14 +1,21 @@
 import fc from 'fast-check'
 import { describe, expect, it, vi } from 'vitest'
 import { parseRecipe, PROMPT_MAX, VISITOR_DAILY, ANSWER_MAX_TOKENS } from '../src/ai/recipe'
+// (the Gemini key in these tests is the stand-in 'test-key'; real keys live only in the host's environment)
 import {
   DailyCounts,
+  GEMINI_URL,
   GET,
   NOVA_MODEL_ID,
   NOVA_REGION,
   POST,
+  RECIPE_SCHEMA,
+  SYSTEM_PROMPT,
   dailyCap,
+  geminiProvider,
+  geminiText,
   handleSetup,
+  providerName,
   mockProvider,
   mockRecipe,
   mockTexts,
@@ -138,11 +145,24 @@ describe('provider answers are checked again (R3.2, R4.4)', () => {
   })
 })
 
-describe('provider switch and Nova spot (R4.4, R4.5)', () => {
-  it('mock unless SETUP_PROVIDER=nova', async () => {
+describe('provider choice from env (R4.4, R4.5)', () => {
+  it('SETUP_PROVIDER wins; unset: Gemini with a key, the mock without', () => {
+    expect(providerName({})).toBe('mock')
+    expect(providerName({ GEMINI_API_KEY: '  ' })).toBe('mock')
+    expect(providerName({ GEMINI_API_KEY: 'test-key' })).toBe('gemini')
+    expect(providerName({ GEMINI_API_KEY: 'test-key', SETUP_PROVIDER: 'mock' })).toBe('mock')
+    expect(providerName({ GEMINI_API_KEY: 'test-key', SETUP_PROVIDER: 'Nova' })).toBe('nova')
+    expect(providerName({ SETUP_PROVIDER: 'gemini' })).toBe('gemini')
+    expect(providerName({ SETUP_PROVIDER: 'something-else' })).toBe('mock')
+  })
+
+  it('each name gets its provider; Gemini with no key fails kindly (500), never calls out', async () => {
     const sleep = async () => {}
-    expect(recipeFromText(await pickProvider({}, sleep)(req('shoe')))).not.toBeNull()
-    await expect(pickProvider({ SETUP_PROVIDER: 'nova' }, sleep)(req('shoe'))).rejects.toThrow(/REAL PROVIDER SPOT/)
+    const fetchFn = vi.fn<typeof fetch>()
+    expect(recipeFromText(await pickProvider({}, sleep, fetchFn)(req('shoe')))).not.toBeNull()
+    await expect(pickProvider({ SETUP_PROVIDER: 'nova' }, sleep, fetchFn)(req('shoe'))).rejects.toThrow(/SECOND OPTION|REAL PROVIDER SPOT|not switched on/)
+    expect((await handleSetup(req('x'), 'v:a', {}, deps({ provider: pickProvider({ SETUP_PROVIDER: 'gemini' }, sleep, fetchFn) }))).status).toBe(500)
+    expect(fetchFn).not.toHaveBeenCalled()
   })
 
   it('Nova 2 Lite in eu-north-1, answer capped', () => {
@@ -151,6 +171,77 @@ describe('provider switch and Nova spot (R4.4, R4.5)', () => {
     const input = novaInput(req('shoe'))
     expect(input.modelId).toBe(NOVA_MODEL_ID)
     expect(input.inferenceConfig.maxTokens).toBe(ANSWER_MAX_TOKENS)
+  })
+})
+
+describe('Gemini provider (live; fetch is mocked, the key is a stand-in)', () => {
+  const KEY = 'test-key'
+  const good = mockRecipe(req('Jollof rice, ₦3,500 a plate'))
+  const geminiAnswer = (text: string, status = 200) =>
+    new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text }] } }] }), { status, headers: { 'content-type': 'application/json' } })
+  const withFetch = (fetchFn: typeof fetch, timeoutMs?: number) => deps({ provider: geminiProvider(KEY, fetchFn), timeoutMs })
+
+  it('asks gemini-3.5-flash-lite with the key in a header, JSON with the recipe schema, minimal thinking, 400 tokens', async () => {
+    const fetchFn = vi.fn<typeof fetch>(async () => geminiAnswer(JSON.stringify(good)))
+    const answer = await handleSetup(req('Jollof rice, ₦3,500 a plate', { hasPhoto: true }), 'v:a', {}, withFetch(fetchFn))
+    expect(answer).toEqual({ status: 200, body: { recipe: good } })
+    const [url, init] = fetchFn.mock.calls[0] ?? []
+    expect(url).toBe(GEMINI_URL)
+    expect(String(url)).toContain('gemini-3.5-flash-lite:generateContent')
+    expect(String(url)).not.toContain(KEY)
+    expect((init?.headers as Record<string, string>)['x-goog-api-key']).toBe(KEY)
+    const body = JSON.parse(String(init?.body))
+    expect(body.generationConfig).toEqual({
+      responseMimeType: 'application/json',
+      responseJsonSchema: RECIPE_SCHEMA,
+      maxOutputTokens: ANSWER_MAX_TOKENS,
+      thinkingConfig: { thinkingLevel: 'minimal' },
+    })
+    expect(body.generationConfig).not.toHaveProperty('temperature')
+    // only the prompt, the size and the photo flag go out, never a photo
+    expect(JSON.parse(body.contents[0].parts[0].text)).toEqual({ prompt: 'Jollof rice, ₦3,500 a plate', size: 'reel', hasPhoto: true })
+    expect(body.systemInstruction.parts[0].text).toBe(SYSTEM_PROMPT)
+  })
+
+  it('bad JSON or a recipe that breaks the rules is a 502', async () => {
+    expect(await handleSetup(req('x'), 'v:a', {}, withFetch(async () => geminiAnswer('{"size": "reel",')))).toEqual({ status: 502, body: { error: 'invalid' } })
+    expect((await handleSetup(req('x'), 'v:a', {}, withFetch(async () => geminiAnswer(JSON.stringify({ ...good, texts: ['x'.repeat(31)] }))))).status).toBe(502)
+    expect((await handleSetup(req('x'), 'v:a', {}, withFetch(async () => new Response('{}', { status: 200 })))).status).toBe(502)
+  })
+
+  it('a slow answer is a 504 and the call is aborted', async () => {
+    const signals: AbortSignal[] = []
+    const slow: typeof fetch = (_u, init) => {
+      if (init?.signal) signals.push(init.signal)
+      return new Promise((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))))
+    }
+    expect(await handleSetup(req('x'), 'v:a', {}, withFetch(slow, 5))).toEqual({ status: 504, body: { error: 'timeout' } })
+    expect(signals[0]?.aborted).toBe(true)
+  })
+
+  it('a 429 from Gemini gives the "lots of people" limit; other errors a 500; no key text in either', async () => {
+    const busy = await handleSetup(req('x'), 'v:a', {}, withFetch(async () => new Response('{"error":{"code":429}}', { status: 429 })))
+    expect(busy).toEqual({ status: 429, body: { error: 'limit', scope: 'everyone' } })
+    const down = await handleSetup(req('x'), 'v:a', {}, withFetch(async () => new Response('oops', { status: 503 })))
+    expect(down).toEqual({ status: 500, body: { error: 'failed' } })
+    expect(JSON.stringify([busy, down])).not.toContain(KEY)
+  })
+
+  it('reads every text part, skipping thoughts', () => {
+    expect(geminiText({ candidates: [{ content: { parts: [{ text: 'a', thought: true }, { text: '{"x"' }, { text: ':1}' }] } }] })).toBe('{"x":1}')
+    expect(geminiText(null)).toBe('')
+    expect(geminiText({ candidates: [] })).toBe('')
+  })
+
+  it('the instructions describe each template and carry the Nigerian example', () => {
+    expect(SYSTEM_PROMPT).toMatch(/phone-slide-in = ONLY apps, websites or phone screens/)
+    expect(SYSTEM_PROMPT).toMatch(/price-tag-drop = any post with a price, discount or offer/)
+    expect(SYSTEM_PROMPT).toContain('"Jollof rice, ₦3,500 a plate"')
+    expect(SYSTEM_PROMPT).toMatch(/No hashtags, no emojis/)
+    // every example in it is itself a valid recipe
+    const examples = SYSTEM_PROMPT.split('\n').filter((l) => l.startsWith('{'))
+    expect(examples).toHaveLength(3)
+    for (const e of examples) expect(parseRecipe(JSON.parse(e))).not.toBeNull()
   })
 })
 
@@ -163,6 +254,9 @@ describe('HTTP entry', () => {
 
   it('POST answers JSON; bad JSON is 400; GET is 405', async () => {
     vi.useFakeTimers()
+    // the mock answers here, whatever the machine running the tests has set
+    vi.stubEnv('GEMINI_API_KEY', '')
+    vi.stubEnv('SETUP_PROVIDER', 'mock')
     try {
       const pending = POST(new Request('http://x/api/setup', { method: 'POST', body: JSON.stringify(req('bouncy shoe')), headers: { 'x-dm-visitor': 'test-visitor-1' } }))
       await vi.advanceTimersByTimeAsync(1000)
@@ -171,6 +265,7 @@ describe('HTTP entry', () => {
       expect(((await res.json()) as { recipe: { feel: string } }).recipe.feel).toBe('bounce')
     } finally {
       vi.useRealTimers()
+      vi.unstubAllEnvs()
     }
     expect((await POST(new Request('http://x/api/setup', { method: 'POST', body: '{nope' }))).status).toBe(400)
     expect((await POST(new Request('http://x/api/setup', { method: 'POST', body: 'x'.repeat(3000) }))).status).toBe(413)

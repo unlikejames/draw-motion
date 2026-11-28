@@ -3291,6 +3291,18 @@ button.dm-describe__chip:hover {
   font: 500 13px/16px Inter, system-ui, sans-serif;
   text-align: center;
 }
+/* The privacy line (James, 28 Nov; not in Figma): one small grey line under the "Try:" row, inside the banner */
+.dm-describe__privacy {
+  position: absolute;
+  top: 174px;
+  left: -100px;
+  right: -100px;
+  margin: 0;
+  color: rgb(255 255 255 / 60%);
+  font: 400 11px/14px Inter, system-ui, sans-serif;
+  text-align: center;
+  white-space: nowrap;
+}
 .dm-tcard__button:focus-visible,
 .dm-cpill__go:focus-visible {
   outline: 2px solid var(--dm-white);

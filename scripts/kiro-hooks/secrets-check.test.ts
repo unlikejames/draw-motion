@@ -20,12 +20,40 @@ describe('secrets check (Spec 5, R6)', () => {
     expect(checkLine("const secret = process.env.AWS_SECRET_ACCESS_KEY")).toEqual([])
   })
 
-  it('flags model ids other than Nova 2 Lite', () => {
+  it('flags model ids other than Nova 2 Lite and Gemini 3.5 Flash Lite', () => {
     expect(checkLine("modelId: 'eu.amazon.nova-2-lite-v1:0'")).toEqual([])
     expect(checkLine('amazon.nova-2-lite-v1:0')).toEqual([])
-    expect(checkLine(`modelId: '${other('eu.amazon', 'nova-pro-v1:0')}'`)).toEqual([{ kind: 'model', detail: `model id "${other('eu.amazon', 'nova-pro-v1:0')}" is not Amazon Nova 2 Lite` }])
+    expect(checkLine(`modelId: '${other('eu.amazon', 'nova-pro-v1:0')}'`)).toEqual([
+      { kind: 'model', detail: `model id "${other('eu.amazon', 'nova-pro-v1:0')}" is not Gemini 3.5 Flash Lite or Amazon Nova 2 Lite` },
+    ])
     expect(checkLine(`'${other('anthropic', 'claude' + '-3-haiku')}'`)[0]?.kind).toBe('model')
     expect(checkLine(`model: '${'gpt' + '-4o-mini'}'`)[0]?.kind).toBe('model')
+  })
+
+  it('allows Gemini 3.5 Flash Lite (live), flags other Gemini models', () => {
+    expect(checkLine("export const GEMINI_MODEL_ID = 'gemini-3.5-flash-lite'")).toEqual([])
+    expect(checkLine('models/gemini-3.5-flash-lite:generateContent')).toEqual([])
+    expect(checkLine('The live model is gemini-3.5-flash-lite.')).toEqual([])
+    expect(checkLine(`'${'gemini' + '-3.6-flash'}'`)[0]?.kind).toBe('model')
+    expect(checkLine(`'${'gemini' + '-3.5-flash'}'`)[0]?.kind).toBe('model')
+  })
+
+  it('blocks Google API keys, not the variable name', () => {
+    const fakeGoogle = 'AIza' + 'SyD-EXAMPLE_ONLY_notARealKey0123456'
+    expect(fakeGoogle).toHaveLength(39)
+    expect(checkLine(`GEMINI_API_KEY=${fakeGoogle}`)).toEqual([{ kind: 'secret', detail: 'looks like a Google API key' }])
+    expect(checkLine(`headers: { 'x-goog-api-key': '${fakeGoogle}' }`)[0]?.kind).toBe('secret')
+    expect(checkLine("headers: { 'x-goog-api-key': key }")).toEqual([])
+    expect(checkLine('GEMINI_API_KEY: process.env.GEMINI_API_KEY')).toEqual([])
+  })
+
+  it('[PBT] any AIza key of the right length in any line is blocked', () => {
+    const key = fc.stringMatching(/^[0-9A-Za-z_-]{35}$/).map((s) => 'AIza' + s)
+    fc.assert(
+      fc.property(key, fc.constantFrom(' ', "'", '"', '=', ''), (k, edge) => {
+        expect(checkLine(`key${edge === '' ? '=' : edge}${k}${edge}`).some((p) => p.kind === 'secret')).toBe(true)
+      }),
+    )
   })
 
   it('code that only looks like a provider name is not a model id', () => {
