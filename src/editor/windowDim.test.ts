@@ -69,6 +69,11 @@ describe('the dims and windows, as in Figma "Apple look" (28 Nov; Figma wins)', 
   it('every window in the app (aria-modal) sits on a dim', () => {
     for (const f of [...tsxFiles('src/app'), ...tsxFiles('src/editor')]) {
       const src = readFileSync(f, 'utf8')
+      // the result stage is a full screen of its own (Figma 06): its scrim is #120F0F at 90% with a 20 px blur
+      if (f.endsWith('stage/ResultStage.tsx')) {
+        expect(src).toMatch(/className="dm-stage__scrim"/)
+        continue
+      }
       if (/aria-modal="true"/.test(src)) expect(src, f).toMatch(/className="dm-dim[" ]/)
     }
   })

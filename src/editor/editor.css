@@ -5466,3 +5466,262 @@ button.dm-describe__chip:hover {
   margin: 4px 12px;
   background: rgb(255 255 255 / 14%);
 }
+
+/* ---------- The result stage (Figma "Apple look" 06 AI result 400:14316, 07 Making version 2 400:16214) ---------- */
+/* A full-screen stage: the scrim #120F0F at 90% with a 20 px blur; the design is 1440 x 1024 and shrinks with a smaller
+   window (--dm-stage-k), never grows. The result plays in the middle (Reel 394 x 700 from y 92), the versions rail 80 to its
+   left, the heading top left, "Use this" and the x top right, the prompt bar (the start screen's, 720 x 120) at y 864. */
+.dm-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  color: var(--dm-white);
+  font-family: Inter, system-ui, sans-serif;
+}
+.dm-stage:focus {
+  outline: none;
+}
+.dm-stage__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(18 15 15 / 90%);
+  backdrop-filter: blur(20px);
+}
+.dm-stage__col {
+  position: relative;
+  flex: none;
+  width: 1440px;
+  height: 1024px;
+  zoom: var(--dm-stage-k, 1);
+}
+/* the heading (400:15799): Semi Bold 18 white, and under it Regular 13 #A8A39E, 4 apart, at 32, 28 */
+.dm-stage__heading {
+  position: absolute;
+  left: 32px;
+  top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dm-stage__title {
+  margin: 0;
+  font: 600 18px/22px Inter, system-ui, sans-serif;
+}
+.dm-stage__sub {
+  margin: 0;
+  color: #a8a39e;
+  font: 400 13px/16px Inter, system-ui, sans-serif;
+}
+/* the actions (400:15802): "Use this" 39 high, a 40 x 40 x with 12 px corners, 10 apart, 32 from the right, top 30 */
+.dm-stage__actions {
+  position: absolute;
+  right: 32px;
+  top: 30px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dm-stage__use {
+  --h: 39px;
+  border: 0;
+  background: #6b3fd8;
+  color: var(--dm-white);
+  font: 600 14px/17px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-stage__use:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.dm-stage__close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 8%);
+  cursor: pointer;
+}
+.dm-stage__use:focus-visible,
+.dm-stage__close:focus-visible,
+.dm-stage__cancel:focus-visible,
+.dm-stageplayer__toggle:focus-visible,
+.dm-rail__item:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+/* the result's place: its top at 92, centred; the rail sits 80 left of it */
+.dm-stage__box {
+  position: absolute;
+  top: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.dm-stage__rail {
+  position: absolute;
+  top: 0;
+  left: -80px;
+}
+/* the result (400:15782): 28 px corners, a soft shadow 0 24 60 black 50%, a dark warm gradient behind the scene */
+.dm-stage__result {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(to bottom, #2a1f19, #0e0c0b);
+  box-shadow: 0 24px 60px 0 rgb(0 0 0 / 50%);
+}
+.dm-stage__wave {
+  position: relative;
+}
+.dm-stageplayer {
+  position: relative;
+}
+.dm-stageplayer__canvas {
+  display: block;
+}
+/* the controls (400:15791 ...): a scrim from clear to black 65% over the bottom 140, a 44 round button, a 197 x 4.7 track,
+   the time Medium 17 white 85% */
+.dm-stageplayer__controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 140px;
+  padding: 0 18px 16px 19px;
+  box-sizing: border-box;
+  align-items: flex-end;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0%), rgb(0 0 0 / 65%));
+}
+.dm-stageplayer__toggle {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.dm-stageplayer__toggle img {
+  display: block;
+}
+.dm-stageplayer__track {
+  position: relative;
+  flex: 1;
+  height: 4.7px;
+  margin-bottom: 20px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 25%);
+}
+.dm-stageplayer__progress {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-radius: 3px;
+  background: var(--dm-white);
+}
+.dm-stageplayer__time {
+  flex: none;
+  margin-bottom: 14px;
+  color: rgb(255 255 255 / 85%);
+  font: 500 17px/21px Inter, system-ui, sans-serif;
+  white-space: nowrap;
+}
+/* the versions rail (400:15808): 52 wide, 10 apart; the one showing has a 2 px #6B3FD8 ring, the others 1 px white 15%;
+   the one being made is white 6% with the ring and the diamond loader */
+.dm-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dm-rail__item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 15%);
+  cursor: pointer;
+}
+.dm-rail__item:disabled {
+  cursor: default;
+}
+.dm-rail__item--on {
+  box-shadow: 0 0 0 2px #6b3fd8;
+}
+.dm-rail__item--making {
+  background: rgb(255 255 255 / 6%);
+  box-shadow: 0 0 0 2px #6b3fd8;
+}
+.dm-rail__canvas {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(to bottom, #2a1f19, #0e0c0b);
+}
+/* while a new version is made (400:17698, 405:11684): the result is blurred under a veil (#140F0D at 35%, blur 28) and a
+   250 x 46 pill sits on it: the loader, "Drawing version 2", a line, Cancel */
+.dm-stage__veil {
+  position: absolute;
+  inset: 0;
+  background: rgb(20 15 13 / 35%);
+  backdrop-filter: blur(28px);
+}
+.dm-stage__pill {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 18px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: rgb(26 23 23 / 85%);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.dm-stage__pilltext {
+  font: 500 13px/16px Inter, system-ui, sans-serif;
+}
+.dm-stage__pillline {
+  width: 1px;
+  height: 14px;
+  background: rgb(255 255 255 / 20%);
+}
+.dm-stage__cancel {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #a8a39e;
+  font: 500 13px/16px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-stage__cancel:hover {
+  color: var(--dm-white);
+}
+/* the prompt bar (400:15825): the start screen's own box, 720 x 120 at y 864, centred */
+.dm-stagebar {
+  position: absolute;
+  left: 50%;
+  top: 864px;
+  width: 720px;
+  margin-left: -360px;
+}

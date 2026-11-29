@@ -23,7 +23,15 @@ export interface SetupRequest {
   prompt: string
   size: RequestSize
   hasPhoto: boolean
+  /**
+   * Edit with AI: the current version in words or as its plan (never a picture), so the prompt is a change to it. At most
+   * CONTEXT_MAX characters. Absent for a first set-up.
+   */
+  context?: string
 }
+
+/** The longest "current version" text the server accepts. */
+export const CONTEXT_MAX = 4_000
 
 /**
  * What the provider is asked. It answers with text that should be a motion plan as JSON. `signal` aborts the call when the
@@ -62,7 +70,7 @@ export type SetupAnswer =
 /** The provider has this long before the server gives up (the browser gives up a little later, at TIMEOUT_MS). */
 export const PROVIDER_TIMEOUT_MS = TIMEOUT_MS - 3_000
 /** Bodies longer than this are refused before parsing. */
-export const BODY_MAX = 2_000
+export const BODY_MAX = 2_000 + CONTEXT_MAX + 500
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Limits (R5.3): kept in memory per function instance and reset each day (DECISIONS: a shared store would be exact).
@@ -104,12 +112,15 @@ export function parseRequest(body: unknown): SetupRequest | null {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) return null
   const b = body as Record<string, unknown>
   const keys = Object.keys(b)
-  if (keys.length !== 3 || !['prompt', 'size', 'hasPhoto'].every((k) => keys.includes(k))) return null
+  const required = ['prompt', 'size', 'hasPhoto']
+  if (!required.every((k) => keys.includes(k)) || !keys.every((k) => required.includes(k) || k === 'context')) return null
   const prompt = cleanPrompt(b.prompt)
   if (prompt === null) return null
   if (typeof b.size !== 'string' || !(REQUEST_SIZES as readonly string[]).includes(b.size)) return null
   if (typeof b.hasPhoto !== 'boolean') return null
-  return { prompt, size: b.size as RequestSize, hasPhoto: b.hasPhoto }
+  if (!('context' in b)) return { prompt, size: b.size as RequestSize, hasPhoto: b.hasPhoto }
+  if (typeof b.context !== 'string' || b.context.length === 0 || b.context.length > CONTEXT_MAX) return null
+  return { prompt, size: b.size as RequestSize, hasPhoto: b.hasPhoto, context: b.context }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -156,6 +167,7 @@ export const SYSTEM_PROMPT = [
   '- Things that arrive together arrive one after another, 80-150 ms apart, never all at once. Enter fast and settle slowly. Use bounce only when the brief is playful, and glide for calm or classy ones.',
   '- One hero at a time. Keep the background calm: a solid or a soft gradient. Make the text and the background strongly contrasting.',
   '- Decide the beats in your head first, then write the plan.',
+  '- When the request has a "context", it is the current version (its plan, or a summary of the scene). The seller\'s words are then a change to make to it: keep everything they did not ask to change (the words, the colours, the photo, the length), change what they asked, and answer with the whole new plan.',
   '',
   'WORDS',
   '- Reuse the seller\'s own words, prices, names and places exactly. Do not invent facts, prices or claims. No hashtags, no emojis.',

@@ -4,6 +4,8 @@ import { PLAN_MAX_TOKENS, PROMPT_MAX, VISITOR_DAILY } from '../src/ai/limits'
 import { busiestWords, parsePlan, repairPlan } from '../src/ai/plan'
 // (the Gemini key in these tests is the stand-in 'test-key'; real keys live only in the host's environment)
 import {
+  BODY_MAX,
+  CONTEXT_MAX,
   DailyCounts,
   GEMINI_URL,
   GET,
@@ -37,6 +39,14 @@ describe('request check (R4.2)', () => {
   it('takes exactly prompt, size and hasPhoto', () => {
     expect(parseRequest({ prompt: ' New sneakers ', size: 'post', hasPhoto: true })).toEqual({ prompt: 'New sneakers', size: 'post', hasPhoto: true })
     expect(parseRequest({ prompt: 'x', size: 'custom', hasPhoto: false })).not.toBeNull()
+  })
+
+  it('takes an optional context (the current version, as words or a plan) up to its limit, never empty or not text', () => {
+    const base = { prompt: 'Make it slower', size: 'reel', hasPhoto: false }
+    expect(parseRequest({ ...base, context: 'The scene is 1080 by 1920.' })).toEqual({ ...base, context: 'The scene is 1080 by 1920.' })
+    expect(parseRequest({ ...base, context: 'x'.repeat(CONTEXT_MAX) })).not.toBeNull()
+    for (const context of ['', 'x'.repeat(CONTEXT_MAX + 1), 5, null, { plan: 1 }]) expect(parseRequest({ ...base, context }), String(context)).toBeNull()
+    expect(parseRequest({ ...base, context: 'ok', extra: 1 })).toBeNull()
   })
 
   it('refuses anything else, including a photo in the body', () => {
@@ -76,6 +86,25 @@ describe('mock provider: the stand-in designer (not an AI, not a template picker
     expect(hookOf('Say "Back in stock" now')).toBe('Back in stock')
     expect(moodOf('slow and classy').feel).toBe('glide')
     expect(moodOf('a bouncy video').feel).toBe('bounce')
+  })
+
+  it('a change to a plan keeps everything the seller did not ask to change', () => {
+    const first = mockPlan(req('Burgers $12 each', { hasPhoto: false }))
+    const slower = mockPlan(req('Make it slower', { context: JSON.stringify(first) }))
+    expect(slower.paths.every((p, i) => p.speed < (first.paths[i]?.speed ?? 0) || p.speed === 0)).toBe(true)
+    expect(slower.objects.map((o) => o.text)).toEqual(first.objects.map((o) => o.text))
+    expect(slower.background).toEqual(first.background)
+    const bigger = mockPlan(req('Put the price bigger', { context: JSON.stringify(first) }))
+    const price = (p: typeof first) => p.objects.find((o) => /\$/.test(o.text ?? ''))?.style?.size ?? 0
+    expect(price(bigger)).toBeGreaterThan(price(first))
+    const title = (p: typeof first) => p.objects.find((o) => o.kind === 'text' && !/[$%\d]/.test(o.text ?? ''))?.style?.size
+    expect(title(bigger)).toBe(title(first))
+  })
+
+  it('a change to a scene that has no plan (told in words) keeps its words', () => {
+    const plan = mockPlan(req('Make it exciting', { context: 'The scene is 1080 by 1920 pixels. Words: “Sneakers” “20% off”.' }))
+    const texts = plan.objects.filter((o) => o.kind === 'text').map((o) => o.text)
+    expect(texts[0]).toBe('Sneakers')
   })
 
   it('without a photo the hero is a bold shape, and nothing asks for a photo', () => {
@@ -314,7 +343,7 @@ describe('HTTP entry', () => {
       vi.unstubAllEnvs()
     }
     expect((await POST(new Request('http://x/api/setup', { method: 'POST', body: '{nope' }))).status).toBe(400)
-    expect((await POST(new Request('http://x/api/setup', { method: 'POST', body: 'x'.repeat(3000) }))).status).toBe(413)
+    expect((await POST(new Request('http://x/api/setup', { method: 'POST', body: 'x'.repeat(BODY_MAX + 1) }))).status).toBe(413)
     expect(GET().status).toBe(405)
   })
 })

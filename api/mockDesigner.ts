@@ -4,6 +4,7 @@
  * model is given (docs/design/ai-motion-brain.md): four beats (hook, hero, offer, call to action), big type, few words,
  * staggered arrivals. It takes every text from the seller's own words. Pure and deterministic.
  */
+import { parsePlan } from '../src/ai/plan'
 import type { Plan, PlanObject, PlanPath } from '../src/ai/plan'
 import type { Reveal } from '../src/engine'
 
@@ -11,6 +12,8 @@ export interface DesignRequest {
   prompt: string
   size: 'reel' | 'post' | 'wide' | 'custom'
   hasPhoto: boolean
+  /** Edit with AI: the current version, as its plan in JSON or a summary of the scene. */
+  context?: string
 }
 
 const has = (text: string, words: RegExp): boolean => words.test(text)
@@ -102,8 +105,60 @@ const base = (o: Partial<PlanObject> & Pick<PlanObject, 'kind' | 'pathId' | 'sta
 
 const point = (id: string, y: number): PlanPath => ({ id, shape: 'point', box: { x: 0.5, y, w: 0, h: 0 }, feel: 'glide', speed: 50, loop: false, backAndForth: false, turnWithPath: false, pauses: [] })
 
-/** The plan for a request: the beats of a short social ad told with the engine's parts. */
-export function designPlan(req: DesignRequest): Plan {
+const clampN = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v))
+
+/**
+ * A change to a plan, as the stand-in understands it: slower or faster, longer or shorter, bigger or smaller words, a
+ * bouncier or calmer feel, another colour. Everything else stays as it was. Only a handful of plain words are known; the real
+ * model understands any change.
+ */
+export function changePlan(base: Plan, prompt: string): Plan {
+  const p = prompt.toLowerCase()
+  const plan: Plan = JSON.parse(JSON.stringify(base))
+  const slower = has(p, /slow|calm|gentle|relax/)
+  const faster = has(p, /fast|quick|snappy|speed/)
+  if (slower || faster) for (const path of plan.paths) path.speed = clampN(path.speed + (slower ? -25 : 25), 0, 100)
+  if (has(p, /longer|more time/)) plan.duration = clampN(plan.duration + 2, 3, 10)
+  if (has(p, /shorter|less time/)) plan.duration = clampN(plan.duration - 2, 3, 10)
+  if (has(p, /bounc|playful/)) for (const path of plan.paths) path.feel = 'bounce'
+  if (has(p, /smooth|glide|classy/)) for (const path of plan.paths) path.feel = 'glide'
+  const bigger = has(p, /bigger|larger|\bbig\b|more visible/)
+  const smaller = has(p, /smaller|tiny|less loud/)
+  if (bigger || smaller) {
+    const wantsPrice = has(p, /price|offer|%|\$|discount/)
+    const prices = plan.objects.filter((o) => o.kind === 'text' && /[$%\d]/.test(o.text ?? ''))
+    for (const o of plan.objects) {
+      if (o.kind !== 'text' || !o.style) continue
+      if (wantsPrice && !prices.includes(o)) continue
+      o.style.size = clampN(o.style.size * (bigger ? 1.3 : 0.75), 4, 22)
+    }
+  }
+  const colour = /\b(red|orange|yellow|green|blue|purple|pink|black|white)\b/.exec(p)?.[1]
+  if (colour || has(p, /brand colou?r/)) {
+    const hexOf: Record<string, string> = { red: '#DC2626', orange: '#EA580C', yellow: '#FBBF24', green: '#16A34A', blue: '#2563EB', purple: '#7C3AED', pink: '#DB2777', black: '#111111', white: '#F8FAFC' }
+    const accent = hexOf[colour ?? 'purple'] ?? '#7C3AED'
+    plan.background = { type: 'solid', colors: [accent], angle: 0 }
+  }
+  return plan
+}
+
+/** Words in quotes in a scene summary (the texts a scene has), so a change keeps the seller's own words. */
+function quotedWords(context: string): string[] {
+  return [...context.matchAll(/“([^”]{1,30})”/g)].map((m) => m[1] ?? '').filter(Boolean)
+}
+
+/** The plan for a request: the beats of a short social ad told with the engine's parts; with a `context`, a change to it. */
+export function designPlan(req: DesignRequest & { context?: string }): Plan {
+  if (req.context) {
+    try {
+      const parsed = parsePlan(JSON.parse(req.context))
+      if (parsed) return changePlan(parsed, req.prompt)
+    } catch {
+      // a scene summary, not a plan: design again from the same words plus the change
+    }
+    const words = quotedWords(req.context)
+    return designPlan({ ...req, context: undefined, prompt: `${words.map((w) => `“${w}”`).join(' ')} ${req.prompt}`.trim() })
+  }
   const mood = moodOf(req.prompt)
   const wide = req.size === 'wide'
   const offers = offersOf(req.prompt)
