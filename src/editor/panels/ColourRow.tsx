@@ -74,3 +74,33 @@ export function ColourRow({ label, value, onPick }: { label: string; value: stri
     </div>
   )
 }
+
+/** One round swatch that opens the colour picker (the Scene card's background colours). The whole drag is one undo step. */
+export function PickSwatch({ label, value, onChange }: { label: string; value: string; onChange: (colour: string) => void }) {
+  const store = useEditorStoreApi()
+  const [open, setOpen] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+  const close = useCallback(() => {
+    setOpen(false)
+    store.getState().endGesture()
+  }, [store])
+  return (
+    <span className="dm-pickswatch">
+      <button
+        ref={button}
+        type="button"
+        className="dm-mswatch"
+        style={{ background: value }}
+        aria-label={label}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => {
+          if (open) return close()
+          store.getState().beginGesture()
+          setOpen(true)
+        }}
+      />
+      {open ? <ColourPicker value={value} onChange={onChange} onClose={close} anchor={button.current} /> : null}
+    </span>
+  )
+}

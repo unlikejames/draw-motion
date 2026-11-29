@@ -37,7 +37,7 @@ function GroupCard({ ids }: { ids: readonly string[] }) {
  * edited in its popover on the canvas, so the panel stays on the path. Several paths: the group card. Nothing selected:
  * the Scene card (Spec 4 task 11).
  */
-export function RightPanel() {
+export function RightPanel({ onEditWithAI }: { onEditWithAI?: () => void } = {}) {
   const selectedPathId = useEditor((s) => s.selectedPathId)
   const selectedPathIds = useEditor((s) => s.selectedPathIds)
   const exists = useEditor((s) => s.document.paths.some((p) => p.id === s.selectedPathId))
@@ -51,7 +51,7 @@ export function RightPanel() {
       ) : selectedPathId !== null && exists ? (
         <PathPanel pathId={selectedPathId} />
       ) : (
-        <SceneCard />
+        <SceneCard onEditWithAI={onEditWithAI} />
       )}
     </aside>
   )

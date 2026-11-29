@@ -115,6 +115,6 @@ describe('clicking away unselects', () => {
   it('with nothing selected the right panel shows the Scene card', () => {
     const store = setup()
     act(() => store.getState().selectPath(null))
-    expect(screen.getByRole('heading', { level: 2, name: 'Scene' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: 'Scene 1' })).toBeTruthy()
   })
 })

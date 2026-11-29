@@ -80,7 +80,7 @@ describe('the logo in the editor (Figma 314:5615, hover 314:7530; R11.4)', () =>
     const order: string[] = []
     const save = storage.saveProject.bind(storage)
     storage.saveProject = async (p) => {
-      order.push(`save ${p.scenes[0]?.scene.background}`)
+      order.push(`save ${JSON.stringify(p.scenes[0]?.scene.background)}`)
       await save(p)
     }
     const scene = makeSampleScene()
@@ -88,10 +88,10 @@ describe('the logo in the editor (Figma 314:5615, hover 314:7530; R11.4)', () =>
     await waitFor(() => expect(storage.project).not.toBeNull())
     // the Scene card shows with nothing selected; pick a background (one undo step, saved a second later)
     fireEvent.keyDown(window, { key: 'Escape' })
-    const swatch = await screen.findByRole('radio', { name: 'Black' })
+    const swatch = await screen.findByRole('radio', { name: 'Gradient' })
     fireEvent.click(swatch)
     fireEvent.click(screen.getByRole('button', { name: HOME_TIP }))
     await waitFor(() => expect(order.at(-1)).toBe('home'))
-    expect(order.at(-2)).toMatch(/^save #(000000|0+)$/i)
+    expect(order.at(-2)).toMatch(/^save \{.*"kind":"linear"/)
   })
 })

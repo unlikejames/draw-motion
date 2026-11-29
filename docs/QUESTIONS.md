@@ -20,3 +20,7 @@ James answered all of these on 29 Nov ("all yes"). Only #10 is still open.
 | 9 | The old `src/ai/recipe.ts`, `buildFromRecipe.ts` and their tests are no longer used. May I delete them? | ✅ Answered: yes, only files nothing imports. Deleted (list in DECISIONS). |
 | 10 | "Appear / Leave" section in the object card (edit start, end, enter, exit by hand) has no Figma design yet. | Open: needs a design. |
 | 11 | On Vercel the function needs `maxDuration` of at least 30 s (`vercel.json`). | ✅ Answered: `vercel.json` sets 30 s for `api/setup.ts`. |
+
+## 12. Scene size fields (asked 2026-11-29)
+The new Scene card (Figma 465:11612, docs/design/manual-controls.md) has no Width and Height, so they are gone from the card. Size is now set only when a scene is made. Do you want the fields back, for example under a "Size" row? (Default: left out, as in Figma.)
+Loop on the card turns Loop on or off for every path of the scene (a scene has no loop of its own).
