@@ -6,7 +6,7 @@ import { makePath } from '../../engine/testHelpers'
 import type { MotionObject, Scene } from '../../render/scene'
 import { EditorStoreProvider } from '../../store/StoreContext'
 import { createEditorStore } from '../../store/editorStore'
-import { hexToHsv, hsvToHex, parseHex, withRecent } from '../colour'
+import { hexToHsv, hsvToHex, joinColour, parseHex, splitColour, withRecent } from '../colour'
 import { RightPanel } from './RightPanel'
 
 afterEach(cleanup)
@@ -48,11 +48,30 @@ describe('colour maths', () => {
     )
   })
 
-  it('recent colours: newest first, no repeats, at most 5', () => {
+  it('recent colours: newest first, no repeats, at most 6', () => {
     let list: string[] = []
-    for (const c of ['#111111', '#222222', '#111111', '#333333', '#444444', '#555555', '#666666']) list = withRecent(list, c)
-    expect(list).toEqual(['#666666', '#555555', '#444444', '#333333', '#111111'])
+    for (const c of ['#111111', '#222222', '#111111', '#333333', '#444444', '#555555', '#666666', '#777777']) list = withRecent(list, c)
+    expect(list).toEqual(['#777777', '#666666', '#555555', '#444444', '#333333', '#111111'])
     expect(withRecent(list, 'nope')).toEqual(list)
+  })
+})
+
+describe('opacity in colours', () => {
+  it('reads and writes 8-digit colours; a solid colour stays 6 digits', () => {
+    expect(parseHex('#11223380')).toBe('#11223380')
+    expect(parseHex('#112233FF')).toBe('#112233')
+    expect(splitColour('#11223380')?.alpha).toBeCloseTo(0.5, 1)
+    expect(joinColour('#112233', 1)).toBe('#112233')
+    expect(joinColour('#112233', 0.5)).toBe('#11223380')
+  })
+  it('property: joining then splitting keeps the colour and the opacity to 1/255', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 0xffffff }), fc.integer({ min: 0, max: 255 }), (n, a) => {
+        const hex = `#${n.toString(16).padStart(6, '0').toUpperCase()}`
+        const back = splitColour(joinColour(hex, a / 255))
+        return back !== null && back.hex === hex && Math.abs(back.alpha - a / 255) < 1 / 255
+      }),
+    )
   })
 })
 
@@ -61,6 +80,8 @@ describe('Custom colour picker (Figma 256:5707)', () => {
     setup()
     openPicker()
     expect(screen.getByRole('dialog', { name: 'Custom colour' })).toBeTruthy()
+    expect(screen.getByRole('slider', { name: 'Opacity' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Done' })).toBeTruthy()
     expect(screen.getByRole('slider', { name: 'Saturation and brightness' })).toBeTruthy()
     expect(screen.getByRole('slider', { name: 'Hue' })).toBeTruthy()
     expect(hexField().value).toBe('#6366F1')
@@ -109,6 +130,26 @@ describe('Custom colour picker (Figma 256:5707)', () => {
     expect(screen.getByRole('radio', { name: 'Custom colour' }).getAttribute('aria-checked')).toBe('true')
     act(() => store.getState().undo())
     expect(fill(store)).toBe('#6366F1')
+  })
+
+  it('opacity: the field and the arrows change it, and the colour gets an alpha; Done closes it as one undo step', () => {
+    const store = setup()
+    openPicker()
+    const field = screen.getByLabelText('Opacity percent') as HTMLInputElement
+    fireEvent.change(field, { target: { value: '50%' } })
+    fireEvent.keyDown(field, { key: 'Enter' })
+    expect(fill(store)).toBe('#6366F180')
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'Opacity' }), { key: 'ArrowRight', shiftKey: true })
+    expect(field.value).toBe('60%')
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }))
+    expect(screen.queryByRole('dialog', { name: 'Custom colour' })).toBeNull()
+    expect(store.getState().undoStack).toHaveLength(1)
+  })
+
+  it('no eyedropper button where the browser has none', () => {
+    setup()
+    openPicker()
+    expect(screen.queryByRole('button', { name: 'Pick a colour from the screen' })).toBeNull()
   })
 
   it('a press outside closes it; a recent colour can be picked again', () => {

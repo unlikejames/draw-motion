@@ -1,5 +1,7 @@
 /** Colour maths for the Custom colour picker (R7b). Pure functions. */
 
+const clamp01 = (x: number) => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0)
+
 export interface Hsv {
   /** 0 to 360 */
   h: number
@@ -9,16 +11,29 @@ export interface Hsv {
   v: number
 }
 
-/** "#F97316" from 3 or 6 hex digits, with or without "#"; null for anything else (R7b.4). */
+/** "#F97316" from 3 or 6 hex digits, with or without "#"; "#F9731680" when 8 digits give a see-through colour; null for anything else (R7b.4). */
 export function parseHex(raw: string): string | null {
-  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(raw.trim())
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(raw.trim())
   if (!m) return null
   const d = m[1] as string
-  const six = d.length === 3 ? [...d].map((c) => c + c).join('') : d
-  return `#${six.toUpperCase()}`
+  const full = d.length === 3 ? [...d].map((c) => c + c).join('') : d
+  const six = full.toUpperCase()
+  return `#${six.length === 8 && six.endsWith('FF') ? six.slice(0, 6) : six}`
 }
 
-const clamp01 = (x: number) => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0)
+/** A colour split into "#RRGGBB" and its opacity, 0 (clear) to 1. Null when unreadable. */
+export function splitColour(raw: string): { hex: string; alpha: number } | null {
+  const c = parseHex(raw)
+  if (!c) return null
+  return { hex: c.slice(0, 7), alpha: c.length === 9 ? parseInt(c.slice(7, 9), 16) / 255 : 1 }
+}
+
+/** "#RRGGBB" with an opacity: plain when fully solid, else "#RRGGBBAA". */
+export function joinColour(hex: string, alpha: number): string {
+  const base = (parseHex(hex) ?? '#000000').slice(0, 7)
+  const a = Math.round(clamp01(alpha) * 255)
+  return a >= 255 ? base : `${base}${a.toString(16).padStart(2, '0').toUpperCase()}`
+}
 
 /** A colour as hue, saturation and brightness. Unreadable input is black. */
 export function hexToHsv(hex: string): Hsv {
@@ -52,8 +67,8 @@ export function hsvToHex({ h, s, v }: Hsv): string {
   return `#${to(r)}${to(g)}${to(b)}`
 }
 
-/** The recent colours after using `hex`: newest first, no repeats, at most 5 (R7b.6). */
-export function withRecent(list: readonly string[], hex: string, max = 5): string[] {
+/** The recent colours after using `hex`: newest first, no repeats, at most 6. */
+export function withRecent(list: readonly string[], hex: string, max = 6): string[] {
   const clean = parseHex(hex)
   if (!clean) return [...list]
   return [clean, ...list.filter((c) => c.toUpperCase() !== clean)].slice(0, max)

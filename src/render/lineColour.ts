@@ -12,7 +12,7 @@ export const LINE_MIN_DIFFERENCE = 25
 
 /** "#RRGGBB" or "#RGB" as 0-255 channels, or null. */
 function channels(hex: string): [number, number, number] | null {
-  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim())
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(hex.trim())
   if (!m) return null
   const d = m[1] as string
   const six = d.length === 3 ? [...d].map((c) => c + c).join('') : d

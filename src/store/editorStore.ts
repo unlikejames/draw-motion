@@ -57,7 +57,7 @@ export interface ViewState {
   toast: Toast | null
   /** The Path panel's "More options" section is open. Kept for the whole project (all scenes), saved with it; not in undo. */
   moreOptionsOpen: boolean
-  /** The Custom colour picker's recent colours (R7b.6): newest first, at most 5. For the whole project, saved with it; not in undo. */
+  /** The Custom colour picker's recent colours (R7b.6): newest first, at most 6. For the whole project, saved with it; not in undo. */
   recentColours: readonly string[]
 }
 
@@ -139,7 +139,7 @@ export interface EditorActions {
   /** Turns a sub-tool on, or off with null. Choosing the one that is on turns it off. */
   setSubTool(id: SubToolId | null): void
   setMoreOptionsOpen(open: boolean): void
-  /** Puts a colour first in the recent colours (no repeats, at most 5). */
+  /** Puts a colour first in the recent colours (no repeats, at most 6). */
   addRecentColour(hex: string): void
   /**
    * Opens a saved project (R11.2): its scenes, the one that was on the canvas, "More options" and the recent colours. History,
@@ -431,7 +431,7 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
           ...onCanvas(slot),
           ...onePath(slot.document.paths[0]?.id ?? null),
           moreOptionsOpen: project.moreOptionsOpen,
-          recentColours: project.recentColours.slice(0, 5),
+          recentColours: project.recentColours.slice(0, 6),
         })
       },
 

@@ -97,7 +97,7 @@ describe('accessibility of the Spec 4 screens (R10.2)', () => {
     checkControls(screen.getByRole('dialog', { name: 'Font' }), 'Font menu')
     fireEvent.keyDown(window, { key: 'Escape' })
     fireEvent.click(screen.getByRole('button', { name: 'More colours for text colour' }))
-    checkControls(screen.getByRole('dialog', { name: 'Custom colour' }), 'colour picker')
+    checkControls(screen.getByRole('dialog', { name: 'Text colour' }), 'colour picker')
   })
 
   it('the New scene window, the scene names on the canvas and the Export window', () => {

@@ -97,7 +97,7 @@ export function Swatches({
         </button>
       </div>
       {children}
-      {open ? <ColourPicker value={value ?? '#FFFFFF'} onChange={onPick} onClose={close} anchor={custom.current} /> : null}
+      {open ? <ColourPicker value={value ?? '#FFFFFF'} onChange={onPick} onClose={close} anchor={custom.current} title="Custom colour" /> : null}
     </div>
   )
 }

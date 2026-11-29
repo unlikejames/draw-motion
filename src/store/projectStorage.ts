@@ -60,7 +60,7 @@ export function readProject(raw: unknown): SavedProject | null {
     scenes.push({ id: s.id, name: s.name, scene: s.scene as unknown as Scene, hiddenPathIds: hidden })
   }
   const current = typeof raw.currentSceneId === 'string' && scenes.some((s) => s.id === raw.currentSceneId) ? raw.currentSceneId : (scenes[0] as { id: string }).id
-  const recent = Array.isArray(raw.recentColours) ? raw.recentColours.filter((c): c is string => typeof c === 'string').slice(0, 5) : []
+  const recent = Array.isArray(raw.recentColours) ? raw.recentColours.filter((c): c is string => typeof c === 'string').slice(0, 6) : []
   const project: SavedProject = { version: 1, scenes, currentSceneId: current, moreOptionsOpen: raw.moreOptionsOpen === true, recentColours: recent }
   if (typeof raw.savedAt === 'number' && Number.isFinite(raw.savedAt)) project.savedAt = raw.savedAt
   return project
