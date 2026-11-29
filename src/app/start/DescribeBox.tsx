@@ -3,12 +3,14 @@ import type { ChangeEvent, KeyboardEvent } from 'react'
 import { PROMPT_MAX, cleanPrompt } from '../../ai/limits'
 import type { Plan } from '../../ai/plan'
 import { LINES, requestSetup } from '../../ai/setupClient'
+import { SLOW_LINE, useSlow } from '../../ai/useSlow'
 import type { SetupAsk, SetupOptions, SetupResult } from '../../ai/setupClient'
 import { prefersReducedMotion } from '../../editor/ScenePreview'
 import type { FormatId } from '../../render/scene'
 import { DiamondLoader } from '../../ui/DiamondLoader'
 import type { Size } from './customSize'
 import { EXAMPLE_PROMPTS, exampleAt } from './examplePrompts'
+import { ErrorLine } from './ErrorLine'
 import { PromptGlow } from './PromptGlow'
 import { SIZE_MENU, SizeMenu } from './SizeMenu'
 import arrowIcon from './assets/describe/arrow.svg'
@@ -92,6 +94,7 @@ export function DescribeBox({
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null)
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' })
   const [error, setError] = useState<string | null>(null)
+  const [canTryAgain, setCanTryAgain] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   // the examples run until the first click or key in the box
   const [examples, setExamples] = useState(true)
@@ -120,11 +123,12 @@ export function DescribeBox({
   )
   useEffect(() => () => (photo ? URL.revokeObjectURL(photo.url) : undefined), [photo])
 
-  const backToIdle = (line: string | null) => {
+  const backToIdle = (line: string | null, retry = false) => {
     ask.current = null
     clearTimers()
     setPhase({ kind: 'idle' })
     setError(line)
+    setCanTryAgain(retry)
     onBusy(false)
   }
 
@@ -156,7 +160,7 @@ export function DescribeBox({
     const result = await request({ prompt: text, size: size.kind === 'custom' ? 'custom' : size.id, hasPhoto: photo !== null }, { signal: ctrl.signal })
     if (ask.current !== ctrl) return // stopped meanwhile
     if (result.kind === 'plan') reveal(result.plan)
-    else backToIdle(result.kind === 'error' ? result.line : null)
+    else backToIdle(result.kind === 'error' ? result.line : null, result.kind === 'error' && result.retry === true)
   }
 
   const stop = () => {
@@ -199,7 +203,8 @@ export function DescribeBox({
     if (f && f.selectionStart === f.value.length) f.scrollTop = f.scrollHeight
   }, [prompt])
 
-  const status = phase.kind === 'showing' ? (phase.steps[phase.shown - 1] ?? '') : WAITING_STEP
+  const slow = useSlow(phase.kind === 'asking')
+  const status = phase.kind === 'showing' ? (phase.steps[phase.shown - 1] ?? '') : slow ? SLOW_LINE : WAITING_STEP
 
   return (
     <div className="dm-describe">
@@ -300,9 +305,7 @@ export function DescribeBox({
         </div>
       </PromptGlow>
       {error && !busy ? (
-        <p className="dm-describe__line" role="alert">
-          {error}
-        </p>
+        <ErrorLine line={error} retry={canTryAgain} onRetry={() => void send()} />
       ) : null}
     </div>
   )

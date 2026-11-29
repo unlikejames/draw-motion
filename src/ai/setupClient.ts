@@ -8,14 +8,20 @@ import type { Plan } from './plan'
 
 export type SetupSize = 'reel' | 'post' | 'wide' | 'custom'
 
+/** The one line for a slow or failed set-up; it comes with a Try again button. Never a status code or a technical word. */
+export const TRY_AGAIN_LINE = 'That took too long. Try again'
+
 export const LINES = {
-  timeout: 'That took too long. Try again, or pick a template below.',
+  timeout: TRY_AGAIN_LINE,
   visitor: "That's 5 set-ups for today. You can still start from a template below.",
   everyone: 'Lots of people are setting up posts right now. Pick a template below, or try again tomorrow.',
   failed: "I couldn't set that up. Try different words, or pick a template below.",
+  /** A server or network failure, or an answer that could not be used: the same words as a timeout, and Try again. */
+  retry: TRY_AGAIN_LINE,
 } as const
 
-export type SetupResult = { kind: 'plan'; plan: Plan } | { kind: 'error'; line: string } | { kind: 'stopped' }
+/** `retry`: the same ask may work next time, so the line comes with a Try again button. */
+export type SetupResult = { kind: 'plan'; plan: Plan } | { kind: 'error'; line: string; retry?: boolean } | { kind: 'stopped' }
 
 export interface SetupAsk {
   prompt: string
@@ -52,9 +58,11 @@ export function visitorId(storage: Pick<Storage, 'getItem' | 'setItem'> | null =
 export function lineFor(status: number, body: unknown): string {
   if (status === 429 && typeof body === 'object' && body !== null && (body as { scope?: unknown }).scope === 'everyone') return LINES.everyone
   if (status === 429) return LINES.visitor
-  if (status === 504) return LINES.timeout
-  return LINES.failed
+  return LINES.retry
 }
+
+/** True when the line is one that Try again can help with (not the daily limits). */
+export const canRetry = (line: string): boolean => line === TRY_AGAIN_LINE
 
 export async function requestSetup(ask: SetupAsk, opts: SetupOptions = {}): Promise<SetupResult> {
   const prompt = cleanPrompt(ask.prompt)
@@ -79,13 +87,16 @@ export async function requestSetup(ask: SetupAsk, opts: SetupOptions = {}): Prom
       signal: ctrl.signal,
     })
     const data: unknown = await res.json().catch(() => null)
-    if (!res.ok) return { kind: 'error', line: lineFor(res.status, data) }
+    if (!res.ok) {
+      const line = lineFor(res.status, data)
+      return canRetry(line) ? { kind: 'error', line, retry: true } : { kind: 'error', line }
+    }
     const plan = parsePlan(typeof data === 'object' && data !== null ? (data as { plan?: unknown }).plan : null)
-    return plan ? { kind: 'plan', plan } : { kind: 'error', line: LINES.failed }
+    return plan ? { kind: 'plan', plan } : { kind: 'error', line: LINES.retry, retry: true }
   } catch {
-    if (timedOut) return { kind: 'error', line: LINES.timeout }
+    if (timedOut) return { kind: 'error', line: LINES.timeout, retry: true }
     if (opts.signal?.aborted) return { kind: 'stopped' }
-    return { kind: 'error', line: LINES.failed }
+    return { kind: 'error', line: LINES.retry, retry: true }
   } finally {
     clearTimeout(timer)
     opts.signal?.removeEventListener('abort', stop)

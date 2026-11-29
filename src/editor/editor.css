@@ -6115,3 +6115,21 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 .dm-cp__done .dm-pill__label {
   margin: 0;
 }
+/* Try again beside the kind line (start screen and result stage) */
+.dm-describe__retry {
+  min-height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 14%);
+  color: #ffffff;
+  font: 600 13px/16px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-describe__retry:hover {
+  background: rgb(255 255 255 / 22%);
+}
+.dm-describe__retry:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
