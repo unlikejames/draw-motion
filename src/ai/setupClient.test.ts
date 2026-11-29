@@ -15,7 +15,7 @@ describe('requestSetup (R3.4, R5.4)', () => {
     const fetchFn = vi.fn(async () => answer(200, { plan }))
     expect(await requestSetup(ask, { fetchFn, visitor: 'visitor-1' })).toEqual({ kind: 'plan', plan })
     const bad = vi.fn(async () => answer(200, { plan: { ...plan, duration: 'long' } }))
-    expect(await requestSetup(ask, { fetchFn: bad, visitor: 'visitor-1' })).toEqual({ kind: 'error', line: LINES.failed })
+    expect(await requestSetup(ask, { fetchFn: bad, visitor: 'visitor-1' })).toEqual({ kind: 'error', line: LINES.retry, retry: true })
   })
 
   it('sends only the prompt, size and photo flag, never the photo', async () => {
@@ -31,15 +31,15 @@ describe('requestSetup (R3.4, R5.4)', () => {
     const run = (res: Response | Error) => requestSetup(ask, { visitor: 'visitor-1', fetchFn: async () => (res instanceof Error ? Promise.reject(res) : res) })
     expect(await run(answer(429, { error: 'limit', scope: 'visitor' }))).toEqual({ kind: 'error', line: LINES.visitor })
     expect(await run(answer(429, { error: 'limit', scope: 'everyone' }))).toEqual({ kind: 'error', line: LINES.everyone })
-    expect(await run(answer(502, { error: 'invalid' }))).toEqual({ kind: 'error', line: LINES.failed })
-    expect(await run(answer(504, { error: 'timeout' }))).toEqual({ kind: 'error', line: LINES.timeout })
-    expect(await run(new Response('oops', { status: 500 }))).toEqual({ kind: 'error', line: LINES.failed })
-    expect(await run(new TypeError('offline'))).toEqual({ kind: 'error', line: LINES.failed })
+    expect(await run(answer(502, { error: 'invalid' }))).toEqual({ kind: 'error', line: LINES.retry, retry: true })
+    expect(await run(answer(504, { error: 'timeout' }))).toEqual({ kind: 'error', line: LINES.timeout, retry: true })
+    expect(await run(new Response('oops', { status: 500 }))).toEqual({ kind: 'error', line: LINES.retry, retry: true })
+    expect(await run(new TypeError('offline'))).toEqual({ kind: 'error', line: LINES.retry, retry: true })
     expect(lineFor(429, null)).toBe(LINES.visitor)
   })
 
   it('gives up after the timeout', async () => {
-    expect(await requestSetup(ask, { fetchFn: hanging, timeoutMs: 5, visitor: 'visitor-1' })).toEqual({ kind: 'error', line: LINES.timeout })
+    expect(await requestSetup(ask, { fetchFn: hanging, timeoutMs: 5, visitor: 'visitor-1' })).toEqual({ kind: 'error', line: 'That took too long. Try again', retry: true })
   })
 
   it('stop cancels the request', async () => {

@@ -10,6 +10,8 @@ import { repairPlan } from '../../ai/plan'
 import type { Plan } from '../../ai/plan'
 import { contextFor } from '../../ai/sceneContext'
 import { LINES, requestSetup } from '../../ai/setupClient'
+import { SLOW_LINE, useSlow } from '../../ai/useSlow'
+import { ErrorLine } from '../../app/start/ErrorLine'
 import type { SetupAsk, SetupOptions, SetupResult } from '../../ai/setupClient'
 import { nextNumber, openStage, shownVersion, stageReducer } from '../../ai/versions'
 import type { Version } from '../../ai/versions'
@@ -152,6 +154,7 @@ export function ResultStage({ scene, plan, images, onUse, onClose, request = req
   const [stage, dispatch] = useReducer(stageReducer, undefined, () => openStage(scene, plan))
   const [prompt, setPrompt] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [canTryAgain, setCanTryAgain] = useState(false)
   const [revealN, setRevealN] = useState<number | null>(null)
   const [examples, setExamples] = useState(true)
   const ask = useRef<AbortController | null>(null)
@@ -160,6 +163,7 @@ export function ResultStage({ scene, plan, images, onUse, onClose, request = req
   const k = useWindowScale()
   const version = shownVersion(stage)
   const making = stage.making
+  const slow = useSlow(making !== null)
   const scenePhoto = useMemo(() => photoOf(scene), [scene])
   // the chips decide the next version: the x on the photo leaves it out, the size menu picks its shape
   const [keepPhoto, setKeepPhoto] = useState(true)
@@ -190,6 +194,7 @@ export function ResultStage({ scene, plan, images, onUse, onClose, request = req
     const text = cleanPrompt(prompt)
     if (text === null || making) return
     setError(null)
+    setCanTryAgain(false)
     const madeN = nextNumber(stage)
     dispatch({ kind: 'ask', asked: text })
     const ctrl = new AbortController()
@@ -209,8 +214,12 @@ export function ResultStage({ scene, plan, images, onUse, onClose, request = req
         setExamples(true)
         return
       }
-      setError(LINES.failed)
-    } else if (result.kind === 'error') setError(result.line)
+      setError(LINES.retry)
+      setCanTryAgain(true)
+    } else if (result.kind === 'error') {
+      setError(result.line)
+      setCanTryAgain(result.retry === true)
+    }
     dispatch({ kind: 'cancel' })
   }
 
@@ -273,7 +282,7 @@ export function ResultStage({ scene, plan, images, onUse, onClose, request = req
                 <div className="dm-rstage__veil" />
                 <div className="dm-rstage__pill" role="status">
                   <DiamondLoader size={26} />
-                  <span className="dm-rstage__pilltext">{`Drawing version ${making.n}`}</span>
+                  <span className="dm-rstage__pilltext">{slow ? SLOW_LINE : `Drawing version ${making.n}`}</span>
                   <span className="dm-rstage__pillline" aria-hidden="true" />
                   <button type="button" className="dm-rstage__cancel" onClick={cancel}>
                     Cancel
@@ -329,9 +338,7 @@ export function ResultStage({ scene, plan, images, onUse, onClose, request = req
             </div>
           </PromptGlow>
           {error && !making ? (
-            <p className="dm-describe__line" role="alert">
-              {error}
-            </p>
+            <ErrorLine line={error} retry={canTryAgain} onRetry={() => void send()} />
           ) : null}
         </div>
       </div>

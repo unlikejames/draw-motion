@@ -299,7 +299,7 @@ describe('the result stage: 07 making version 2', () => {
     // only a photo, and there is no photo: nothing is left to draw
     const onlyPhoto = { ...samplePlan, objects: samplePlan.objects.filter((o) => o.kind === 'photo') }
     await act(async () => h.answer({ kind: 'plan', plan: onlyPhoto }))
-    expect(screen.getByRole('alert').textContent).toBe(LINES.failed)
+    expect(screen.getByRole('alert').textContent).toContain(LINES.retry)
     expect(rail().getAllByRole('button')).toHaveLength(1)
     expect(screen.queryByRole('status')).toBeNull()
   })
@@ -374,3 +374,40 @@ describe('the numbers, from Figma 06 and 07', () => {
     expect(rule('.dm-stagebar')).toMatch(/top:\s*864px[\s\S]*width:\s*720px/)
   })
 })
+
+describe('waiting longer and trying again (fake timers)', () => {
+  it('the pill keeps "Drawing version 2" for 10 s, then says it is taking a little longer', async () => {
+    vi.useFakeTimers()
+    try {
+      open()
+      type('Make it slower')
+      fireEvent.click(sendButton())
+      await settle()
+      const pill = () => document.querySelector('.dm-rstage__pilltext')?.textContent
+      expect(pill()).toBe('Drawing version 2')
+      await act(() => vi.advanceTimersByTimeAsync(9_999))
+      expect(pill()).toBe('Drawing version 2')
+      await act(() => vi.advanceTimersByTimeAsync(1))
+      expect(pill()).toBe('Taking a little longer…')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a failed or timed-out version shows the kind line and Try again sends the same words again', async () => {
+    const h = open()
+    type('Make it slower')
+    fireEvent.click(sendButton())
+    await settle()
+    await act(async () => h.answer({ kind: 'error', line: LINES.timeout, retry: true }))
+    expect(screen.getByRole('alert').textContent).toContain('That took too long. Try again')
+    expect((screen.getByLabelText('Ask for a change') as HTMLTextAreaElement).value).toBe('Make it slower')
+    expect(rail().getAllByRole('button')).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    await settle()
+    expect(h.request).toHaveBeenCalledTimes(2)
+    expect(h.request.mock.calls[1]?.[0]).toEqual(h.request.mock.calls[0]?.[0])
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+})
+

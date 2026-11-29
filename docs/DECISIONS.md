@@ -649,3 +649,8 @@
 - Options: keep an Uppercase switch / remove it.
 - Choice: removed from the scene, the plan and the schema. The AI writes capitals in the text itself; the stand-in designer now uppercases its hook and offer.
 - Why: James: people type capitals themselves. One field less to keep in sync. Plan weights became 400/700/900 to match Regular, Bold and Black.
+
+## 2026-11-29: Waiting and failing (AI set-up and new versions)
+- Options: a separate timeout line only / one kind line with Try again for every failure that a retry can fix.
+- Choice: server errors, network errors, unusable answers and the 25 s timeout all show "That took too long. Try again" plus a Try again button. The two daily-limit lines stay as they were, without a button (a retry cannot help).
+- Why: James: never show a technical error or a status code. One line is easier to understand than five. The prompt stays in the box, so one tap resends the same prompt and photo setting.
