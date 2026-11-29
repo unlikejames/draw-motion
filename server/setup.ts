@@ -64,6 +64,7 @@ export class ProviderError extends Error {
     readonly httpStatus: number,
     readonly code: string,
     readonly detail: string,
+    readonly ms?: number,
   ) {
     super(`${provider} ${httpStatus} ${code}`)
     this.name = 'ProviderError'
@@ -106,6 +107,8 @@ export type SetupAnswer =
 
 /** The provider has this long before the server gives up (the browser gives up a little later, at TIMEOUT_MS). */
 export const PROVIDER_TIMEOUT_MS = TIMEOUT_MS - 3_000
+/** A plan that disagrees with its concept is asked for again only if the first call took less than this. */
+export const RETRY_WITHIN_MS = 8_000
 /** Bodies longer than this are refused before parsing. */
 export const BODY_MAX = 2_000 + CONTEXT_MAX + PHOTO_MAX + 500
 
@@ -347,6 +350,8 @@ export function stripNulls(value: unknown): unknown {
 // Structured output (JSON with the plan schema, the concept first), medium thinking, the product photo as a small JPEG.
 
 export const GEMINI_MODEL_ID = 'gemini-3.5-flash'
+/** How hard it thinks: minimal (none), low, medium or high. */
+export const GEMINI_THINKING = 'low'
 /**
  * The most Gemini may write, thinking included (thinking tokens count against it): medium thinking is a few thousand tokens
  * and the plan itself about PLAN_MAX_TOKENS.
@@ -367,8 +372,9 @@ export function geminiBody(req: SetupRequest) {
       responseMimeType: 'application/json',
       responseJsonSchema: PLAN_SCHEMA,
       maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS,
-      // "minimal" is no thinking; "medium" lets it plan the beats before it writes the plan
-      thinkingConfig: { thinkingLevel: 'medium' },
+      // "minimal" is no thinking; "medium" took 25 s on the preview (29 Nov), "low" is the fast level that still plans: the
+      // planning shows in the concept the schema asks for first
+      thinkingConfig: { thinkingLevel: GEMINI_THINKING },
     },
   }
 }
@@ -380,9 +386,10 @@ export function geminiText(data: unknown): string {
   return parts.map((p) => (typeof p?.text === 'string' && p.thought !== true ? p.text : '')).join('')
 }
 
-export function geminiProvider(key: string | undefined, fetchFn: typeof fetch = fetch, log: (line: string) => void = (line) => console.error(line)): Provider {
+export function geminiProvider(key: string | undefined, fetchFn: typeof fetch = fetch, log: (line: string) => void = (line) => console.error(line), clock: () => number = Date.now): Provider {
   return async (req, signal) => {
     if (!key) throw new Error('GEMINI_API_KEY is not set')
+    const started = clock()
     const res = await fetchFn(GEMINI_URL, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
@@ -393,12 +400,13 @@ export function geminiProvider(key: string | undefined, fetchFn: typeof fetch = 
     if (!res.ok) {
       // only Google's status word and a short, key-stripped message are kept (see ProviderError); never the whole body
       const { code, detail } = safeProviderDetail(await res.json().catch(() => null))
-      throw new ProviderError('gemini', res.status, code, detail)
+      throw new ProviderError('gemini', res.status, code, detail, clock() - started)
     }
     const data = await res.json()
-    // a cut-off answer (MAX_TOKENS) or a blocked one is the usual reason for text that is not a plan: say why, in one safe word
+    // one line per call: model, thinking level, how long Gemini took, and why it stopped (STOP, MAX_TOKENS ...). No content.
     const finish = (data as { candidates?: { finishReason?: unknown }[] })?.candidates?.[0]?.finishReason
-    if (typeof finish === 'string' && finish !== 'STOP' && /^[A-Z_]{3,40}$/.test(finish)) log(`[setup] gemini finishReason ${finish}`)
+    const why = typeof finish === 'string' && /^[A-Z_]{3,40}$/.test(finish) ? finish : 'none'
+    log(`[setup] ${GEMINI_MODEL_ID} thinking ${GEMINI_THINKING} ${clock() - started} ms finish ${why}`)
     return geminiText(data)
   }
 }
@@ -492,13 +500,16 @@ export async function handleSetup(body: unknown, visitor: string, env: SetupEnv,
   try {
     // the answer must be a structurally valid plan; if it cannot be read at all, ask once more, then give up (never a template).
     // The browser repairs the plan against the real frame (size, photo) before it is drawn.
+    const started = deps.now()
     for (let attempt = 0; attempt < 2; attempt++) {
       const text = await Promise.race([deps.provider(req, ctrl.signal), timeout])
       if (text === 'timeout') return { status: 504, body: { error: 'timeout' } }
       const plan = planFromText(text)
-      // a plan whose timing does not follow its own concept gets one more try; the second answer is taken (the repair then
-      // stretches the beats to the objects), so a slightly untidy design never becomes an error
-      if (plan && (attempt === 1 || conceptProblems(plan).length === 0)) return { status: 200, body: deps.standIn ? { plan, standIn: true } : { plan } }
+      // a plan whose timing does not follow its own concept gets one more try only when the first call was quick (under 8 s):
+      // a second slow call would double the wait. Otherwise the answer is taken and the repair stretches the beats to the
+      // objects, so a slightly untidy design never becomes an error
+      const quick = deps.now() - started < RETRY_WITHIN_MS
+      if (plan && (attempt === 1 || !quick || conceptProblems(plan).length === 0)) return { status: 200, body: deps.standIn ? { plan, standIn: true } : { plan } }
     }
     (deps.log ?? ((line: string) => console.error(line)))('[setup] the provider answered, but not with a usable plan')
     return { status: 502, body: { error: 'invalid' } }
@@ -507,7 +518,7 @@ export async function handleSetup(body: unknown, visitor: string, env: SetupEnv,
     if (err instanceof ProviderBusy) return { status: 429, body: { error: 'limit', scope: 'everyone' } }
     // one safe line so a failing provider can be seen in the host's log: status and Google's message, nothing of the request
     const log = deps.log ?? ((line: string) => console.error(line))
-    if (err instanceof ProviderError) log(`[setup] ${err.provider} ${err.httpStatus} ${err.code}${err.detail ? `: ${err.detail}` : ''}`)
+    if (err instanceof ProviderError) log(`[setup] ${err.provider} ${err.httpStatus} ${err.code}${err.ms === undefined ? '' : ` (${err.ms} ms)`}${err.detail ? `: ${err.detail}` : ''}`)
     else log(`[setup] provider failed: ${err instanceof Error ? err.name : 'unknown'}`)
     return { status: 500, body: { error: 'failed' } }
   } finally {

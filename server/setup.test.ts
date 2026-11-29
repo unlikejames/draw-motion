@@ -10,6 +10,7 @@ import {
   GEMINI_MAX_OUTPUT_TOKENS,
   GEMINI_URL,
   PHOTO_MAX,
+  RETRY_WITHIN_MS,
   ProviderError,
   GET,
   NOVA_MODEL_ID,
@@ -251,7 +252,7 @@ describe('Gemini provider (live; fetch is mocked, the key is a stand-in)', () =>
     new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text }] } }] }), { status, headers: { 'content-type': 'application/json' } })
   const withFetch = (fetchFn: typeof fetch, timeoutMs?: number) => deps({ provider: geminiProvider(KEY, fetchFn), timeoutMs })
 
-  it('asks gemini-3.5-flash with the key in a header, JSON with the plan schema, medium thinking, room for the thinking', async () => {
+  it('asks gemini-3.5-flash with the key in a header, JSON with the plan schema, low thinking, room for the thinking', async () => {
     const fetchFn = vi.fn<typeof fetch>(async () => geminiAnswer(JSON.stringify(good)))
     const answer = await handleSetup(req('Burgers, $12 each', { hasPhoto: true }), 'v:a', {}, withFetch(fetchFn))
     expect(answer).toEqual({ status: 200, body: { plan: good } })
@@ -265,7 +266,7 @@ describe('Gemini provider (live; fetch is mocked, the key is a stand-in)', () =>
       responseMimeType: 'application/json',
       responseJsonSchema: JSON.parse(JSON.stringify(PLAN_SCHEMA)),
       maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS,
-      thinkingConfig: { thinkingLevel: 'medium' },
+      thinkingConfig: { thinkingLevel: 'low' },
     })
     expect(body.generationConfig).not.toHaveProperty('temperature')
     // no photo was attached: only the words go out
@@ -374,11 +375,11 @@ describe('thinking, the concept, the photo and the context (29 Nov)', () => {
   const base = { prompt: 'sneakers 20% off', size: 'reel', hasPhoto: true } as const
   const deps = (provider: Provider, extra: Partial<SetupDeps> = {}): SetupDeps => ({ counts: new DailyCounts(), now: () => Date.UTC(2026, 10, 29), provider, ...extra })
 
-  it('the model is gemini-3.5-flash with medium thinking, and the output cap leaves room for the thinking', () => {
+  it('the model is gemini-3.5-flash with low thinking (medium took 25 s), and the output cap leaves room for the thinking', () => {
     expect(GEMINI_URL).toContain('models/gemini-3.5-flash:generateContent')
     expect(GEMINI_URL).not.toContain('lite')
     const cfg = geminiBody(base).generationConfig
-    expect(cfg.thinkingConfig).toEqual({ thinkingLevel: 'medium' })
+    expect(cfg.thinkingConfig).toEqual({ thinkingLevel: 'low' })
     expect(cfg.maxOutputTokens).toBe(GEMINI_MAX_OUTPUT_TOKENS)
     expect(GEMINI_MAX_OUTPUT_TOKENS).toBeGreaterThanOrEqual(PLAN_MAX_TOKENS + 6_000)
   })
@@ -467,9 +468,9 @@ describe('what Gemini accepts, and the one safe log line (29 Nov)', () => {
     expect([...item.required].sort()).toEqual(Object.keys(item.properties).sort())
   })
 
-  it('the request is what Gemini 3.5 Flash takes: lower-case medium thinking, 10,000 output tokens, the image as an inline JPEG part', () => {
+  it('the request is what Gemini 3.5 Flash takes: lower-case low thinking, 10,000 output tokens, the image as an inline JPEG part', () => {
     const body = geminiBody({ ...base, hasPhoto: true, photo: 'QUJD' })
-    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'medium' })
+    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'low' })
     expect(body.generationConfig.maxOutputTokens).toBe(10_000)
     expect(body.contents[0]?.parts[1]).toEqual({ inlineData: { mimeType: 'image/jpeg', data: 'QUJD' } })
   })
@@ -489,7 +490,7 @@ describe('what Gemini accepts, and the one safe log line (29 Nov)', () => {
     const answer = await handleSetup({ ...base, hasPhoto: true, photo: 'UEhPVE8=', context: 'CONTEXT-TEXT' }, 'v:a', {}, deps(gemini(400, { error: { code: 400, status: 'INVALID_ARGUMENT', message: `Invalid JSON payload. Unknown name "pattern" at 'generation_config.response_json_schema'. key=${'AI' + 'za' + 'x'.repeat(35)}` } }), lines))
     expect(answer).toEqual({ status: 500, body: { error: 'failed' } })
     expect(lines).toHaveLength(1)
-    expect(lines[0]).toMatch(/^\[setup\] gemini 400 INVALID_ARGUMENT: Invalid JSON payload\. Unknown name "pattern"/)
+    expect(lines[0]).toMatch(/^\[setup\] gemini 400 INVALID_ARGUMENT \(\d+ ms\): Invalid JSON payload\. Unknown name "pattern"/)
     for (const secret of ['sneakers', KEY_, 'UEhPVE8=', 'CONTEXT-TEXT', 'AI' + 'za']) expect(lines.join('\n')).not.toContain(secret)
   })
 
@@ -507,11 +508,64 @@ describe('what Gemini accepts, and the one safe log line (29 Nov)', () => {
     expect(lines).toEqual(['[setup] the provider answered, but not with a usable plan'])
   })
 
-  it('a cut-off answer says why (the finish reason) and nothing else', async () => {
+  it('every call logs one line: model, thinking level, milliseconds and the finish reason; no content', async () => {
+    let t = 1_000
+    const clock = () => (t += 2_000) // two reads per call
+    for (const [finish, expected] of [['STOP', 'STOP'], ['MAX_TOKENS', 'MAX_TOKENS'], [undefined, 'none']] as const) {
+      const out: string[] = []
+      const answer = { candidates: [{ ...(finish ? { finishReason: finish } : {}), content: { parts: [{ text: 'SECRET PLAN TEXT' }] } }] }
+      const provider = geminiProvider(KEY_, async () => new Response(JSON.stringify(answer), { status: 200 }), (l) => out.push(l), clock)
+      const text = await provider({ ...base }, undefined)
+      expect(text).toBe('SECRET PLAN TEXT')
+      expect(out).toHaveLength(1)
+      expect(out[0]).toMatch(new RegExp(`^\\[setup\\] gemini-3\\.5-flash thinking low \\d+ ms finish ${expected}$`))
+      expect(out[0]).not.toMatch(/SECRET|sneakers/i)
+    }
+  })
+
+  it('the time is the time Gemini took', async () => {
     const out: string[] = []
-    const provider = geminiProvider(KEY_, async () => new Response(JSON.stringify({ candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [{ text: '{"concept":' }] } }] }), { status: 200 }), (l) => out.push(l))
-    await provider({ ...base }, undefined)
-    expect(out).toEqual(['[setup] gemini finishReason MAX_TOKENS'])
+    let now = 0
+    const slow: typeof fetch = async () => {
+      now += 12_345
+      return new Response(JSON.stringify({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: '{}' }] } }] }), { status: 200 })
+    }
+    await geminiProvider(KEY_, slow, (l) => out.push(l), () => now)({ ...base }, undefined)
+    expect(out).toEqual(['[setup] gemini-3.5-flash thinking low 12345 ms finish STOP'])
   })
 })
 
+describe('the concept retry never doubles the wait (29 Nov)', () => {
+  const base = { prompt: 'sneakers 20% off', size: 'reel', hasPhoto: false } as const
+  const good = mockPlan(base)
+  const lost = { ...good, concept: { ...good.concept!, beats: good.concept!.beats.map((b) => ({ ...b, from: 8, to: 9 })) } }
+
+  /** A clock the provider moves: each call to the provider takes `took` ms. */
+  function run(took: number, answers: unknown[]) {
+    let t = 0
+    const provider = vi.fn<Provider>(async () => {
+      t += took
+      return JSON.stringify(answers.shift() ?? lost)
+    })
+    const deps: SetupDeps = { counts: new DailyCounts(), now: () => t, provider, log: () => undefined }
+    return { provider, answer: handleSetup(base, 'v:a', {}, deps) }
+  }
+
+  it('a quick first call (under 8 s) that disagrees with its concept is asked again', async () => {
+    const { provider, answer } = run(3_000, [lost, good])
+    expect((await answer).status).toBe(200)
+    expect(provider).toHaveBeenCalledTimes(2)
+  })
+
+  it('a slow first call (8 s or more) is not asked again: the first answer is taken and repaired', async () => {
+    const { provider, answer } = run(8_000, [lost, good])
+    const done = await answer
+    expect(done.status).toBe(200)
+    expect(provider).toHaveBeenCalledTimes(1)
+    if (done.status === 200) expect(done.body.plan.concept?.beats).toEqual(lost.concept.beats) // repaired later, in the browser
+  })
+
+  it('the limit is 8 s', () => {
+    expect(RETRY_WITHIN_MS).toBe(8_000)
+  })
+})

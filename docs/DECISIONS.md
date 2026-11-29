@@ -701,3 +701,10 @@
 - Options: keep a rule that the app must show a privacy / data-sharing line (the 28 Nov line under the prompt box, R6.2 in the ai-setup spec) / remove the rule.
 - Choice: removed. Kiroween does not require it and James does not want it in the UI. Nothing in the app shows one, and none may be added.
 - Changed: `.kiro/specs/ai-setup/requirements.md` (the requirement is marked withdrawn), `.kiro/specs/ai-setup/tasks.md`, `.kiro/steering/ai-setup.md`, `.kiro/steering/product.md`. The data rules themselves stay (what is sent to Gemini, and that nothing is stored or logged); only the line in the UI is gone. Searched `.kiro`, `src` and `server`: no other file asks for such a line.
+
+## 2026-11-29: Thinking "low", one retry only when quick, timings in the log
+- **What we saw (James, on the preview):** with `thinkingLevel: "medium"` the real AI works (a good plan and concept) but took 25.1 s; a second prompt hit the 30 s browser limit and showed "That took too long".
+- **Choice:** `thinkingLevel: "low"` (Google says low is much improved and fits writing and planning). The concept-first schema stays: the planning shows in the concept. `GEMINI_THINKING` in `server/setup.ts` is the one place to change it (minimal, low, medium, high).
+- **Retry:** a plan that disagrees with its concept is asked for a second time only when the first call took under 8 s (`RETRY_WITHIN_MS`); a slower first answer is taken, and the repair stretches the beats to the objects. A second slow call would double the wait.
+- **Timings:** every Gemini call logs one line, `[setup] gemini-3.5-flash thinking low 12345 ms finish STOP` (model, thinking level, milliseconds, finish reason; no content), and an error line now includes its milliseconds. Real timings will show in the Vercel logs, so the next change (high or low, 8 s or not) can follow numbers.
+- Browser limit stays 30 s, server 27 s, Vercel 35 s.
