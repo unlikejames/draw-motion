@@ -27,7 +27,7 @@ describe('Scene card (manual controls, Figma 465:11612)', () => {
   it('shows with nothing selected: the scene name, Plays for, Loop, Background', () => {
     setup()
     expect(screen.getByRole('heading', { level: 2, name: 'Scene 1' })).toBeTruthy()
-    expect(screen.getByRole('spinbutton', { name: 'Scene length' }).textContent).toBe('6.0s')
+    expect(screen.getByRole('spinbutton', { name: 'Scene length' }).textContent).toBe('6.0 s')
     expect(screen.getByRole('switch', { name: 'Loop' })).toBeTruthy()
     expect(screen.getByRole('radio', { name: 'Colour', checked: true })).toBeTruthy()
     expect(screen.queryByLabelText('Width')).toBeNull()

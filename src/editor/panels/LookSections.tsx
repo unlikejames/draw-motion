@@ -2,7 +2,7 @@ import type { MotionObject } from '../../render/scene'
 import { choiceOf, nearestTakes, revealFor, TAKES, updateLook } from '../../store/lookEdits'
 import type { RevealChoice } from '../../store/lookEdits'
 import { useEditorStoreApi } from '../../store/StoreContext'
-import { Row, Segmented, Stepper } from './Controls'
+import { Row, Section, Segmented, Stepper } from './Controls'
 import { OnScreenBar } from './OnScreenBar'
 
 const TAKES_OPTIONS = TAKES.map((t) => ({ value: t.seconds, label: t.label }))
@@ -23,27 +23,27 @@ function Reveal({ object, which }: { object: MotionObject; which: 'enter' | 'exi
   ]
   const secondsKey = which === 'enter' ? 'enterDuration' : 'exitDuration'
   const edit = store.getState().edit
+  const title = which === 'enter' ? 'Appear' : 'Leave'
   return (
-    <div className="dm-objcard__group">
-      <Row label={which === 'enter' ? 'Appear' : 'Leave'}>
-        <Segmented
-          label={which === 'enter' ? 'Appear' : 'Leave'}
-          value={choice}
-          options={options}
-          onPick={(c) => edit(updateLook(object.id, { [which]: c === 'none' ? undefined : revealFor(c, current) }))}
-        />
-      </Row>
+    <Section title={title}>
+      <Segmented
+        label={title}
+        value={choice}
+        options={options}
+        onPick={(c) => edit(updateLook(object.id, { [which]: c === 'none' ? undefined : revealFor(c, current) }))}
+      />
       {choice !== 'none' ? (
         <Row label="Takes">
           <Segmented
-            label={`${which === 'enter' ? 'Appear' : 'Leave'} takes`}
+            fixed
+            label={`${title} takes`}
             value={nearestTakes(look?.[secondsKey])}
             options={TAKES_OPTIONS}
             onPick={(seconds) => edit(updateLook(object.id, { [secondsKey]: seconds }))}
           />
         </Row>
       ) : null}
-    </div>
+    </Section>
   )
 }
 
@@ -78,10 +78,9 @@ export function WhileItMoves({ object }: { object: MotionObject }) {
   const edit = store.getState().edit
   const set = (patch: Parameters<typeof updateLook>[1]) => edit(updateLook(object.id, patch))
   return (
-    <div className="dm-objcard__group">
-      <span className="dm-objcard__label">While it moves</span>
+    <Section title="While it moves">
       <Pair label="Size" from={look?.scaleFrom ?? 1} to={look?.scaleTo ?? 1} step={0.05} min={0.1} max={3} onFrom={(v) => set({ scaleFrom: v })} onTo={(v) => set({ scaleTo: v })} />
       <Pair label="Opacity" from={look?.opacityFrom ?? 1} to={look?.opacityTo ?? 1} step={0.05} min={0} max={1} onFrom={(v) => set({ opacityFrom: v })} onTo={(v) => set({ opacityTo: v })} />
-    </div>
+    </Section>
   )
 }

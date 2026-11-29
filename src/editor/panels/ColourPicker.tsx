@@ -143,7 +143,7 @@ export function ColourPicker({ value, onChange, onClose, anchor, title = 'Colour
     >
       <div className="dm-cp__head">
         <span className="dm-cp__title">{title}</span>
-        <button type="button" className="dm-pill dm-cp__done" style={{ '--h': '32px' } as React.CSSProperties} onClick={onClose}>
+        <button type="button" className="dm-pill dm-cp__done" style={{ '--h': '28px' } as React.CSSProperties} onClick={onClose}>
           <span className="dm-pill__label">Done</span>
         </button>
       </div>

@@ -37,7 +37,7 @@ export function ColourRow({ label, value, onPick }: { label: string; value: stri
     if (hex && !same(hex, start.current)) store.getState().addRecentColour(hex)
   }, [store])
   return (
-    <div className="dm-objcard__group dm-colourrow">
+    <div className="dm-colourrow">
       <Row label="Colour">
         <div className="dm-mswatches" role="radiogroup" aria-label={label}>
           {QUICK_COLOURS.map((c) => {
