@@ -106,7 +106,7 @@ other languages than the prompt's own, pushing or merging this branch.
 Recipe checks (property tests with fast-check for random bad input), the mock provider, the limits, the fallback, and the UI
 states (empty, typed, setting up, done, error).
 
-## Job B (29-30 Nov): these replace Requirement 3, R4.7, R4.8 (templates) and R5.2 (400 tokens)
+## Job B (29 Nov): these replace Requirement 3, R4.7, R4.8 (templates) and R5.2 (400 tokens)
 
 ### Requirement 8: The free-form scene plan
 1. THE answer SHALL be a scene plan (`src/ai/plan.ts`), not a template choice: background, paths in a 0-1 box, objects
