@@ -39,20 +39,16 @@ const rowOf = (n: number) => rows()[n - 1] as HTMLElement
 const eye = (n: number) => within(rowOf(n)).getByRole('button', { name: /path$/ })
 
 describe('Paths list (Figma 271:2636)', () => {
-  it('is headed "Paths" with how many (Apple look 419:12269); each row has a thumbnail, the name and the objects on it (419:12273)', () => {
-    const store = setupStack()
+  it('is headed "Paths" with no count (Figma 417:11917); each row has a thumbnail and the name on one line, no objects', () => {
+    setupStack()
     expect(screen.getByRole('heading', { name: 'Paths' }).textContent).toBe('Paths')
-    expect(screen.getByLabelText('3 paths').textContent).toBe('3')
+    expect(document.querySelector('.dm-stack__count')).toBeNull()
+    expect(screen.queryByLabelText('3 paths')).toBeNull()
     expect(screen.queryByRole('heading', { name: 'Motion Stack' })).toBeNull()
     expect(rows().map((r) => r.querySelector('.dm-row__name')?.textContent)).toEqual(['Path 1', 'Path 2', 'Path 3'])
-    const { objects, paths } = store.getState().document
-    rows().forEach((r, i) => {
-      const on = objects.filter((o) => o.pathId === paths[i]?.id)
-      const line = r.querySelector('.dm-row__objects')
-      if (on.length === 0) expect(line).toBeNull()
-      else expect(line?.textContent?.split(', ')).toHaveLength(on.length)
-    })
-    expect(editorCss).toMatch(/\.dm-row__objects\s*{[^}]*color:\s*var\(--dm-panel-muted\);[^}]*font:\s*500 12px\/15px/)
+    for (const r of rows()) expect(r.querySelector('.dm-row__objects')).toBeNull()
+    expect(editorCss).not.toMatch(/dm-row__objects|dm-stack__count/)
+    expect(editorCss).toMatch(/\.dm-row\s*{[^}]*height:\s*48px;[^}]*padding:\s*0 8px 0 6px;[^}]*border-radius:\s*12px/)
     for (const r of rows()) {
       expect(r.querySelector('.dm-thumb')).not.toBeNull()
       expect(r.querySelector('.dm-tile, .dm-object')).toBeNull()
