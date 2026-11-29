@@ -164,7 +164,7 @@ export function designPlan(req: DesignRequest & { context?: string }): Plan {
   const offers = offersOf(req.prompt)
   const hook = hookOf(req.prompt)
   const d = mood.duration
-  const style = (size: number, color: string, uppercase = false, weight: 600 | 800 = 800) => ({ size, weight, color, uppercase, maxWidth: wide ? 70 : 80 })
+  const style = (size: number, color: string, weight: 700 | 900 = 900) => ({ size, weight, color, maxWidth: wide ? 70 : 80 })
   const rise = wide ? 0.42 : 0.5
 
   const paths: PlanPath[] = [
@@ -176,7 +176,7 @@ export function designPlan(req: DesignRequest & { context?: string }): Plan {
 
   const objects: PlanObject[] = []
   // beat 1: the hook, big and short, from the start
-  objects.push(base({ kind: 'text', pathId: 'hook', text: hook, style: style(wide ? 11 : 8.5, mood.ink, true), startAt: 0.2, endAt: Math.min(d * 0.45, 3.2), enter: mood.enter, enterDuration: 0.45, exit: 'fade', exitDuration: 0.3 }))
+  objects.push(base({ kind: 'text', pathId: 'hook', text: hook.toUpperCase(), style: style(wide ? 11 : 8.5, mood.ink), startAt: 0.2, endAt: Math.min(d * 0.45, 3.2), enter: mood.enter, enterDuration: 0.45, exit: 'fade', exitDuration: 0.3 }))
   // beat 2: the hero (the seller's photo, or a bold shape standing in for it), arriving staggered after the hook
   if (req.hasPhoto) objects.push(base({ kind: 'photo', pathId: 'hero', size: wide ? 34 : 56, startAt: 0.5, endAt: d, enter: has(req.prompt.toLowerCase(), /bounc|playful/) ? 'pop' : 'fade', enterDuration: 0.55, scaleFrom: 0.9, scaleTo: 1.05 }))
   else {
@@ -184,12 +184,12 @@ export function designPlan(req: DesignRequest & { context?: string }): Plan {
   }
   // beat 3: the offer, as big as the frame allows
   const first = offers[0]
-  if (first) objects.push(base({ kind: 'text', pathId: 'offer', text: first, style: style(first.length > 9 ? (wide ? 8 : 7) : wide ? 11 : 9, mood.accent, true), startAt: Math.min(d * 0.4, 2.6), endAt: d * 0.8, enter: 'pop', enterDuration: 0.4, exit: 'fade', exitDuration: 0.3 }))
+  if (first) objects.push(base({ kind: 'text', pathId: 'offer', text: first.toUpperCase(), style: style(first.length > 9 ? (wide ? 8 : 7) : wide ? 11 : 9, mood.accent), startAt: Math.min(d * 0.4, 2.6), endAt: d * 0.8, enter: 'pop', enterDuration: 0.4, exit: 'fade', exitDuration: 0.3 }))
   const second = offers[1]
-  if (second) objects.push(base({ kind: 'text', pathId: 'offer', text: second, style: style(wide ? 8 : 7, mood.ink, false, 600), startAt: Math.min(d * 0.55, 3.6), endAt: d * 0.8, enter: 'fade', enterDuration: 0.4, exit: 'fade', exitDuration: 0.3 }))
+  if (second) objects.push(base({ kind: 'text', pathId: 'offer', text: second, style: style(wide ? 8 : 7, mood.ink, 700), startAt: Math.min(d * 0.55, 3.6), endAt: d * 0.8, enter: 'fade', enterDuration: 0.4, exit: 'fade', exitDuration: 0.3 }))
   // beat 4: the call to action, on a pill, last
   objects.push(base({ kind: 'shape', pathId: 'cta', shape: 'pill', color: mood.accent, size: wide ? 22 : 46, startAt: d * 0.72, endAt: d, enter: 'pop', enterDuration: 0.4 }))
-  objects.push(base({ kind: 'text', pathId: 'cta', text: mood.cta, style: style(wide ? 6 : 5, '#000000', false, 800), startAt: d * 0.72 + 0.15, endAt: d, enter: 'fade', enterDuration: 0.3 }))
+  objects.push(base({ kind: 'text', pathId: 'cta', text: mood.cta, style: style(wide ? 6 : 5, '#000000', 900), startAt: d * 0.72 + 0.15, endAt: d, enter: 'fade', enterDuration: 0.3 }))
 
   return { duration: d, background: mood.background, paths, objects }
 }

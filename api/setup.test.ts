@@ -70,7 +70,7 @@ describe('mock provider: the stand-in designer (not an AI, not a template picker
     const plan = mockPlan(req('Make a bouncy reel for my new sneakers, 20% off this week', { hasPhoto: true }))
     expect(JSON.stringify(plan)).not.toMatch(/template|product-reveal|price-tag|phone-slide|logo-pop/)
     const texts = plan.objects.filter((o) => o.kind === 'text').map((o) => o.text)
-    expect(texts).toContain('20% off')
+    expect(texts).toContain('20% OFF')
     expect(texts[0]).toMatch(/sneakers/i)
     expect(plan.objects.some((o) => o.kind === 'photo')).toBe(true)
     expect(plan.paths.some((p) => p.feel === 'bounce')).toBe(true)
@@ -104,7 +104,7 @@ describe('mock provider: the stand-in designer (not an AI, not a template picker
   it('a change to a scene that has no plan (told in words) keeps its words', () => {
     const plan = mockPlan(req('Make it exciting', { context: 'The scene is 1080 by 1920 pixels. Words: “Sneakers” “20% off”.' }))
     const texts = plan.objects.filter((o) => o.kind === 'text').map((o) => o.text)
-    expect(texts[0]).toBe('Sneakers')
+    expect(texts[0]).toBe('SNEAKERS')
   })
 
   it('without a photo the hero is a bold shape, and nothing asks for a photo', () => {

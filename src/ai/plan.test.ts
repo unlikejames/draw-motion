@@ -22,8 +22,8 @@ const good: Plan = {
   ],
   objects: [
     { kind: 'photo', pathId: 'hero', size: 70, startAt: 0.4, endAt: 6, enter: 'pop', enterDuration: 0.5, exit: 'none', exitDuration: 0.3, scaleFrom: 0.8, scaleTo: 1, opacityFrom: 1, opacityTo: 1 },
-    { kind: 'text', pathId: 'title', text: 'Fresh kicks', style: { size: 9, weight: 800, color: '#FFFFFF', uppercase: true, maxWidth: 76 }, startAt: 0.2, endAt: 3, enter: 'wipe-up', enterDuration: 0.4, exit: 'fade', exitDuration: 0.3, scaleFrom: 1, scaleTo: 1, opacityFrom: 1, opacityTo: 1 },
-    { kind: 'text', pathId: 'title', text: '20% off this week', style: { size: 7, weight: 600, color: '#FFFFFF', uppercase: false, maxWidth: 76 }, startAt: 3.2, endAt: 6, enter: 'fade', enterDuration: 0.4, exit: 'none', exitDuration: 0.3, scaleFrom: 1, scaleTo: 1, opacityFrom: 1, opacityTo: 1 },
+    { kind: 'text', pathId: 'title', text: 'Fresh kicks', style: { size: 9, weight: 900, color: '#FFFFFF', maxWidth: 76 }, startAt: 0.2, endAt: 3, enter: 'wipe-up', enterDuration: 0.4, exit: 'fade', exitDuration: 0.3, scaleFrom: 1, scaleTo: 1, opacityFrom: 1, opacityTo: 1 },
+    { kind: 'text', pathId: 'title', text: '20% off this week', style: { size: 7, weight: 700, color: '#FFFFFF', maxWidth: 76 }, startAt: 3.2, endAt: 6, enter: 'fade', enterDuration: 0.4, exit: 'none', exitDuration: 0.3, scaleFrom: 1, scaleTo: 1, opacityFrom: 1, opacityTo: 1 },
   ],
 }
 
@@ -48,7 +48,7 @@ describe('parsePlan (strict)', () => {
     expect(parsePlan({ ...good, paths: [{ ...good.paths[0], feel: 'float' }] })).toBeNull()
     expect(parsePlan({ ...good, objects: [{ ...good.objects[0], enter: 'spin' }] })).toBeNull()
     expect(parsePlan({ ...good, objects: [{ ...good.objects[0], kind: 'video' }] })).toBeNull()
-    expect(parsePlan({ ...good, objects: [{ ...good.objects[1], style: { ...good.objects[1]?.style, weight: 700 } }] })).toBeNull()
+    expect(parsePlan({ ...good, objects: [{ ...good.objects[1], style: { ...good.objects[1]?.style, weight: 500 } }] })).toBeNull()
     const noTimes = { ...good.objects[0] } as Record<string, unknown>
     delete noTimes.startAt
     expect(parsePlan({ ...good, objects: [noTimes] })).toBeNull()
@@ -144,7 +144,7 @@ const arbObject: fc.Arbitrary<PlanObject> = fc.record(
     kind: fc.constantFrom('photo', 'text', 'shape'),
     pathId: fc.constantFrom('a', 'b', 'missing'),
     text: fc.array(word, { minLength: 0, maxLength: 9 }).map((w) => w.join(' ')),
-    style: fc.record({ size: num(-5, 60), weight: fc.constantFrom(600, 800), color: hex, uppercase: fc.boolean(), maxWidth: num(0, 200) }),
+    style: fc.record({ size: num(-5, 60), weight: fc.constantFrom(400, 700, 900), color: hex, maxWidth: num(0, 200) }),
     shape: fc.constantFrom(...OBJECT_SHAPES),
     color: hex,
     size: num(-10, 300),

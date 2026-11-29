@@ -7,7 +7,7 @@ import type { MotionObject, Scene } from '../../render/scene'
 import { EditorStoreProvider } from '../../store/StoreContext'
 import { createEditorStore } from '../../store/editorStore'
 import { FontLibraryProvider } from '../fonts/FontContext'
-import { FontLibrary, boldWeight, canBold, fontCssUrl, fontsInScene, searchFamilies, waitForFonts, weightAfterSwitch } from '../fonts/fonts'
+import { FontLibrary, fontCssUrl, fontsInScene, searchFamilies, waitForFonts } from '../fonts/fonts'
 import type { FontEnv } from '../fonts/fonts'
 import { RightPanel } from './RightPanel'
 import { parseSize } from './TextCard'
@@ -74,13 +74,16 @@ describe('Shape card (Figma 272:2512)', () => {
 })
 
 describe('Text card (Figma 272:2513)', () => {
-  it('shows the words, then Font, size and B on one row, the swatches, Turn with the path and Remove', () => {
+  it('shows the words, then Style (font, size, weight, colour, align), On screen, Appear and Leave', () => {
     setup('tx')
     expect((screen.getByLabelText('Text') as HTMLInputElement).value).toBe('SALE')
     expect(screen.getByRole('button', { name: 'Font: Poppins' })).toBeTruthy()
-    expect((screen.getByLabelText('Text size') as HTMLInputElement).value).toBe('48')
-    expect(screen.getByRole('button', { name: 'Bold' }).getAttribute('aria-pressed')).toBe('true')
-    expect(screen.getByRole('radiogroup', { name: 'Color' })).toBeTruthy()
+    expect(screen.getByRole('spinbutton', { name: 'Text size' }).textContent).toBe('48')
+    expect(screen.getByRole('radio', { name: 'Bold', checked: true })).toBeTruthy()
+    expect(screen.getByRole('radiogroup', { name: 'Text colour' })).toBeTruthy()
+    expect(screen.getByRole('radio', { name: 'Centre', checked: true })).toBeTruthy()
+    expect(screen.getByText('On screen')).toBeTruthy()
+    expect(screen.queryByText(/capitals|uppercase/i)).toBeNull()
   })
 
   it('typing changes the scene at once and is one undo step when the field is left', () => {
@@ -96,31 +99,24 @@ describe('Text card (Figma 272:2513)', () => {
     expect(obj(store, 'tx')).toMatchObject({ text: 'SALE' })
   })
 
-  it('the size field: 8-400, arrow keys step (Shift: 10), typing counts on Enter', () => {
+  it('the size stepper: normal sizes, steps of 2, 12-200, one undo step each', () => {
     const { store } = setup('tx')
-    const size = screen.getByLabelText('Text size')
-    fireEvent.keyDown(size, { key: 'ArrowUp' })
-    expect(obj(store, 'tx')).toMatchObject({ fontSize: 49 })
-    fireEvent.keyDown(size, { key: 'ArrowDown', shiftKey: true })
-    expect(obj(store, 'tx')).toMatchObject({ fontSize: 39 })
-    fireEvent.change(size, { target: { value: '9000' } })
-    fireEvent.keyDown(size, { key: 'Enter' })
-    expect(obj(store, 'tx')).toMatchObject({ fontSize: 400 })
+    fireEvent.click(screen.getByRole('button', { name: 'More Text size' }))
+    expect(obj(store, 'tx')).toMatchObject({ fontSize: 50 })
+    fireEvent.keyDown(screen.getByRole('spinbutton', { name: 'Text size' }), { key: 'ArrowDown' })
+    expect(obj(store, 'tx')).toMatchObject({ fontSize: 48 })
     expect(parseSize('2')).toBe(8)
-    expect(parseSize('abc')).toBeNull()
-    expect(parseSize('')).toBeNull()
   })
 
-  it('B switches bold; a font with one weight turns B off', async () => {
+  it('weight and align write the fields the plan writes', () => {
     const { store } = setup('tx')
-    fireEvent.click(screen.getByRole('button', { name: 'Bold' }))
-    expect(obj(store, 'tx')).toMatchObject({ fontWeight: 400 })
-    act(() => store.getState().edit((s) => ({ ...s, objects: s.objects.map((o) => (o.id === 'tx' ? { ...o, fontFamily: 'Pacifico', fontWeight: 400 } : o)) })))
-    await waitFor(() => expect((screen.getByRole('button', { name: 'Bold' }) as HTMLButtonElement).disabled).toBe(true))
-    expect(canBold([400])).toBe(false)
-    expect(boldWeight([400, 600, 800])).toBe(800)
-    expect(weightAfterSwitch(700, [400])).toBe(400)
-    expect(weightAfterSwitch(700, [100, 400, 700, 900])).toBe(700)
+    fireEvent.click(screen.getByRole('radio', { name: 'Black' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Left' }))
+    expect(obj(store, 'tx')).toMatchObject({ fontWeight: 900, textAlign: 'left' })
+    fireEvent.click(screen.getByRole('radio', { name: 'Yellow' }))
+    expect(obj(store, 'tx')).toMatchObject({ fill: '#FACC15' })
+    act(() => store.getState().undo())
+    expect(obj(store, 'tx')).toMatchObject({ fill: '#17121F' })
   })
 })
 

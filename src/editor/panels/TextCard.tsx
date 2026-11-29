@@ -1,14 +1,15 @@
 import { useCallback, useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
 import type { MotionObject } from '../../render/scene'
 import { MAX_FONT_SIZE, MAX_TEXT_LENGTH, MIN_FONT_SIZE, updateObject } from '../../store/objectEdits'
 import { useEditorStoreApi } from '../../store/StoreContext'
 import chevron from '../assets/figma/font-chevron.svg'
 import { useFontLibrary } from '../fonts/FontContext'
-import { boldWeight, canBold, regularWeight, weightAfterSwitch } from '../fonts/fonts'
-import { FontMenu, useFamilyWeights } from './FontMenu'
+import { weightAfterSwitch } from '../fonts/fonts'
+import { FontMenu } from './FontMenu'
 import { CardShell } from './ObjectCard'
-import { Swatches } from './Swatches'
+import { ColourRow } from './ColourRow'
+import { Row, Segmented, Stepper } from './Controls'
+import { TimingSections } from './LookSections'
 
 type TextObject = Extract<MotionObject, { kind: 'text' }>
 
@@ -50,41 +51,6 @@ function WordsField({ object }: { object: TextObject }) {
   )
 }
 
-/** The size field (64 px, Figma 269:3119): 8-400; arrow keys step by 1 (Shift: 10); typing counts when the field is left or Enter is pressed. */
-function SizeField({ object }: { object: TextObject }) {
-  const store = useEditorStoreApi()
-  const [draft, setDraft] = useState<string | null>(null)
-  const commit = (raw: string) => {
-    setDraft(null)
-    const size = parseSize(raw)
-    if (size !== null) store.getState().edit(updateObject(object.id, { fontSize: size }))
-  }
-  const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      e.preventDefault()
-      commit(e.currentTarget.value)
-    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-      e.preventDefault()
-      const step = (e.shiftKey ? 10 : 1) * (e.key === 'ArrowUp' ? 1 : -1)
-      setDraft(null)
-      store.getState().edit(updateObject(object.id, { fontSize: Math.round(object.fontSize) + step }))
-    } else if (e.key === 'Escape') {
-      setDraft(null)
-    }
-  }
-  return (
-    <input
-      className="dm-objcard__size"
-      aria-label="Text size"
-      inputMode="numeric"
-      value={draft ?? String(Math.round(object.fontSize))}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={(e) => commit(e.currentTarget.value)}
-      onKeyDown={onKey}
-    />
-  )
-}
-
 /** The Font field (170 px, Figma 269:3047) that opens the Font menu. */
 function FontField({ object }: { object: TextObject }) {
   const store = useEditorStoreApi()
@@ -119,45 +85,54 @@ function FontField({ object }: { object: TextObject }) {
   )
 }
 
-/** B (44 px, Figma 269:3121): bold on and off, indigo when bold; off for a font with one weight (R5.9). One undo step. */
-function BoldButton({ object }: { object: TextObject }) {
-  const store = useEditorStoreApi()
-  const weights = useFamilyWeights(object.fontFamily ?? 'Inter')
-  const able = weights !== null && canBold(weights)
-  const bold = object.fontWeight >= 600
-  return (
-    <button
-      type="button"
-      className={bold && able ? 'dm-objcard__bold dm-objcard__bold--on' : 'dm-objcard__bold'}
-      aria-label="Bold"
-      aria-pressed={bold}
-      disabled={!able}
-      title={weights !== null && !able ? 'This font has one weight' : undefined}
-      onClick={() => weights && store.getState().edit(updateObject(object.id, { fontWeight: bold ? regularWeight(weights) : boldWeight(weights) }))}
-    >
-      B
-    </button>
-  )
-}
+const WEIGHTS = [
+  { value: 400, label: 'Regular' },
+  { value: 700, label: 'Bold' },
+  { value: 900, label: 'Black' },
+] as const
+const ALIGNS = [
+  { value: 'left', label: 'Left' },
+  { value: 'center', label: 'Centre' },
+  { value: 'right', label: 'Right' },
+] as const
+/** The nearest of the three weights: a text with another weight shows as that one until the person taps. */
+const nearestWeight = (w: number): number => WEIGHTS.reduce((best, o) => (Math.abs(o.value - w) < Math.abs(best - w) ? o.value : best), 700 as number)
 
 /**
- * The Text card (Figma "AFTER · Text" 272:2513): the words, then Font, size and B on one row, the swatches, Turn with the
- * path, Remove from path (R5.3).
+ * The Text card (docs/design/manual-controls.md, Figma 465:11612): the words, Style (font, size, weight, colour, align), On
+ * screen, Appear and Leave, Remove from path. Every control writes the field the AI plan writes; one undo step each.
  */
 export function TextCard({ object, name }: { object: TextObject; name: string }) {
   const store = useEditorStoreApi()
+  const edit = store.getState().edit
   return (
     <CardShell object={object} name={name}>
       <WordsField object={object} />
       <div className="dm-objcard__group">
-        <span className="dm-objcard__label">Font and size</span>
-        <div className="dm-objcard__fontrow">
+        <span className="dm-objcard__label">Style</span>
+        <Row label="Font">
           <FontField object={object} />
-          <SizeField object={object} />
-          <BoldButton object={object} />
-        </div>
+        </Row>
+        <Row label="Size">
+          <Stepper
+            label="Text size"
+            value={Math.round(object.fontSize)}
+            step={2}
+            min={12}
+            max={200}
+            format={(v) => String(v)}
+            onChange={(fontSize) => edit(updateObject(object.id, { fontSize }))}
+          />
+        </Row>
+        <Row label="Weight">
+          <Segmented label="Weight" value={nearestWeight(object.fontWeight)} options={WEIGHTS} onPick={(fontWeight) => edit(updateObject(object.id, { fontWeight }))} />
+        </Row>
+        <ColourRow label="Text colour" value={object.fill} onPick={(fill) => edit(updateObject(object.id, { fill }))} />
+        <Row label="Align">
+          <Segmented label="Align" value={object.textAlign ?? 'center'} options={ALIGNS} onPick={(textAlign) => edit(updateObject(object.id, { textAlign }))} />
+        </Row>
       </div>
-      <Swatches value={object.fill} onPick={(fill) => store.getState().edit(updateObject(object.id, { fill }))} />
+      <TimingSections object={object} />
     </CardShell>
   )
 }

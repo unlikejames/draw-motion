@@ -5884,3 +5884,47 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   color: var(--dm-panel-muted);
   font: 400 11px/normal Inter, system-ui, sans-serif;
 }
+.dm-mswatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dm-mswatch {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.dm-mswatch--on {
+  outline: 2px solid #fafaf9;
+  outline-offset: 2px;
+}
+.dm-mswatch:focus-visible,
+.dm-mrainbow:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+.dm-mrainbow {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: conic-gradient(#ef4444, #facc15, #22c55e, #06b6d4, #3b82f6, #d946ef, #ef4444);
+  cursor: pointer;
+}
+.dm-mrainbow__core {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #1c1917;
+  color: #ffffff;
+  font: 600 12px/1 Inter, system-ui, sans-serif;
+}

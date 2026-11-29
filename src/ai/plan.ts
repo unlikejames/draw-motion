@@ -12,7 +12,7 @@ export const PLAN_SHAPES = ['line', 'arc', 'wave', 'zigzag', 's-curve', 'circle'
 export const PLAN_FEELS = ['glide', 'bounce', 'zip', 'steady'] as const
 export const OBJECT_KINDS = ['photo', 'text', 'shape'] as const
 export const OBJECT_SHAPES = ['circle', 'star', 'burst', 'pill', 'rect'] as const
-export const TEXT_WEIGHTS = [600, 800] as const
+export const TEXT_WEIGHTS = [400, 700, 900] as const
 
 export type PlanShape = (typeof PLAN_SHAPES)[number]
 export type PlanFeel = (typeof PLAN_FEELS)[number]
@@ -82,9 +82,8 @@ export interface PlanPath {
 export interface PlanTextStyle {
   /** The text's height, in percent of the frame's height. */
   size: number
-  weight: 600 | 800
+  weight: 400 | 700 | 900
   color: string
-  uppercase: boolean
   /** The widest a line gets, in percent of the frame's width; it wraps beyond it. */
   maxWidth: number
 }
@@ -154,9 +153,9 @@ function parsePath(v: unknown): PlanPath | null {
 }
 
 function parseStyle(v: unknown): PlanTextStyle | null {
-  if (!isObject(v) || !exactKeys(v, ['size', 'weight', 'color', 'uppercase', 'maxWidth'])) return null
-  if (!finite(v.size) || !oneOf(TEXT_WEIGHTS, v.weight) || !hex(v.color) || typeof v.uppercase !== 'boolean' || !finite(v.maxWidth)) return null
-  return { size: v.size, weight: v.weight, color: v.color, uppercase: v.uppercase, maxWidth: v.maxWidth }
+  if (!isObject(v) || !exactKeys(v, ['size', 'weight', 'color', 'maxWidth'])) return null
+  if (!finite(v.size) || !oneOf(TEXT_WEIGHTS, v.weight) || !hex(v.color) || !finite(v.maxWidth)) return null
+  return { size: v.size, weight: v.weight, color: v.color, maxWidth: v.maxWidth }
 }
 
 const OBJECT_REQUIRED = ['kind', 'pathId', 'startAt', 'endAt', 'enter', 'enterDuration', 'exit', 'exitDuration', 'scaleFrom', 'scaleTo', 'opacityFrom', 'opacityTo'] as const
@@ -291,8 +290,7 @@ export function canReadOn(background: readonly string[]): boolean {
 /** An estimate of how big a text is in the frame, as 0-1 of its width and height (the renderer measures the real thing). */
 export function textExtent(text: string, style: PlanTextStyle, frame: Frame): { w: number; h: number } {
   const sizePx = (style.size / 100) * frame.height
-  const content = style.uppercase ? text.toUpperCase() : text
-  const full = content.length * sizePx * (style.weight === 800 ? 0.62 : 0.58)
+  const full = text.length * sizePx * (style.weight === 900 ? 0.64 : style.weight === 700 ? 0.6 : 0.56)
   const limit = (style.maxWidth / 100) * frame.width
   const lines = Math.max(1, Math.ceil(full / limit))
   const wPx = Math.min(full, limit)
@@ -310,7 +308,7 @@ function halfOf(o: PlanObject, frame: Frame): { x: number; y: number } {
 }
 
 /** The default look of the plan's text when the model left a field out of range. */
-const DEFAULT_STYLE: PlanTextStyle = { size: 9, weight: 800, color: '#FFFFFF', uppercase: false, maxWidth: 76 }
+const DEFAULT_STYLE: PlanTextStyle = { size: 9, weight: 900, color: '#FFFFFF', maxWidth: 76 }
 
 /**
  * Brings any structurally valid plan into something safe to draw: everything inside the frame's safe area, text big
@@ -398,7 +396,6 @@ function repairOnce(input: Plan, frame: Frame): Repaired {
         size: round3(clamp(s.size, LIMITS.textSize[0], LIMITS.textSize[1])),
         weight: s.weight,
         color: parseHex(s.color) ?? '#FFFFFF', // made readable at the end, once the times are settled
-        uppercase: s.uppercase,
         maxWidth: round3(clamp(s.maxWidth, LIMITS.textWidth[0], LIMITS.textWidth[1])),
       }
       // a text that wraps into more lines than the frame can hold is made smaller until it fits (scale and box can't fix that)
