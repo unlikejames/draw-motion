@@ -9,17 +9,6 @@ export function formatOf(width: number, height: number): FormatId | null {
   return found ?? null
 }
 
-/**
- * Where the video fits (James, 27 Nov; Figma 363:9392 shows Reels, TikTok, WhatsApp Status for 9:16). 4:5 is the feed post
- * of Instagram and Facebook; 16:9 is YouTube and websites, as the start screen's size cards say. A custom size gets none.
- */
-export function readyFor(width: number, height: number): readonly string[] {
-  const f = formatOf(width, height)
-  if (f === 'reel') return ['Reels', 'TikTok', 'WhatsApp Status']
-  if (f === 'post') return ['Instagram feed', 'Facebook']
-  if (f === 'wide') return ['YouTube', 'Websites']
-  return []
-}
 
 /** "2.1 MB", "840 KB" (the real file). */
 export function fileSizeText(bytes: number): string {

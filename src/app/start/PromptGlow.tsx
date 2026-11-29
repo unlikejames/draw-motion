@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { VoiceBeam } from 'voice-glow'
 import type { VoiceBeamMotion } from 'voice-glow'
+import { Squircle } from '../../ui/Squircle'
 
 /**
  * The prompt box's glow while the AI works (docs/design/ai-effects-reference §1): `voice-glow` (MIT, Jakub Antalik,
@@ -25,6 +26,12 @@ function reducedMotion(): boolean {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
+/** The prompt box outline (Figma 400:12493): 20 px corners at 60% smoothing, a 1.5 px #B9A4F5 edge inside, the shadow
+ * 0 12 32 -8 #290A73 at 35%. */
+export const PROMPT_RADIUS = 20
+export const PROMPT_STROKE = { width: 1.5, color: '#b9a4f5' } as const
+export const PROMPT_SHADOWS = [{ x: 0, y: 12, blur: 32, spread: -8, color: 'rgb(41 10 115 / 35%)' }] as const
+
 export function PromptGlow({ active, className, style, children }: { active: boolean; className: string; style?: CSSProperties; children: ReactNode }) {
   const getters = useMemo(() => {
     const start = performance.now()
@@ -32,16 +39,16 @@ export function PromptGlow({ active, className, style, children }: { active: boo
     return { level: () => glowLevel(t()), motion: () => glowMotion(t(), reducedMotion()) }
     // a new clock each time it starts, so the beam always begins at the left
   }, [active])
-  if (!active) {
-    return (
-      <div className={className} style={style}>
-        {children}
-      </div>
-    )
-  }
+  // the smoothed box carries the fill, edge and shadow; the beam fills it while the AI works, clipped to the same outline
   return (
-    <VoiceBeam look="dither" theme="dark" level={getters.level} motion={getters.motion} className={className} style={style}>
-      {children}
-    </VoiceBeam>
+    <Squircle className={className} style={style} radius={PROMPT_RADIUS} stroke={PROMPT_STROKE} shadows={PROMPT_SHADOWS}>
+      {active ? (
+        <VoiceBeam look="dither" theme="dark" level={getters.level} motion={getters.motion} borderRadius={PROMPT_RADIUS} className="dm-describe__beam">
+          {children}
+        </VoiceBeam>
+      ) : (
+        children
+      )}
+    </Squircle>
   )
 }

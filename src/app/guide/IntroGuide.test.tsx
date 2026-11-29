@@ -165,10 +165,10 @@ describe('intro guide (Figma 338:7960)', () => {
     expect(slide4).toMatch(/class="dm-ga-rider"[^>]*opacity="0"/)
   })
 
-  it('matches Figma: 520 wide, #1C1917, 20 px corners; title Bold 24; line 15 white 80%; dots and buttons', () => {
+  it('matches Figma "Apple look" 05 (400:14232): 520 wide, #1C1917, 28 px corners; title Bold 24; line 15 white 80%; pill buttons', () => {
     const rule = (sel: string) => new RegExp(`\\${sel}\\s*{([^}]*)}`).exec(editorCss)?.[1] ?? ''
-    // the shared window surface (James, 27 Nov: #292524, was Figma's #1C1917)
-    expect(rule('.dm-guide')).toMatch(/width:\s*520px[\s\S]*border-radius:\s*20px[\s\S]*background:\s*var\(--dm-window-surface\)/)
+    expect(rule('.dm-guide')).toMatch(/--dm-window-surface:\s*#1c1917[\s\S]*width:\s*520px[\s\S]*border-radius:\s*28px[\s\S]*background:\s*var\(--dm-window-surface\)/)
+    expect(editorCss).toMatch(/\.dm-guide__skip,\s*\.dm-guide__next\s*{\s*height:\s*40px;[\s\S]*?border-radius:\s*20px/)
     expect(rule('.dm-guide__title')).toMatch(/font:\s*700 24px/)
     expect(rule('.dm-guide__line')).toMatch(/rgb\(255 255 255 \/ 80%\)/)
     expect(rule('.dm-guide__dot--on')).toMatch(/#9b7bff/)

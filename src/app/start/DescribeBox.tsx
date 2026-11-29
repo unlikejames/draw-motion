@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ChangeEvent, KeyboardEvent } from 'react'
-import { PROMPT_COUNTER_FROM, PROMPT_MAX, cleanPrompt } from '../../ai/recipe'
+import { PROMPT_MAX, cleanPrompt } from '../../ai/recipe'
 import type { Recipe } from '../../ai/recipe'
 import { LINES, requestSetup } from '../../ai/setupClient'
 import type { SetupAsk, SetupOptions, SetupResult } from '../../ai/setupClient'
@@ -10,6 +10,7 @@ import { DiamondLoader } from '../../ui/DiamondLoader'
 import type { Size } from './customSize'
 import { EXAMPLE_PROMPTS, exampleAt } from './examplePrompts'
 import { PromptGlow } from './PromptGlow'
+import { SIZE_MENU, SizeMenu } from './SizeMenu'
 import arrowIcon from './assets/describe/arrow.svg'
 import chevronIcon from './assets/describe/chevron-light.svg'
 import doneIcon from './assets/describe/done16.svg'
@@ -21,12 +22,8 @@ import sizeIcon from './assets/describe/size-light.svg'
 /** The size the chip has picked: one of the formats, or the visitor's own size. It also sizes the template tiles. */
 export type SizeChoice = { kind: 'format'; id: FormatId } | { kind: 'custom'; size: Size }
 
-/** The sizes in the size menu, each with its hint under it (the size cards' lines, Figma 400:12447; kept, James 28 Nov). */
-export const SIZE_OPTIONS: readonly { id: FormatId; label: string; hint: string }[] = [
-  { id: 'reel', label: 'Reel 9:16', hint: 'TikTok, Reels, Status' },
-  { id: 'post', label: 'Post 4:5', hint: 'IG & Facebook feed' },
-  { id: 'wide', label: 'Wide 16:9', hint: 'YouTube & websites' },
-]
+/** The size words (the size menu's rows are in SizeMenu.tsx, Figma 449:9269). */
+export const SIZE_OPTIONS: readonly { id: FormatId; label: string }[] = SIZE_MENU
 
 /** The words in an empty box once the examples stop (a click or typing stops them). */
 export const PLACEHOLDER = "Describe your post and I'll set it up…"
@@ -103,7 +100,6 @@ export function DescribeBox({
   const field = useRef<HTMLTextAreaElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const sizeButton = useRef<HTMLButtonElement>(null)
-  const menu = useRef<HTMLDivElement>(null)
   const busy = phase.kind !== 'idle'
   const ready = cleanPrompt(prompt) !== null
   const rotating = examples && prompt === '' && !busy
@@ -123,16 +119,6 @@ export function DescribeBox({
     [],
   )
   useEffect(() => () => (photo ? URL.revokeObjectURL(photo.url) : undefined), [photo])
-
-  // the size menu closes on Escape or a press outside it
-  useEffect(() => {
-    if (!menuOpen) return
-    const onDown = (e: PointerEvent) => {
-      if (!menu.current?.contains(e.target as Node) && !sizeButton.current?.contains(e.target as Node)) setMenuOpen(false)
-    }
-    document.addEventListener('pointerdown', onDown)
-    return () => document.removeEventListener('pointerdown', onDown)
-  }, [menuOpen])
 
   const backToIdle = (line: string | null) => {
     ask.current = null
@@ -205,27 +191,14 @@ export function DescribeBox({
   const pickSize = (choice: SizeChoice) => {
     onSize(choice)
     setMenuOpen(false)
-    sizeButton.current?.focus()
   }
 
-  const onMenuKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const items = [...(menu.current?.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]') ?? [])]
-    const at = items.indexOf(document.activeElement as HTMLButtonElement)
-    if (e.key === 'Escape') {
-      e.preventDefault()
-      setMenuOpen(false)
-      sizeButton.current?.focus()
-    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault()
-      const step = e.key === 'ArrowDown' ? 1 : -1
-      items[(at + step + items.length) % items.length]?.focus()
-    }
-  }
-  useEffect(() => {
-    if (menuOpen) menu.current?.querySelector<HTMLButtonElement>('[aria-checked="true"], [role^="menuitem"]')?.focus()
-  }, [menuOpen])
+  // a long prompt keeps its end and the caret in view (Figma 02b: the last lines show, the thumb at the bottom)
+  useLayoutEffect(() => {
+    const f = field.current
+    if (f && f.selectionStart === f.value.length) f.scrollTop = f.scrollHeight
+  }, [prompt])
 
-  const count = prompt.length
   const status = phase.kind === 'showing' ? (phase.steps[phase.shown - 1] ?? '') : WAITING_STEP
 
   return (
@@ -258,13 +231,15 @@ export function DescribeBox({
           ) : null}
           {busy ? (
             <div className="dm-describe__options" aria-label="What I picked">
-              <span className="dm-describe__chip">
-                <img src={doneIcon} alt="" width={16} height={16} />
-                {sizeLabel(size)}
+              <span className="dm-pill dm-describe__chip">
+                <img className="dm-pill__icon" src={doneIcon} alt="" width={16} height={16} />
+                <span className="dm-pill__label">{sizeLabel(size)}</span>
               </span>
-              <span className="dm-describe__chip dm-describe__chip--status">
-                <DiamondLoader size={16} />
-                <span className="dm-shimmer" role="status">
+              <span className="dm-pill dm-describe__chip dm-describe__chip--status">
+                <span className="dm-pill__icon dm-describe__loader">
+                  <DiamondLoader size={16} />
+                </span>
+                <span className="dm-pill__label dm-shimmer" role="status">
                   {status}
                 </span>
               </span>
@@ -272,75 +247,47 @@ export function DescribeBox({
           ) : (
             <div className="dm-describe__options">
               {photo ? (
-                <span className="dm-describe__chip dm-describe__chip--photo">
-                  <img className="dm-describe__thumb" src={photo.url} alt="" width={20} height={20} />
+                <span className="dm-pill dm-describe__chip dm-describe__chip--photo">
+                  <img className="dm-pill__icon dm-describe__thumb" src={photo.url} alt="" width={20} height={20} />
                   <span className="dm-describe__filename">{photo.file.name}</span>
-                  <button type="button" className="dm-describe__remove" aria-label={`Remove ${photo.file.name}`} onClick={() => setPhoto(null)}>
+                  <button type="button" className="dm-pill__icon dm-describe__remove" aria-label={`Remove ${photo.file.name}`} onClick={() => setPhoto(null)}>
                     <img src={removeIcon} alt="" width={12} height={12} />
                   </button>
                 </span>
               ) : (
-                <button type="button" className="dm-describe__chip" onClick={() => fileInput.current?.click()}>
-                  <img src={photoIcon} alt="" width={16} height={16} />
-                  Add your product photo
+                <button type="button" className="dm-pill dm-describe__chip" onClick={() => fileInput.current?.click()}>
+                  <img className="dm-pill__icon" src={photoIcon} alt="" width={16} height={16} />
+                  <span className="dm-pill__label">Add your product photo</span>
                 </button>
               )}
               <input ref={fileInput} className="dm-visually-hidden" type="file" accept="image/*" tabIndex={-1} aria-label="Choose your product photo" onChange={onFile} />
-              <span className="dm-describe__sizewrap">
-                <button
-                  ref={sizeButton}
-                  type="button"
-                  className="dm-describe__chip"
-                  aria-haspopup="menu"
-                  aria-expanded={menuOpen}
-                  aria-label={`Size: ${sizeLabel(size)}`}
-                  onClick={() => setMenuOpen((o) => !o)}
-                >
-                  <img src={sizeIcon} alt="" width={16} height={16} />
-                  {sizeLabel(size)}
-                  <img src={chevronIcon} alt="" width={12} height={12} />
-                </button>
-                {menuOpen ? (
-                  <div ref={menu} className="dm-describe__menu" role="menu" aria-label="Size" onKeyDown={onMenuKey}>
-                    {SIZE_OPTIONS.map((o) => (
-                      <button
-                        key={o.id}
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={size.kind === 'format' && size.id === o.id}
-                        aria-label={o.label}
-                        aria-describedby={`dm-size-hint-${o.id}`}
-                        className="dm-describe__menuitem dm-describe__menuitem--hint"
-                        onClick={() => pickSize({ kind: 'format', id: o.id })}
-                      >
-                        <span>{o.label}</span>
-                        <span id={`dm-size-hint-${o.id}`} className="dm-describe__menuhint">
-                          {o.hint}
-                        </span>
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={size.kind === 'custom'}
-                      className="dm-describe__menuitem"
-                      onClick={() => {
-                        setMenuOpen(false)
-                        onCustom()
-                      }}
-                    >
-                      Custom…
-                    </button>
-                  </div>
-                ) : null}
-              </span>
+              <button
+                ref={sizeButton}
+                type="button"
+                className="dm-pill dm-describe__chip dm-describe__chip--size"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                aria-label={`Size: ${sizeLabel(size)}`}
+                onClick={() => setMenuOpen((o) => !o)}
+              >
+                <img className="dm-pill__icon" src={sizeIcon} alt="" width={16} height={16} />
+                <span>{sizeLabel(size)}</span>
+                <img className="dm-pill__icon dm-pill__icon--small" src={chevronIcon} alt="" width={12} height={12} />
+              </button>
+              {menuOpen ? (
+                <SizeMenu
+                  anchor={sizeButton}
+                  current={size.kind === 'custom' ? 'custom' : size.id}
+                  onPick={(id) => pickSize({ kind: 'format', id })}
+                  onCustom={() => {
+                    setMenuOpen(false)
+                    onCustom()
+                  }}
+                  onClose={() => setMenuOpen(false)}
+                />
+              ) : null}
             </div>
           )}
-          {count >= PROMPT_COUNTER_FROM && !busy ? (
-            <span className="dm-describe__count" aria-live="polite">
-              {count}/{PROMPT_MAX}
-            </span>
-          ) : null}
           {busy ? (
             <button type="button" className="dm-describe__send dm-describe__send--stop" aria-label="Stop" onClick={stop}>
               <span className="dm-describe__stopmark" />

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import editorCss from './editor.css?raw'
 
 const rule = (sel: string) =>
-  [...editorCss.matchAll(new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*{([^}]*)}`, 'g'))].map((m) => m[1]).join('\n')
+  [...editorCss.matchAll(new RegExp(`(?:^|[\\n}])\\s*${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*{([^}]*)}`, 'g'))].map((m) => m[1]).join('\n')
 
 /** Every non-test .tsx file under a folder. */
 function tsxFiles(dir: string): string[] {
@@ -15,26 +15,36 @@ function tsxFiles(dir: string): string[] {
   })
 }
 
-describe('one dim and one lift for every window (James, 2026-11-26)', () => {
-  it('.dm-dim is black at 70% with a background blur', () => {
+describe('the dims and windows, as in Figma "Apple look" (28 Nov; Figma wins)', () => {
+  it('.dm-dim is black at 70% (Custom size 400:13781, no blur); the guide adds blur 8; New scene and Export use the scrim', () => {
     const r = rule('.dm-dim')
     expect(r).toMatch(/background:\s*rgb\(0 0 0 \/ 70%\)/)
-    expect(r).toMatch(/backdrop-filter:\s*blur\(6px\)/)
+    expect(r).not.toMatch(/backdrop-filter/)
     expect(r).toMatch(/position:\s*fixed/)
+    expect(rule('.dm-dim--blur')).toMatch(/backdrop-filter:\s*blur\(8px\)/)
+    const scrim = rule('.dm-dim--scrim')
+    expect(scrim).toMatch(/background:\s*rgb\(28 25 23 \/ 35%\)/)
+    expect(scrim).toMatch(/backdrop-filter:\s*blur\(20px\)/)
   })
 
-  it('.dm-window lightens every window the same way (James, 27 Nov): #292524 surface, #36312F boxes, 1 px white 8% border', () => {
-    const w = rule('.dm-window')
-    expect(w).toMatch(/--dm-window-surface:\s*#292524/)
-    expect(w).toMatch(/--dm-window-box:\s*#36312f/)
-    expect(w).toMatch(/background:\s*var\(--dm-window-surface\)/)
-    expect(rule('.dm-window::after')).toMatch(/inset:\s*0;[\s\S]*border:\s*1px solid rgb\(255 255 255 \/ 8%\);[\s\S]*border-radius:\s*inherit;[\s\S]*pointer-events:\s*none/)
-    // each window uses the shared surface, and its boxes the shared box colour
-    for (const s of ['.dm-customwin', '.dm-newscene', '.dm-exportwin', '.dm-guide']) expect(rule(s), s).toMatch(/background:\s*var\(--dm-window-surface\)/)
-    for (const s of ['.dm-customwin__box', '.dm-customwin__preview', '.dm-customwin__cancel', '.dm-newscene__detail', '.dm-newscene__input', '.dm-exportwin__field', '.dm-exportwin__note', '.dm-exportwin__preview']) {
-      expect(rule(s), s).toMatch(/background:\s*var\(--dm-window-box\)/)
-    }
-    // the dim, the purple buttons, the panels and the small popovers stay as they were
+  it('each window has Figma\'s own surface, corners and shadow, and no edge', () => {
+    expect(editorCss).not.toMatch(/\.dm-window::after/)
+    expect(rule('.dm-window')).toMatch(/box-shadow:\s*0 20px 48px 0 rgb\(0 0 0 \/ 50%\)/)
+    const custom = rule('.dm-customwin')
+    expect(custom).toMatch(/--dm-window-surface:\s*#26221f/)
+    expect(custom).toMatch(/--dm-window-box:\s*#2e2a25/)
+    expect(custom).toMatch(/border-radius:\s*var\(--dm-win-radius\)/)
+    expect(custom).toMatch(/padding:\s*var\(--dm-win-pad-top\) var\(--dm-win-pad\) var\(--dm-win-pad\)/)
+    const guide = rule('.dm-guide')
+    expect(guide).toMatch(/--dm-window-surface:\s*#1c1917/)
+    expect(guide).toMatch(/border-radius:\s*28px/)
+    const scene = rule('.dm-newscene')
+    expect(scene).toMatch(/--dm-window-surface:\s*#1c1917/)
+    expect(scene).toMatch(/border-radius:\s*28px/)
+    expect(scene).toMatch(/box-shadow:\s*0 20px 40px -8px rgb\(16 24 40 \/ 10%\)/)
+    for (const s of ['.dm-customwin', '.dm-newscene', '.dm-guide']) expect(rule(s), s).toMatch(/background:\s*var\(--dm-window-surface\)/)
+    for (const s of ['.dm-customwin__box', '.dm-customwin__preview', '.dm-newscene__detail', '.dm-newscene__input']) expect(rule(s), s).toMatch(/background:\s*var\(--dm-window-box\)/)
+    // the purple buttons and the small popovers stay as they were
     expect(rule('.dm-customwin__use')).toMatch(/background:\s*#6b3fd8/)
     for (const s of ['.dm-exportpop']) expect(rule(s), s).toMatch(/background:\s*var\(--dm-panel\)/)
     expect(editorCss).toMatch(/--dm-panel:\s*#1c1917/i)
@@ -47,24 +57,18 @@ describe('one dim and one lift for every window (James, 2026-11-26)', () => {
     }
   })
 
-  it('.dm-window carries the New scene window\'s soft drop shadow; no window sets its own', () => {
-    expect(rule('.dm-window')).toMatch(/box-shadow:\s*0 20px 40px -8px rgb\(16 24 40 \/ 10%\)/)
-    for (const w of ['.dm-newscene', '.dm-customwin', '.dm-exportwin']) expect(rule(w), w).not.toMatch(/box-shadow/)
-    expect(editorCss).not.toMatch(/dm-newscene-backdrop/)
+  it('each window sits on its Figma dim', () => {
+    const dimOf = (f: string) => /className="(dm-dim[^"]*)"/.exec(readFileSync(f, 'utf8'))?.[1]
+    expect(dimOf('src/app/start/CustomSizeWindow.tsx')).toBe('dm-dim')
+    expect(dimOf('src/app/guide/IntroGuide.tsx')).toBe('dm-dim dm-dim--blur')
+    expect(dimOf('src/editor/NewSceneWindow.tsx')).toBe('dm-dim dm-dim--scrim')
+    expect(dimOf('src/editor/export/ExportWindow.tsx')).toBe('dm-dim dm-dim--scrim')
   })
 
-  it('the New scene, Custom size and Export windows use both', () => {
-    for (const f of ['src/app/start/CustomSizeWindow.tsx', 'src/editor/NewSceneWindow.tsx', 'src/editor/export/ExportWindow.tsx']) {
-      const src = readFileSync(f, 'utf8')
-      expect(src, f).toMatch(/className="dm-dim"/)
-      expect(src, f).toMatch(/className="dm-[a-z]+ dm-window"/)
-    }
-  })
-
-  it('every window in the app (aria-modal) sits on the shared dim', () => {
+  it('every window in the app (aria-modal) sits on a dim', () => {
     for (const f of [...tsxFiles('src/app'), ...tsxFiles('src/editor')]) {
       const src = readFileSync(f, 'utf8')
-      if (/aria-modal="true"/.test(src)) expect(src, f).toMatch(/className="dm-dim"/)
+      if (/aria-modal="true"/.test(src)) expect(src, f).toMatch(/className="dm-dim[" ]/)
     }
   })
 })

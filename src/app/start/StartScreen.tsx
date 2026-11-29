@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { startLayout } from './startLayout'
+import { Squircle } from '../../ui/Squircle'
 import { IntroGuide } from '../guide/IntroGuide'
 import { browserMemory, devGuideOverride, hasSeen, markSeen } from '../guide/guideMemory'
 import type { GuideMemory } from '../guide/guideMemory'
@@ -171,7 +172,8 @@ export function StartScreen({
       <header className="dm-start__top">
         <img className="dm-start__logo" src={logo} alt="Draw Motion" width={171} height={51} />
       </header>
-      <section className="dm-start__band" aria-labelledby="dm-start-title">
+      {/* 32 px corners at Figma's 60% smoothing (400:12275) */}
+      <Squircle as="section" className="dm-start__band" radius={32} aria-labelledby="dm-start-title">
         {/* drawn inline so the pumpkin and the star can bounce on their threads; each copy gets its own ids */}
         <span className="dm-start__web dm-start__web--left" aria-hidden="true" dangerouslySetInnerHTML={{ __html: webMarkup('left') }} />
         <span className="dm-start__web dm-start__web--right" aria-hidden="true" dangerouslySetInnerHTML={{ __html: webMarkup('right') }} />
@@ -179,7 +181,7 @@ export function StartScreen({
           What are you making today?
         </h1>
         <DescribeBox size={size} onSize={setSize} onCustom={openCustom} onBusy={setBusy} onReady={openRecipe} request={request} />
-      </section>
+      </Squircle>
       <div ref={main} className={busy ? 'dm-start__main dm-start__main--busy' : 'dm-start__main'} aria-busy={busy || undefined}>
         <section className="dm-start__templates" aria-labelledby="dm-start-templates">
           <div className="dm-start__headrow">

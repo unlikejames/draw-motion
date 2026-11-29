@@ -110,12 +110,12 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
     const rows: [string, number, number][] = [
       ['undo and redo (40, -2)', 40, -2],
       ['Export (42, -2)', 42, -2],
-      ['tool row (40, -2)', 40, -2],
+      ['Move / Draw segment height (34, -5)', 34, -5],
       ['ready-made path button (45, 0)', 45, 0],
       ['row handle width (6, -19)', 6, -19],
       ['row handle height (32, -6)', 32, -6],
       ['eye width (20, -12)', 20, -12],
-      ['eye height (28, -8)', 28, -8],
+      ['eye height (20, -12)', 20, -12],
       ['pause row (40, -2)', 40, -2],
       ['stepper button (36, -4)', 36, -4],
       ['switch width (39, -3)', 39, -3],
@@ -128,7 +128,8 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
     for (const [name, picture, inset] of rows) expect((hit(picture, inset) + 2 * hitExtra()) * UI_SCALE, name).toBeGreaterThanOrEqual(44 - 1e-9)
     // and the stylesheet really has those growths
     expect(css).toMatch(/\.dm-handle::after\s*{[^}]*inset:\s*calc\(-6px\s*-\s*var\(--dm-hit-extra\)\) calc\(-19px\s*-\s*var\(--dm-hit-extra\)\)/)
-    expect(css).toMatch(/\.dm-eye::after\s*{[^}]*inset:\s*calc\(-8px\s*-\s*var\(--dm-hit-extra\)\) calc\(-12px\s*-\s*var\(--dm-hit-extra\)\)/)
+    expect(css).toMatch(/\.dm-eye::after\s*{[^}]*inset:\s*calc\(-12px\s*-\s*var\(--dm-hit-extra\)\)/)
+    expect(css).toMatch(/\.dm-tool::after\s*{[^}]*inset:\s*calc\(-5px\s*-\s*var\(--dm-hit-extra\)\) 0/)
     expect(css).toMatch(/\.dm-switch::after\s*{[^}]*inset:\s*calc\(-10px\s*-\s*var\(--dm-hit-extra\)\) calc\(-3px\s*-\s*var\(--dm-hit-extra\)\)/)
     expect(css).toMatch(/\.dm-zoom__fit::after\s*{[^}]*inset:\s*calc\(-4px\s*-\s*var\(--dm-hit-extra\)\)/)
     expect(css).toMatch(/\.dm-stepper__button::after\s*{[^}]*inset:\s*calc\(-4px\s*-\s*var\(--dm-hit-extra\)\)/)
@@ -158,18 +159,22 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
       '@keyframes dm-web-bob',
       '@keyframes dm-web-stretch-long',
       '@keyframes dm-web-stretch-short',
-      // "Describe it": the working step's spinner and a done step's arrival (Spec 5), which stop too
-      '@keyframes dm-describe-spin',
-      '@keyframes dm-describe-in',
+      // "Describe it" (Spec 5, Apple look): the status chip's shimmer, which stops too
+      // the shimmering words next to the diamond loader (the loader itself is a canvas that draws one still frame)
+      '@keyframes dm-shine',
       '@keyframes dm-guide-in',
       '@keyframes dm-tour-float',
       '@keyframes dm-bubble',
       // the glow behind the cauldron breathes with the bubbles, and stops with them (.dm-cauldron--bubbling *)
       '@keyframes dm-glow-breathe',
       '@keyframes dm-glow-deepen',
+      // the size menu opens with a fade and a small grow (449:9269); with reduced motion it only fades
+      '@keyframes dm-sizemenu-in',
+      '@keyframes dm-sizemenu-fade',
     ])
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-sizemenu\s*{\s*animation:\s*dm-sizemenu-fade/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-web-hang,\s*\.dm-web-thread\s*{\s*animation:\s*none !important/)
-    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-describe__spin,\s*\.dm-describe__chip--done\s*{\s*animation:\s*none/)
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-shimmer\s*{\s*animation:\s*none/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-guide__picture \*/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-tour__ghost\s*{\s*animation:\s*none !important/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-guide__picture--in\s*{\s*animation:\s*none !important/)

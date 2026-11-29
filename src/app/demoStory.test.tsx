@@ -58,9 +58,9 @@ describe('demo story: Reel, Product reveal, swap the shoe, export MP4', () => {
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Export video' })).getByRole('button', { name: 'Export 1 scene' }))
     expect(screen.getByText('1080 × 1920 px')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
-    // the done window v3: her video, ready for Reels
-    expect(await screen.findByText(/fresh out of the cauldron\./)).toBeTruthy()
-    expect([...document.querySelectorAll('.dm-done__tag')].map((t) => t.textContent)).toEqual(['Reels', 'TikTok', 'WhatsApp Status'])
+    // the done window: her video and its spec sheet
+    expect(await screen.findByRole('button', { name: 'Download MP4' })).toBeTruthy()
+    expect([...document.querySelectorAll('.dm-done__row dd')][1]?.textContent).toBe('1080 × 1920')
     fireEvent.click(screen.getByRole('button', { name: 'Download MP4' }))
     expect(saved).toHaveBeenCalledWith(expect.any(Blob), 'draw-motion-1080x1920-30fps.mp4')
 

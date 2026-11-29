@@ -24,6 +24,10 @@ export const FIXED = {
   headRow: 47, // "Start with a template" (20 high) centred in a row as high as the Continue pill (361:7552)
   tile: 188,
   names: 22, // the name under a tile (400:12550; no length line since 28 Nov)
+  // the card is one Figma frame, 188 x 222 with 12 between the tile and its name (400:12544), and the cards sit 41 under
+  // the heading's text (434.9 + 20 to 495.9): these two never shrink (James, 29 Nov FIX-LIST 01)
+  tileToNames: 12,
+  underHeading: 27.5, // the pill keeps 28 clear above the tiles (41 from the heading's text)
 }
 
 /** The gaps, in Figma pixels. */
@@ -33,8 +37,6 @@ export const GAPS = {
   aboveBand: 21.4,
   aboveMain: 4, // the band ends at y 403, the templates frame starts at 407
   aboveHeading: 14.5, // 28 to the heading's text, less the pill's 13.5 above it
-  underHeading: 27.5, // the pill keeps 28 clear above the tiles (41 from the heading's text)
-  tileToNames: 12,
   aboveGround: 83.1, // the names end at y 718 (400:12519); the ground starts at 801
 }
 

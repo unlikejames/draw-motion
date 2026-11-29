@@ -3,6 +3,10 @@ import type { ImageStore } from '../../render/imageStore'
 import type { SavedProject } from '../../store/projectStorage'
 import { savedCurrentScene } from '../../store/projectStorage'
 import { editedAgo } from './continueInfo'
+import { Squircle } from '../../ui/Squircle'
+
+/** The pill's 1 px white 8% edge (400:12643), on its smoothed outline. */
+const CPILL_STROKE = { width: 1, color: 'rgb(255 255 255 / 8%)' } as const
 
 /** The picture's box inside the 32 x 32 thumbnail (Figma 361:7553: a Reel is 15 x 26). */
 const BOX = 26
@@ -25,19 +29,20 @@ export function ContinuePill({ project, images, imageVersion, now, onContinue }:
   const w = Math.max(1, Math.round(scene.width * k * 100) / 100)
   const h = Math.max(1, Math.round(scene.height * k * 100) / 100)
   return (
-    <div className="dm-cpill">
-      <span className="dm-cpill__thumb" aria-hidden="true">
+    <Squircle className="dm-cpill" radius={12} stroke={CPILL_STROKE}>
+      <Squircle as="span" className="dm-cpill__thumb" radius={4} aria-hidden="true">
         <span className="dm-cpill__pic" style={{ width: w, height: h }}>
           <ScenePreview scene={scene} width={w} height={h} images={images} version={imageVersion} playing={false} />
         </span>
-      </span>
+      </Squircle>
       <span className="dm-cpill__text">
         <span className="dm-cpill__name">{name}</span>
         {line ? <span className="dm-cpill__line">{line}</span> : null}
       </span>
-      <button type="button" className="dm-cpill__go" aria-label={`Continue ${name}`} onClick={onContinue}>
-        Continue
+      {/* 400:12660: a 32 px pill, 16.4 in on each side (the pill's label sum), Semi Bold 13 */}
+      <button type="button" className="dm-pill dm-cpill__go" aria-label={`Continue ${name}`} onClick={onContinue}>
+        <span className="dm-pill__label">Continue</span>
       </button>
-    </div>
+    </Squircle>
   )
 }

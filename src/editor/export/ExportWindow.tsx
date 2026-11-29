@@ -176,7 +176,7 @@ export function ExportWindow({ sceneIds, onClose, deps = realDeps, save = saveBl
     const number = `Scene ${place + 1}`
     const own = first && first.name !== number ? first.name : 'Your video'
     return createPortal(
-      <div className="dm-dim" onKeyDown={onKey}>
+      <div className="dm-dim dm-dim--scrim" onKeyDown={onKey}>
         <div className="dm-exportwin dm-exportwin--done dm-window" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-export-title">
           <ExportDone
             files={view.files}
@@ -194,7 +194,7 @@ export function ExportWindow({ sceneIds, onClose, deps = realDeps, save = saveBl
     )
   }
   return createPortal(
-    <div className="dm-dim" onKeyDown={onKey}>
+    <div className="dm-dim dm-dim--scrim" onKeyDown={onKey}>
       <div className="dm-exportwin dm-window" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-export-title">
         <header className="dm-exportwin__head">
           <h2 id="dm-export-title" className="dm-exportwin__title">

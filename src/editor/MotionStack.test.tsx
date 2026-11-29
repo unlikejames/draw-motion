@@ -53,9 +53,11 @@ describe('Paths list (Figma 271:2636)', () => {
   })
 
   it('the drag dots and the eye show only on hover or keyboard focus; a hidden path keeps its closed eye', () => {
-    expect(editorCss).toMatch(/\.dm-handle\s*{[^}]*opacity:\s*0;/)
+    // Apple look 419:12320: the dots take their own place (display none until hover), the eye fades in
+    expect(editorCss).toMatch(/\.dm-handle\s*{[^}]*display:\s*none;/)
     expect(editorCss).toMatch(/\.dm-eye\s*{[^}]*opacity:\s*0;/)
-    expect(editorCss).toMatch(/\.dm-row:hover \.dm-handle,\s*\.dm-row:hover \.dm-eye,\s*\.dm-row:has\(:focus-visible\) \.dm-handle,\s*\.dm-row:has\(:focus-visible\) \.dm-eye,[^{]*\.dm-row--hidden \.dm-eye\s*{\s*opacity:\s*1/)
+    expect(editorCss).toMatch(/\.dm-row:hover \.dm-eye,\s*\.dm-row:has\(:focus-visible\) \.dm-eye,\s*\.dm-row--lifted \.dm-eye,\s*\.dm-row--hidden \.dm-eye\s*{\s*opacity:\s*1/)
+    expect(editorCss).toMatch(/\.dm-row:hover \.dm-handle,\s*\.dm-row:has\(:focus-visible\) \.dm-handle,\s*\.dm-row--lifted \.dm-handle\s*{\s*display:\s*grid/)
   })
 
   it('has one row per path, in scene order, each with a select button and an eye', () => {
@@ -116,7 +118,7 @@ describe('eye toggle', () => {
     expect(src()).toContain('eye-closed')
   })
 
-  it('has no outline or shadow on the rows or their buttons; only the selected row has its 1.5px purple outline (275:21447)', () => {
+  it('has no outline or shadow on the rows or their buttons; the selected row is the violet fill only (419:12287)', () => {
     const rowRules = ['.dm-row__select', '.dm-eye', '.dm-handle']
     for (const sel of rowRules) {
       const body = new RegExp(`\\n${sel.replace('.', '\\.')}\\s*{([^}]*)}`).exec(editorCss)?.[1] ?? ''
@@ -124,14 +126,14 @@ describe('eye toggle', () => {
       expect(body).not.toMatch(/border:\s*[1-9]/)
     }
     expect(editorCss).toMatch(/\n\.dm-row\s*{[^}]*border:\s*0;/)
-    expect(editorCss).toMatch(/\.dm-row--selected,\s*\.dm-row--selected:hover\s*{[^}]*border:\s*1\.5px solid #8b6cf0/)
+    expect(editorCss).toMatch(/\.dm-row--selected,\s*\.dm-row--selected:hover\s*{\s*background:\s*rgb\(107 63 216 \/ 32%\);\s*}/)
     expect(editorCss).not.toMatch(/\.dm-eye\[aria-pressed/)
   })
 
   it('has a 44px click area and keyboard focus only (no ring on a mouse click) in the stylesheet', () => {
-    // the eye is drawn 20 x 28 as in Figma, and its click area grows to 44 x 44
-    expect(editorCss).toMatch(/\.dm-eye\s*{[^}]*width:\s*20px[^}]*height:\s*28px/)
-    expect(editorCss).toMatch(/\.dm-eye::after\s*{[^}]*inset:\s*calc\(-8px\s*-\s*var\(--dm-hit-extra\)\) calc\(-12px\s*-\s*var\(--dm-hit-extra\)\)/)
+    // the eye is drawn 20 x 20 as in Figma "Apple look" 419:12287, and its click area grows to 44 x 44
+    expect(editorCss).toMatch(/\.dm-eye\s*{[^}]*width:\s*20px[^}]*height:\s*20px/)
+    expect(editorCss).toMatch(/\.dm-eye::after\s*{[^}]*inset:\s*calc\(-12px\s*-\s*var\(--dm-hit-extra\)\)/)
     expect(editorCss).toMatch(/--dm-accent-pressed:\s*#4f46e5/i)
     expect(editorCss).toMatch(/\.dm-editor :focus-visible/)
     expect(editorCss).not.toMatch(/\.dm-editor :focus[^-]/)

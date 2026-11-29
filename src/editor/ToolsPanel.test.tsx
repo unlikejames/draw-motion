@@ -28,14 +28,17 @@ function setup() {
 const tool = (name: string) => screen.getByRole('radio', { name })
 const checked = () => screen.getAllByRole('radio').filter((r) => r.getAttribute('aria-checked') === 'true')
 const label = (r: Element) => r.querySelector('.dm-tool__label')?.textContent
+const name = (r: Element) => r.getAttribute('aria-label')
 
 describe('ToolsPanel', () => {
-  it('lists Move (V) and "Draw a path" (P, was Freehand), with Move active at the start; no Tools heading', () => {
+  it('shows Move and Draw as one switch (Apple look 419:12227), spoken "Move" and "Draw a path", keys V and P in the tooltips; Move active at the start; no Tools heading', () => {
     setup()
-    expect(screen.getAllByRole('radio').map(label)).toEqual(['Move', 'Draw a path'])
-    expect(screen.getAllByRole('radio').map((r) => r.querySelector('kbd')?.textContent)).toEqual(['V', 'P'])
+    expect(screen.getAllByRole('radio').map(label)).toEqual(['Move', 'Draw'])
+    expect(screen.getAllByRole('radio').map(name)).toEqual(['Move', 'Draw a path'])
+    expect(screen.getAllByRole('radio').map((r) => r.parentElement?.querySelector('[role="tooltip"] kbd')?.textContent)).toEqual(['V', 'P'])
     expect(screen.getAllByRole('radio').map((r) => r.getAttribute('aria-keyshortcuts'))).toEqual(['V', 'P'])
-    expect(checked().map(label)).toEqual(['Move'])
+    expect(screen.getAllByRole('radio').every((r) => r.classList.contains('dm-pill'))).toBe(true)
+    expect(checked().map(name)).toEqual(['Move'])
     expect(screen.queryByRole('heading', { name: 'Tools' })).toBeNull()
     expect(screen.getByText('Preset paths')).toBeTruthy()
     expect(screen.queryByText('Or start from a ready-made path')).toBeNull()
@@ -142,7 +145,7 @@ describe('ToolsPanel', () => {
         const { document, undoStack, redoStack } = store.getState()
         for (const name of names) fireEvent.click(tool(name))
         expect(checked()).toHaveLength(1)
-        expect(label(checked()[0] as Element)).toBe(names[names.length - 1])
+        expect(name(checked()[0] as Element)).toBe(names[names.length - 1])
         expect(within(screen.getByRole('radiogroup')).getAllByRole('radio')).toHaveLength(2)
         const after = store.getState()
         expect(after.document).toBe(document)

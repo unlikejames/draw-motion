@@ -12,7 +12,7 @@ import { LINES } from '../../ai/setupClient'
 import type { SetupAsk, SetupOptions, SetupResult } from '../../ai/setupClient'
 import { EXAMPLE_TICK_MS, PLACEHOLDER, STEP_MS, WAITING_STEP, statusSteps } from './DescribeBox'
 import { EXAMPLE_PROMPTS, FADE_MS, HOLD_MS, TYPE_MS, exampleAt } from './examplePrompts'
-import { CREEP_SECONDS, glowLevel, glowMotion } from './PromptGlow'
+import { CREEP_SECONDS, PROMPT_RADIUS, PROMPT_SHADOWS, PROMPT_STROKE, glowLevel, glowMotion } from './PromptGlow'
 import { StartScreen } from './StartScreen'
 import type { Opened } from './StartScreen'
 
@@ -106,8 +106,14 @@ describe('Describe it: empty and typed (Figma "Apple look" 400:12493, 400:12908)
   it('the box is dark glass with the lavender 1.5 px edge; the words are 15/22', () => {
     const box = rule('.dm-describe__box')
     expect(box).toMatch(/background:\s*var\(--dm-glass\)/)
-    expect(box).toMatch(/inset 0 0 0 1\.5px #b9a4f5/)
     expect(box).toMatch(/backdrop-filter:\s*blur\(30px\)/)
+    // the edge and the shadow follow the smoothed outline (Squircle), not a box-shadow
+    expect(box).not.toMatch(/box-shadow/)
+    expect(PROMPT_STROKE).toEqual({ width: 1.5, color: '#b9a4f5' })
+    expect(PROMPT_SHADOWS).toEqual([{ x: 0, y: 12, blur: 32, spread: -8, color: 'rgb(41 10 115 / 35%)' }])
+    expect(PROMPT_RADIUS).toBe(20)
+    setup(held().request)
+    expect(document.querySelector('.dm-describe__box')?.hasAttribute('data-squircle')).toBe(true)
     expect(rule('.dm-describe__field')).toMatch(/font:\s*400 15px\/22px/)
   })
 
@@ -126,13 +132,20 @@ describe('Describe it: empty and typed (Figma "Apple look" 400:12493, 400:12908)
     nothingUnder()
   })
 
-  it('at most 200 characters, with a counter from 170', () => {
+  it('no counter in the box (Figma 02b); the limit is 600 characters', () => {
     setup(held().request)
-    expect(field().maxLength).toBe(200)
-    type('x'.repeat(169))
+    expect(field().maxLength).toBe(600)
+    type('x'.repeat(500))
     expect(document.querySelector('.dm-describe__count')).toBeNull()
-    type('x'.repeat(185))
-    expect(document.querySelector('.dm-describe__count')?.textContent).toBe('185/200')
+    expect(screen.queryByText(/\/600|\/200/)).toBeNull()
+    expect(editorCss).not.toMatch(/\.dm-describe__count/)
+  })
+
+  it('a long prompt keeps its end and the caret in view', () => {
+    setup(held().request)
+    Object.defineProperty(field(), 'scrollHeight', { configurable: true, value: 110 })
+    type('Make a bouncy reel for my new sneakers, 20% off this week only. '.repeat(5))
+    expect(field().scrollTop).toBe(110)
   })
 
   it('a long prompt never grows the box: the words scroll in a fixed 44 px area with a thin 4 px bar (02b, 414:11894)', () => {
@@ -158,8 +171,10 @@ describe('Describe it: empty and typed (Figma "Apple look" 400:12493, 400:12908)
     fireEvent.change(screen.getByLabelText('Choose your product photo'), { target: { files: [file] } })
     expect(screen.getByText('sneaker.png')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Add your product photo' })).toBeNull()
-    expect(rule('.dm-describe__chip--photo')).toMatch(/padding-left:\s*6px/)
+    // the 20 px photo sits concentric with the round end: the pill works out its side from --icon
+    expect(rule('.dm-describe__thumb')).toMatch(/--icon:\s*20px/)
     expect(rule('.dm-describe__thumb')).toMatch(/border-radius:\s*50%/)
+    expect(screen.getByText('sneaker.png').closest('.dm-pill')).not.toBeNull()
     type('shoe')
     fireEvent.click(send())
     await wait(0)
@@ -175,14 +190,32 @@ describe('Describe it: empty and typed (Figma "Apple look" 400:12493, 400:12908)
     expect(screen.getByRole('button', { name: 'Add your product photo' })).toBeTruthy()
   })
 
-  it('the size menu keeps each size\'s hint under it', () => {
+  it('the size menu (449:9269): no hints, a tick only on the current size, arrows move, Escape gives focus back', () => {
     setup(held().request)
-    fireEvent.click(screen.getByRole('button', { name: /^Size: / }))
-    const reel = screen.getByRole('menuitemradio', { name: 'Reel 9:16' })
-    expect(reel.textContent).toBe('Reel 9:16TikTok, Reels, Status')
-    expect(document.getElementById(reel.getAttribute('aria-describedby') ?? '')?.textContent).toBe('TikTok, Reels, Status')
-    expect(screen.getByRole('menuitemradio', { name: 'Post 4:5' }).textContent).toContain('IG & Facebook feed')
-    expect(screen.getByRole('menuitemradio', { name: 'Wide 16:9' }).textContent).toContain('YouTube & websites')
+    const chip = screen.getByRole('button', { name: /^Size: / })
+    fireEvent.click(chip)
+    const rows = screen.getAllByRole('menuitemradio')
+    expect(rows.map((r) => r.textContent)).toEqual(['Reel 9:16', 'Post 4:5', 'Wide 16:9', 'Custom size…'])
+    expect(rows.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false', 'false'])
+    expect(rows.map((r) => r.querySelector('.dm-sizemenu__check img') !== null)).toEqual([true, false, false, false])
+    expect(document.activeElement).toBe(rows[0])
+    const menu = screen.getByRole('menu', { name: 'Size' })
+    expect(menu.parentElement).toBe(document.body)
+    fireEvent.keyDown(menu, { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(rows[1])
+    fireEvent.keyDown(menu, { key: 'ArrowUp' })
+    fireEvent.keyDown(menu, { key: 'ArrowUp' })
+    expect(document.activeElement).toBe(rows[3])
+    fireEvent.keyDown(menu, { key: 'Escape' })
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(document.activeElement).toBe(chip)
+  })
+
+  it('the size menu look (449:9269): glass #3A3A3C at 62%, blur 40, 200 wide, 6 in, 36 px rows', () => {
+    const m = rule('.dm-sizemenu')
+    for (const v of ['width:\\s*200px', 'padding:\\s*6px', 'background:\\s*rgb\\(58 58 60 / 62%\\)', 'backdrop-filter:\\s*blur\\(40px\\)']) expect(m).toMatch(new RegExp(v))
+    const r = rule('.dm-sizemenu__row')
+    for (const v of ['height:\\s*36px', 'border-radius:\\s*14px', 'padding:\\s*0 12px 0 10px', 'gap:\\s*8px']) expect(r).toMatch(new RegExp(v))
   })
 })
 
@@ -264,24 +297,21 @@ describe('the rotating example (Figma 394:12228)', () => {
 })
 
 describe('sizes come from the tokens (James, 28 Nov)', () => {
-  it('chips are 32 px pills, 10 px in on the left and 14 on the right, 6 apart, 16 px icons, Medium 13', () => {
+  it('chips are 32 px .dm-pill buttons with 16 px icons, Medium 13 (the pill works out the padding)', () => {
     expect(token('--dm-chip-h')).toBe('32px')
-    expect(token('--dm-chip-pad')).toBe('0 14px 0 10px')
-    expect(token('--dm-chip-gap')).toBe('6px')
     expect(token('--dm-chip-icon')).toBe('16px')
     expect(token('--dm-chip-font')).toMatch(/^500 13px/)
-    expect(token('--dm-pill')).toBe('999px')
     const chip = rule('.dm-describe__chip')
-    for (const v of ['height:\\s*var\\(--dm-chip-h\\)', 'padding:\\s*var\\(--dm-chip-pad\\)', 'gap:\\s*var\\(--dm-chip-gap\\)', 'border-radius:\\s*var\\(--dm-pill\\)', 'font:\\s*var\\(--dm-chip-font\\)']) expect(chip).toMatch(new RegExp(v))
+    for (const v of ['--h:\\s*var\\(--dm-chip-h\\)', '--icon:\\s*var\\(--dm-chip-icon\\)', '--bd:\\s*1px', 'font:\\s*var\\(--dm-chip-font\\)']) expect(chip).toMatch(new RegExp(v))
+    setup(held().request)
+    expect(screen.getByRole('button', { name: /^Size: / }).classList.contains('dm-pill')).toBe(true)
   })
 
-  it('buttons: main 48 high Medium 15, small 32 high 0 12 px Medium 13; with an icon 4 px more on the right', () => {
+  it('buttons: main 48 high Medium 15, small 32 high Medium 13', () => {
     expect(token('--dm-btn-main-h')).toBe('48px')
     expect(token('--dm-btn-main-font')).toMatch(/^500 15px/)
     expect(token('--dm-btn-small-h')).toBe('32px')
-    expect(token('--dm-btn-small-pad')).toBe('0 12px')
     expect(token('--dm-btn-small-font')).toMatch(/^500 13px/)
-    expect(token('--dm-btn-icon-extra')).toBe('4px')
   })
 
   it('windows, info box, tabs, rows and panels', () => {
@@ -346,8 +376,10 @@ describe('Describe it: setting up (Figma 400:13104)', () => {
     fireEvent.click(send())
     await wait(0)
     const beam = screen.getByTestId('voice-beam')
-    expect(beam.className).toContain('dm-describe__box')
+    expect(beam.className).toContain('dm-describe__beam')
+    expect(beam.parentElement?.className).toContain('dm-describe__box')
     const props = beams.at(-1) ?? {}
+    expect(props.borderRadius).toBe(20)
     expect([props.look, props.theme]).toEqual(['dither', 'dark'])
     expect(props).not.toHaveProperty('palette')
     expect(props).not.toHaveProperty('colors')
@@ -465,7 +497,7 @@ describe('Describe it: setting up (Figma 400:13104)', () => {
     const { request, answer } = held()
     const onOpen = setup(request)
     fireEvent.click(screen.getByRole('button', { name: /^Size: / }))
-    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Custom…' }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Custom size…' }))
     const win = within(screen.getByRole('dialog', { name: 'Custom size' }))
     fireEvent.change(win.getByLabelText('Width in pixels'), { target: { value: '1200' } })
     fireEvent.change(win.getByLabelText('Height in pixels'), { target: { value: '800' } })

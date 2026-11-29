@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>measure</title>
+    <style>
+      body { margin: 0; background: #111; }
+      iframe { display: block; border: 0; }
+    </style>
+  </head>
+  <body>
+    <!-- Dev tool for docs/design/figma-match: opens a screen in a window of an exact size and, after it settles, writes the
+         computed box and styles of a preset list of elements into the page title as JSON (read back with the browser's tab
+         list). /measure.html?w=1440&h=1024&preset=start&path=/?start=1%26saved=1%26guide=0 -->
+    <script>
+      const q = new URLSearchParams(location.search)
+      const f = document.createElement('iframe')
+      f.width = q.get('w') || '1440'
+      f.height = q.get('h') || '1024'
+      f.src = q.get('path') || '/?start=1&saved=1&guide=0'
+      document.body.appendChild(f)
+      const PRESETS = {
+        start: {
+          logo: '.dm-start__logo',
+          band: '.dm-start__band',
+          title: '.dm-start__title',
+          ghost: '.dm-describe__ghost',
+          box: '.dm-describe__box',
+          field: '.dm-describe__field',
+          example: '.dm-describe__example',
+          options: '.dm-describe__options',
+          chipPhoto: '.dm-describe__options > .dm-describe__chip',
+          chipSize: '.dm-describe__sizewrap > .dm-describe__chip',
+          chipIcon: '.dm-describe__sizewrap > .dm-describe__chip > img',
+          send: '.dm-describe__send',
+          main: '.dm-start__main',
+          heading: '.dm-start__heading',
+          pill: '.dm-cpill',
+          pillThumb: '.dm-cpill__thumb',
+          pillName: '.dm-cpill__name',
+          pillLine: '.dm-cpill__line',
+          pillGo: '.dm-cpill__go',
+          cards: '.dm-start__cards',
+          card1: '.dm-start__cards li:nth-child(1) .dm-tcard__button',
+          tile1: '.dm-start__cards li:nth-child(1) .dm-ttile',
+          blank: '.dm-ttile__blank',
+          plus: '.dm-ttile__plus',
+          name1: '.dm-start__cards li:nth-child(1) .dm-tcard__name',
+          card2: '.dm-start__cards li:nth-child(2) .dm-tcard__button',
+          reel2: '.dm-start__cards li:nth-child(2) .dm-ttile__reel',
+          screen2: '.dm-start__cards li:nth-child(2) .dm-ttile__screen',
+          still2: '.dm-start__cards li:nth-child(2) .dm-ttile__still',
+          name2: '.dm-start__cards li:nth-child(2) .dm-tcard__name',
+          card5: '.dm-start__cards li:nth-child(5) .dm-tcard__button',
+        },
+      }
+      const KEYS = q.get('keys') ? q.get('keys').split(',') : null
+      const round = (n) => Math.round(n * 10) / 10
+      f.addEventListener('load', () => {
+        setTimeout(() => {
+          const d = f.contentDocument
+          const w = f.contentWindow
+          const list = PRESETS[q.get('preset') || 'start'] || {}
+          const out = {}
+          for (const [name, sel] of Object.entries(list)) {
+            if (KEYS && !KEYS.includes(name)) continue
+            const el = d.querySelector(sel)
+            if (!el) {
+              out[name] = 'missing'
+              continue
+            }
+            const r = el.getBoundingClientRect()
+            const s = w.getComputedStyle(el)
+            const pick = {
+              box: [round(r.left), round(r.top), round(r.width), round(r.height)].join(','),
+              r: s.borderRadius,
+              bg: s.backgroundColor !== 'rgba(0, 0, 0, 0)' ? s.backgroundColor : s.backgroundImage !== 'none' ? 'img' : '',
+              sh: s.boxShadow !== 'none' ? s.boxShadow : '',
+              bd: s.borderTopWidth !== '0px' ? `${s.borderTopWidth} ${s.borderTopStyle} ${s.borderTopColor}` : '',
+              pad: s.padding !== '0px' ? s.padding : '',
+              gap: s.gap !== 'normal' ? s.gap : '',
+              font: `${s.fontWeight} ${s.fontSize}/${s.lineHeight}`,
+              ls: s.letterSpacing !== 'normal' ? s.letterSpacing : '',
+              col: s.color,
+              op: s.opacity !== '1' ? s.opacity : '',
+              bf: s.backdropFilter && s.backdropFilter !== 'none' ? s.backdropFilter : '',
+              cs: s.cornerShape || '',
+            }
+            out[name] = Object.fromEntries(Object.entries(pick).filter(([, v]) => v !== ''))
+          }
+          document.title = 'M:' + JSON.stringify(out)
+        }, Number(q.get('delay') || '1500'))
+      })
+    </script>
+  </body>
+</html>

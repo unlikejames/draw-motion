@@ -133,13 +133,14 @@ describe('rendering and done (Figma 09b, 09c; R9.3, R9.4)', () => {
     expect(document.querySelector('.dm-cauldron--bubbling #Vector')?.getAttribute('fill')).toBe('url(#paint0_radial_0_4)')
     // the done window, v3 (Figma 363:9392): the project name as the title, the scene line, the spec sheet
     expect(await screen.findByRole('heading', { name: 'Intro' })).toBeTruthy()
-    expect(screen.getByText('Scene 1 · fresh out of the cauldron.')).toBeTruthy()
+    // no filler line under it (James, 28 Nov)
+    expect(screen.queryByText(/fresh out of the cauldron/)).toBeNull()
     expect(save).not.toHaveBeenCalled() // nothing is saved until Download
     fireEvent.click(screen.getByRole('button', { name: 'Download MP4' }))
     expect(save).toHaveBeenCalledWith(expect.any(Blob), 'draw-motion-1080x1920-30fps.mp4')
   })
 
-  it('done v3: the video plays on a loop, with pause and play; spec sheet from the real file; Ready for tags; x closes', async () => {
+  it('done v3: the video plays on a loop, with pause and play; spec sheet from the real file; no Ready for tags; x closes', async () => {
     const { onClose } = setup([{ scene: once, name: 'Intro' }])
     fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
     await screen.findByRole('heading', { name: 'Intro' })
@@ -168,27 +169,29 @@ describe('rendering and done (Figma 09b, 09c; R9.3, R9.4)', () => {
     expect(rows[2]?.[1]).toMatch(/^\d+\.\d s · (loops|plays once)$/)
     expect(rows[3]?.[1]).toBe('30 fps')
     expect(rows[4]?.[1]).toBe('1 KB')
-    expect([...win.querySelectorAll('.dm-done__tag')].map((t) => t.textContent)).toEqual(['Reels', 'TikTok', 'WhatsApp Status'])
+    expect(win.querySelectorAll('.dm-done__tag')).toHaveLength(0)
+    expect(screen.queryByText('Ready for')).toBeNull()
     // no ghost, no sparkles, no "Back to editing", no "Exported just now", no old "is ready" line
     expect(screen.queryByText(/Back to editing|Exported just now|is ready/)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(onClose).toHaveBeenCalled()
   })
 
-  it('done v3 looks as in Figma 363:9392', () => {
+  it('done looks as in Figma "Apple look" 13 (400:29519)', () => {
     const rule = (sel: string) => new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*{([^}]*)}`).exec(editorCss)?.[1] ?? ''
-    // redrawn 27 Nov: no outer padding; a full-height #1C1917 panel on the left with 20 px round the video
+    // no outer padding; a full-height #1C1917 panel on the left with 20 px round the video
     expect(rule('.dm-done')).toMatch(/align-items:\s*stretch;[\s\S]*gap:\s*28px/)
     expect(rule('.dm-done')).not.toMatch(/padding/)
     expect(rule('.dm-done__stage')).toMatch(/padding:\s*20px;[\s\S]*background:\s*var\(--dm-panel\)/)
-    expect(rule('.dm-done__details')).toMatch(/justify-content:\s*center;[\s\S]*gap:\s*40px;[\s\S]*width:\s*348px;[\s\S]*padding:\s*20px 20px 20px 0/)
-    expect(rule('.dm-exportwin--done')).toMatch(/border-radius:\s*32px/)
+    expect(rule('.dm-done__details')).toMatch(/justify-content:\s*center;[\s\S]*gap:\s*var\(--dm-win-gap\);[\s\S]*width:\s*348px;[\s\S]*padding:\s*var\(--dm-win-pad-top\) var\(--dm-win-pad\) var\(--dm-win-pad\) 0/)
+    expect(rule('.dm-exportwin--done')).toMatch(/border-radius:\s*var\(--dm-win-radius\)[\s\S]*box-shadow:\s*0 24px 60px 0 rgb\(0 0 0 \/ 50%\)/)
     expect(rule('.dm-exportwin')).toMatch(/overflow:\s*hidden/) // the panel follows the window's left corners
     expect(rule('.dm-done__close')).toMatch(/top:\s*20px;\s*right:\s*20px/)
     expect(rule('.dm-done__video')).toMatch(/border-radius:\s*14px/)
-    expect(rule('.dm-done__title')).toMatch(/font:\s*700 24px/)
-    expect(rule('.dm-done__sheet')).toMatch(/padding:\s*4px 14px;[\s\S]*border-radius:\s*12px;[\s\S]*background:\s*var\(--dm-window-box\)/)
-    expect(rule('.dm-done__download')).toMatch(/width:\s*100%[\s\S]*border-radius:\s*12px;[\s\S]*background:\s*#6b3fd8/)
+    expect(rule('.dm-done__title')).toMatch(/font:\s*500 24px\/39px[\s\S]*letter-spacing:\s*-0\.007em[\s\S]*text-overflow:\s*ellipsis;[\s\S]*white-space:\s*nowrap/)
+    expect(rule('.dm-done__sheet')).toMatch(/padding:\s*var\(--dm-info-pad\);[\s\S]*border:\s*1px solid rgb\(235 235 235 \/ 10%\);[\s\S]*border-radius:\s*var\(--dm-info-radius\);[\s\S]*background:\s*var\(--dm-info-fill\)/)
+    expect(rule('.dm-done__row')).toMatch(/height:\s*var\(--dm-info-row\);[\s\S]*border-bottom:\s*1px solid rgb\(235 235 235 \/ 5%\)/)
+    expect(rule('.dm-done__download')).toMatch(/width:\s*100%[\s\S]*height:\s*var\(--dm-btn-main-h\)[\s\S]*border-radius:\s*var\(--dm-pill\);[\s\S]*background:\s*#6b3fd8[\s\S]*font:\s*var\(--dm-btn-main-font\)/)
     expect(rule('.dm-done__close')).toMatch(/width:\s*28px;[\s\S]*height:\s*28px;[\s\S]*border-radius:\s*8px/)
     expect(rule('.dm-done__controls')).toMatch(/linear-gradient\(to bottom, rgb\(0 0 0 \/ 0%\), rgb\(0 0 0 \/ 65%\)\)/)
   })
@@ -209,7 +212,7 @@ describe('rendering and done (Figma 09b, 09c; R9.3, R9.4)', () => {
     const { save } = setup([{ scene: once, name: 'Intro' }, { scene: two, name: 'Big sale' }], deps, undefined, (st) => st.getState().toggleHidden('y')) // on the canvas now: Big sale
     expect(screen.getByRole('heading', { name: 'Export 2 scenes' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
-    expect(await screen.findByText('2 scenes · fresh out of the cauldron.')).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Download 2 MP4s' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Download 2 MP4s' }))
     expect(save.mock.calls.map((c) => c[1])).toEqual(['intro-draw-motion-1080x1920-30fps.mp4', 'big-sale-draw-motion-1080x1920-30fps.mp4'])
     expect(deps.drawn[1]?.paths.map((p) => p.id)).toEqual(['x'])

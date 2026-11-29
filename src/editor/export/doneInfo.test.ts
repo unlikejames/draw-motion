@@ -1,14 +1,11 @@
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
-import { clock, fileSizeText, formatOf, lengthText, previewSize, readyFor } from './doneInfo'
+import { clock, fileSizeText, formatOf, lengthText, previewSize } from './doneInfo'
 
 describe('the done window\'s words (Figma 363:9392)', () => {
-  it('Ready for: Reels, TikTok, WhatsApp Status for 9:16; feed for 4:5; YouTube and websites for 16:9; none for custom', () => {
-    expect(readyFor(1080, 1920)).toEqual(['Reels', 'TikTok', 'WhatsApp Status'])
-    expect(readyFor(1080, 1350)).toEqual(['Instagram feed', 'Facebook'])
-    expect(readyFor(1920, 1080)).toEqual(['YouTube', 'Websites'])
-    expect(readyFor(1200, 800)).toEqual([])
-    expect(formatOf(540, 960)).toBe('reel') // a smaller GIF keeps its shape
+  it('the format of a size (a smaller GIF keeps its shape)', () => {
+    expect(formatOf(540, 960)).toBe('reel')
+    expect(formatOf(1200, 800)).toBeNull()
   })
 
   it('file size, length and clock', () => {

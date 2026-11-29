@@ -13,7 +13,7 @@ import {
 import type { TemplateId } from "../templates/templates";
 import { TEMPLATE_IMAGES } from "../templates/images";
 // the white x (Figma 400:29572): the old dark one could not be seen on the dark window (James, 28 Nov)
-import closeIcon from "./assets/figma/window-close.svg";
+import closeIcon from "./assets/figma/newscene-close.svg";
 import pauseIcon from "./assets/figma/modal-pause.svg";
 import playIcon from "./assets/figma/modal-play.svg";
 import { useImageLibrary, useLibraryVersion } from "./imageLibrary";
@@ -146,7 +146,7 @@ export function NewSceneWindow({ onClose }: { onClose: () => void }) {
     document.body;
   return createPortal(
     <div
-      className="dm-dim"
+      className="dm-dim dm-dim--scrim"
       onPointerDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
@@ -167,7 +167,7 @@ export function NewSceneWindow({ onClose }: { onClose: () => void }) {
             aria-label="Close"
             onClick={onClose}
           >
-            <img src={closeIcon} alt="" width={12} height={12} />
+            <img src={closeIcon} alt="" width={16} height={16} />
           </button>
         </header>
         <div className="dm-newscene__line" aria-hidden="true" />

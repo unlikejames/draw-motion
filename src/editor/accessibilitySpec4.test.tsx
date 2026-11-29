@@ -72,7 +72,7 @@ describe('accessibility of the Spec 4 screens (R10.2)', () => {
     // the size chip's menu (Spec 5) is checked open, then its "Custom…" opens the window
     fireEvent.click(screen.getByRole('button', { name: /^Size: / }))
     checkControls(document.body, 'start screen, size menu')
-    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Custom…' }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Custom size…' }))
     expect(screen.getByRole('dialog', { name: 'Custom size' }).getAttribute('aria-modal')).toBe('true')
     checkControls(document.body, 'start screen, Custom size window')
   })
