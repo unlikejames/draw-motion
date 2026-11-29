@@ -7,7 +7,6 @@ import { pathName } from '../../store/documentEdits'
 import { updateObject } from '../../store/objectEdits'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import backIcon from '../assets/figma/card-back.svg'
-import imageIcon from '../assets/figma/card-image.svg'
 import switchOn from '../assets/figma/card-switch-on.svg'
 import trashIcon from '../assets/figma/card-trash.svg'
 import { figma } from '../figma'
@@ -87,7 +86,7 @@ function ObjectTitle({ object, name }: { object: MotionObject; name: string }) {
 }
 
 /** "Turn with the path" (Figma 269:2552): on turns the object along the path; off keeps it upright (R4.5). One undo step. */
-function TurnWithPath({ object }: { object: MotionObject }) {
+export function TurnWithPath({ object, hint = true }: { object: MotionObject; hint?: boolean }) {
   const store = useEditorStoreApi()
   const pathFacing = useEditor((s) => s.document.paths.find((p) => p.id === object.pathId)?.motion.faceDirection ?? true)
   const on = object.faceDirection ?? pathFacing
@@ -97,16 +96,18 @@ function TurnWithPath({ object }: { object: MotionObject }) {
         <span id="dm-turn-label" className="dm-objcard__switch-label">
           Turn with the path
         </span>
-        <span id="dm-turn-hint" className="dm-objcard__switch-hint">
-          Faces the way it moves
-        </span>
+        {hint ? (
+          <span id="dm-turn-hint" className="dm-objcard__switch-hint">
+            Faces the way it moves
+          </span>
+        ) : null}
       </span>
       <button
         type="button"
         role="switch"
         aria-checked={on}
         aria-labelledby="dm-turn-label"
-        aria-describedby="dm-turn-hint"
+        aria-describedby={hint ? "dm-turn-hint" : undefined}
         className="dm-switch dm-objcard__toggle"
         onClick={() => store.getState().edit(updateObject(object.id, { faceDirection: !on }))}
       >
@@ -120,25 +121,27 @@ function TurnWithPath({ object }: { object: MotionObject }) {
  * An object card (Figma 272:2511-272:2513): the drawer, the card with the name and `children`, Turn with the path, and Remove
  * from path under it.
  */
-export function CardShell({ object, name, children }: { object: MotionObject; name: string; children: ReactNode }) {
+export function CardShell({ object, name, children, manual = false }: { object: MotionObject; name: string; children: ReactNode; manual?: boolean }) {
   const store = useEditorStoreApi()
+  const remove = (
+    <button type="button" className="dm-objcard__remove" onClick={() => store.getState().removeObject(object.id)}>
+      {manual ? null : <img src={trashIcon} alt="" width={24} height={24} />}
+      Remove from path
+    </button>
+  )
   return (
-    <section className="dm-objcard" aria-labelledby="dm-objcard-title">
+    <section className={manual ? 'dm-objcard dm-objcard--manual' : 'dm-objcard'} aria-labelledby="dm-objcard-title">
       <div className="dm-objcard__body">
         <div className="dm-objcard__head">
           <ObjectTitle object={object} name={name} />
         </div>
         <div className="dm-objcard__content">
           {children}
-          <TurnWithPath object={object} />
+          {manual ? null : <TurnWithPath object={object} />}
         </div>
+        {manual ? remove : null}
       </div>
-      <div className="dm-objcard__foot">
-        <button type="button" className="dm-objcard__remove" onClick={() => store.getState().removeObject(object.id)}>
-          <img src={trashIcon} alt="" width={24} height={24} />
-          Remove from path
-        </button>
-      </div>
+      {manual ? null : <div className="dm-objcard__foot">{remove}</div>}
     </section>
   )
 }
@@ -147,11 +150,11 @@ export function CardShell({ object, name, children }: { object: MotionObject; na
 function ImageCard({ object, name }: { object: MotionObject; name: string }) {
   const replace = useReplacePicture(object.id, name)
   return (
-    <CardShell object={object} name={name}>
+    <CardShell object={object} name={name} manual>
       <button type="button" className="dm-objcard__replace" onClick={replace.open}>
-        <img src={imageIcon} alt="" width={24} height={24} />
-        Replace Image
+        Replace image
       </button>
+      <TurnWithPath object={object} hint={false} />
       <input ref={replace.input} className="dm-visually-hidden" type="file" accept="image/*" tabIndex={-1} aria-label={`Choose a new picture for ${name}`} onChange={replace.onFile} />
       <span role="status" className="dm-visually-hidden">
         {replace.message}

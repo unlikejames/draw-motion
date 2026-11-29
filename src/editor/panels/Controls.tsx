@@ -17,8 +17,11 @@ export function Segmented<T extends string | number>({
   value,
   options,
   onPick,
+  fixed = false,
 }: {
   label: string
+  /** 196 wide (in a row beside its label) instead of the full width. */
+  fixed?: boolean
   value: T
   options: readonly { value: T; label: string }[]
   onPick: (value: T) => void
@@ -31,7 +34,7 @@ export function Segmented<T extends string | number>({
     if (next) onPick(next.value)
   }
   return (
-    <div className="dm-mseg" role="radiogroup" aria-label={label}>
+    <div className={fixed ? "dm-mseg dm-mseg--fixed" : "dm-mseg"} role="radiogroup" aria-label={label}>
       {options.map((o, i) => (
         <button
           key={String(o.value)}
@@ -59,8 +62,11 @@ export function Stepper({
   max,
   format,
   onChange,
+  wide = false,
 }: {
   label: string
+  /** 112 wide (a single stepper in a row) instead of 104 (one of a pair). */
+  wide?: boolean
   value: number
   step: number
   min: number
@@ -73,7 +79,7 @@ export function Stepper({
     if (next !== value) onChange(next)
   }
   return (
-    <div className="dm-mstep" role="group" aria-label={label}>
+    <div className={wide ? "dm-mstep dm-mstep--wide" : "dm-mstep"} role="group" aria-label={label}>
       <button type="button" className="dm-mstep__btn" aria-label={`Less ${label}`} disabled={value <= min} onClick={() => go(-1)}>
         −
       </button>
@@ -101,6 +107,16 @@ export function Stepper({
       <button type="button" className="dm-mstep__btn" aria-label={`More ${label}`} disabled={value >= max} onClick={() => go(1)}>
         +
       </button>
+    </div>
+  )
+}
+
+/** A section: its head (Medium 14, grey), then its controls, 10 apart. */
+export function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="dm-msection">
+      <span className="dm-msection__head">{title}</span>
+      {children}
     </div>
   )
 }

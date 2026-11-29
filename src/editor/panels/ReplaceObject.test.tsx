@@ -74,7 +74,7 @@ describe('replacing a picture: only through "Replace Image" in the Image card', 
     expect(input.type).toBe('file')
     expect(input.accept).toBe('image/*')
     const click = vi.spyOn(input, 'click')
-    fireEvent.click(screen.getByRole('button', { name: 'Replace Image' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Replace image' }))
     expect(click).toHaveBeenCalledTimes(1)
   })
 

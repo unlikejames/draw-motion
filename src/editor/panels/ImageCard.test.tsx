@@ -39,9 +39,8 @@ describe('Image card (Figma 272:2511)', () => {
     setup()
     expect(screen.getByRole('button', { name: 'Back to Path 1' }).textContent).toBe('Path 1')
     expect(screen.getByRole('heading', { level: 2, name: 'Shoe' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Replace Image' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Replace image' })).toBeTruthy()
     expect(screen.getByRole('switch', { name: 'Turn with the path' }).getAttribute('aria-checked')).toBe('true')
-    expect(screen.getByText('Faces the way it moves')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Remove from path' })).toBeTruthy()
     for (const gone of [/Width/, /Height/, /Rotate/, /More options/]) expect(screen.queryByText(gone)).toBeNull()
     expect(screen.queryByRole('heading', { name: 'Objects' })).toBeNull() // the Path panel is replaced
@@ -77,7 +76,7 @@ describe('Image card (Figma 272:2511)', () => {
     const store = setup()
     const input = screen.getByLabelText('Choose a new picture for Shoe') as HTMLInputElement
     const open = vi.spyOn(input, 'click')
-    fireEvent.click(screen.getByRole('button', { name: 'Replace Image' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Replace image' }))
     expect(open).toHaveBeenCalled()
     fireEvent.change(input, { target: { files: [new File(['x'], 'red-boot.png', { type: 'image/png' })] } })
     await waitFor(() => expect(store.getState().document.objects[0]).toMatchObject({ name: 'Red boot' }))

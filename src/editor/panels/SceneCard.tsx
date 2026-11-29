@@ -1,4 +1,3 @@
-import { fillCss } from '../../render/fill'
 import { sceneSeconds } from '../../store/lookEdits'
 import {
   MAX_SCENE_SECONDS,
@@ -18,7 +17,7 @@ import sparkle from '../assets/figma/ai-sparkle.svg'
 import switchOn from '../assets/figma/card-switch-on.svg'
 import { figma } from '../figma'
 import { PickSwatch } from './ColourRow'
-import { Row, Segmented, Stepper } from './Controls'
+import { Row, Section, Segmented, Stepper } from './Controls'
 
 /**
  * The Scene card (docs/design/manual-controls.md, Figma 465:11612), shown with nothing selected: how long it plays, Loop, the
@@ -34,41 +33,42 @@ export function SceneCard({ onEditWithAI }: { onEditWithAI?: () => void }) {
   const loops = sceneLoops(scene)
   const seconds = Math.min(MAX_SCENE_SECONDS, Math.max(MIN_SCENE_SECONDS, sceneSeconds(scene)))
   return (
-    <Squircle as="section" className="dm-panel dm-scenecard" aria-labelledby="dm-scene-title">
+    <Squircle as="section" className="dm-panel dm-scenecard dm-objcard--manual" aria-labelledby="dm-scene-title">
       <div className="dm-objcard__head">
         <h2 id="dm-scene-title" className="dm-objcard__title">
           {name}
         </h2>
       </div>
       <div className="dm-objcard__content">
-        <Row label="Plays for">
-          <Stepper
-            label="Scene length"
-            value={seconds}
-            step={SCENE_SECONDS_STEP}
-            min={MIN_SCENE_SECONDS}
-            max={MAX_SCENE_SECONDS}
-            format={(v) => `${v.toFixed(1)}s`}
-            onChange={(v) => edit(setDuration(v))}
-          />
-        </Row>
-        <Row label="Loop">
-          <button type="button" role="switch" aria-checked={loops} aria-label="Loop" className="dm-switch dm-objcard__toggle" onClick={() => edit(setSceneLoop(!loops))}>
-            <img src={loops ? switchOn : figma.motion.switchOff} alt="" width={40} height={24} />
-          </button>
-        </Row>
-        <div className="dm-objcard__group">
-          <Row label="Background">
-            <Segmented
-              label="Background"
-              value={gradient ? 'gradient' : 'colour'}
-              options={[
-                { value: 'colour', label: 'Colour' },
-                { value: 'gradient', label: 'Gradient' },
-              ]}
-              onPick={(kind) => edit(setBackgroundKind(kind))}
+        <Section title="Length">
+          <Row label="Plays for">
+            <Stepper
+              wide
+              label="Scene length"
+              value={seconds}
+              step={SCENE_SECONDS_STEP}
+              min={MIN_SCENE_SECONDS}
+              max={MAX_SCENE_SECONDS}
+              format={(v) => `${v.toFixed(1)} s`}
+              onChange={(v) => edit(setDuration(v))}
             />
           </Row>
+          <Row label="Loop">
+            <button type="button" role="switch" aria-checked={loops} aria-label="Loop" className="dm-switch dm-objcard__toggle" onClick={() => edit(setSceneLoop(!loops))}>
+              <img src={loops ? switchOn : figma.motion.switchOff} alt="" width={40} height={24} />
+            </button>
+          </Row>
+        </Section>
+        <Section title="Background">
+          <Segmented
+            label="Background"
+            value={gradient ? 'gradient' : 'colour'}
+            options={[
+              { value: 'colour', label: 'Colour' },
+              { value: 'gradient', label: 'Gradient' },
+            ]}
+            onPick={(kind) => edit(setBackgroundKind(kind))}
+          />
           <Row label={gradient ? 'Colours' : 'Colour'}>
             <span className="dm-mswatches">
               <PickSwatch label="Background colour" value={firstColour(bg)} onChange={(c) => edit(setBackgroundColour('from', c))} />
@@ -83,14 +83,11 @@ export function SceneCard({ onEditWithAI }: { onEditWithAI?: () => void }) {
             </span>
           </Row>
           {gradient ? (
-            <>
-              <span className="dm-scenecard__preview" style={{ background: fillCss(gradient) }} aria-hidden="true" />
-              <Row label="Angle">
-                <Stepper label="Angle" value={gradient.angle} step={15} min={0} max={345} format={(v) => `${v}°`} onChange={(v) => edit(setGradientAngle(v))} />
-              </Row>
-            </>
+            <Row label="Angle">
+              <Stepper wide label="Angle" value={gradient.angle} step={15} min={0} max={345} format={(v) => `${v}°`} onChange={(v) => edit(setGradientAngle(v))} />
+            </Row>
           ) : null}
-        </div>
+        </Section>
         {onEditWithAI ? (
           <button type="button" className="dm-pill dm-scenecard__ai" style={{ '--h': '40px' } as React.CSSProperties} onClick={onEditWithAI}>
             <img className="dm-pill__icon" src={sparkle} alt="" width={16} height={16} />

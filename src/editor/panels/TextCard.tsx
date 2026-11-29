@@ -8,7 +8,7 @@ import { weightAfterSwitch } from '../fonts/fonts'
 import { FontMenu } from './FontMenu'
 import { CardShell } from './ObjectCard'
 import { ColourRow } from './ColourRow'
-import { Row, Segmented, Stepper } from './Controls'
+import { Row, Section, Segmented, Stepper } from './Controls'
 import { TimingSections } from './LookSections'
 
 type TextObject = Extract<MotionObject, { kind: 'text' }>
@@ -106,10 +106,9 @@ export function TextCard({ object, name }: { object: TextObject; name: string })
   const store = useEditorStoreApi()
   const edit = store.getState().edit
   return (
-    <CardShell object={object} name={name}>
+    <CardShell object={object} name={name} manual>
       <WordsField object={object} />
-      <div className="dm-objcard__group">
-        <span className="dm-objcard__label">Style</span>
+      <Section title="Style">
         <Row label="Font">
           <FontField object={object} />
         </Row>
@@ -121,17 +120,18 @@ export function TextCard({ object, name }: { object: TextObject; name: string })
             min={12}
             max={200}
             format={(v) => String(v)}
+            wide
             onChange={(fontSize) => edit(updateObject(object.id, { fontSize }))}
           />
         </Row>
         <Row label="Weight">
-          <Segmented label="Weight" value={nearestWeight(object.fontWeight)} options={WEIGHTS} onPick={(fontWeight) => edit(updateObject(object.id, { fontWeight }))} />
+          <Segmented fixed label="Weight" value={nearestWeight(object.fontWeight)} options={WEIGHTS} onPick={(fontWeight) => edit(updateObject(object.id, { fontWeight }))} />
         </Row>
         <ColourRow label="Text colour" value={object.fill} onPick={(fill) => edit(updateObject(object.id, { fill }))} />
         <Row label="Align">
-          <Segmented label="Align" value={object.textAlign ?? 'center'} options={ALIGNS} onPick={(textAlign) => edit(updateObject(object.id, { textAlign }))} />
+          <Segmented fixed label="Align" value={object.textAlign ?? 'center'} options={ALIGNS} onPick={(textAlign) => edit(updateObject(object.id, { textAlign }))} />
         </Row>
-      </div>
+      </Section>
       <TimingSections object={object} />
     </CardShell>
   )

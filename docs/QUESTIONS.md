@@ -24,3 +24,9 @@ James answered all of these on 29 Nov ("all yes"). Only #10 is still open.
 ## 12. Scene size fields (asked 2026-11-29)
 The new Scene card (Figma 465:11612, docs/design/manual-controls.md) has no Width and Height, so they are gone from the card. Size is now set only when a scene is made. Do you want the fields back, for example under a "Size" row? (Default: left out, as in Figma.)
 Loop on the card turns Loop on or off for every path of the scene (a scene has no loop of its own).
+
+## 13. Text card has no "Turn with the path" (asked 2026-11-29)
+Figma 465:11816 shows the Text card without it, so I left it out. A text on a path now always turns the way the path says. Do you want the row back? (Default: as in Figma.)
+
+## 10. Appear / Leave card: ANSWERED 2026-11-29
+Built from Figma board 16 Manual controls.

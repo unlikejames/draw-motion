@@ -227,3 +227,4 @@
 - 2026-11-29: Manual controls step 3: Scene card rebuilt (Plays for 3-10 s, Loop, Colour/Gradient with two swatches and angle, Change it with AI); `sceneEdits.ts` with property test. Width and Height fields left out, as in the Figma card.
 - 2026-11-29: Manual controls step 4: colour picker popover rebuilt (280 wide, square 256x168, hue, opacity, eyedropper where the browser has one, hex, opacity %, 6 recent, Done). Colours can carry opacity as #RRGGBBAA. A drag is one undo step.
 - 2026-11-29: Manual controls step 5: export check extended with a hand-changed scene (`?scene=hand`); 4 matching MP4/GIF/preview pairs saved in `docs/design/ai-results/export-check/hand-*.png`.
+- 2026-11-29: Manual controls step 6: cards, steppers, segments and picker matched to Figma 465:11612 by measuring (`16-manual-controls.md`); Remove from path, Replace image and Turn row restyled; Text card drops the Turn row.

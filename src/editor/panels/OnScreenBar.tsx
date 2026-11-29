@@ -56,13 +56,14 @@ export function OnScreenBar({ object }: { object: MotionObject }) {
   const lap = length * 1000
   const nowS = ((playhead % lap) + lap) % lap / 1000
   return (
-    <div className="dm-onscreen">
-      <div className="dm-mrow">
-        <span className="dm-mrow__label">On screen</span>
+    <div className="dm-msection dm-onscreen">
+      <div className="dm-onscreen__head">
+        <span className="dm-msection__head">On screen</span>
         <span className="dm-onscreen__range">
           {fmt(range.start)} – {fmt(range.end)}
         </span>
       </div>
+      <div className="dm-onscreen__barwrap">
       <div ref={track} className="dm-onscreen__track">
         <div
           className="dm-onscreen__bar"
@@ -109,6 +110,7 @@ export function OnScreenBar({ object }: { object: MotionObject }) {
         <span>0s</span>
         <span>{fmt(length / 2)}</span>
         <span>{fmt(length)}</span>
+      </div>
       </div>
     </div>
   )
