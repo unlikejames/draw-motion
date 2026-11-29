@@ -1,6 +1,6 @@
 # 06 AI result (400:14316) and 07 Making version 2 (400:16214), 1440 x 1024
 
-Figma values from `get_design_context` on both frames (30 Nov). Localhost values from getComputedStyle with
+Figma values from `get_design_context` on both frames (29 Nov). Localhost values from getComputedStyle with
 `/measure.html?preset=stage` (start screen, "Describe it" with the sneaker sentence, a Reel). 07 adds
 `&change=…&path=/?start=1%26guide=0%26apiwait=60000` (dev only: holds the answer to a change). Positions are on the 1440 x
 1024 screen. Figma's blur numbers are given as CSS by `get_design_context` (Figma 20 = CSS 10).

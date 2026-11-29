@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Export check (dev only)</title>
+    <style>
+      body { margin: 0; padding: 16px; background: #222; color: #eee; font: 14px Inter, system-ui, sans-serif; }
+      canvas { display: block; margin: 0 0 12px; max-width: 100%; }
+      pre { white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <!-- Dev tool for docs/design/ai-results/export-check: builds one stand-in designer scene, exports it as MP4 and GIF with
+         the real exporters, reads the frames back (the MP4 through a <video>, the GIF through ImageDecoder) and compares
+         them with the preview drawn at the same times. The result is in the page title as JSON; the frame pairs are saved
+         through the dev server. -->
+    <pre id="log">working…</pre>
+    <div id="root"></div>
+    <script type="module" src="/src/dev/exportCheck.ts"></script>
+  </body>
+</html>

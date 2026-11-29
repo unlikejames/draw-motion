@@ -15,7 +15,7 @@ Notes
 - Bug found and fixed in this check: after the box moved into `<Squircle>`, voice-glow's own sheet made the beam host `position: relative` with no height, so the words and chips vanished while it worked. `.dm-describe__beam` now has width and height 100%, with a test.
 - Job B: the diamond loader goes in the "Drawing version 2 · Cancel" pill and the loading thumbnail, and `type="vertical"` reveals each new version.
 
-## The stage's wave, checked live (30 Nov)
+## The stage's wave, checked live (29 Nov)
 
 | Effect | Where | How it was opened | Result |
 | --- | --- | --- | --- |

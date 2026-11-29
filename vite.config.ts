@@ -2,6 +2,9 @@
 import { defineConfig } from 'vite'
 import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { mkdir, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 /**
  * In development, `/api/setup` is served by the same `api/setup.ts` the host runs (Spec 5), so the start screen's
@@ -37,8 +40,35 @@ function devSetupApi(): Plugin {
   }
 }
 
+/**
+ * Dev only: `/export-check.html` saves its frame pairs here (POST /__dev/export-check/<name>.png). Only that one folder, only
+ * plain PNG names, only on `npm run dev`.
+ */
+function devExportCheckSave(): Plugin {
+  return {
+    name: 'dm-dev-export-check-save',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__dev/export-check/', async (req, res) => {
+        const name = decodeURIComponent((req.url ?? '').replace(/^\//, '').split('?')[0] ?? '')
+        if (req.method !== 'POST' || !/^[\w-]{1,60}\.png$/.test(name)) {
+          res.statusCode = 400
+          res.end('bad request')
+          return
+        }
+        const chunks: Buffer[] = []
+        for await (const chunk of req) chunks.push(chunk as Buffer)
+        const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'docs/design/ai-results/export-check')
+        await mkdir(dir, { recursive: true })
+        await writeFile(path.join(dir, name), Buffer.concat(chunks))
+        res.end('saved')
+      })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), devSetupApi()],
+  plugins: [react(), devSetupApi(), devExportCheckSave()],
   test: {
     environment: 'node',
     // Property tests that render a whole panel on every run can be slow on a busy machine.

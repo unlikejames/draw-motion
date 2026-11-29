@@ -620,7 +620,7 @@
 - **New-scene wave.** distortion-waves `type="center"` drawn as colour only (`capture={false}`) over the new scene, so the live canvas and its tools never sit under a picture; it plays only when the scene count goes up.
 - **The card gap and the heading gap are fixed.** The start screen still never scrolls, but these two are parts of Figma frames (a 188 x 222 card; 41 to the cards), so only the other gaps shrink.
 
-## Job B (29-30 Nov)
+## Job B (29 Nov)
 - **Free-form plan, no templates.** Options: templates as examples, closest-template fallback, or free design. Chose free design with no fallback (James's ai-motion-brain.md beats his earlier Job B text). A failed plan gives a kind line and keeps the prompt.
 - **Versions on a left rail.** Options: a strip under the result (James's text) or Figma's left rail (52 wide). Chose Figma; asked in QUESTIONS.md.
 - **Repair as a fixed-point loop.** One pass was not idempotent (rounding moved boxes again). `repairPlan` repeats `repairOnce` until nothing changes (max 5).
@@ -631,3 +631,5 @@
 - **Figma blur numbers as CSS.** Options: copy Figma's blur value (Job A did: 30) or the CSS that `get_design_context` gives (15). Chose the CSS, since Figma's background blur is twice the CSS radius; the start box changed from 30 to 15 too.
 - **Stage actions in the window's corner.** Options: keep them at the 1440 design's corner (206 px in from the edge on a 1430 x 757 window) or pin them to the window. Chose the window corner, shrunk like the rest.
 - **Stage chips do something.** Figma shows the photo's x and the size chevron, so they work: the x leaves the photo out of the next version, the chevron opens the size menu (three formats, no Custom). Rejected: chips that only look like Figma.
+- **Export check in a real browser.** Options: a Node test with fake encoders (the existing tests already do that), or the real WebCodecs and gifenc in the browser with frames read back. Chose the browser: only that shows the encoded frames match the preview. The frames are saved through a dev-only server endpoint, limited to one folder and plain PNG names.
+- **Opacity added to the check scene.** The stand-in designer never changes opacity. Options: change the designer, or set 60% → 100% on the photo only in the check. Chose the check, so the designer (and its contact sheets) stays the same.

@@ -5,7 +5,7 @@ Measured 29 Nov with `measure.html?w=1440&h=831&preset=start` (getComputedStyle 
 | Part | Figma | Localhost | Matches |
 | --- | --- | --- | --- |
 | Hero band | 40, 126.9, 1360 x 276; 32 px corners, 60% smoothing | 40, 126.9, 1360 x 276; 32 px, smoothed (clip-path) | matches |
-| Prompt box | 360, 212.9, 720 x 120; 20 px, 60%; #1C1C1E 86%; blur 30 (CSS 15, as get_design_context gives; fixed 30 Nov); 1.5 px #B9A4F5 inside; shadow 0 12 32 -8 #290A73 35% | 360, 212.9, 720 x 120; 20 px smoothed; rgb(28 28 30 / 86%); blur(15px); stroke and shadow drawn on the outline | matches |
+| Prompt box | 360, 212.9, 720 x 120; 20 px, 60%; #1C1C1E 86%; blur 30 (CSS 15, as get_design_context gives; fixed 29 Nov); 1.5 px #B9A4F5 inside; shadow 0 12 32 -8 #290A73 35% | 360, 212.9, 720 x 120; 20 px smoothed; rgb(28 28 30 / 86%); blur(15px); stroke and shadow drawn on the outline | matches |
 | Words | 382, 234.9; Regular 15/22 | 382, 234.9; 400 15px/22px | matches |
 | Chips | 32 high pills, icon side 8, label side 16.4, gap 9.7 | 32 high; padding 7/12 + 1 px edge (= 8 / 13 + icon margin), gap 9.729 | matches |
 | "Start with a template" | 218, 434.9, 20 high | 218, 434.9, 20 high | matches |
