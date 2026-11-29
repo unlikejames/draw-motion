@@ -48,7 +48,7 @@ export function statusSteps(plan: Plan): string[] {
 type Phase = { kind: 'idle' } | { kind: 'asking' } | { kind: 'showing'; steps: string[]; shown: number }
 
 /** The rotating example, while it runs: its frame, redrawn every tick. */
-function useRotatingExample(running: boolean) {
+export function useRotatingExample(running: boolean, examples: readonly string[] = EXAMPLE_PROMPTS) {
   const [ms, setMs] = useState(0)
   useEffect(() => {
     if (!running) return
@@ -58,8 +58,8 @@ function useRotatingExample(running: boolean) {
     const id = setInterval(() => setMs(Date.now() - start), EXAMPLE_TICK_MS)
     return () => clearInterval(id)
   }, [running])
-  if (prefersReducedMotion()) return { index: 0, text: EXAMPLE_PROMPTS[0], opacity: 1 }
-  return exampleAt(ms)
+  if (prefersReducedMotion()) return { index: 0, text: examples[0] ?? '', opacity: 1 }
+  return exampleAt(ms, examples)
 }
 
 /**

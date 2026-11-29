@@ -15,6 +15,7 @@ import { FORMAT_SIZES } from '../../render/scene'
 import type { FormatId, Scene } from '../../render/scene'
 import { TEMPLATES, buildTemplate, closestFormat } from '../../templates/templates'
 import type { TemplateId } from '../../templates/templates'
+import { ResultStage } from '../../editor/stage/ResultStage'
 import { buildFromPlan } from '../../ai/buildFromPlan'
 import type { PlanPhoto } from '../../ai/buildFromPlan'
 import { repairPlan } from '../../ai/plan'
@@ -107,6 +108,9 @@ export function StartScreen({
   }
   const [lastCustom, setLastCustom] = useState<Size | null>(() => loadLastCustom(memory))
   const [customOpen, setCustomOpen] = useState(false)
+  // the result stage (Figma 06) while a described scene is on it; its box is remade when the stage closes
+  const [stage, setStage] = useState<{ scene: Scene; plan: Plan; images: ImageStore; open: Pick<Opened, 'library' | 'files'> } | null>(null)
+  const [describeKey, setDescribeKey] = useState(0)
   const opener = useRef<HTMLElement | null>(null)
   const images = useMemo(() => given ?? new ImageStore(), [given])
   const [imageVersion, setImageVersion] = useState(0)
@@ -159,7 +163,8 @@ export function StartScreen({
     const { plan: safe } = repairPlan(plan, { width: frame.width, height: frame.height, hasPhoto: photo !== undefined })
     if (safe.objects.length === 0) throw new Error('nothing to draw')
     const scene = buildFromPlan(safe, { size: frame, photo })
-    onOpen({ scene, ...(library && photo && file ? { library, files: [{ id: photo.imageId, blob: file }] } : {}) })
+    // the result opens on the stage (Figma 06): the seller watches it, asks for changes, then "Use this" opens the editor
+    setStage({ scene, plan: safe, images: library?.store ?? images, open: { ...(library && photo && file ? { library, files: [{ id: photo.imageId, blob: file }] } : {}) } })
   }
 
   // never scrolls: fit everything in the window (startLayout.ts)
@@ -187,7 +192,7 @@ export function StartScreen({
         <h1 id="dm-start-title" className="dm-start__title">
           What are you making today?
         </h1>
-        <DescribeBox size={size} onSize={setSize} onCustom={openCustom} onBusy={setBusy} onReady={openPlan} request={request} />
+        <DescribeBox key={describeKey} size={size} onSize={setSize} onCustom={openCustom} onBusy={setBusy} onReady={openPlan} request={request} />
       </Squircle>
       <div ref={main} className={busy ? 'dm-start__main dm-start__main--busy' : 'dm-start__main'} aria-busy={busy || undefined}>
         <section className="dm-start__templates" aria-labelledby="dm-start-templates">
@@ -206,6 +211,19 @@ export function StartScreen({
       </div>
       {customOpen ? <CustomSizeWindow initial={lastCustom ?? DEFAULT_CUSTOM} onUse={useCustom} onClose={closeCustom} /> : null}
       {intro ? <IntroGuide onDone={endIntro} /> : null}
+      {stage ? (
+        <ResultStage
+          scene={stage.scene}
+          plan={stage.plan}
+          images={stage.images}
+          onUse={(scene) => onOpen({ scene, ...stage.open })}
+          onClose={() => {
+            setStage(null)
+            setBusy(false)
+            setDescribeKey((k) => k + 1)
+          }}
+        />
+      ) : null}
     </main>
   )
 }

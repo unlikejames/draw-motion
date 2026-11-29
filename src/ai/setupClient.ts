@@ -21,6 +21,8 @@ export interface SetupAsk {
   prompt: string
   size: SetupSize
   hasPhoto: boolean
+  /** Edit with AI: the current version as words or its plan (never a picture); the prompt is then a change to it. */
+  context?: string
 }
 
 export interface SetupOptions {
@@ -68,8 +70,8 @@ export async function requestSetup(ask: SetupAsk, opts: SetupOptions = {}): Prom
   if (opts.signal?.aborted) ctrl.abort()
   opts.signal?.addEventListener('abort', stop)
   try {
-    // exactly these three fields, so a photo can never be sent by mistake
-    const body = JSON.stringify({ prompt, size: ask.size, hasPhoto: ask.hasPhoto === true })
+    // exactly these fields (the context only when there is one), so a photo can never be sent by mistake
+    const body = JSON.stringify({ prompt, size: ask.size, hasPhoto: ask.hasPhoto === true, ...(ask.context ? { context: ask.context } : {}) })
     const res = await fetchFn('/api/setup', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-dm-visitor': opts.visitor ?? visitorId() },

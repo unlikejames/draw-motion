@@ -362,6 +362,10 @@ describe('Describe it: setting up (Figma 400:13104)', () => {
     expect(onOpen).not.toHaveBeenCalled()
     await wait(STEP_MS)
     const frame = { width: 1080, height: 1920 }
+    // the result opens on the stage first (Figma 06); "Use this" opens the editor
+    expect(onOpen).not.toHaveBeenCalled()
+    expect(screen.getByRole('dialog', { name: "Here's your post" })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Use this' }))
     expect(onOpen).toHaveBeenCalledWith({ scene: buildFromPlan(repairPlan(samplePlan, { ...frame, hasPhoto: false }).plan, { size: frame }) })
   })
 
@@ -490,6 +494,7 @@ describe('Describe it: setting up (Figma 400:13104)', () => {
     await wait(0)
     await act(async () => answer({ kind: 'plan', plan: samplePlan }))
     await wait(STEP_MS * 5)
+    fireEvent.click(screen.getByRole('button', { name: 'Use this' }))
     const opened = onOpen.mock.calls[0]?.[0]
     expect(opened?.library).toBe(library)
     expect(opened?.files).toEqual([{ id: 'picture-1', blob: file }])
@@ -512,6 +517,7 @@ describe('Describe it: setting up (Figma 400:13104)', () => {
     expect(chips()[0]).toBe('1200 × 800')
     await act(async () => answer({ kind: 'plan', plan: samplePlan }))
     await wait(STEP_MS * 5)
+    fireEvent.click(screen.getByRole('button', { name: 'Use this' }))
     expect(onOpen.mock.calls[0]?.[0].scene).toMatchObject({ width: 1200, height: 800 })
   })
 })
