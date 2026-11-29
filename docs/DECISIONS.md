@@ -619,3 +619,12 @@
 - **Path rows show their objects.** design.md (25 Nov) said "no list of objects", but the Apple-look frame 419:12273 has the objects under the name in grey; Figma wins.
 - **New-scene wave.** distortion-waves `type="center"` drawn as colour only (`capture={false}`) over the new scene, so the live canvas and its tools never sit under a picture; it plays only when the scene count goes up.
 - **The card gap and the heading gap are fixed.** The start screen still never scrolls, but these two are parts of Figma frames (a 188 x 222 card; 41 to the cards), so only the other gaps shrink.
+
+## Job B (29-30 Nov)
+- **Free-form plan, no templates.** Options: templates as examples, closest-template fallback, or free design. Chose free design with no fallback (James's ai-motion-brain.md beats his earlier Job B text). A failed plan gives a kind line and keeps the prompt.
+- **Versions on a left rail.** Options: a strip under the result (James's text) or Figma's left rail (52 wide). Chose Figma; asked in QUESTIONS.md.
+- **Repair as a fixed-point loop.** One pass was not idempotent (rounding moved boxes again). `repairPlan` repeats `repairOnce` until nothing changes (max 5).
+- **Size caps instead of a looser test.** A huge wrapped text was taller than the frame, so the containment test failed by a hair after shrinking. Options: loosen the tolerance, or shrink the text until it fits. Chose shrinking (to 90% of the frame height), plus scale and photo size caps; the 3/1000 tolerance stays for rounding only.
+- **Context as text, never a picture.** Edit with AI sends the plan JSON (≤3800 chars) or a plain summary. Keeps the photo in the browser.
+- **Stage classes renamed `dm-rstage*`.** The old `dm-stage__*` names belong to the canvas scene labels.
+- **Old recipe files kept.** `recipe.ts` and `buildFromRecipe.ts` are unused but not deleted (ask first); QUESTIONS.md #9.

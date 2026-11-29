@@ -635,3 +635,11 @@ Differences left, each on purpose or waiting:
 - 13: not checked live tonight (needs a real export in the agent's browser); the CSS is checked by the ExportWindow tests.
 - AI effects: all three checked live, see `docs/design/figma-match/ai-effects.md`.
 - Windows on 1430 x 757: not checked by eye; the layout tests cover that size.
+
+## Job B (30 Nov): stage 06/07 and Edit with AI 08
+- Built from Figma values read with get_design_context (scrim, result 394 x 700 r28, rail 52 wide with 52 x 89 tiles, pill 250 x 46, prompt bar 720 x 120, Edit with AI 162 x 42). Sizes are covered by `ResultStage.test.tsx` and `EditWithAI.test.tsx`.
+- Not checked by eye tonight: the stage open, making and arriving screenshots at 1440 x 1024, and 1430 x 757.
+- Not checked: the live vertical wave reveal (needs WebGL2 in a real browser; tests cover the instant swap).
+- Not checked: live Gemini results; the 8 contact sheets in `docs/design/ai-results/` are from the stand-in designer.
+- The 08 note above ("Edit with AI is not in the top bar yet") is now out of date: the button is built.
+- 08: Figma draws no hover for "Edit with AI"; it uses the editor's hover grey #3C3835 (Figma 271:2681).

@@ -162,7 +162,9 @@ function buildObject(o: PlanObject, id: string, frame: { width: number; height: 
   if (o.kind === 'photo') {
     if (!photo) return null
     const aspect = photo.width > 0 && photo.height > 0 ? photo.height / photo.width : 1
-    return { id, pathId: o.pathId, kind: 'image', imageId: photo.imageId, width, height: width * aspect, name: photo.fileName, look }
+    // a tall photo (a phone) is made smaller so it is never taller than 70% of the frame, whatever width the plan asked for
+    const fit = Math.min(1, (0.7 * frame.height) / (width * aspect))
+    return { id, pathId: o.pathId, kind: 'image', imageId: photo.imageId, width: width * fit, height: width * aspect * fit, name: photo.fileName, look }
   }
   const fill = o.color ?? '#6366F1'
   switch (o.shape ?? 'circle') {

@@ -8,7 +8,7 @@ import { ImageStore } from '../render/imageStore'
 import { createFakeCtx } from '../render/testCtx'
 import { FORMAT_SIZES } from '../render/scene'
 import { buildFromPlan } from './buildFromPlan'
-import { LIMITS, OBJECT_SHAPES, PLAN_FEELS, PLAN_SHAPES, busiestWords, cleanText, holdFor, parsePlan, planSteps, readableOn, repairPlan, safeArea } from './plan'
+import { LIMITS, OBJECT_SHAPES, PLAN_FEELS, PLAN_SHAPES, busiestWords, cleanText, holdFor, parsePlan, planSteps, readableOn, repairPlan, safeArea, textExtent } from './plan'
 import type { Frame, Plan, PlanObject } from './plan'
 
 const reel: Frame = { width: 1080, height: 1920, hasPhoto: true }
@@ -121,7 +121,11 @@ describe('repairPlan', () => {
     expect(o?.pathId).toBe('hero')
     expect(o?.startAt).toBeGreaterThanOrEqual(0)
     expect(o?.endAt).toBeLessThanOrEqual(10)
-    expect([o?.enterDuration, o?.scaleFrom, o?.scaleTo, o?.opacityFrom, o?.opacityTo]).toEqual([0.8, 0.2, 3, 0, 1])
+    // the scale is limited to 3, and further so the photo (55% of the frame wide) never outgrows the frame
+    expect([o?.enterDuration, o?.scaleFrom, o?.opacityFrom, o?.opacityTo]).toEqual([0.8, 0.2, 0, 1])
+    expect(o?.scaleTo).toBeGreaterThan(1)
+    expect(o?.scaleTo).toBeLessThanOrEqual(3)
+    expect(((o?.size ?? 0) / 100 / 2) * (o?.scaleTo ?? 1)).toBeLessThanOrEqual(0.5)
   })
 
   it('the progress words come from the plan, not from a template', () => {
@@ -183,6 +187,39 @@ const frames: Frame[] = [
   { ...FORMAT_SIZES.post, hasPhoto: false },
   { ...FORMAT_SIZES.wide, hasPhoto: true },
 ]
+
+describe('[PBT] a plan the check rejects is never drawn and never becomes a template', () => {
+  /** A good plan with one thing broken: a key taken out, a key added, or a value of the wrong kind. */
+  const broken = fc
+    .tuple(fc.constantFrom('duration', 'background', 'paths', 'objects'), fc.constantFrom('missing', 'extra', 'wrong'))
+    .map(([key, how]) => {
+      const p = JSON.parse(JSON.stringify(good)) as Record<string, unknown>
+      if (how === 'missing') delete p[key]
+      else if (how === 'extra') p.template = 'product-reveal'
+      else p[key] = key === 'duration' ? 'long' : 7
+      return p
+    })
+
+  it('every broken plan is refused', () => {
+    fc.assert(
+      fc.property(broken, (p) => {
+        expect(parsePlan(p)).toBeNull()
+      }),
+      { numRuns: 60 },
+    )
+  })
+
+  it('anything at all that is not a plan is refused, and what is accepted is a plan with no template in it', () => {
+    fc.assert(
+      fc.property(fc.anything(), (value) => {
+        const plan = parsePlan(value)
+        if (plan !== null) expect(Object.keys(plan).sort()).toEqual(['background', 'duration', 'objects', 'paths'])
+      }),
+      { numRuns: 300 },
+    )
+    expect(parsePlan(good)).not.toBeNull()
+  })
+})
 
 describe('[PBT] any plan repairs to a plan that is safe to draw', () => {
   it('parses what the generator makes (so the property tests start from valid structure)', () => {
@@ -276,6 +313,22 @@ describe('[PBT] any plan repairs to a plan that is safe to draw', () => {
           const path = scene.paths.find((p) => p.id === o.pathId)
           expect(path).toBeDefined()
           if (o.kind === 'text') expect(o.fontSize).toBeGreaterThanOrEqual(0.04 * frame.height - 1)
+        }
+        // the plan keeps 3 decimals, so a box may be off by up to 3 thousandths of the frame (about 3 px: x, width and the half size are each rounded) and no more
+        const TOL = 3e-3
+        // the whole object (not only its centre) stays in the frame at every moment: the path's box leaves room for it
+        for (const o of plan.objects) {
+          const p = plan.paths.find((q) => q.id === o.pathId)
+          if (!p) throw new Error('object without a path')
+          const half =
+            o.kind === 'text' && o.text && o.style
+              ? { x: textExtent(o.text, o.style, frame).w / 2, y: textExtent(o.text, o.style, frame).h / 2 }
+              : { x: (o.size ?? 20) / 200, y: ((o.size ?? 20) / 200) * (frame.width / frame.height) }
+          const grow = Math.max(o.scaleFrom, o.scaleTo, 1)
+          expect(p.box.x - half.x * grow).toBeGreaterThanOrEqual(-TOL)
+          expect(p.box.x + p.box.w + half.x * grow).toBeLessThanOrEqual(1 + TOL)
+          expect(p.box.y - half.y * grow).toBeGreaterThanOrEqual(-TOL)
+          expect(p.box.y + p.box.h + half.y * grow).toBeLessThanOrEqual(1 + TOL)
         }
       }),
       { numRuns: 100 },

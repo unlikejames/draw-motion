@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import graveyard from "./assets/graveyard.svg";
 import { BottomBar } from "./BottomBar";
@@ -12,9 +12,12 @@ import { ImageLibrary, ImageLibraryProvider } from "./imageLibrary";
 import { FontLibrary } from "./fonts/fonts";
 import { FontLibraryProvider } from "./fonts/FontContext";
 import { RightPanel } from "./panels/RightPanel";
+import { ResultStage } from "./stage/ResultStage";
+import { useApplyVersion } from "./stage/useVersion";
 import { NightSky } from "./sky/NightSky";
 import type { Rect } from "./sky/shootingStar";
 import { useEditorStoreApi } from "../store/StoreContext";
+import type { Scene } from "../render/scene";
 import { useKeyboard } from "./useKeyboard";
 import { uiScaleStyle } from "./uiScale";
 
@@ -44,6 +47,9 @@ export function Editor({
   const fonts = useMemo(() => givenFonts ?? new FontLibrary(), [givenFonts]);
   const store = useEditorStoreApi();
   const viewRef = useRef<ViewReport | null>(null);
+  // "Edit with AI" (Figma 08): the result stage with this scene as version 1
+  const [editing, setEditing] = useState<Scene | null>(null);
+  const applyVersion = useApplyVersion(store);
 
   // The dot grid follows the workspace view: its spacing and positions zoom and move, the 2px dots do not.
   const onViewChange = useCallback((report: ViewReport) => {
@@ -97,7 +103,7 @@ export function Editor({
             aria-hidden="true"
           />
           <LeftPanel onHome={onHome} />
-          <TopBar />
+          <TopBar onEditWithAI={() => setEditing(store.getState().document)} />
           <main className="dm-main" aria-label="Scene">
             <PreviewCanvas
               loadImages={loadImages}
@@ -107,6 +113,17 @@ export function Editor({
           <RightPanel />
           <BottomBar />
           <Toasts />
+          {editing ? (
+            <ResultStage
+              scene={editing}
+              images={library.store}
+              onUse={(scene) => {
+                applyVersion(scene);
+                setEditing(null);
+              }}
+              onClose={() => setEditing(null)}
+            />
+          ) : null}
           {children}
         </div>
       </ImageLibraryProvider>

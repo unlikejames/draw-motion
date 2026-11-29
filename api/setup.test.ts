@@ -194,6 +194,21 @@ describe('provider answers are checked again (strict plan, one retry, never a te
   })
 })
 
+describe('[PBT] whatever the provider says', () => {
+  it('a 200 always carries a valid plan; anything else is a 502, never a scene made of a template', async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.oneof(fc.string({ maxLength: 200 }), fc.anything().map((v) => JSON.stringify(v) ?? 'null')), async (text) => {
+        const answer = await handleSetup(req('shoe'), `v:${Math.random()}`, {}, deps({ provider: async () => text }))
+        if (answer.status === 200) {
+          expect(parsePlan(answer.body.plan)).not.toBeNull()
+          expect(JSON.stringify(answer.body)).not.toMatch(/template/)
+        } else expect(answer.status).toBe(502)
+      }),
+      { numRuns: 150 },
+    )
+  })
+})
+
 describe('provider choice from env (R4.4, R4.5)', () => {
   it('SETUP_PROVIDER wins; unset: Gemini with a key, the mock without', () => {
     expect(providerName({})).toBe('mock')

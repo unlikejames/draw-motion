@@ -299,6 +299,16 @@ export function textExtent(text: string, style: PlanTextStyle, frame: Frame): { 
   return { w: wPx / frame.width, h: (lines === 1 ? sizePx * 1.2 : sizePx * 1.15 * lines) / frame.height }
 }
 
+/** Half the size of an object at scale 1, as 0-1 of the frame's width (x) and height (y). */
+function halfOf(o: PlanObject, frame: Frame): { x: number; y: number } {
+  if (o.kind === 'text' && o.text && o.style) {
+    const e = textExtent(o.text, o.style, frame)
+    return { x: e.w / 2, y: e.h / 2 }
+  }
+  const w = (o.size ?? 20) / 100
+  return { x: w / 2, y: (w * frame.width) / frame.height / 2 }
+}
+
 /** The default look of the plan's text when the model left a field out of range. */
 const DEFAULT_STYLE: PlanTextStyle = { size: 9, weight: 800, color: '#FFFFFF', uppercase: false, maxWidth: 76 }
 
@@ -391,11 +401,17 @@ function repairOnce(input: Plan, frame: Frame): Repaired {
         uppercase: s.uppercase,
         maxWidth: round3(clamp(s.maxWidth, LIMITS.textWidth[0], LIMITS.textWidth[1])),
       }
+      // a text that wraps into more lines than the frame can hold is made smaller until it fits (scale and box can't fix that)
+      while (out.style.size > LIMITS.textSize[0] && textExtent(text, out.style, frame).h > 0.9) {
+        out.style = { ...out.style, size: Math.max(LIMITS.textSize[0], Math.floor(out.style.size * 0.9 * 1000) / 1000) }
+      }
       if (out.style.size !== s.size) note('text size')
     } else {
       delete out.text
       delete out.style
-      out.size = round3(clamp(o.size ?? (o.kind === 'photo' ? 55 : 22), 6, 90))
+      // a width in percent of the frame's width; never so wide that a square one would be taller than the frame
+      const widest = Math.min(90, (90 * frame.height) / frame.width)
+      out.size = Math.floor(clamp(o.size ?? (o.kind === 'photo' ? 55 : 22), 6, widest) * 1000) / 1000
       if (o.kind === 'shape') {
         out.shape = o.shape ?? 'circle'
         out.color = o.color ?? '#6366F1'
@@ -409,6 +425,15 @@ function repairOnce(input: Plan, frame: Frame): Repaired {
     note('no objects left')
   }
 
+  // an object never grows past the frame: its scale is capped so half its size, times the scale, fits in half the frame
+  objects = objects.map((o) => {
+    const half = halfOf(o, frame)
+    const cap = Math.floor(Math.max(LIMITS.scale[0], Math.min(LIMITS.scale[1], 0.5 / Math.max(half.x, 1e-6), 0.5 / Math.max(half.y, 1e-6))) * 1000) / 1000
+    if (o.scaleFrom <= cap && o.scaleTo <= cap) return o
+    note('scale (so it stays in the frame)')
+    return { ...o, scaleFrom: Math.min(o.scaleFrom, cap), scaleTo: Math.min(o.scaleTo, cap) }
+  })
+
   // objects stay inside the frame: a path's box leaves room for the biggest thing that rides on it
   paths = paths.map((p) => {
     let hx = 0
@@ -416,15 +441,9 @@ function repairOnce(input: Plan, frame: Frame): Repaired {
     for (const o of objects) {
       if (o.pathId !== p.id) continue
       const grow = Math.max(o.scaleFrom, o.scaleTo, 1)
-      if (o.kind === 'text' && o.text && o.style) {
-        const e = textExtent(o.text, o.style, frame)
-        hx = Math.max(hx, (e.w / 2) * grow)
-        hy = Math.max(hy, (e.h / 2) * grow)
-      } else {
-        const w = (o.size ?? 20) / 100
-        hx = Math.max(hx, (w / 2) * grow)
-        hy = Math.max(hy, ((w * frame.width) / frame.height / 2) * grow)
-      }
+      const half = halfOf(o, frame)
+      hx = Math.max(hx, half.x * grow)
+      hy = Math.max(hy, half.y * grow)
     }
     const lo = (v: number, size: number, min: number, max: number) => clamp(v, min, Math.max(min, max - size))
     const left = Math.min(hx, 0.5)

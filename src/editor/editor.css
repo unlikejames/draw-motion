@@ -929,6 +929,24 @@
   width: 24px;
   height: 24px;
 }
+/* Edit with AI (Figma "Apple look" 08, 400:19832): a 42 px .dm-pill with the 16 px sparkle (13 in, 10.5 between, 22.5 after
+   the words), #36312F with a 1 px #9E80FF at 60% edge inside, Medium 18/28 white, the same soft shadow as Export */
+.dm-pill.dm-edit-ai {
+  --h: 42px;
+  --icon: 16px;
+  border: 0;
+  background: #36312f;
+  color: var(--dm-white);
+  font: 500 18px/28px Inter, system-ui, sans-serif;
+  box-shadow:
+    inset 0 0 0 1px rgb(158 128 255 / 60%),
+    var(--dm-shadow-button);
+  cursor: pointer;
+}
+.dm-pill.dm-edit-ai:hover {
+  /* Figma 08 draws no hover; the editor's own hover grey (271:2681), listed in VISUAL_CHECK */
+  background: #3c3835;
+}
 /* The top bar's Export (Figma "Apple look" 400:19837): a 42 px pill, 9 on the rocket's side, 22.5 after the word, 10.5
    between (the .dm-pill sums for Medium 18/28), #6366F1 with its 1 px #4F46E5 edge drawn inside (it takes no room) */
 .dm-pill.dm-export {
@@ -5471,7 +5489,7 @@ button.dm-describe__chip:hover {
 /* A full-screen stage: the scrim #120F0F at 90% with a 20 px blur; the design is 1440 x 1024 and shrinks with a smaller
    window (--dm-stage-k), never grows. The result plays in the middle (Reel 394 x 700 from y 92), the versions rail 80 to its
    left, the heading top left, "Use this" and the x top right, the prompt bar (the start screen's, 720 x 120) at y 864. */
-.dm-stage {
+.dm-rstage {
   position: fixed;
   inset: 0;
   z-index: 300;
@@ -5480,16 +5498,16 @@ button.dm-describe__chip:hover {
   color: var(--dm-white);
   font-family: Inter, system-ui, sans-serif;
 }
-.dm-stage:focus {
+.dm-rstage:focus {
   outline: none;
 }
-.dm-stage__scrim {
+.dm-rstage__scrim {
   position: absolute;
   inset: 0;
   background: rgb(18 15 15 / 90%);
   backdrop-filter: blur(20px);
 }
-.dm-stage__col {
+.dm-rstage__col {
   position: relative;
   flex: none;
   width: 1440px;
@@ -5497,7 +5515,7 @@ button.dm-describe__chip:hover {
   zoom: var(--dm-stage-k, 1);
 }
 /* the heading (400:15799): Semi Bold 18 white, and under it Regular 13 #A8A39E, 4 apart, at 32, 28 */
-.dm-stage__heading {
+.dm-rstage__heading {
   position: absolute;
   left: 32px;
   top: 28px;
@@ -5505,17 +5523,17 @@ button.dm-describe__chip:hover {
   flex-direction: column;
   gap: 4px;
 }
-.dm-stage__title {
+.dm-rstage__title {
   margin: 0;
   font: 600 18px/22px Inter, system-ui, sans-serif;
 }
-.dm-stage__sub {
+.dm-rstage__sub {
   margin: 0;
   color: #a8a39e;
   font: 400 13px/16px Inter, system-ui, sans-serif;
 }
 /* the actions (400:15802): "Use this" 39 high, a 40 x 40 x with 12 px corners, 10 apart, 32 from the right, top 30 */
-.dm-stage__actions {
+.dm-rstage__actions {
   position: absolute;
   right: 32px;
   top: 30px;
@@ -5523,7 +5541,7 @@ button.dm-describe__chip:hover {
   align-items: center;
   gap: 10px;
 }
-.dm-stage__use {
+.dm-rstage__use {
   --h: 39px;
   border: 0;
   background: #6b3fd8;
@@ -5531,11 +5549,11 @@ button.dm-describe__chip:hover {
   font: 600 14px/17px Inter, system-ui, sans-serif;
   cursor: pointer;
 }
-.dm-stage__use:disabled {
+.dm-rstage__use:disabled {
   opacity: 0.4;
   cursor: default;
 }
-.dm-stage__close {
+.dm-rstage__close {
   display: grid;
   place-items: center;
   width: 40px;
@@ -5546,35 +5564,35 @@ button.dm-describe__chip:hover {
   background: rgb(255 255 255 / 8%);
   cursor: pointer;
 }
-.dm-stage__use:focus-visible,
-.dm-stage__close:focus-visible,
-.dm-stage__cancel:focus-visible,
+.dm-rstage__use:focus-visible,
+.dm-rstage__close:focus-visible,
+.dm-rstage__cancel:focus-visible,
 .dm-stageplayer__toggle:focus-visible,
 .dm-rail__item:focus-visible {
   outline: 2px solid var(--dm-white);
   outline-offset: 2px;
 }
 /* the result's place: its top at 92, centred; the rail sits 80 left of it */
-.dm-stage__box {
+.dm-rstage__box {
   position: absolute;
   top: 92px;
   left: 50%;
   transform: translateX(-50%);
 }
-.dm-stage__rail {
+.dm-rstage__rail {
   position: absolute;
   top: 0;
   left: -80px;
 }
 /* the result (400:15782): 28 px corners, a soft shadow 0 24 60 black 50%, a dark warm gradient behind the scene */
-.dm-stage__result {
+.dm-rstage__result {
   position: relative;
   overflow: hidden;
   border-radius: 28px;
   background: linear-gradient(to bottom, #2a1f19, #0e0c0b);
   box-shadow: 0 24px 60px 0 rgb(0 0 0 / 50%);
 }
-.dm-stage__wave {
+.dm-rstage__wave {
   position: relative;
 }
 .dm-stageplayer {
@@ -5677,13 +5695,13 @@ button.dm-describe__chip:hover {
 }
 /* while a new version is made (400:17698, 405:11684): the result is blurred under a veil (#140F0D at 35%, blur 28) and a
    250 x 46 pill sits on it: the loader, "Drawing version 2", a line, Cancel */
-.dm-stage__veil {
+.dm-rstage__veil {
   position: absolute;
   inset: 0;
   background: rgb(20 15 13 / 35%);
   backdrop-filter: blur(28px);
 }
-.dm-stage__pill {
+.dm-rstage__pill {
   position: absolute;
   left: 50%;
   top: calc(50% - 18px);
@@ -5698,15 +5716,15 @@ button.dm-describe__chip:hover {
   transform: translateX(-50%);
   white-space: nowrap;
 }
-.dm-stage__pilltext {
+.dm-rstage__pilltext {
   font: 500 13px/16px Inter, system-ui, sans-serif;
 }
-.dm-stage__pillline {
+.dm-rstage__pillline {
   width: 1px;
   height: 14px;
   background: rgb(255 255 255 / 20%);
 }
-.dm-stage__cancel {
+.dm-rstage__cancel {
   padding: 0;
   border: 0;
   background: transparent;
@@ -5714,7 +5732,7 @@ button.dm-describe__chip:hover {
   font: 500 13px/16px Inter, system-ui, sans-serif;
   cursor: pointer;
 }
-.dm-stage__cancel:hover {
+.dm-rstage__cancel:hover {
   color: var(--dm-white);
 }
 /* the prompt bar (400:15825): the start screen's own box, 720 x 120 at y 864, centred */
