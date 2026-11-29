@@ -116,11 +116,11 @@ export function CustomSizeWindow({ initial, onUse, onClose }: { initial: Size; o
           {shown ? <span className="dm-customwin__shape" style={shown} /> : <span className="dm-customwin__empty" />}
         </div>
         <div className="dm-customwin__actions">
-          <button type="button" className="dm-customwin__cancel" onClick={onClose}>
-            Cancel
+          <button type="button" className="dm-pill dm-customwin__cancel" onClick={onClose}>
+            <span className="dm-pill__label">Cancel</span>
           </button>
-          <button type="button" className="dm-customwin__use" disabled={size === null} onClick={use}>
-            Use this size
+          <button type="button" className="dm-pill dm-customwin__use" disabled={size === null} onClick={use}>
+            <span className="dm-pill__label">Use this size</span>
           </button>
         </div>
       </Squircle>

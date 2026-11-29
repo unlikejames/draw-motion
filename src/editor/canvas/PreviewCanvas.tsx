@@ -5,6 +5,7 @@ import { renderScene } from '../../render/renderScene'
 import { activeViewFromRow, offsetFrom, rowSize, sceneAt, sceneRect, sceneRow } from '../../store/sceneRow'
 import { restTime } from '../ScenePreview'
 import { SceneLabel } from './SceneLabel'
+import { SceneWave } from './SceneWave'
 import { clock, readoutTime, sceneLengthMs } from './timeReadout'
 import { PoseCache, pointAt, preparePath } from '../../engine'
 import type { ImageStore } from '../../render/imageStore'
@@ -376,6 +377,8 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       <canvas ref={canvasRef} className="dm-workspace__canvas" style={{ width: size.width, height: size.height }} aria-label="Your scene" role="img" />
       {/* The active scene's 1 px purple outline (Figma 324:8045), 4 px outside it; it never takes a click */}
       {activeRect ? <div className="dm-stage__ring" aria-hidden="true" style={{ left: activeRect.left - 4, top: activeRect.top - 4, width: activeRect.width + 8, height: activeRect.height + 8 }} /> : null}
+      {/* a new scene arrives with the centre wave (distortion-waves) */}
+      <SceneWave rect={activeRect} count={slots.length} />
       {slots.map((s, i) => {
         const r = sceneRect(row, activeId, view, s.id)
         if (!r) return null

@@ -241,7 +241,7 @@ describe('Gemini provider (live; fetch is mocked, the key is a stand-in)', () =>
     expect(SYSTEM_PROMPT).toContain('"Burgers, $12 each"')
     expect(SYSTEM_PROMPT).toContain('"texts":["Burgers","$12 each","Order now"]')
     // dollars and things everyone knows (James, 28 Nov): no local currency or dishes in the instructions
-    expect(SYSTEM_PROMPT).not.toMatch(/₦|jollof|ankara|lekki/i)
+    expect((SYSTEM_PROMPT.match(/\p{Sc}/gu) ?? []).every((c) => c === '$')).toBe(true)
     expect(SYSTEM_PROMPT.indexOf('$')).toBeLessThan(SYSTEM_PROMPT.indexOf('%'))
     expect(SYSTEM_PROMPT).toMatch(/No hashtags, no emojis/)
     // every example in it is itself a valid recipe

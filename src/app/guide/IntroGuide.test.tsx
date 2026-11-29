@@ -168,11 +168,12 @@ describe('intro guide (Figma 338:7960)', () => {
   it('matches Figma "Apple look" 05 (400:14232): 520 wide, #1C1917, 28 px corners; title Bold 24; line 15 white 80%; pill buttons', () => {
     const rule = (sel: string) => new RegExp(`\\${sel}\\s*{([^}]*)}`).exec(editorCss)?.[1] ?? ''
     expect(rule('.dm-guide')).toMatch(/--dm-window-surface:\s*#1c1917[\s\S]*width:\s*520px[\s\S]*border-radius:\s*28px[\s\S]*background:\s*var\(--dm-window-surface\)/)
-    expect(editorCss).toMatch(/\.dm-guide__skip,\s*\.dm-guide__next\s*{\s*height:\s*40px;[\s\S]*?border-radius:\s*20px/)
+    // 40 px .dm-pill buttons (James, 28 Nov)
+    expect(editorCss).toMatch(/\.dm-guide__skip,\s*\.dm-guide__next\s*{[^}]*--h:\s*40px;[^}]*height:\s*40px;[\s\S]*?border-radius:\s*20px/)
     expect(rule('.dm-guide__title')).toMatch(/font:\s*700 24px/)
     expect(rule('.dm-guide__line')).toMatch(/rgb\(255 255 255 \/ 80%\)/)
     expect(rule('.dm-guide__dot--on')).toMatch(/#9b7bff/)
-    expect(editorCss).toMatch(/\.dm-guide__next\s*{\s*padding:\s*11px 20px;\s*background:\s*#6b3fd8/)
+    expect(editorCss).toMatch(/\.dm-guide__next\s*{\s*background:\s*#6b3fd8/)
     expect(editorCss).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.dm-guide__picture--in\s*{\s*animation:\s*none !important/)
   })
 

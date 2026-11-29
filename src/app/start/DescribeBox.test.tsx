@@ -380,6 +380,8 @@ describe('Describe it: setting up (Figma 400:13104)', () => {
     expect(beam.parentElement?.className).toContain('dm-describe__box')
     const props = beams.at(-1) ?? {}
     expect(props.borderRadius).toBe(20)
+    // the library's sheet makes its host relative: it still fills the box, or the words and chips would vanish
+    expect(rule('.dm-describe__beam')).toMatch(/width:\s*100%;\s*height:\s*100%/)
     expect([props.look, props.theme]).toEqual(['dither', 'dark'])
     expect(props).not.toHaveProperty('palette')
     expect(props).not.toHaveProperty('colors')

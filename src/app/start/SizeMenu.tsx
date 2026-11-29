@@ -18,6 +18,8 @@ export const SIZE_MENU: readonly { id: FormatId; label: string; icon: string }[]
 export const CUSTOM_LABEL = 'Custom size…'
 /** The menu opens this far under the chip (Figma 448:11585). */
 export const MENU_GAP = 6
+/** …and starts 4.1 left of the chip (Figma 449:9269 at x 581, the chip 448:11813 at 585.1), so the rows' text lines up. */
+export const MENU_X = -4.1
 
 /**
  * The size menu under the size chip (Figma "01b Start — size menu (Apple-style)" 448:11585, menu 449:9269): a glass panel
@@ -45,7 +47,7 @@ export function SizeMenu({
   useLayoutEffect(() => {
     const place = () => {
       const r = anchor.current?.getBoundingClientRect()
-      if (r) setAt({ left: r.left, top: r.bottom + MENU_GAP })
+      if (r) setAt({ left: r.left + MENU_X, top: r.bottom + MENU_GAP })
     }
     place()
     window.addEventListener('resize', place)

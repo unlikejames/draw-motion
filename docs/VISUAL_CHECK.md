@@ -616,3 +616,22 @@ Intentional differences:
 
 ## 2026-11-28 Privacy line under the prompt box (James; not in Figma)
 "What you type is sent to Google's Gemini AI to set up your post. Your photo stays on your device." One line, Inter 11/14, white at 60%, centred, 174 px under the top of the box (band y 260 to 274, inside the 276 px banner), under the "Try:" row and the status line. Intentional difference from Figma 360:7525 (James's request). Things I couldn't check: a screenshot, because the browser tool's screenshots failed this session; tests cover the text, that it stays while setting up, and its font.
+
+## 2026-11-29 Job A: every Apple-look screen against Figma (page 391:9344)
+Measured with `public/measure.html` (getComputedStyle written into the page title). Tables per screen in
+`docs/design/figma-match/`. Screens: 01 matches, 01b matches (1 px), 02 / 02b match, 03 matches, 04 matches, 05 matches
+(Skip padding), 08 matches (two open items below), 10 matches, 11 matches (pointer), 12 matches, 13 matches by CSS.
+Differences left, each on purpose or waiting:
+- 01: the Continue pill is 0.9 px narrower (Chrome draws "Mary's sneaker reel" a little narrower).
+- 01b: the size menu is 164.5 high, Figma 166 (the line block is 8.5, Figma 9.5).
+- 03: no status line under the box (Figma has a "Status" text layer); James removed "Setting up your post…" as filler, and the status chip says the same, read out as role=status.
+- 05: Skip has 19.3 px each side (Figma 16): the pill recipe James set on 28 Nov for window buttons. Next matches.
+- 08: the top bar sits 10 px from the top (Figma "Top bar (new)" 15): the edge rule (every bar 10 px from the window edge, 23 Nov). Asked in QUESTIONS.md.
+- 08: "Edit with AI" (162 x 42) is not in the top bar yet: it belongs to Job B part 2; a button that does nothing would mislead.
+- 08: "More options" has one line; Figma still shows "Spacing, smoothness, direction, loop" (James removed it as filler).
+- 08: the panels and the top bar have no drop shadow: Figma's Apple-look frames have none (the 25 Nov design.md says "soft panel shadow"). Asked in QUESTIONS.md.
+- 08: Figma's Paths header has no + button; none was added (an older note planned one).
+- 11: the tour pointer is 13 px lower than in Figma.
+- 13: not checked live tonight (needs a real export in the agent's browser); the CSS is checked by the ExportWindow tests.
+- AI effects: all three checked live, see `docs/design/figma-match/ai-effects.md`.
+- Windows on 1430 x 757: not checked by eye; the layout tests cover that size.

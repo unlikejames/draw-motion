@@ -29,7 +29,8 @@ describe('the dims and windows, as in Figma "Apple look" (28 Nov; Figma wins)', 
 
   it('each window has Figma\'s own surface, corners and shadow, and no edge', () => {
     expect(editorCss).not.toMatch(/\.dm-window::after/)
-    expect(rule('.dm-window')).toMatch(/box-shadow:\s*0 20px 48px 0 rgb\(0 0 0 \/ 50%\)/)
+    // the shared defaults sit in :where() so each window's own surface and shadow win (29 Nov)
+    expect(rule(':where(.dm-window)')).toMatch(/--dm-window-surface:\s*#292524;[^}]*box-shadow:\s*0 20px 48px 0 rgb\(0 0 0 \/ 50%\)/)
     const custom = rule('.dm-customwin')
     expect(custom).toMatch(/--dm-window-surface:\s*#26221f/)
     expect(custom).toMatch(/--dm-window-box:\s*#2e2a25/)
