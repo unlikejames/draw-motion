@@ -643,3 +643,11 @@ Differences left, each on purpose or waiting:
 - Not checked: live Gemini results; the 8 contact sheets in `docs/design/ai-results/` are from the stand-in designer.
 - The 08 note above ("Edit with AI is not in the top bar yet") is now out of date: the button is built.
 - 08: Figma draws no hover for "Edit with AI"; it uses the editor's hover grey #3C3835 (Figma 271:2681).
+
+## Job B Figma match (30 Nov): 06, 07 and Edit with AI (tables in `docs/design/figma-match/06-07-result-stage.md`)
+- All parts measured with getComputedStyle at 1440 x 1024 and 1430 x 757; every mismatch fixed (blur values, rail rings, pill place, Stop colour, player controls, photo chip height, the actions' corner on a short window, the Edit with AI padding).
+- 06 Send: Figma draws it ready (#6B3FD8) next to the grey example words; ours stays faded until you type, like the start screen (an example is not sent by itself; Tab takes it).
+- 06 heading: Figma's Heading frame is empty, so the words are for screen readers only.
+- 06 chips: the photo chip's x leaves the photo out of the next version; the size chip's menu has no "Custom size…" on the stage (the next version takes one of the three formats).
+- Not checked by eye: side-by-side screenshots of 06 and 07 and the wave frames. The agent's browser gave stale or timed-out screenshots for the stage; the numbers above come from the page itself. Needs a look in a real browser.
+- The stage wave took 6.3 s from showing to clearing in the agent's (background) tab; not timed in a front tab.

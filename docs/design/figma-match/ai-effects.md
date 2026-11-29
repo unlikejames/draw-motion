@@ -14,3 +14,13 @@ Notes
 - Reduced motion: voice-glow falls back by itself and the beam stops creeping (offset 0); the shimmer stops; distortion-waves crossfades (`reducedMotion="system"`), and it also crossfades without WebGL 2.
 - Bug found and fixed in this check: after the box moved into `<Squircle>`, voice-glow's own sheet made the beam host `position: relative` with no height, so the words and chips vanished while it worked. `.dm-describe__beam` now has width and height 100%, with a test.
 - Job B: the diamond loader goes in the "Drawing version 2 · Cancel" pill and the loading thumbnail, and `type="vertical"` reveals each new version.
+
+## The stage's wave, checked live (30 Nov)
+
+| Effect | Where | How it was opened | Result |
+| --- | --- | --- | --- |
+| distortion-waves, `type="vertical"`, README palette | over the result as version 2 arrives | `/measure.html?preset=stage&until=.dm-rstage__wave&type=…&send=1&change=Make it a bit slower&path=/?start=1%26guide=0%26apiwait=2000` | runs: its WebGL canvas covered the result exactly (394 x 700 at 523, 92), and it cleared itself 6.3 s later (`onFinish`); version 2's tile then had the ring |
+
+- No frames saved. The agent's browser returned stale or timed-out screenshots for this page (the held wave, `?stagewave=0.3`, timed out every capture; live captures showed a frame from before the change). The wave was checked by reading the page, not by eye. Listed in VISUAL_CHECK.
+- Dev only: `?stagewave=0.3` holds the stage wave at 30% of its run (like `?wave=` for the new-scene wave), and `?apiwait=ms` holds the answer to a change.
+- 6.3 s from showing to clearing includes the library's capture of the page and runs in a background tab; it may be shorter in a front tab. Not checked.

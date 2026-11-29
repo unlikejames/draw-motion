@@ -159,3 +159,9 @@
 - The containment property test then found photos too big for a wide frame and objects scaled up 3x past the edge. Fixed with size and scale caps.
 - A last failure looked like rounding (-0.00301 vs -0.003). Loosening the tolerance to 0.005 just moved the failure to -0.00501: fast-check shrinks to the edge, so it was a real overflow. Cause: a 22% text wrapped into lines taller than the frame. Fixed by shrinking the text until it fits; the tolerance went back to 0.003.
 - The host blocked long inline heredoc scripts as a false positive; edits were done with file tools instead.
+
+## 2026-11-30 Checking the stage live
+- The dev server's 5-a-day limit stopped the measuring runs; measure.html now clears the visitor id each load.
+- Several navigations ran before the file write they needed had finished (calls in the same step), so they measured the old page. Fixed by writing first, then navigating in the next step.
+- The agent's browser could not give usable screenshots of the stage: full-page and held-wave captures timed out, and others showed stale frames from an earlier layout. The check was done with getComputedStyle numbers instead, and the wave with an `until=` poll that times when it shows and clears.
+- `wait_for` with text never matched an accessible name, so it always waited its full time.

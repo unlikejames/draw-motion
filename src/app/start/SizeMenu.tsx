@@ -38,7 +38,8 @@ export function SizeMenu({
   /** The picked format, or 'custom'. */
   current: FormatId | 'custom'
   onPick: (id: FormatId) => void
-  onCustom: () => void
+  /** Left out on the result stage: there the next version takes one of the three formats. */
+  onCustom?: () => void
   onClose: () => void
 }) {
   const menu = useRef<HTMLDivElement>(null)
@@ -126,8 +127,12 @@ export function SizeMenu({
           anchor.current?.focus()
         }),
       )}
-      <div className="dm-sizemenu__line" role="separator" />
-      {row('custom', CUSTOM_LABEL, current === 'custom', plusIcon, onCustom)}
+      {onCustom ? (
+        <>
+          <div className="dm-sizemenu__line" role="separator" />
+          {row('custom', CUSTOM_LABEL, current === 'custom', plusIcon, onCustom)}
+        </>
+      ) : null}
       </Squircle>
     </div>,
     document.body,

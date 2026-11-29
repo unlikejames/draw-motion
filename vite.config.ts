@@ -17,6 +17,10 @@ function devSetupApi(): Plugin {
         for await (const chunk of req) chunks.push(chunk as Buffer)
         const headers = new Headers()
         for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v)
+        // dev only: a page opened with ?apiwait=ms holds the answer to a change (a request with a context) that long, so
+        // the stage's "making" state (Figma 07) and then the wave as it arrives can be looked at
+        const wait = Number(new URL(req.headers.referer ?? 'http://x/').searchParams.get('apiwait') ?? 0)
+        if (wait > 0 && Buffer.concat(chunks).includes('"context"')) await new Promise((r) => setTimeout(r, Math.min(wait, 120000)))
         const mod = (await server.ssrLoadModule('/api/setup.ts')) as {
           POST: (r: Request) => Promise<Response>
           GET: () => Response

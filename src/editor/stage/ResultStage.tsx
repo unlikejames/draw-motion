@@ -16,20 +16,19 @@ import type { Version } from '../../ai/versions'
 import { PromptGlow } from '../../app/start/PromptGlow'
 import { useRotatingExample } from '../../app/start/DescribeBox'
 import arrowIcon from '../../app/start/assets/describe/arrow.svg'
-import photoIcon from '../../app/start/assets/describe/photo-light.svg'
-import sizeIcon from '../../app/start/assets/describe/size-light.svg'
 import type { ImageStore } from '../../render/imageStore'
 import { FORMAT_SIZES } from '../../render/scene'
-import type { Scene } from '../../render/scene'
+import type { FormatId, Scene } from '../../render/scene'
 import { DiamondLoader } from '../../ui/DiamondLoader'
 import { prefersReducedMotion } from '../ScenePreview'
 import closeIcon from '../assets/figma/stage-close.svg'
-import { WAVE_PALETTE } from '../canvas/SceneWave'
+import { WAVE_PALETTE, devWaveScrub } from '../canvas/SceneWave'
+import { StageChips } from './StageChips'
 import { StagePlayer, stageBox } from './StagePlayer'
 import { VersionsRail } from './VersionsRail'
 
 /** The words that rotate in the empty prompt bar (James, 29 Nov): changes the seller may want. */
-export const CHANGE_EXAMPLES = ['Make it slower', 'Put the price bigger', 'Use my brand colours'] as const
+export const CHANGE_EXAMPLES = ['Make it a bit slower', 'Put the price bigger', 'Use my brand colours'] as const
 
 /** The design is 1440 x 1024 (Figma 06 and 07); a smaller window shrinks it, a bigger one never grows it. */
 export function stageScale(width: number, height: number): number {
@@ -57,6 +56,11 @@ export function sizeWords(scene: { width: number; height: number }): string {
   const hit = (Object.entries(FORMAT_SIZES) as [keyof typeof FORMAT_SIZES, { width: number; height: number }][]).find(([, s]) => s.width === scene.width && s.height === scene.height)
   if (!hit) return `${scene.width} × ${scene.height}`
   return hit[0] === 'reel' ? 'Reel 9:16' : hit[0] === 'post' ? 'Post 4:5' : 'Wide 16:9'
+}
+
+/** Which format a size is, if it is one. */
+export function formatOf(size: { width: number; height: number }): FormatId | undefined {
+  return (Object.keys(FORMAT_SIZES) as FormatId[]).find((id) => FORMAT_SIZES[id].width === size.width && FORMAT_SIZES[id].height === size.height)
 }
 
 /** The wave's start: a strip at the bottom of the result, like a button there (type "vertical" runs up the view). */
@@ -111,6 +115,7 @@ function ResultView({ version, revealN, images, onRevealed }: { version: Version
         type="vertical"
         palette={WAVE_PALETTE}
         reducedMotion="system"
+        scrub={devWaveScrub(undefined, 'stagewave')}
         revealedContent={<StagePlayer scene={incoming.scene} images={images} width={nextBox.width} height={nextBox.height} />}
         onFinish={finish}
         style={{ width: Math.max(box.width, nextBox.width), height: Math.max(box.height, nextBox.height) }}
@@ -155,7 +160,12 @@ export function ResultStage({ scene, plan, images, onUse, onClose, request = req
   const k = useWindowScale()
   const version = shownVersion(stage)
   const making = stage.making
-  const photo = useMemo(() => photoOf(scene), [scene])
+  const scenePhoto = useMemo(() => photoOf(scene), [scene])
+  // the chips decide the next version: the x on the photo leaves it out, the size menu picks its shape
+  const [keepPhoto, setKeepPhoto] = useState(true)
+  const [nextSize, setNextSize] = useState<{ width: number; height: number } | null>(null)
+  const sendPhoto = keepPhoto ? scenePhoto : undefined
+  const frame = nextSize ?? { width: version.scene.width, height: version.scene.height }
   const rotating = examples && prompt === '' && !making
   const example = useRotatingExample(rotating, CHANGE_EXAMPLES)
   const ready = cleanPrompt(prompt) !== null
@@ -184,7 +194,7 @@ export function ResultStage({ scene, plan, images, onUse, onClose, request = req
     dispatch({ kind: 'ask', asked: text })
     const ctrl = new AbortController()
     ask.current = ctrl
-    const frame = { width: version.scene.width, height: version.scene.height }
+    const photo = sendPhoto
     const result = await request({ prompt: text, size: 'custom', hasPhoto: photo !== undefined, context: contextFor(version) }, { signal: ctrl.signal })
     if (ask.current !== ctrl) return // cancelled meanwhile
     ask.current = null
@@ -233,22 +243,24 @@ export function ResultStage({ scene, plan, images, onUse, onClose, request = req
   return createPortal(
     <div ref={root} className="dm-rstage" role="dialog" aria-modal="true" aria-labelledby="dm-stage-title" tabIndex={-1} onKeyDown={onKeyDown} style={{ ['--dm-stage-k' as string]: String(k) }}>
       <div className="dm-rstage__scrim" onPointerDown={() => undefined} />
+      {/* in the window's top right corner (not the 1440 design's), shrunk with it: a short window keeps them in the corner */}
+      <div className="dm-rstage__actions">
+        <button type="button" className="dm-pill dm-rstage__use" disabled={making !== null} onClick={() => onUse(version.scene)}>
+          <span className="dm-pill__label">Use this</span>
+        </button>
+        <button type="button" className="dm-rstage__close" aria-label="Close" onClick={close}>
+          <img src={closeIcon} alt="" width={14} height={14} />
+        </button>
+      </div>
       <div className="dm-rstage__col">
-        <div className="dm-rstage__heading">
+        {/* Figma 06 / 07 keep the "Heading" frame (400:15799) empty: the words are for screen readers only */}
+        <div className="dm-rstage__heading dm-visually-hidden">
           <h2 id="dm-stage-title" className="dm-rstage__title">
             {making ? `Making version ${making.n}…` : "Here's your post"}
           </h2>
           <p className="dm-rstage__sub">{making ? `Version ${shownN} stays, so you can always go back` : `Version ${shownN} · press play to watch it move`}</p>
         </div>
 
-        <div className="dm-rstage__actions">
-          <button type="button" className="dm-pill dm-rstage__use" disabled={making !== null} onClick={() => onUse(version.scene)}>
-            <span className="dm-pill__label">Use this</span>
-          </button>
-          <button type="button" className="dm-rstage__close" aria-label="Close" onClick={close}>
-            <img src={closeIcon} alt="" width={14} height={14} />
-          </button>
-        </div>
 
         <div className="dm-rstage__box" style={{ width: box.width, height: box.height }}>
           <div className="dm-rstage__rail">
@@ -297,18 +309,14 @@ export function ResultStage({ scene, plan, images, onUse, onClose, request = req
                   {example.text}
                 </span>
               ) : null}
-              <div className="dm-describe__options">
-                {photo ? (
-                  <span className="dm-pill dm-describe__chip">
-                    <img className="dm-pill__icon" src={photoIcon} alt="" width={16} height={16} />
-                    <span className="dm-describe__filename">{photo.fileName}</span>
-                  </span>
-                ) : null}
-                <span className="dm-pill dm-describe__chip">
-                  <img className="dm-pill__icon" src={sizeIcon} alt="" width={16} height={16} />
-                  <span className="dm-pill__label">{sizeWords(version.scene)}</span>
-                </span>
-              </div>
+              <StageChips
+                photo={sendPhoto}
+                images={images}
+                onRemovePhoto={() => setKeepPhoto(false)}
+                sizeLabel={sizeWords(frame)}
+                format={formatOf(frame)}
+                onPickSize={(id) => setNextSize(FORMAT_SIZES[id])}
+              />
               {making ? (
                 <button type="button" className="dm-describe__send dm-describe__send--stop" aria-label="Stop" onClick={cancel}>
                   <span className="dm-describe__stopmark" />

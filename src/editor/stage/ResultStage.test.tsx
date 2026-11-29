@@ -119,6 +119,35 @@ describe('the result stage: 06 AI result', () => {
     expect(screen.getByRole('timer').textContent).toMatch(/^0:00 \/ 0:06$/)
   })
 
+  it('the heading is for screen readers only (Figma keeps the frame empty)', () => {
+    open()
+    expect(screen.getByRole('heading', { name: "Here's your post" }).parentElement?.className).toMatch(/dm-visually-hidden/)
+  })
+
+  it('the chips: the photo with its x leaves it out of the next version; the size menu picks its shape', async () => {
+    const photo = { imageId: 'shoe', width: 800, height: 600, fileName: 'sneaker.png' }
+    const withPhoto = buildFromPlan(repairPlan(samplePlan, { ...frame, hasPhoto: true }).plan, { size: frame, photo })
+    const h = open({ scene: withPhoto })
+    expect(screen.getByText('sneaker.png')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Size: Reel 9:16' }).getAttribute('aria-haspopup')).toBe('menu')
+    fireEvent.click(screen.getByRole('button', { name: 'Remove sneaker.png' }))
+    expect(screen.queryByText('sneaker.png')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Size: Reel 9:16' }))
+    // three formats, no Custom size on the stage
+    expect(screen.getAllByRole('menuitemradio').map((r) => r.textContent)).toEqual(['Reel 9:16', 'Post 4:5', 'Wide 16:9'])
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Post 4:5' }))
+    expect(screen.getByRole('button', { name: 'Size: Post 4:5' })).toBeTruthy()
+    type('Make it a bit slower')
+    fireEvent.click(sendButton())
+    await settle()
+    expect(h.asks[0]?.hasPhoto).toBe(false)
+    await act(async () => h.answer({ kind: 'plan', plan: planV2 }))
+    fireEvent.click(screen.getByRole('button', { name: 'Use this' }))
+    const used = h.onUse.mock.calls[0]?.[0] as { width: number; height: number; objects: { kind: string }[] }
+    expect([used.width, used.height]).toEqual([1080, 1350])
+    expect(used.objects.some((o) => o.kind === 'image')).toBe(false)
+  })
+
   it('the play button pauses and plays it again', () => {
     open()
     fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
@@ -129,7 +158,7 @@ describe('the result stage: 06 AI result', () => {
 
   it('rotating change examples in the empty bar; Tab takes the one showing', () => {
     open()
-    expect(CHANGE_EXAMPLES).toEqual(['Make it slower', 'Put the price bigger', 'Use my brand colours'])
+    expect(CHANGE_EXAMPLES).toEqual(['Make it a bit slower', 'Put the price bigger', 'Use my brand colours'])
     expect(document.querySelector('.dm-describe__example')?.textContent ?? '').not.toBe('')
     expect(sendButton().hasAttribute('disabled')).toBe(true)
     type('Put the price bigger')
@@ -168,6 +197,8 @@ describe('the result stage: 07 making version 2', () => {
     expect(document.querySelector('.dm-rstage__veil')).not.toBeNull()
     expect(rail().getByRole('img', { name: 'Version 2, being made' }).querySelector('.dm-diamond')).not.toBeNull()
     expect(rail().getByRole('button', { name: 'Version 1' }).hasAttribute('disabled')).toBe(true)
+    // Figma 07: the ring moves to the loading tile; version 1 keeps only its thin edge
+    expect(rail().getByRole('button', { name: 'Version 1' }).className).not.toMatch(/--on/)
     expect(screen.getByRole('button', { name: 'Stop' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Make a new version' })).toBeNull()
     expect(screen.getByTestId('voice-beam')).toBeTruthy()
@@ -319,11 +350,11 @@ describe('the numbers, from Figma 06 and 07', () => {
 
   it('the stylesheet has the values read from Figma', () => {
     const rule = (sel: string) => new RegExp(`\\n${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*{([^}]*)}`).exec(css)?.[1] ?? ''
-    expect(rule('.dm-rstage__scrim')).toMatch(/rgb\(18 15 15 \/ 90%\)[\s\S]*blur\(20px\)/)
+    expect(rule('.dm-rstage__scrim')).toMatch(/rgb\(18 15 15 \/ 90%\)[\s\S]*blur\(10px\)/)
     expect(rule('.dm-rstage__col')).toMatch(/width:\s*1440px[\s\S]*height:\s*1024px/)
-    expect(rule('.dm-rstage__heading')).toMatch(/left:\s*32px[\s\S]*top:\s*28px/)
-    expect(rule('.dm-rstage__title')).toMatch(/font:\s*600 18px/)
-    expect(rule('.dm-rstage__sub')).toMatch(/#a8a39e[\s\S]*font:\s*400 13px/)
+    // the heading frame (400:15799) is empty in Figma 06 and 07: no visible heading rule
+    expect(rule('.dm-rstage__heading')).toBe('')
+    expect(rule('.dm-rail__item')).toMatch(/inset 0 0 0 1px rgb\(255 255 255 \/ 15%\)/)
     expect(rule('.dm-rstage__actions')).toMatch(/right:\s*32px[\s\S]*top:\s*30px[\s\S]*gap:\s*10px/)
     expect(rule('.dm-rstage__use')).toMatch(/--h:\s*39px[\s\S]*#6b3fd8[\s\S]*font:\s*600 14px/)
     expect(rule('.dm-rstage__use:disabled')).toMatch(/opacity:\s*0\.4/)
@@ -332,9 +363,12 @@ describe('the numbers, from Figma 06 and 07', () => {
     expect(rule('.dm-rstage__rail')).toMatch(/left:\s*-80px/)
     expect(rule('.dm-rstage__result')).toMatch(/border-radius:\s*28px[\s\S]*0 24px 60px 0 rgb\(0 0 0 \/ 50%\)/)
     expect(rule('.dm-rail')).toMatch(/gap:\s*10px/)
-    expect(rule('.dm-rail__item--on')).toMatch(/0 0 0 2px #6b3fd8/)
-    expect(rule('.dm-rail__item--making')).toMatch(/rgb\(255 255 255 \/ 6%\)[\s\S]*0 0 0 2px #6b3fd8/)
-    expect(rule('.dm-rstage__veil')).toMatch(/rgb\(20 15 13 \/ 35%\)[\s\S]*blur\(28px\)/)
+    expect(rule('.dm-rail__item--on')).toMatch(/inset 0 0 0 2px #6b3fd8/)
+    expect(rule('.dm-rail__item--making')).toMatch(/rgb\(255 255 255 \/ 6%\)[\s\S]*inset 0 0 0 2px #6b3fd8/)
+    expect(rule('.dm-rstage__veil')).toMatch(/rgb\(20 15 13 \/ 35%\)[\s\S]*blur\(14px\)/)
+    expect(rule('.dm-rstage__pill')).toMatch(/left:\s*calc\(50% - 120px\)/)
+    expect(rule('.dm-stagebar .dm-describe__send--stop')).toMatch(/#6b3fd8[\s\S]*0 4px 12px 0 rgb\(107 64 217 \/ 45%\)/)
+    expect(rule('.dm-stageplayer__controls')).toMatch(/gap:\s*12\.5px[\s\S]*padding:\s*0 16\.3px 15\.6px 18\.75px/)
     expect(rule('.dm-rstage__pill')).toMatch(/gap:\s*12px[\s\S]*height:\s*46px[\s\S]*padding:\s*0 16px[\s\S]*rgb\(26 23 23 \/ 85%\)/)
     expect(rule('.dm-rstage__cancel')).toMatch(/#a8a39e[\s\S]*font:\s*500 13px/)
     expect(rule('.dm-stagebar')).toMatch(/top:\s*864px[\s\S]*width:\s*720px/)

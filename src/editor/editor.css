@@ -941,7 +941,14 @@
   box-shadow:
     inset 0 0 0 1px rgb(158 128 255 / 60%),
     var(--dm-shadow-button);
+  /* Figma's edge is a real 1 px border that takes room, so its padding (13 / 22.5, 6 high) sits 1 px further in than the
+     pill recipe's: copied as Figma has it. Measured 29 Nov: 13 / 22.6 from the edge before, 14 / 23.5 now as Figma */
+  padding: 7px 23.5px 7px 14px;
   cursor: pointer;
+}
+.dm-pill.dm-edit-ai > .dm-pill__icon:first-child,
+.dm-pill.dm-edit-ai > .dm-pill__label:last-child {
+  margin-inline: 0;
 }
 .dm-pill.dm-edit-ai:hover {
   /* Figma 08 draws no hover; the editor's own hover grey (271:2681), listed in VISUAL_CHECK */
@@ -3205,7 +3212,8 @@
   box-sizing: border-box;
   border-radius: 20px;
   background: var(--dm-glass);
-  backdrop-filter: blur(30px);
+  /* Figma's background blur 30 is CSS blur 15 (get_design_context on 400:15825 gives backdrop-blur 15) */
+  backdrop-filter: blur(15px);
 }
 /* while the AI works the beam fills the box under the content */
 .dm-describe__beam {
@@ -3319,6 +3327,8 @@ button.dm-describe__chip:hover {
   --icon: 20px;
   width: 20px;
   height: 20px;
+  /* 20 is taller than the 16 px line the pill is sized for; without this the chip was 36 high, Figma's is 32 */
+  margin-block: -2px;
   border-radius: 50%;
   object-fit: cover;
 }
@@ -5486,7 +5496,7 @@ button.dm-describe__chip:hover {
 }
 
 /* ---------- The result stage (Figma "Apple look" 06 AI result 400:14316, 07 Making version 2 400:16214) ---------- */
-/* A full-screen stage: the scrim #120F0F at 90% with a 20 px blur; the design is 1440 x 1024 and shrinks with a smaller
+/* A full-screen stage: the scrim #120F0F at 90% with a 10 px blur (Figma 20); the design is 1440 x 1024 and shrinks with a smaller
    window (--dm-stage-k), never grows. The result plays in the middle (Reel 394 x 700 from y 92), the versions rail 80 to its
    left, the heading top left, "Use this" and the x top right, the prompt bar (the start screen's, 720 x 120) at y 864. */
 .dm-rstage {
@@ -5505,7 +5515,7 @@ button.dm-describe__chip:hover {
   position: absolute;
   inset: 0;
   background: rgb(18 15 15 / 90%);
-  backdrop-filter: blur(20px);
+  backdrop-filter: blur(10px);
 }
 .dm-rstage__col {
   position: relative;
@@ -5514,29 +5524,23 @@ button.dm-describe__chip:hover {
   height: 1024px;
   zoom: var(--dm-stage-k, 1);
 }
-/* the heading (400:15799): Semi Bold 18 white, and under it Regular 13 #A8A39E, 4 apart, at 32, 28 */
-.dm-rstage__heading {
-  position: absolute;
-  left: 32px;
-  top: 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.dm-rstage__title {
-  margin: 0;
-  font: 600 18px/22px Inter, system-ui, sans-serif;
-}
+/* the heading (400:15799) is an empty frame in Figma 06 and 07, so its words are for screen readers only (dm-visually-hidden) */
+.dm-rstage__title,
 .dm-rstage__sub {
   margin: 0;
-  color: #a8a39e;
-  font: 400 13px/16px Inter, system-ui, sans-serif;
+}
+/* the size menu opens above the stage when its chip is on the stage's prompt bar */
+body:has(> .dm-rstage) > .dm-sizemenu-at {
+  z-index: 310;
 }
 /* the actions (400:15802): "Use this" 39 high, a 40 x 40 x with 12 px corners, 10 apart, 32 from the right, top 30 */
 .dm-rstage__actions {
   position: absolute;
+  z-index: 1;
   right: 32px;
   top: 30px;
+  /* pinned to the window's corner and shrunk like the rest (zoom scales its right and top too) */
+  zoom: var(--dm-stage-k, 1);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -5602,7 +5606,8 @@ button.dm-describe__chip:hover {
   display: block;
 }
 /* the controls (400:15791 ...): a scrim from clear to black 65% over the bottom 140, a 44 round button, a 197 x 4.7 track,
-   the time Medium 17 white 85% */
+   the time Medium 17.19 white 85%. Figma 06 on a Reel: button at 18.75 / bottom 15.6, track 12.5 after it, 196.9 wide,
+   35.2 from the bottom; the time 14 after the track, 26 from the bottom (the track stretches on wider sizes) */
 .dm-stageplayer__controls {
   position: absolute;
   left: 0;
@@ -5610,9 +5615,9 @@ button.dm-describe__chip:hover {
   bottom: 0;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 12.5px;
   height: 140px;
-  padding: 0 18px 16px 19px;
+  padding: 0 16.3px 15.6px 18.75px;
   box-sizing: border-box;
   align-items: flex-end;
   background: linear-gradient(to bottom, rgb(0 0 0 / 0%), rgb(0 0 0 / 65%));
@@ -5632,9 +5637,9 @@ button.dm-describe__chip:hover {
 .dm-stageplayer__track {
   position: relative;
   flex: 1;
-  height: 4.7px;
-  margin-bottom: 20px;
-  border-radius: 3px;
+  height: 4.69px;
+  margin-bottom: 19.55px;
+  border-radius: 3.125px;
   background: rgb(255 255 255 / 25%);
 }
 .dm-stageplayer__progress {
@@ -5648,13 +5653,14 @@ button.dm-describe__chip:hover {
 }
 .dm-stageplayer__time {
   flex: none;
-  margin-bottom: 14px;
+  margin: 0 0 10.45px 1.56px;
   color: rgb(255 255 255 / 85%);
-  font: 500 17px/21px Inter, system-ui, sans-serif;
+  font: 500 17.19px/20.8px Inter, system-ui, sans-serif;
   white-space: nowrap;
 }
 /* the versions rail (400:15808): 52 wide, 10 apart; the one showing has a 2 px #6B3FD8 ring, the others 1 px white 15%;
-   the one being made is white 6% with the ring and the diamond loader */
+   the one being made is white 6% with the ring and the diamond loader. The rings are drawn inside the 52 x 89 tile (Figma
+   borders are inside), and the picture sits 2 px in */
 .dm-rail {
   display: flex;
   flex-direction: column;
@@ -5672,18 +5678,18 @@ button.dm-describe__chip:hover {
   border: 0;
   border-radius: 10px;
   background: transparent;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 15%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 15%);
   cursor: pointer;
 }
 .dm-rail__item:disabled {
   cursor: default;
 }
 .dm-rail__item--on {
-  box-shadow: 0 0 0 2px #6b3fd8;
+  box-shadow: inset 0 0 0 2px #6b3fd8;
 }
 .dm-rail__item--making {
   background: rgb(255 255 255 / 6%);
-  box-shadow: 0 0 0 2px #6b3fd8;
+  box-shadow: inset 0 0 0 2px #6b3fd8;
 }
 .dm-rail__canvas {
   position: absolute;
@@ -5693,17 +5699,18 @@ button.dm-describe__chip:hover {
   border-radius: 8px;
   background: linear-gradient(to bottom, #2a1f19, #0e0c0b);
 }
-/* while a new version is made (400:17698, 405:11684): the result is blurred under a veil (#140F0D at 35%, blur 28) and a
+/* while a new version is made (400:17698, 405:11684): the result is blurred under a veil (#140F0D at 35%, CSS blur 14 = Figma 28) and a
    250 x 46 pill sits on it: the loader, "Drawing version 2", a line, Cancel */
 .dm-rstage__veil {
   position: absolute;
   inset: 0;
   background: rgb(20 15 13 / 35%);
-  backdrop-filter: blur(28px);
+  backdrop-filter: blur(14px);
 }
+/* Figma puts it at 77 on the 394 Reel (5 px left of the middle); 120 left of the middle keeps that on every size */
 .dm-rstage__pill {
   position: absolute;
-  left: 50%;
+  left: calc(50% - 120px);
   top: calc(50% - 18px);
   display: flex;
   align-items: center;
@@ -5713,7 +5720,6 @@ button.dm-describe__chip:hover {
   box-sizing: border-box;
   border-radius: 999px;
   background: rgb(26 23 23 / 85%);
-  transform: translateX(-50%);
   white-space: nowrap;
 }
 .dm-rstage__pilltext {
@@ -5734,6 +5740,11 @@ button.dm-describe__chip:hover {
 }
 .dm-rstage__cancel:hover {
   color: var(--dm-white);
+}
+/* Stop on the stage (07 "Stop button" 400:17749) is the ready purple with its glow, not the start screen's dark #1C1530 */
+.dm-stagebar .dm-describe__send--stop {
+  background: #6b3fd8;
+  box-shadow: 0 4px 12px 0 rgb(107 64 217 / 45%);
 }
 /* the prompt bar (400:15825): the start screen's own box, 720 x 120 at y 864, centred */
 .dm-stagebar {

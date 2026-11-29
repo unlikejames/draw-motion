@@ -628,3 +628,6 @@
 - **Context as text, never a picture.** Edit with AI sends the plan JSON (≤3800 chars) or a plain summary. Keeps the photo in the browser.
 - **Stage classes renamed `dm-rstage*`.** The old `dm-stage__*` names belong to the canvas scene labels.
 - **Old recipe files kept.** `recipe.ts` and `buildFromRecipe.ts` are unused but not deleted (ask first); QUESTIONS.md #9.
+- **Figma blur numbers as CSS.** Options: copy Figma's blur value (Job A did: 30) or the CSS that `get_design_context` gives (15). Chose the CSS, since Figma's background blur is twice the CSS radius; the start box changed from 30 to 15 too.
+- **Stage actions in the window's corner.** Options: keep them at the 1440 design's corner (206 px in from the edge on a 1430 x 757 window) or pin them to the window. Chose the window corner, shrunk like the rest.
+- **Stage chips do something.** Figma shows the photo's x and the size chevron, so they work: the x leaves the photo out of the next version, the chevron opens the size menu (three formats, no Custom). Rejected: chips that only look like Figma.
