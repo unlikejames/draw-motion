@@ -13,7 +13,7 @@ export const samplePlan: Plan = {
       kind: 'text',
       pathId: 'offer',
       text: '20% off',
-      style: { size: 12, weight: 800, color: '#FFFFFF', uppercase: true, maxWidth: 76 },
+      style: { size: 12, weight: 900, color: '#FFFFFF', maxWidth: 76 },
       startAt: 0.5,
       endAt: 5,
       enter: 'pop',

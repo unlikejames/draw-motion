@@ -644,3 +644,8 @@
   - Kept: `src/templates/templates.ts` and `images.ts` (the start screen's and New scene's templates still use them).
 - **vercel.json** (QUESTIONS 11): `/api/setup` gets `maxDuration` 30 s.
 - **Live Gemini run** (QUESTIONS 6): on a Vercel preview, so the key stays in Vercel. One push of `spec5-ai-setup`, approved.
+
+## 2026-11-29: No uppercase option (manual controls)
+- Options: keep an Uppercase switch / remove it.
+- Choice: removed from the scene, the plan and the schema. The AI writes capitals in the text itself; the stand-in designer now uppercases its hook and offer.
+- Why: James: people type capitals themselves. One field less to keep in sync. Plan weights became 400/700/900 to match Regular, Bold and Black.

@@ -75,15 +75,18 @@ function drawBody(ctx: Ctx2D, object: MotionObject, images: ImageStore): void {
     case 'text': {
       ctx.fillStyle = object.fill
       ctx.font = textFont(object)
-      ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
       const lines = textLines(ctx, object)
+      const align = object.textAlign ?? 'center'
+      ctx.textAlign = align
+      const block = Math.max(...lines.map((l) => widthOf(ctx, l, object.fontSize)))
+      const x = align === 'left' ? -block / 2 : align === 'right' ? block / 2 : 0
       if (lines.length === 1) {
-        ctx.fillText(lines[0] ?? '', 0, 0)
+        ctx.fillText(lines[0] ?? '', x, 0)
         return
       }
       const lh = object.fontSize * TEXT_LINE_HEIGHT
-      lines.forEach((line, k) => ctx.fillText(line, 0, (k - (lines.length - 1) / 2) * lh))
+      lines.forEach((line, k) => ctx.fillText(line, x, (k - (lines.length - 1) / 2) * lh))
       return
     }
   }
@@ -99,11 +102,11 @@ function widthOf(ctx: Ctx2D, text: string, fontSize: number): number {
 }
 
 /**
- * The lines a text is drawn in: capitals when `uppercase`, wrapped to `maxWidth` at spaces (a word longer than the width
+ * The lines a text is drawn in: wrapped to `maxWidth` at spaces (a word longer than the width
  * stays on a line of its own). Without either it is the text as it is, on one line. The font must already be set.
  */
-export function textLines(ctx: Ctx2D, object: { text: string; fontSize: number; uppercase?: boolean; maxWidth?: number }): string[] {
-  const text = object.uppercase ? object.text.toUpperCase() : object.text
+export function textLines(ctx: Ctx2D, object: { text: string; fontSize: number; maxWidth?: number }): string[] {
+  const text = object.text
   const limit = object.maxWidth
   if (limit === undefined || !(limit > 0)) return [text]
   const lines: string[] = []

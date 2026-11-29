@@ -87,7 +87,7 @@ describe('text style', () => {
   const ctx = createFakeCtx().ctx
   it('capitals and wrapping; plain text stays one line as typed', () => {
     expect(textLines(ctx, { text: 'Fresh coffee', fontSize: 50 })).toEqual(['Fresh coffee'])
-    expect(textLines(ctx, { text: 'Fresh coffee', fontSize: 50, uppercase: true })).toEqual(['FRESH COFFEE'])
+    expect(textLines(ctx, { text: 'Fresh coffee', fontSize: 50 })).toEqual(['Fresh coffee'])
     const wrapped = textLines(ctx, { text: 'Two for twenty five dollars', fontSize: 50, maxWidth: 200 })
     expect(wrapped.length).toBeGreaterThan(1)
     expect(wrapped.join(' ')).toBe('Two for twenty five dollars')

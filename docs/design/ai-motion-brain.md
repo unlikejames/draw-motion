@@ -17,7 +17,7 @@ Per object (image, text, shape), add optional timing and look, all within the sc
 - `enter`: `none | fade | pop | wipe-left | wipe-up` with `enterDuration` (0.15-0.8 s). `exit`: same set mirrored.
 - `scaleFrom` / `scaleTo` (0.2-3) applied over its run along the path (lets a product grow as it arrives).
 - `opacityFrom` / `opacityTo` (0-1) over its run.
-- Text style: size (in % of frame height), weight (600/800), colour, alignment, uppercase on/off, max width (% of frame).
+- Text style: size (in % of frame height), weight (400/700/900: regular, bold, black), colour, alignment, max width (% of frame). No uppercase option (James, 29 Nov): the AI writes capitals itself if it wants them.
 - Scene: `duration` 3-10 s and `background` (colour or 2-stop gradient, angle).
 A path can be a still point (a 1-point path) so an object can simply appear and hold in place.
 The editor shows these as a small "Appear / Leave" section in the object card (Figma design to follow), so a seller can change anything the AI made.

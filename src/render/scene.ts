@@ -21,6 +21,8 @@ interface ObjectBase {
   name?: string
 }
 
+export type TextAlign = 'left' | 'center' | 'right'
+
 export type ShapeKind = 'circle' | 'square' | 'star' | 'triangle'
 
 /** What moves along a path. Its order among the objects of one path is its slot in the train. */
@@ -36,8 +38,8 @@ export type MotionObject =
       fontWeight: number
       fill: string
       fontFamily?: string
-      /** Drawn in capitals (the text itself keeps its case). Absent: as typed. */
-      uppercase?: boolean
+      /** How the lines sit in the text's box. Absent: centre. */
+      textAlign?: TextAlign
       /** The text wraps to lines no wider than this, in scene pixels. Absent: one line. */
       maxWidth?: number
     })

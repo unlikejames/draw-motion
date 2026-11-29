@@ -154,7 +154,6 @@ function buildObject(o: PlanObject, id: string, frame: { width: number; height: 
       fontSize: Math.min(400, Math.round((style.size / 100) * frame.height)),
       fontWeight: style.weight,
       fill: style.color,
-      uppercase: style.uppercase || undefined,
       maxWidth: Math.round((style.maxWidth / 100) * frame.width),
       look,
     }
