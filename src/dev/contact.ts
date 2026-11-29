@@ -21,7 +21,7 @@ export const TEST_PROMPTS: { prompt: string; photo: 'sneaker' | 'phone' | null }
 ]
 
 const FRACTIONS = [0.08, 0.25, 0.45, 0.7, 0.95]
-const FRAME_W = 270
+const FRAME_W = 200
 
 async function sheet(index: number, images: ImageStore, root: HTMLElement): Promise<void> {
   const test = TEST_PROMPTS[index]
@@ -39,7 +39,7 @@ async function sheet(index: number, images: ImageStore, root: HTMLElement): Prom
   const holder = document.createElement('section')
   holder.className = 'sheet'
   holder.id = `sheet-${index + 1}`
-  holder.innerHTML = `<h2>${index + 1}. ${test.prompt.replace(/</g, '&lt;')}</h2><p>${plan.duration} s · ${plan.objects.length} objects · busiest ${busiestWords(plan)} words · repair: ${fixes.join(', ') || 'none'}<br>paths: ${plan.paths.map((p) => `${p.id} ${p.shape} (${p.box.x}, ${p.box.y}, ${p.box.w} x ${p.box.h})`).join(' · ')}</p>`
+  holder.innerHTML = `<h2 style="color:#fbbf24">STAND-IN DESIGNER (no AI key), not Gemini &middot; ${index + 1}. ${test.prompt.replace(/</g, '&lt;')}</h2><p>${plan.duration} s · ${plan.objects.length} objects · busiest ${busiestWords(plan)} words · repair: ${fixes.join(', ') || 'none'}<br>paths: ${plan.paths.map((p) => `${p.id} ${p.shape} (${p.box.x}, ${p.box.y}, ${p.box.w} x ${p.box.h})`).join(' · ')}</p>`
   const canvas = document.createElement('canvas')
   canvas.width = FRAME_W * FRACTIONS.length + 8 * (FRACTIONS.length - 1)
   canvas.height = h

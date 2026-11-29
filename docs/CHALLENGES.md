@@ -153,3 +153,9 @@
 - Moving the prompt box into `<Squircle>` made the words and chips vanish while the AI worked: voice-glow's own sheet makes its host `position: relative`, so the absolutely placed host had no height. Found only in the live check; fixed with width and height 100% and a test.
 - `squircle.ts` and `Squircle.tsx` are the same file name on macOS, so the import resolved to the wrong one ("Element type is invalid"). Renamed the helper to `squirclePath.ts`.
 - `.dm-pill` set `--bd: 0px` and came later in the stylesheet, so it quietly reset the 1 px edge of the chips and Create new scene; measured with getComputedStyle and fixed with `var(--bd, 0px)`. The same kind of order bug made the Custom size window #292524 instead of #26221F; fixed with `:where(.dm-window)`.
+
+## 2026-11-30 Keeping every AI plan inside the frame
+- The first repair was not idempotent: rounding after clamping moved a box a little on each pass. Fixed with a fixed-point loop.
+- The containment property test then found photos too big for a wide frame and objects scaled up 3x past the edge. Fixed with size and scale caps.
+- A last failure looked like rounding (-0.00301 vs -0.003). Loosening the tolerance to 0.005 just moved the failure to -0.00501: fast-check shrinks to the edge, so it was a real overflow. Cause: a 22% text wrapped into lines taller than the frame. Fixed by shrinking the text until it fits; the tolerance went back to 0.003.
+- The host blocked long inline heredoc scripts as a false positive; edits were done with file tools instead.

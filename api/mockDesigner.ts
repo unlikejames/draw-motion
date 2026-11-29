@@ -39,7 +39,7 @@ export function moodOf(prompt: string): Mood {
   if (has(p, /burger|pizza|taco|food|restaurant|grill|fries|chicken/)) return { ...base, background: { type: 'gradient', colors: ['#7C2D12', '#1C1917'], angle: 160 }, ink: '#FFFFFF', accent: '#FBBF24', cta: 'Order now' }
   if (has(p, /coffee|cafe|café|espresso|latte|tea\b|happy hour/)) return { ...base, background: { type: 'solid', colors: ['#2B1B12'], angle: 0 }, ink: '#FFFFFF', accent: '#F59E0B', cta: 'Come by' }
   if (has(p, /skin|serum|beauty|cream|makeup|cosmetic|glow/)) return { ...base, background: { type: 'gradient', colors: ['#FDF2F8', '#FBCFE8'], angle: 160 }, ink: '#500724', accent: '#DB2777', cta: 'Shop now' }
-  if (has(p, /yoga|fitness|gym|class|studio|wellness/)) return { ...base, background: { type: 'solid', colors: ['#ECFDF5'], angle: 0 }, ink: '#064E3B', accent: '#10B981', cta: 'Book now' }
+  if (has(p, /yoga|fitness|gym|\bclass\b|studio|wellness/)) return { ...base, background: { type: 'solid', colors: ['#ECFDF5'], angle: 0 }, ink: '#064E3B', accent: '#10B981', cta: 'Book now' }
   if (has(p, /bag|leather|handmade|craft|jewel|candle/)) return { ...base, background: { type: 'solid', colors: ['#F5EBDD'], angle: 0 }, ink: '#2B1B12', accent: '#B45309', cta: 'Shop now' }
   if (has(p, /shop|store|opening|open\b|launch/)) return { ...base, background: { type: 'gradient', colors: ['#4C1D95', '#1E1B4B'], angle: 150 }, ink: '#FFFFFF', accent: '#F472B6', cta: 'Visit us' }
   if (has(p, /phone|case|accessor|tech|gadget/)) return { ...base, background: { type: 'solid', colors: ['#0F172A'], angle: 0 }, ink: '#FFFFFF', accent: '#38BDF8', cta: 'Shop now' }
@@ -169,7 +169,7 @@ export function designPlan(req: DesignRequest & { context?: string }): Plan {
 
   const paths: PlanPath[] = [
     point('hook', wide ? 0.2 : 0.17),
-    { id: 'hero', shape: req.hasPhoto ? 'arc' : 'wave', box: wide ? { x: 0.32, y: 0.5, w: 0.36, h: 0.1 } : { x: 0.31, y: rise, w: 0.38, h: 0.1 }, feel: mood.feel, speed: mood.speed, loop: false, backAndForth: false, turnWithPath: false, pauses: [{ at: 0.92, seconds: 0.6 }] },
+    { id: 'hero', shape: req.hasPhoto ? 'arc' : 'wave', box: wide ? { x: 0.32, y: 0.46, w: 0.36, h: 0.1 } : { x: 0.31, y: rise - 0.06, w: 0.38, h: 0.1 }, feel: mood.feel, speed: mood.speed, loop: false, backAndForth: false, turnWithPath: false, pauses: [{ at: 0.92, seconds: 0.6 }] },
     point('offer', wide ? 0.78 : 0.76),
     point('cta', wide ? 0.88 : 0.88),
   ]
@@ -184,7 +184,7 @@ export function designPlan(req: DesignRequest & { context?: string }): Plan {
   }
   // beat 3: the offer, as big as the frame allows
   const first = offers[0]
-  if (first) objects.push(base({ kind: 'text', pathId: 'offer', text: first, style: style(wide ? 13 : 11, mood.accent, true), startAt: Math.min(d * 0.4, 2.6), endAt: d * 0.8, enter: 'pop', enterDuration: 0.4, exit: 'fade', exitDuration: 0.3 }))
+  if (first) objects.push(base({ kind: 'text', pathId: 'offer', text: first, style: style(first.length > 9 ? (wide ? 8 : 7) : wide ? 11 : 9, mood.accent, true), startAt: Math.min(d * 0.4, 2.6), endAt: d * 0.8, enter: 'pop', enterDuration: 0.4, exit: 'fade', exitDuration: 0.3 }))
   const second = offers[1]
   if (second) objects.push(base({ kind: 'text', pathId: 'offer', text: second, style: style(wide ? 8 : 7, mood.ink, false, 600), startAt: Math.min(d * 0.55, 3.6), endAt: d * 0.8, enter: 'fade', enterDuration: 0.4, exit: 'fade', exitDuration: 0.3 }))
   // beat 4: the call to action, on a pill, last

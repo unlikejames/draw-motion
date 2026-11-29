@@ -105,3 +105,31 @@ other languages than the prompt's own, pushing or merging this branch.
 ### Requirement 7: Tests
 Recipe checks (property tests with fast-check for random bad input), the mock provider, the limits, the fallback, and the UI
 states (empty, typed, setting up, done, error).
+
+## Job B (29-30 Nov): these replace Requirement 3, R4.7, R4.8 (templates) and R5.2 (400 tokens)
+
+### Requirement 8: The free-form scene plan
+1. THE answer SHALL be a scene plan (`src/ai/plan.ts`), not a template choice: background, paths in a 0-1 box, objects
+   (photo, text up to 30 characters from the seller's words, shapes) with appear and leave looks, and the scene length.
+2. THE plan SHALL be parsed strictly (`parsePlan`) and repaired (`repairPlan`) on the server and in the browser. Repair is
+   idempotent and keeps every object inside the frame, text readable (4.5:1) and big enough.
+3. THE instructions SHALL have no template ids or template examples. A rejected plan is retried once; then the browser shows a
+   kind line and keeps the prompt. There is never a template fallback.
+4. THE answer SHALL be capped at 2000 tokens with a 25 s timeout.
+
+### Requirement 9: The result stage (Figma 06, 07)
+1. THE result SHALL play big on a full-screen stage with a versions rail on the left, "Use this" and a close X at the top,
+   and the prompt bar at the bottom with rotating change examples.
+2. WHILE a new version is being made, THE stage SHALL blur, show "Drawing version N · Cancel" with the diamond loader and a
+   loading tile, glow the bar, and turn Send into Stop. Cancel and Stop end the request and keep the earlier versions.
+3. WHEN a version arrives, it SHALL appear with the vertical distortion wave (instant with reduced motion).
+4. "Use this" SHALL be one undo step. Close SHALL keep the scene as it was.
+
+### Requirement 10: Edit with AI (Figma 08)
+1. THE editor top bar SHALL have "Edit with AI" next to Export. It opens the same stage with the current scene as version 1.
+2. THE request SHALL carry a `context` describing the current scene (plan JSON up to 3800 characters, else a summary). Never
+   a picture.
+
+### Requirement 11: Tests
+Property tests: every repaired plan stays in the frame, every rejected plan falls back to a kind line. Versions rail,
+Cancel and Stop, Use this as one undo step, reduced motion.

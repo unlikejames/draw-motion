@@ -15,8 +15,12 @@ fileMatchPattern: ["api/**", "src/ai/**", "src/app/start/**"]
 - Every AI call goes through `api/setup.ts` (the Vercel serverless function `POST /api/setup`). Nothing else in the app calls a model.
 - The browser only calls `/api/setup` through `src/ai/setupClient.ts`.
 - `SETUP_PROVIDER` picks the provider: `gemini` (the default when `GEMINI_API_KEY` is set), `nova`, or `mock` (the default with no key, so local dev and tests need nothing). Switching provider is a change to `api/setup.ts` plus environment variables.
-- The provider's answer always goes through `parseRecipe` on the server, and again in the browser. Never trust it unchecked.
-- The model's instructions (`SYSTEM_PROMPT`) describe each template in one line and give 3 examples, in dollars only (James, 28 Nov: no local currency or dishes). Texts reuse the seller's own words, prices and places: at most 30 characters, no hashtags, no emojis.
+- The provider's answer is a free-form scene plan (`src/ai/plan.ts`, design in `docs/design/ai-motion-brain.md`): background, paths (line, arc, wave, zigzag, S-curve, circle, spiral, point) in a 0-1 box, feel, speed, loop, turn with path, pauses, and photo, text and shape objects with appear/leave looks. It always goes through `parsePlan` and `repairPlan` on the server, and again in the browser. Never trust it unchecked.
+- No templates anywhere in the AI path (James, 29 Nov): no template ids, no template examples in `SYSTEM_PROMPT`, never a template fallback. A plan that fails is retried once on the server, then the browser shows a kind line and keeps the prompt.
+- `repairPlan` keeps everything in the frame (box room, scale cap, photo size cap, text shrunk until it fits), text readable (4.5:1), and it is idempotent (a fixed-point loop).
+- Edit with AI sends an optional `context` (the current plan as JSON up to 3800 characters, else a plain-words summary). Never a picture.
+- Dollars only (James, 28 Nov: no local currency or dishes). Texts reuse the seller's own words, prices and places: at most 30 characters, no hashtags, no emojis.
+- With no key, `api/mockDesigner.ts` is a stand-in designer (deterministic, not an AI). Its results must be labelled as stand-in.
 
 ## Keys
 - Never commit keys. Credentials come only from environment variables on the host: `GEMINI_API_KEY` (a secret in Vercel for Production, Preview and Development), and for Nova `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (or a role). Never in code, tests, docs or logs. Tests use a stand-in key.
@@ -25,5 +29,5 @@ fileMatchPattern: ["api/**", "src/ai/**", "src/app/start/**"]
 ## Privacy and limits
 - The product photo never leaves the browser. Only the prompt (at most 600 characters, no counter in the box), the size and a "has a photo" flag are sent. (The privacy line under the box was removed by James on 28 Nov.)
 - A rate limit from the provider (HTTP 429) shows the "Lots of people are setting up posts right now" line.
-- The answer is capped at about 400 tokens. 5 set-ups per visitor a day, plus the global cap `SETUP_DAILY_CAP`.
+- The answer is capped at 2000 tokens (`PLAN_MAX_TOKENS`, a plan is about 1,200), with a 25 s timeout. 5 set-ups per visitor a day, plus the global cap `SETUP_DAILY_CAP`.
 - Any failure shows a kind line and leaves the normal start screen working.

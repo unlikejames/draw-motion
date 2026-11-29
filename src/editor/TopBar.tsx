@@ -3,6 +3,7 @@ import { useEditor, useEditorStoreApi } from '../store/StoreContext'
 import { ExportPopover } from './ExportPopover'
 import { ExportWindow } from './export/ExportWindow'
 import { figma } from './figma'
+import sparkle from './assets/figma/ai-sparkle.svg'
 import { Tooltip } from '../ui/Tooltip'
 import { Squircle } from '../ui/Squircle'
 
@@ -32,9 +33,9 @@ function HistoryButton({ label, tip, icon, disabled, onClick }: { label: string;
 
 /**
  * The top bar (Figma "Top bar (new)" 287:4718): Undo, Redo, a thin line, then Export. Export opens the Export popover
- * (287:6527) just under the bar. Switching scenes is not here; it belongs with "Create new scene" at the bottom.
+ * (287:6527) just under the bar. "Edit with AI" (08) sits before Export when the editor gives it something to open. Switching scenes is not here; it belongs with "Create new scene" at the bottom.
  */
-export function TopBar({ onExport }: { onExport?: (sceneIds: string[]) => void }) {
+export function TopBar({ onExport, onEditWithAI }: { onExport?: (sceneIds: string[]) => void; onEditWithAI?: () => void }) {
   const store = useEditorStoreApi()
   const canUndo = useEditor((s) => s.undoStack.length > 0)
   const canRedo = useEditor((s) => s.redoStack.length > 0)
@@ -63,6 +64,13 @@ export function TopBar({ onExport }: { onExport?: (sceneIds: string[]) => void }
         <HistoryButton label="Redo" tip={tips.redo} icon={figma.top.redo} disabled={!canRedo} onClick={() => store.getState().redo()} />
       </div>
       <span className="dm-topbar__divider" aria-hidden="true" />
+      {/* Figma "Apple look" 08 (400:19832): next to Export, opens the result stage with this scene as version 1 */}
+      {onEditWithAI ? (
+        <button type="button" className="dm-pill dm-edit-ai dm-hit" data-tour="edit-ai" onClick={onEditWithAI}>
+          <img className="dm-pill__icon" src={sparkle} alt="" width={16} height={16} />
+          <span className="dm-pill__label">Edit with AI</span>
+        </button>
+      ) : null}
       <button
         type="button"
         ref={exportRef}

@@ -106,7 +106,7 @@ function ResultView({ version, revealN, images, onRevealed }: { version: Version
       <DistortionWave
         key={incoming.n}
         ref={wave}
-        className="dm-stage__wave"
+        className="dm-rstage__wave"
         data-testid="stage-wave"
         type="vertical"
         palette={WAVE_PALETTE}
@@ -231,39 +231,39 @@ export function ResultStage({ scene, plan, images, onUse, onClose, request = req
   const shownN = version.n
 
   return createPortal(
-    <div ref={root} className="dm-stage" role="dialog" aria-modal="true" aria-labelledby="dm-stage-title" tabIndex={-1} onKeyDown={onKeyDown} style={{ ['--dm-stage-k' as string]: String(k) }}>
-      <div className="dm-stage__scrim" onPointerDown={() => undefined} />
-      <div className="dm-stage__col">
-        <div className="dm-stage__heading">
-          <h2 id="dm-stage-title" className="dm-stage__title">
+    <div ref={root} className="dm-rstage" role="dialog" aria-modal="true" aria-labelledby="dm-stage-title" tabIndex={-1} onKeyDown={onKeyDown} style={{ ['--dm-stage-k' as string]: String(k) }}>
+      <div className="dm-rstage__scrim" onPointerDown={() => undefined} />
+      <div className="dm-rstage__col">
+        <div className="dm-rstage__heading">
+          <h2 id="dm-stage-title" className="dm-rstage__title">
             {making ? `Making version ${making.n}…` : "Here's your post"}
           </h2>
-          <p className="dm-stage__sub">{making ? `Version ${shownN} stays, so you can always go back` : `Version ${shownN} · press play to watch it move`}</p>
+          <p className="dm-rstage__sub">{making ? `Version ${shownN} stays, so you can always go back` : `Version ${shownN} · press play to watch it move`}</p>
         </div>
 
-        <div className="dm-stage__actions">
-          <button type="button" className="dm-pill dm-stage__use" disabled={making !== null} onClick={() => onUse(version.scene)}>
+        <div className="dm-rstage__actions">
+          <button type="button" className="dm-pill dm-rstage__use" disabled={making !== null} onClick={() => onUse(version.scene)}>
             <span className="dm-pill__label">Use this</span>
           </button>
-          <button type="button" className="dm-stage__close" aria-label="Close" onClick={close}>
+          <button type="button" className="dm-rstage__close" aria-label="Close" onClick={close}>
             <img src={closeIcon} alt="" width={14} height={14} />
           </button>
         </div>
 
-        <div className="dm-stage__box" style={{ width: box.width, height: box.height }}>
-          <div className="dm-stage__rail">
+        <div className="dm-rstage__box" style={{ width: box.width, height: box.height }}>
+          <div className="dm-rstage__rail">
             <VersionsRail stage={stage} images={images} onShow={(n) => dispatch({ kind: 'show', n })} />
           </div>
-          <div className="dm-stage__result" style={{ width: box.width, height: box.height }} aria-busy={making !== null || undefined}>
+          <div className="dm-rstage__result" style={{ width: box.width, height: box.height }} aria-busy={making !== null || undefined}>
             <ResultView version={version} revealN={revealN} images={images} onRevealed={() => setRevealN(null)} />
             {making ? (
               <>
-                <div className="dm-stage__veil" />
-                <div className="dm-stage__pill" role="status">
+                <div className="dm-rstage__veil" />
+                <div className="dm-rstage__pill" role="status">
                   <DiamondLoader size={26} />
-                  <span className="dm-stage__pilltext">{`Drawing version ${making.n}`}</span>
-                  <span className="dm-stage__pillline" aria-hidden="true" />
-                  <button type="button" className="dm-stage__cancel" onClick={cancel}>
+                  <span className="dm-rstage__pilltext">{`Drawing version ${making.n}`}</span>
+                  <span className="dm-rstage__pillline" aria-hidden="true" />
+                  <button type="button" className="dm-rstage__cancel" onClick={cancel}>
                     Cancel
                   </button>
                 </div>
