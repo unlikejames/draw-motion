@@ -10,7 +10,7 @@
  * Only the prompt, the size and a "has a photo" flag arrive here. The photo itself never leaves the browser.
  */
 import { PLAN_MAX_TOKENS, PROMPT_MAX, TIMEOUT_MS, VISITOR_DAILY, cleanPrompt } from '../src/ai/limits'
-import { LIMITS, OBJECT_KINDS, OBJECT_SHAPES, PLAN_FEELS, PLAN_SHAPES, TEXT_WEIGHTS, conceptProblems, parsePlan } from '../src/ai/plan'
+import { OBJECT_KINDS, OBJECT_SHAPES, PLAN_FEELS, PLAN_SHAPES, conceptProblems, parsePlan } from '../src/ai/plan'
 import type { Plan } from '../src/ai/plan'
 import { REVEALS } from '../src/engine'
 import { designPlan } from './mockDesigner'
@@ -52,6 +52,36 @@ export class ProviderBusy extends Error {
     super('the AI provider is busy (rate limited)')
     this.name = 'ProviderBusy'
   }
+}
+
+/**
+ * The provider answered with an error. Carries only what is safe to log: the HTTP status, Google's error status word (such as
+ * INVALID_ARGUMENT) and a short message with anything key-shaped taken out. Never the prompt, the photo, the key or the plan.
+ */
+export class ProviderError extends Error {
+  constructor(
+    readonly provider: string,
+    readonly httpStatus: number,
+    readonly code: string,
+    readonly detail: string,
+  ) {
+    super(`${provider} ${httpStatus} ${code}`)
+    this.name = 'ProviderError'
+  }
+}
+
+/** Google's error body as a safe, short line: status word and message, no key-like strings, one line, at most 300 characters. */
+export function safeProviderDetail(body: unknown): { code: string; detail: string } {
+  const e = (body as { error?: { status?: unknown; message?: unknown } } | null)?.error
+  const code = typeof e?.status === 'string' && /^[A-Z_]{3,40}$/.test(e.status) ? e.status : 'ERROR'
+  const raw = typeof e?.message === 'string' ? e.message : ''
+  const detail = raw
+    .replace(/AIza[\w-]{20,}/g, '[key]')
+    .replace(/\b(?:AKIA|ASIA)[A-Z0-9]{12,}\b/g, '[key]')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 300)
+  return { code, detail }
 }
 
 export const PROVIDER_NAMES = ['gemini', 'nova', 'mock'] as const
@@ -193,8 +223,19 @@ export const SYSTEM_PROMPT = [
 
 const NUMBER = { type: 'number' } as const
 const reveal = { type: 'string', enum: [...REVEALS] } as const
+/** A colour: a plain string (Gemini's schema has no `pattern`); `parsePlan` checks #RRGGBB. */
+const COLOUR = { type: 'string', description: '#RRGGBB' } as const
+const nullable = <T extends { type: string }>(t: T) => ({ ...t, type: [t.type, 'null'] as [string, 'null'] })
 
-/** The plan as a JSON schema, for providers with structured output. `parsePlan` and `repairPlan` still check every answer. */
+/**
+ * The plan as a JSON schema for Gemini's structured output, kept inside what it accepts (checked against
+ * https://ai.google.dev/gemini-api/docs/structured-output on 29 Nov): types, enum, properties, required,
+ * additionalProperties, items, minItems/maxItems, minimum/maximum. NOT `pattern`, `minLength` or `maxLength` (not enforced or
+ * not accepted), and no numeric enum. Every limit that is dropped here stays in the prompt and in `parsePlan` / `repairPlan`,
+ * which still check every answer. A schema with many optional fields, big array bounds and long enums can be rejected as too
+ * complex (400 INVALID_ARGUMENT), so the optional object fields are required and nullable instead (`stripNulls` removes the
+ * nulls before the check), and only the concept's beats keep array bounds.
+ */
 export const PLAN_SCHEMA = {
   type: 'object',
   properties: {
@@ -202,14 +243,14 @@ export const PLAN_SCHEMA = {
     concept: {
       type: 'object',
       properties: {
-        idea: { type: 'string', maxLength: 200 },
+        idea: { type: 'string', description: 'One sentence, at most 200 characters' },
         beats: {
           type: 'array',
           minItems: 3,
           maxItems: 4,
           items: {
             type: 'object',
-            properties: { from: NUMBER, to: NUMBER, what: { type: 'string', maxLength: 160 }, why: { type: 'string', maxLength: 160 } },
+            properties: { from: NUMBER, to: NUMBER, what: { type: 'string' }, why: { type: 'string' } },
             required: ['from', 'to', 'what', 'why'],
             additionalProperties: false,
           },
@@ -218,12 +259,12 @@ export const PLAN_SCHEMA = {
       required: ['idea', 'beats'],
       additionalProperties: false,
     },
-    duration: { type: 'number', minimum: LIMITS.duration[0], maximum: LIMITS.duration[1] },
+    duration: { type: 'number', description: 'Seconds, 3 to 10' },
     background: {
       type: 'object',
       properties: {
         type: { type: 'string', enum: ['solid', 'gradient'] },
-        colors: { type: 'array', items: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' }, minItems: 1, maxItems: 2 },
+        colors: { type: 'array', items: COLOUR, description: 'One colour, or two for a gradient' },
         angle: NUMBER,
       },
       required: ['type', 'colors', 'angle'],
@@ -231,12 +272,11 @@ export const PLAN_SCHEMA = {
     },
     paths: {
       type: 'array',
-      minItems: LIMITS.paths[0],
-      maxItems: LIMITS.paths[1],
+      description: '1 to 4 paths',
       items: {
         type: 'object',
         properties: {
-          id: { type: 'string', pattern: '^[\\w-]{1,20}$' },
+          id: { type: 'string', description: 'A short name without spaces, such as hero' },
           shape: { type: 'string', enum: [...PLAN_SHAPES] },
           box: { type: 'object', properties: { x: NUMBER, y: NUMBER, w: NUMBER, h: NUMBER }, required: ['x', 'y', 'w', 'h'], additionalProperties: false },
           feel: { type: 'string', enum: [...PLAN_FEELS] },
@@ -244,7 +284,7 @@ export const PLAN_SCHEMA = {
           loop: { type: 'boolean' },
           backAndForth: { type: 'boolean' },
           turnWithPath: { type: 'boolean' },
-          pauses: { type: 'array', maxItems: LIMITS.pausesPerPath, items: { type: 'object', properties: { at: NUMBER, seconds: NUMBER }, required: ['at', 'seconds'], additionalProperties: false } },
+          pauses: { type: 'array', description: 'At most 2', items: { type: 'object', properties: { at: NUMBER, seconds: NUMBER }, required: ['at', 'seconds'], additionalProperties: false } },
         },
         required: ['id', 'shape', 'box', 'feel', 'speed', 'loop', 'backAndForth', 'turnWithPath', 'pauses'],
         additionalProperties: false,
@@ -252,28 +292,27 @@ export const PLAN_SCHEMA = {
     },
     objects: {
       type: 'array',
-      minItems: LIMITS.objects[0],
-      maxItems: LIMITS.objects[1],
+      description: '1 to 8 objects',
       items: {
         type: 'object',
         properties: {
           kind: { type: 'string', enum: [...OBJECT_KINDS] },
           pathId: { type: 'string' },
-          text: { type: 'string', maxLength: LIMITS.textChars },
+          text: nullable({ type: 'string' }),
           style: {
-            type: 'object',
+            type: ['object', 'null'],
             properties: {
               size: NUMBER,
-              weight: { type: 'number', enum: [...TEXT_WEIGHTS] },
-              color: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+              weight: { type: 'integer', description: '400 (regular), 700 (bold) or 900 (black)' },
+              color: COLOUR,
               maxWidth: NUMBER,
             },
             required: ['size', 'weight', 'color', 'maxWidth'],
             additionalProperties: false,
           },
-          shape: { type: 'string', enum: [...OBJECT_SHAPES] },
-          color: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
-          size: NUMBER,
+          shape: { type: ['string', 'null'], enum: [...OBJECT_SHAPES, null] },
+          color: nullable(COLOUR),
+          size: nullable(NUMBER),
           startAt: NUMBER,
           endAt: NUMBER,
           enter: reveal,
@@ -285,7 +324,7 @@ export const PLAN_SCHEMA = {
           opacityFrom: NUMBER,
           opacityTo: NUMBER,
         },
-        required: ['kind', 'pathId', 'startAt', 'endAt', 'enter', 'enterDuration', 'exit', 'exitDuration', 'scaleFrom', 'scaleTo', 'opacityFrom', 'opacityTo'],
+        required: ['kind', 'pathId', 'text', 'style', 'shape', 'color', 'size', 'startAt', 'endAt', 'enter', 'enterDuration', 'exit', 'exitDuration', 'scaleFrom', 'scaleTo', 'opacityFrom', 'opacityTo'],
         additionalProperties: false,
       },
     },
@@ -293,6 +332,13 @@ export const PLAN_SCHEMA = {
   required: ['concept', 'duration', 'background', 'paths', 'objects'],
   additionalProperties: false,
 } as const
+
+/** An answer with its `null` values taken out: a field the model left "null" is a field it left out. */
+export function stripNulls(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(stripNulls)
+  if (typeof value === 'object' && value !== null) return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== null).map(([k, v]) => [k, stripNulls(v)]))
+  return value
+}
 
 // ---------------------------------------------------------------------------------------------------------------------
 // >>> LIVE PROVIDER: Google Gemini 3.5 Flash (Gemini API, REST) <<<
@@ -334,7 +380,7 @@ export function geminiText(data: unknown): string {
   return parts.map((p) => (typeof p?.text === 'string' && p.thought !== true ? p.text : '')).join('')
 }
 
-export function geminiProvider(key: string | undefined, fetchFn: typeof fetch = fetch): Provider {
+export function geminiProvider(key: string | undefined, fetchFn: typeof fetch = fetch, log: (line: string) => void = (line) => console.error(line)): Provider {
   return async (req, signal) => {
     if (!key) throw new Error('GEMINI_API_KEY is not set')
     const res = await fetchFn(GEMINI_URL, {
@@ -344,9 +390,16 @@ export function geminiProvider(key: string | undefined, fetchFn: typeof fetch = 
       signal,
     })
     if (res.status === 429) throw new ProviderBusy()
-    // never echo the response body: it is not ours to log, and an error page could repeat the request
-    if (!res.ok) throw new Error(`Gemini answered ${res.status}`)
-    return geminiText(await res.json())
+    if (!res.ok) {
+      // only Google's status word and a short, key-stripped message are kept (see ProviderError); never the whole body
+      const { code, detail } = safeProviderDetail(await res.json().catch(() => null))
+      throw new ProviderError('gemini', res.status, code, detail)
+    }
+    const data = await res.json()
+    // a cut-off answer (MAX_TOKENS) or a blocked one is the usual reason for text that is not a plan: say why, in one safe word
+    const finish = (data as { candidates?: { finishReason?: unknown }[] })?.candidates?.[0]?.finishReason
+    if (typeof finish === 'string' && finish !== 'STOP' && /^[A-Z_]{3,40}$/.test(finish)) log(`[setup] gemini finishReason ${finish}`)
+    return geminiText(data)
   }
 }
 
@@ -404,7 +457,7 @@ export function planFromText(text: string): Plan | null {
   const fenced = /```(?:json)?\s*([\s\S]*?)```/.exec(text)
   const raw = (fenced?.[1] ?? text).trim()
   try {
-    return parsePlan(JSON.parse(raw))
+    return parsePlan(stripNulls(JSON.parse(raw)))
   } catch {
     return null
   }
@@ -415,6 +468,8 @@ export interface SetupDeps {
   now: () => number
   provider: Provider
   timeoutMs?: number
+  /** Where the one safe failure line goes (default: the server log). */
+  log?: (line: string) => void
   /** True when the provider is the stand-in designer (not an AI): the answer says so, so the editor can show a label. */
   standIn?: boolean
 }
@@ -445,10 +500,15 @@ export async function handleSetup(body: unknown, visitor: string, env: SetupEnv,
       // stretches the beats to the objects), so a slightly untidy design never becomes an error
       if (plan && (attempt === 1 || conceptProblems(plan).length === 0)) return { status: 200, body: deps.standIn ? { plan, standIn: true } : { plan } }
     }
+    (deps.log ?? ((line: string) => console.error(line)))('[setup] the provider answered, but not with a usable plan')
     return { status: 502, body: { error: 'invalid' } }
   } catch (err) {
     if (ctrl.signal.aborted) return { status: 504, body: { error: 'timeout' } }
     if (err instanceof ProviderBusy) return { status: 429, body: { error: 'limit', scope: 'everyone' } }
+    // one safe line so a failing provider can be seen in the host's log: status and Google's message, nothing of the request
+    const log = deps.log ?? ((line: string) => console.error(line))
+    if (err instanceof ProviderError) log(`[setup] ${err.provider} ${err.httpStatus} ${err.code}${err.detail ? `: ${err.detail}` : ''}`)
+    else log(`[setup] provider failed: ${err instanceof Error ? err.name : 'unknown'}`)
     return { status: 500, body: { error: 'failed' } }
   } finally {
     clearTimeout(timer)

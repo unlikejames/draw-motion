@@ -9,7 +9,7 @@ import type { Plan } from './plan'
 
 export type SetupSize = 'reel' | 'post' | 'wide' | 'custom'
 
-/** The one line for a slow or failed set-up; it comes with a Try again button. Never a status code or a technical word. */
+/** The line for a real timeout (the browser's 30 s or the server's 504), with a Try again button. Nothing else says it. */
 export const TRY_AGAIN_LINE = 'That took too long. Try again'
 
 export const LINES = {
@@ -17,8 +17,6 @@ export const LINES = {
   visitor: "That's 5 set-ups for today. You can still start from a template below.",
   everyone: 'Lots of people are setting up posts right now. Pick a template below, or try again tomorrow.',
   failed: "I couldn't set that up. Try different words, or pick a template below.",
-  /** A server or network failure, or an answer that could not be used: the same words as a timeout, and Try again. */
-  retry: TRY_AGAIN_LINE,
 } as const
 
 /** `retry`: the same ask may work next time, so the line comes with a Try again button. */
@@ -61,7 +59,9 @@ export function visitorId(storage: Pick<Storage, 'getItem' | 'setItem'> | null =
 export function lineFor(status: number, body: unknown): string {
   if (status === 429 && typeof body === 'object' && body !== null && (body as { scope?: unknown }).scope === 'everyone') return LINES.everyone
   if (status === 429) return LINES.visitor
-  return LINES.retry
+  // only a real timeout says "took too long"; a 500 or 502 (the AI failed or answered something unusable) is the normal failure line
+  if (status === 504) return LINES.timeout
+  return LINES.failed
 }
 
 /** True when the line is one that Try again can help with (not the daily limits). */
@@ -96,11 +96,11 @@ export async function requestSetup(ask: SetupAsk, opts: SetupOptions = {}): Prom
     }
     const answerBody = typeof data === 'object' && data !== null ? (data as { plan?: unknown; standIn?: unknown }) : null
     const plan = parsePlan(answerBody?.plan ?? null)
-    return plan ? { kind: 'plan', plan, ...(answerBody?.standIn === true ? { standIn: true } : {}) } : { kind: 'error', line: LINES.retry, retry: true }
+    return plan ? { kind: 'plan', plan, ...(answerBody?.standIn === true ? { standIn: true } : {}) } : { kind: 'error', line: LINES.failed }
   } catch {
     if (timedOut) return { kind: 'error', line: LINES.timeout, retry: true }
     if (opts.signal?.aborted) return { kind: 'stopped' }
-    return { kind: 'error', line: LINES.retry, retry: true }
+    return { kind: 'error', line: LINES.failed }
   } finally {
     clearTimeout(timer)
     opts.signal?.removeEventListener('abort', stop)

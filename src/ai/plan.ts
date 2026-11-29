@@ -174,8 +174,10 @@ function parsePath(v: unknown): PlanPath | null {
 
 function parseStyle(v: unknown): PlanTextStyle | null {
   if (!isObject(v) || !exactKeys(v, ['size', 'weight', 'color', 'maxWidth'])) return null
-  if (!finite(v.size) || !oneOf(TEXT_WEIGHTS, v.weight) || !hex(v.color) || !finite(v.maxWidth)) return null
-  return { size: v.size, weight: v.weight, color: v.color, maxWidth: v.maxWidth }
+  if (!finite(v.size) || !finite(v.weight) || !hex(v.color) || !finite(v.maxWidth)) return null
+  // Gemini's schema has no numeric enum for the weight (an integer with a hint), so any number is read as the nearest of 400, 700 and 900
+  const weight = TEXT_WEIGHTS.reduce((best, w) => (Math.abs(w - (v.weight as number)) < Math.abs(best - (v.weight as number)) ? w : best), 700 as (typeof TEXT_WEIGHTS)[number])
+  return { size: v.size, weight, color: v.color, maxWidth: v.maxWidth }
 }
 
 const OBJECT_REQUIRED = ['kind', 'pathId', 'startAt', 'endAt', 'enter', 'enterDuration', 'exit', 'exitDuration', 'scaleFrom', 'scaleTo', 'opacityFrom', 'opacityTo'] as const

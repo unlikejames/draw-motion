@@ -48,7 +48,11 @@ describe('parsePlan (strict)', () => {
     expect(parsePlan({ ...good, paths: [{ ...good.paths[0], feel: 'float' }] })).toBeNull()
     expect(parsePlan({ ...good, objects: [{ ...good.objects[0], enter: 'spin' }] })).toBeNull()
     expect(parsePlan({ ...good, objects: [{ ...good.objects[0], kind: 'video' }] })).toBeNull()
-    expect(parsePlan({ ...good, objects: [{ ...good.objects[1], style: { ...good.objects[1]?.style, weight: 500 } }] })).toBeNull()
+    expect(parsePlan({ ...good, objects: good.objects.map((o) => (o.kind === 'text' ? { ...o, style: { ...o.style, weight: 'bold' } } : o)) })).toBeNull()
+    // a number that is not one of the three is read as the nearest (the AI's schema has no numeric enum)
+    const t = good.objects.findIndex((o) => o.kind === 'text')
+    const weightOf = (weight: number) => parsePlan({ ...good, objects: good.objects.map((o, i) => (i === t ? { ...o, style: { ...o.style, weight } } : o)) })?.objects[t]?.style?.weight
+    expect([weightOf(500), weightOf(600), weightOf(800), weightOf(1000), weightOf(100)]).toEqual([400, 700, 700, 900, 400])
     const noTimes = { ...good.objects[0] } as Record<string, unknown>
     delete noTimes.startAt
     expect(parsePlan({ ...good, objects: [noTimes] })).toBeNull()

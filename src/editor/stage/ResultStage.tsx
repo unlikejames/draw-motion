@@ -231,8 +231,7 @@ export function ResultStage({ scene, plan, standIn: openedStandIn = false, image
         setExamples(true)
         return
       }
-      setError(LINES.retry)
-      setCanTryAgain(true)
+      setError(LINES.failed)
     } else if (result.kind === 'error') {
       setError(result.line)
       setCanTryAgain(result.retry === true)

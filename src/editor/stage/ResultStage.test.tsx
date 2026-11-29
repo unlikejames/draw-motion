@@ -302,7 +302,7 @@ describe('the result stage: 07 making version 2', () => {
     // only a photo, and there is no photo: nothing is left to draw
     const onlyPhoto = { ...samplePlan, objects: samplePlan.objects.filter((o) => o.kind === 'photo') }
     await act(async () => h.answer({ kind: 'plan', plan: onlyPhoto }))
-    expect(screen.getByRole('alert').textContent).toContain(LINES.retry)
+    expect(screen.getByRole('alert').textContent).toBe(LINES.failed)
     expect(rail().getAllByRole('button')).toHaveLength(1)
     expect(screen.queryByRole('status')).toBeNull()
   })

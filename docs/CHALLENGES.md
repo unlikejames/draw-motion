@@ -165,3 +165,7 @@
 - Several navigations ran before the file write they needed had finished (calls in the same step), so they measured the old page. Fixed by writing first, then navigating in the next step.
 - The agent's browser could not give usable screenshots of the stage: full-page and held-wave captures timed out, and others showed stale frames from an earlier layout. The check was done with getComputedStyle numbers instead, and the wave with an `until=` poll that times when it shows and clears.
 - `wait_for` with text never matched an accessible name, so it always waited its full time.
+
+## 2026-11-29: A flaky property test found a real limit bug (On screen bar)
+- The `[PBT] a dragged range` test failed once in a full check: with a scene 3.75 s long, dragging the start handle left a range of 0.25 s, under the 0.3 s minimum. The limit was rounded to the 0.1 s grid, and the end was not on the grid.
+- Fix: the limits now go down (start) or up (end) to the grid, never past the minimum (`floor1`, `ceil1` in `lookEdits.ts`), with a test for 3.75 s.

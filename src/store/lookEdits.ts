@@ -17,6 +17,9 @@ export const MIN_ON_SCREEN = 0.3
 export const TIME_STEP = 0.1
 
 const round1 = (v: number) => Math.round(v * 10) / 10
+// a scene length is not always on the 0.1 s grid (the AI may pick 3.75 s), so a limit goes down or up to the grid, never past the minimum
+const floor1 = (v: number) => Math.floor(v * 10 + 1e-9) / 10
+const ceil1 = (v: number) => Math.ceil(v * 10 - 1e-9) / 10
 
 /** The choice nearest to the stored seconds (0.35 shows as Smooth). The stored value only changes when the person taps. */
 export function nearestTakes(seconds: number | undefined): number {
@@ -51,10 +54,10 @@ export function dragRange(range: { start: number; end: number }, length: number,
     return { start, end: Math.min(len, round1(start + width)) }
   }
   if (moved === 'start') {
-    const start = Math.min(Math.max(round1(to), 0), round1(range.end - MIN_ON_SCREEN))
+    const start = Math.min(Math.max(round1(to), 0), floor1(range.end - MIN_ON_SCREEN))
     return { start: Math.max(0, start), end: range.end }
   }
-  const end = Math.max(Math.min(round1(to), len), round1(range.start + MIN_ON_SCREEN))
+  const end = Math.max(Math.min(round1(to), len), ceil1(range.start + MIN_ON_SCREEN))
   return { start: range.start, end: Math.min(end, len) }
 }
 
