@@ -26,3 +26,21 @@ Pictures (preview | MP4 | GIF): `1-333ms.png`, `2-667ms.png`, `3-2533ms.png`, `4
 
 First run: the moments were half way into each look, and at 0.4 s the eased wipe was already 83% done. The cut was above the
 letters, so one frame off looked the same. The moments now sit a quarter of the way in. Nothing in the export had to be fixed.
+
+## Changed by hand (29 Nov, manual controls)
+
+Same scene, then changed with the edit functions the manual controls call (`handChanged` in `src/dev/exportCheckPlan.ts`): a gradient
+background (#FFF1F2 → #6B3FD8, 45°), the photo fades in with Slow takes (0.8 s), size 80% → 120%, opacity 50% → 100%, pops out at 5 s;
+the hook is size 120, Black, left-aligned, yellow at 80% opacity (#FACC15CC), wipes in from the left and fades out at 4.5 s.
+Run: open `/export-check.html?scene=hand`.
+
+| Moment | Time | MP4 vs preview | GIF vs preview | One MP4 frame off (control) |
+| --- | --- | --- | --- | --- |
+| photo fades in (Slow), size and opacity | 0.733 s | 0.62, 0% | 2.16, 0% | 1.10, 0.93% |
+| hook wipes in from the left, Black, left, yellow 80% | 1.200 s | 0.71, 0.12% | 2.22, 0.01% | 1.90, 1.86% |
+| gradient 45°, photo and hook mid-run | 3.000 s | 0.84, 0.22% | 2.33, 0.12% | 1.83, 1.38% |
+| photo pops out | 4.867 s | 0.80, 0% | 2.21, 0.32% | 3.26, 2.90% |
+
+Verdict: the hand-changed scene exports exactly as it previews. MP4 is under 1 of 255; the GIF is about 2 (its 256 colours band the
+gradient). The control is 1.4 to 4 times the MP4 difference, so a one-frame error would show. Nothing needed fixing.
+Pictures: `hand-1-733ms.png`, `hand-2-1200ms.png`, `hand-3-3000ms.png`, `hand-4-4867ms.png`.
