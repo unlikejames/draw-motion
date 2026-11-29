@@ -95,6 +95,10 @@ export interface SetupEnv {
   GEMINI_API_KEY?: string
   /** Set-ups allowed for everyone together each day. Unset or not a number: no global cap. */
   SETUP_DAILY_CAP?: string
+  /** The Gemini model, to switch in Vercel without a code change (such as `gemini-3.5-flash`). Unset or not a Gemini id: the default. */
+  SETUP_MODEL?: string
+  /** `minimal`, `low`, `medium` or `high`. Unset or anything else: the default. */
+  SETUP_THINKING?: string
 }
 
 export type SetupAnswer =
@@ -348,19 +352,44 @@ export function stripNulls(value: unknown): unknown {
 //
 // On with SETUP_PROVIDER=gemini, or by default when GEMINI_API_KEY is set (a secret in Vercel, never in code).
 // Structured output (JSON with the plan schema, the concept first), medium thinking, the product photo as a small JPEG.
+// The model and the thinking level come from SETUP_MODEL and SETUP_THINKING (Vercel environment), else these defaults.
 
-export const GEMINI_MODEL_ID = 'gemini-3.5-flash'
-/** How hard it thinks: minimal (none), low, medium or high. */
-export const GEMINI_THINKING = 'low'
+/** The default model. Flash was too slow on the free tier (27 s timeouts, 29 Nov); Flash Lite with medium thinking is far faster. */
+export const GEMINI_MODEL_ID = 'gemini-3.5-flash-lite'
+export const THINKING_LEVELS = ['minimal', 'low', 'medium', 'high'] as const
+export type ThinkingLevel = (typeof THINKING_LEVELS)[number]
+/** The default thinking level: minimal (none), low, medium or high. */
+export const GEMINI_THINKING: ThinkingLevel = 'medium'
+
+export interface GeminiConfig {
+  model: string
+  thinking: ThinkingLevel
+}
+
+/** The model and thinking level to use: the environment's when it is a Gemini id and a known level, else the defaults. */
+export function geminiConfig(env: Pick<SetupEnv, 'SETUP_MODEL' | 'SETUP_THINKING'>): GeminiConfig {
+  const model = env.SETUP_MODEL?.trim().toLowerCase() ?? ''
+  const level = env.SETUP_THINKING?.trim().toLowerCase() ?? ''
+  return {
+    // the id goes into the request URL, so it must look like a Gemini model id and nothing else
+    model: /^gemini-[a-z0-9][a-z0-9.-]{1,38}$/.test(model) ? model : GEMINI_MODEL_ID,
+    thinking: (THINKING_LEVELS as readonly string[]).includes(level) ? (level as ThinkingLevel) : GEMINI_THINKING,
+  }
+}
+
+/** "gemini-3.5-flash-lite thinking medium", for the log. */
+export const configLabel = (c: GeminiConfig): string => `${c.model} thinking ${c.thinking}`
 /**
  * The most Gemini may write, thinking included (thinking tokens count against it): medium thinking is a few thousand tokens
  * and the plan itself about PLAN_MAX_TOKENS.
  */
 export const GEMINI_MAX_OUTPUT_TOKENS = PLAN_MAX_TOKENS + 8_000
-export const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_ID}:generateContent`
+export const geminiUrl = (model: string): string => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
+/** The URL of the default model. */
+export const GEMINI_URL = geminiUrl(GEMINI_MODEL_ID)
 
 /** The generateContent body for a request. */
-export function geminiBody(req: SetupRequest) {
+export function geminiBody(req: SetupRequest, thinking: ThinkingLevel = GEMINI_THINKING) {
   const { photo, ...ask } = req
   // the words as JSON, then the photo as its own part (never inside the JSON text)
   const parts: ({ text: string } | { inlineData: { mimeType: 'image/jpeg'; data: string } })[] = [{ text: JSON.stringify(ask) }]
@@ -372,9 +401,8 @@ export function geminiBody(req: SetupRequest) {
       responseMimeType: 'application/json',
       responseJsonSchema: PLAN_SCHEMA,
       maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS,
-      // "minimal" is no thinking; "medium" took 25 s on the preview (29 Nov), "low" is the fast level that still plans: the
-      // planning shows in the concept the schema asks for first
-      thinkingConfig: { thinkingLevel: GEMINI_THINKING },
+      // "minimal" is no thinking. The level is SETUP_THINKING; Flash with medium or low took 25-27 s on the free tier (29 Nov)
+      thinkingConfig: { thinkingLevel: thinking },
     },
   }
 }
@@ -386,14 +414,14 @@ export function geminiText(data: unknown): string {
   return parts.map((p) => (typeof p?.text === 'string' && p.thought !== true ? p.text : '')).join('')
 }
 
-export function geminiProvider(key: string | undefined, fetchFn: typeof fetch = fetch, log: (line: string) => void = (line) => console.error(line), clock: () => number = Date.now): Provider {
+export function geminiProvider(key: string | undefined, fetchFn: typeof fetch = fetch, log: (line: string) => void = (line) => console.error(line), clock: () => number = Date.now, config: GeminiConfig = { model: GEMINI_MODEL_ID, thinking: GEMINI_THINKING }): Provider {
   return async (req, signal) => {
     if (!key) throw new Error('GEMINI_API_KEY is not set')
     const started = clock()
-    const res = await fetchFn(GEMINI_URL, {
+    const res = await fetchFn(geminiUrl(config.model), {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify(geminiBody(req)),
+      body: JSON.stringify(geminiBody(req, config.thinking)),
       signal,
     })
     if (res.status === 429) throw new ProviderBusy()
@@ -406,7 +434,7 @@ export function geminiProvider(key: string | undefined, fetchFn: typeof fetch = 
     // one line per call: model, thinking level, how long Gemini took, and why it stopped (STOP, MAX_TOKENS ...). No content.
     const finish = (data as { candidates?: { finishReason?: unknown }[] })?.candidates?.[0]?.finishReason
     const why = typeof finish === 'string' && /^[A-Z_]{3,40}$/.test(finish) ? finish : 'none'
-    log(`[setup] ${GEMINI_MODEL_ID} thinking ${GEMINI_THINKING} ${clock() - started} ms finish ${why}`)
+    log(`[setup] ${configLabel(config)} ${clock() - started} ms finish ${why}`)
     return geminiText(data)
   }
 }
@@ -455,7 +483,7 @@ export function providerName(env: SetupEnv): ProviderName {
 
 export function pickProvider(env: SetupEnv, sleep: (ms: number) => Promise<void>, fetchFn: typeof fetch = fetch): Provider {
   const name = providerName(env)
-  if (name === 'gemini') return geminiProvider(env.GEMINI_API_KEY?.trim(), fetchFn)
+  if (name === 'gemini') return geminiProvider(env.GEMINI_API_KEY?.trim(), fetchFn, undefined, undefined, geminiConfig(env))
   if (name === 'nova') return novaProvider
   return mockProvider(sleep)
 }
@@ -476,6 +504,8 @@ export interface SetupDeps {
   now: () => number
   provider: Provider
   timeoutMs?: number
+  /** What the timing line names ("gemini-3.5-flash-lite thinking medium"): needed on a timeout, when the provider cannot log. */
+  label?: string
   /** Where the one safe failure line goes (default: the server log). */
   log?: (line: string) => void
   /** True when the provider is the stand-in designer (not an AI): the answer says so, so the editor can show a label. */
@@ -493,6 +523,8 @@ export async function handleSetup(body: unknown, visitor: string, env: SetupEnv,
   let timer: ReturnType<typeof setTimeout> | undefined
   const timeout = new Promise<'timeout'>((resolve) => {
     timer = setTimeout(() => {
+      // the provider cannot log an answer it never got, and the function may freeze once we reply: log the timeout here
+      ;(deps.log ?? ((line: string) => console.error(line)))(`[setup] ${deps.label ?? 'provider'} ${deps.timeoutMs ?? PROVIDER_TIMEOUT_MS} ms aborted`)
       ctrl.abort()
       resolve('timeout')
     }, deps.timeoutMs ?? PROVIDER_TIMEOUT_MS)
@@ -554,12 +586,15 @@ export async function POST(request: Request): Promise<Response> {
     SETUP_PROVIDER: process.env.SETUP_PROVIDER,
     SETUP_DAILY_CAP: process.env.SETUP_DAILY_CAP,
     GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+    SETUP_MODEL: process.env.SETUP_MODEL,
+    SETUP_THINKING: process.env.SETUP_THINKING,
   }
   const answer = await handleSetup(body, visitorKey(request.headers), env, {
     counts: sharedCounts,
     now: Date.now,
     provider: pickProvider(env, sleep),
     standIn: providerName(env) === 'mock',
+    label: configLabel(geminiConfig(env)),
   })
   return json(answer.status, answer.body)
 }

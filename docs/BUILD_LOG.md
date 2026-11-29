@@ -236,3 +236,4 @@
 - 2026-11-29: Preview 500 fix attempt: safe server log of Gemini's status and message; Gemini-safe schema (no pattern/length limits/numeric enum, nullable optionals, integer weight); only a real timeout says "took too long".
 - 2026-11-29: Removed the rule that the app shows a privacy / data-sharing line (steering, spec, DECISIONS); none is shown or may be added.
 - 2026-11-29: Gemini thinking level low (medium took 25 s); concept retry only when the first call took under 8 s; one timing log line per Gemini call.
+- 2026-11-29: Default model back to gemini-3.5-flash-lite with medium thinking; SETUP_MODEL and SETUP_THINKING environment overrides; timeout writes its timing line (aborted).

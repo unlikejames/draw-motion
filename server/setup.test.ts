@@ -11,6 +11,10 @@ import {
   GEMINI_URL,
   PHOTO_MAX,
   RETRY_WITHIN_MS,
+  THINKING_LEVELS,
+  configLabel,
+  geminiConfig,
+  geminiUrl,
   ProviderError,
   GET,
   NOVA_MODEL_ID,
@@ -252,13 +256,13 @@ describe('Gemini provider (live; fetch is mocked, the key is a stand-in)', () =>
     new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text }] } }] }), { status, headers: { 'content-type': 'application/json' } })
   const withFetch = (fetchFn: typeof fetch, timeoutMs?: number) => deps({ provider: geminiProvider(KEY, fetchFn), timeoutMs })
 
-  it('asks gemini-3.5-flash with the key in a header, JSON with the plan schema, low thinking, room for the thinking', async () => {
+  it('asks gemini-3.5-flash-lite with the key in a header, JSON with the plan schema, medium thinking, room for the thinking', async () => {
     const fetchFn = vi.fn<typeof fetch>(async () => geminiAnswer(JSON.stringify(good)))
     const answer = await handleSetup(req('Burgers, $12 each', { hasPhoto: true }), 'v:a', {}, withFetch(fetchFn))
     expect(answer).toEqual({ status: 200, body: { plan: good } })
     const [url, init] = fetchFn.mock.calls[0] ?? []
     expect(url).toBe(GEMINI_URL)
-    expect(String(url)).toContain('models/gemini-3.5-flash:generateContent')
+    expect(String(url)).toContain('models/gemini-3.5-flash-lite:generateContent')
     expect(String(url)).not.toContain(KEY)
     expect((init?.headers as Record<string, string>)['x-goog-api-key']).toBe(KEY)
     const body = JSON.parse(String(init?.body))
@@ -266,7 +270,7 @@ describe('Gemini provider (live; fetch is mocked, the key is a stand-in)', () =>
       responseMimeType: 'application/json',
       responseJsonSchema: JSON.parse(JSON.stringify(PLAN_SCHEMA)),
       maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS,
-      thinkingConfig: { thinkingLevel: 'low' },
+      thinkingConfig: { thinkingLevel: 'medium' },
     })
     expect(body.generationConfig).not.toHaveProperty('temperature')
     // no photo was attached: only the words go out
@@ -375,11 +379,10 @@ describe('thinking, the concept, the photo and the context (29 Nov)', () => {
   const base = { prompt: 'sneakers 20% off', size: 'reel', hasPhoto: true } as const
   const deps = (provider: Provider, extra: Partial<SetupDeps> = {}): SetupDeps => ({ counts: new DailyCounts(), now: () => Date.UTC(2026, 10, 29), provider, ...extra })
 
-  it('the model is gemini-3.5-flash with low thinking (medium took 25 s), and the output cap leaves room for the thinking', () => {
-    expect(GEMINI_URL).toContain('models/gemini-3.5-flash:generateContent')
-    expect(GEMINI_URL).not.toContain('lite')
+  it('the default model is gemini-3.5-flash-lite with medium thinking (Flash timed out at 27 s on the free tier), and the output cap leaves room for the thinking', () => {
+    expect(GEMINI_URL).toContain('models/gemini-3.5-flash-lite:generateContent')
     const cfg = geminiBody(base).generationConfig
-    expect(cfg.thinkingConfig).toEqual({ thinkingLevel: 'low' })
+    expect(cfg.thinkingConfig).toEqual({ thinkingLevel: 'medium' })
     expect(cfg.maxOutputTokens).toBe(GEMINI_MAX_OUTPUT_TOKENS)
     expect(GEMINI_MAX_OUTPUT_TOKENS).toBeGreaterThanOrEqual(PLAN_MAX_TOKENS + 6_000)
   })
@@ -468,9 +471,9 @@ describe('what Gemini accepts, and the one safe log line (29 Nov)', () => {
     expect([...item.required].sort()).toEqual(Object.keys(item.properties).sort())
   })
 
-  it('the request is what Gemini 3.5 Flash takes: lower-case low thinking, 10,000 output tokens, the image as an inline JPEG part', () => {
+  it('the request is what Gemini 3.5 takes: lower-case medium thinking, 10,000 output tokens, the image as an inline JPEG part', () => {
     const body = geminiBody({ ...base, hasPhoto: true, photo: 'QUJD' })
-    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'low' })
+    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'medium' })
     expect(body.generationConfig.maxOutputTokens).toBe(10_000)
     expect(body.contents[0]?.parts[1]).toEqual({ inlineData: { mimeType: 'image/jpeg', data: 'QUJD' } })
   })
@@ -518,7 +521,7 @@ describe('what Gemini accepts, and the one safe log line (29 Nov)', () => {
       const text = await provider({ ...base }, undefined)
       expect(text).toBe('SECRET PLAN TEXT')
       expect(out).toHaveLength(1)
-      expect(out[0]).toMatch(new RegExp(`^\\[setup\\] gemini-3\\.5-flash thinking low \\d+ ms finish ${expected}$`))
+      expect(out[0]).toMatch(new RegExp(`^\\[setup\\] gemini-3\\.5-flash-lite thinking medium \\d+ ms finish ${expected}$`))
       expect(out[0]).not.toMatch(/SECRET|sneakers/i)
     }
   })
@@ -531,7 +534,7 @@ describe('what Gemini accepts, and the one safe log line (29 Nov)', () => {
       return new Response(JSON.stringify({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: '{}' }] } }] }), { status: 200 })
     }
     await geminiProvider(KEY_, slow, (l) => out.push(l), () => now)({ ...base }, undefined)
-    expect(out).toEqual(['[setup] gemini-3.5-flash thinking low 12345 ms finish STOP'])
+    expect(out).toEqual(['[setup] gemini-3.5-flash-lite thinking medium 12345 ms finish STOP'])
   })
 })
 
@@ -569,3 +572,44 @@ describe('the concept retry never doubles the wait (29 Nov)', () => {
     expect(RETRY_WITHIN_MS).toBe(8_000)
   })
 })
+
+describe('SETUP_MODEL and SETUP_THINKING, and the timeout line (29 Nov)', () => {
+  const base = { prompt: 'sneakers 20% off', size: 'reel', hasPhoto: false } as const
+
+  it('the defaults are gemini-3.5-flash-lite and medium', () => {
+    expect(geminiConfig({})).toEqual({ model: 'gemini-3.5-flash-lite', thinking: 'medium' })
+    expect(configLabel(geminiConfig({}))).toBe('gemini-3.5-flash-lite thinking medium')
+  })
+
+  it('the environment switches the model and the thinking level without a code change', () => {
+    expect(geminiConfig({ SETUP_MODEL: 'gemini-3.5-flash', SETUP_THINKING: 'low' })).toEqual({ model: 'gemini-3.5-flash', thinking: 'low' })
+    expect(geminiConfig({ SETUP_MODEL: ' Gemini-3.5-Flash ', SETUP_THINKING: ' HIGH ' })).toEqual({ model: 'gemini-3.5-flash', thinking: 'high' })
+    for (const level of THINKING_LEVELS) expect(geminiConfig({ SETUP_THINKING: level }).thinking).toBe(level)
+  })
+
+  it('anything that is not a Gemini id or a known level falls back to the defaults (the id goes into the URL)', () => {
+    for (const model of ['', 'gpt-5', 'gemini-3.5-flash/../../x', 'gemini-3.5 flash', 'gemini-', 'https://evil.example/gemini-x', 'gemini-3.5-flash?key=1']) {
+      expect(geminiConfig({ SETUP_MODEL: model }).model, model).toBe('gemini-3.5-flash-lite')
+    }
+    for (const level of ['', 'max', 'medium!', '3']) expect(geminiConfig({ SETUP_THINKING: level }).thinking, level).toBe('medium')
+  })
+
+  it('the provider asks the model and level it was given', async () => {
+    const fetchFn = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: '{}' }] } }] }), { status: 200 }))
+    const provider = pickProvider({ GEMINI_API_KEY: 'test-key', SETUP_MODEL: 'gemini-3.5-flash', SETUP_THINKING: 'low' }, async () => undefined, fetchFn)
+    await provider(base, undefined)
+    const [url, init] = fetchFn.mock.calls[0] ?? []
+    expect(url).toBe(geminiUrl('gemini-3.5-flash'))
+    expect(JSON.parse(String(init?.body)).generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'low' })
+  })
+
+  it('a timeout writes the timing line too: model, thinking level, ms, aborted; and no content', async () => {
+    const lines: string[] = []
+    const never: Provider = (_req, signal) => new Promise((_resolve, reject) => signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))))
+    const answer = await handleSetup(base, 'v:a', {}, { counts: new DailyCounts(), now: Date.now, provider: never, timeoutMs: 30, log: (l) => lines.push(l), label: configLabel(geminiConfig({})) })
+    expect(answer).toEqual({ status: 504, body: { error: 'timeout' } })
+    expect(lines).toEqual(['[setup] gemini-3.5-flash-lite thinking medium 30 ms aborted'])
+    expect(lines.join('')).not.toMatch(/sneakers/i)
+  })
+})
+
