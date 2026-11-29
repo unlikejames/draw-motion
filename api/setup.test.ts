@@ -1,6 +1,7 @@
 import fc from 'fast-check'
 import { describe, expect, it, vi } from 'vitest'
-import { parseRecipe, PROMPT_MAX, VISITOR_DAILY, ANSWER_MAX_TOKENS } from '../src/ai/recipe'
+import { PLAN_MAX_TOKENS, PROMPT_MAX, VISITOR_DAILY } from '../src/ai/limits'
+import { busiestWords, parsePlan, repairPlan } from '../src/ai/plan'
 // (the Gemini key in these tests is the stand-in 'test-key'; real keys live only in the host's environment)
 import {
   DailyCounts,
@@ -8,28 +9,28 @@ import {
   GET,
   NOVA_MODEL_ID,
   NOVA_REGION,
+  PLAN_SCHEMA,
   POST,
-  RECIPE_SCHEMA,
   SYSTEM_PROMPT,
   dailyCap,
   geminiProvider,
   geminiText,
   handleSetup,
-  providerName,
+  mockPlan,
   mockProvider,
-  mockRecipe,
-  mockTexts,
   novaInput,
   parseRequest,
   pickProvider,
-  recipeFromText,
+  planFromText,
+  providerName,
   visitorKey,
 } from './setup'
 import type { Provider, SetupDeps, SetupRequest } from './setup'
+import { hookOf, moodOf, offersOf, productOf } from './mockDesigner'
 
 const req = (prompt: string, over: Partial<SetupRequest> = {}): SetupRequest => ({ prompt, size: 'reel', hasPhoto: false, ...over })
 const DAY = Date.UTC(2026, 9, 31, 12)
-const instant: Provider = async (r) => JSON.stringify(mockRecipe(r))
+const instant: Provider = async (r) => JSON.stringify(mockPlan(r))
 const deps = (over: Partial<SetupDeps> = {}): SetupDeps => ({ counts: new DailyCounts(), now: () => DAY, provider: instant, ...over })
 
 describe('request check (R4.2)', () => {
@@ -54,37 +55,46 @@ describe('request check (R4.2)', () => {
   })
 })
 
-describe('mock provider (R4.3): keywords', () => {
-  it('picks the template, feel and path from the words', () => {
-    expect(mockRecipe(req('A bouncy video for my new sneakers'))).toMatchObject({ template: 'product-reveal', feel: 'bounce' })
-    expect(mockRecipe(req('Sneakers 20% off this week'))).toMatchObject({ template: 'price-tag-drop', texts: ['20% off'] })
-    expect(mockRecipe(req('Shoes now $35'))).toMatchObject({ template: 'price-tag-drop', texts: ['$35'] })
-    // any currency sign still counts as a price
-    expect(mockRecipe(req('Shoes now €30'))).toMatchObject({ template: 'price-tag-drop', texts: ['€30'] })
-    expect(mockRecipe(req('Show off my new app'))).toMatchObject({ template: 'phone-slide-in', path: 'line' })
-    expect(mockRecipe(req('Opening for my brand'))).toMatchObject({ template: 'logo-pop' })
-    expect(mockRecipe(req('fast product shot'))).toMatchObject({ feel: 'zip' })
-    expect(mockRecipe(req('slow calm product shot'))).toMatchObject({ feel: 'glide' })
-    expect(mockRecipe(req('product going round in a circle'))).toMatchObject({ path: 'circle' })
-    expect(mockRecipe(req('product with a pause in the middle'))).toMatchObject({ pauses: [0.5] })
+describe('mock provider: the stand-in designer (not an AI, not a template picker)', () => {
+  it('designs a plan of its own: four beats, texts from the seller\'s words, no template anywhere', () => {
+    const plan = mockPlan(req('Make a bouncy reel for my new sneakers, 20% off this week', { hasPhoto: true }))
+    expect(JSON.stringify(plan)).not.toMatch(/template|product-reveal|price-tag|phone-slide|logo-pop/)
+    const texts = plan.objects.filter((o) => o.kind === 'text').map((o) => o.text)
+    expect(texts).toContain('20% off')
+    expect(texts[0]).toMatch(/sneakers/i)
+    expect(plan.objects.some((o) => o.kind === 'photo')).toBe(true)
+    expect(plan.paths.some((p) => p.feel === 'bounce')).toBe(true)
   })
 
-  it('keeps the chosen size; custom becomes reel in the recipe', () => {
-    expect(mockRecipe(req('shoe', { size: 'wide' })).size).toBe('wide')
-    expect(mockRecipe(req('shoe', { size: 'custom' })).size).toBe('reel')
+  it('takes the product, the offers and the mood from the words', () => {
+    expect(productOf('handmade leather bags, slow and classy')).toBe('handmade leather bags')
+    expect(productOf('coffee shop happy hour 3-5pm')).toMatch(/coffee/i)
+    expect(offersOf('phone case, 2 for $25')).toContain('2 for $25')
+    expect(offersOf('My burgers are $12 each')).toContain('$12 each')
+    expect(offersOf('coffee happy hour 3-5pm')).toContain('3-5pm')
+    expect(offersOf('yoga class, free first session')).toContain('free first session')
+    expect(hookOf('Say "Back in stock" now')).toBe('Back in stock')
+    expect(moodOf('slow and classy').feel).toBe('glide')
+    expect(moodOf('a bouncy video').feel).toBe('bounce')
   })
 
-  it('takes quoted lines and prices, at most 3 lines of 30', () => {
-    expect(mockTexts('Say "Back in stock" and $20')).toEqual(['Back in stock', '$20'])
-    expect(mockTexts('"a" "b" "c" "d"')).toHaveLength(3)
-    expect(mockTexts(`"${'x'.repeat(50)}"`)[0]).toHaveLength(30)
+  it('without a photo the hero is a bold shape, and nothing asks for a photo', () => {
+    const plan = mockPlan(req('Burgers $12 each'))
+    expect(plan.objects.some((o) => o.kind === 'photo')).toBe(false)
+    expect(plan.objects.some((o) => o.kind === 'shape')).toBe(true)
   })
 
-  it('[PBT] every prompt gives a valid recipe', () => {
+  it('[PBT] every prompt gives a structurally valid plan that repairs to something drawable', () => {
     fc.assert(
       fc.property(fc.string({ minLength: 1, maxLength: PROMPT_MAX }), fc.constantFrom('reel', 'post', 'wide', 'custom' as const), fc.boolean(), (prompt, size, hasPhoto) => {
-        expect(parseRecipe(mockRecipe({ prompt, size, hasPhoto }))).not.toBeNull()
+        const plan = parsePlan(JSON.parse(JSON.stringify(mockPlan({ prompt, size, hasPhoto }))))
+        expect(plan).not.toBeNull()
+        if (!plan) return
+        const { plan: fixed } = repairPlan(plan, { width: 1080, height: 1920, hasPhoto })
+        expect(fixed.objects.length).toBeGreaterThan(0)
+        expect(busiestWords(fixed)).toBeLessThanOrEqual(6)
       }),
+      { numRuns: 100 },
     )
   })
 
@@ -92,7 +102,7 @@ describe('mock provider (R4.3): keywords', () => {
     const sleep = vi.fn(async () => {})
     const text = await mockProvider(sleep)(req('shoe'))
     expect(sleep).toHaveBeenCalledWith(900)
-    expect(recipeFromText(text)).not.toBeNull()
+    expect(planFromText(text)).not.toBeNull()
   })
 })
 
@@ -129,15 +139,23 @@ describe('limits (R5.3)', () => {
   })
 })
 
-describe('provider answers are checked again (R3.2, R4.4)', () => {
-  it('invalid JSON or a bad recipe is a 502', async () => {
-    expect(await handleSetup(req('x'), 'v:a', {}, deps({ provider: async () => 'Sure! Here you go' }))).toEqual({ status: 502, body: { error: 'invalid' } })
-    expect((await handleSetup(req('x'), 'v:a', {}, deps({ provider: async () => '{"size":"huge"}' }))).status).toBe(502)
+describe('provider answers are checked again (strict plan, one retry, never a template)', () => {
+  it('words, or a plan that breaks the shape, are asked for a second time and then a 502', async () => {
+    const calls = vi.fn(async () => 'Sure! Here you go')
+    expect(await handleSetup(req('x'), 'v:a', {}, deps({ provider: calls }))).toEqual({ status: 502, body: { error: 'invalid' } })
+    expect(calls).toHaveBeenCalledTimes(2)
+    expect((await handleSetup(req('x'), 'v:a', {}, deps({ provider: async () => '{"template":"logo-pop"}' }))).status).toBe(502)
+  })
+
+  it('a bad first answer and a good second one is a 200', async () => {
+    const answers = ['not json', JSON.stringify(mockPlan(req('shoe')))]
+    const provider: Provider = async () => answers.shift() ?? ''
+    expect((await handleSetup(req('shoe'), 'v:a', {}, deps({ provider }))).status).toBe(200)
   })
 
   it('a fenced JSON answer is read', () => {
-    const r = mockRecipe(req('shoe'))
-    expect(recipeFromText('```json\n' + JSON.stringify(r) + '\n```')).toEqual(r)
+    const p = mockPlan(req('shoe'))
+    expect(planFromText('```json\n' + JSON.stringify(p) + '\n```')).toEqual(p)
   })
 
   it('a provider error is a 500, a slow one a 504', async () => {
@@ -161,7 +179,7 @@ describe('provider choice from env (R4.4, R4.5)', () => {
   it('each name gets its provider; Gemini with no key fails kindly (500), never calls out', async () => {
     const sleep = async () => {}
     const fetchFn = vi.fn<typeof fetch>()
-    expect(recipeFromText(await pickProvider({}, sleep, fetchFn)(req('shoe')))).not.toBeNull()
+    expect(planFromText(await pickProvider({}, sleep, fetchFn)(req('shoe')))).not.toBeNull()
     await expect(pickProvider({ SETUP_PROVIDER: 'nova' }, sleep, fetchFn)(req('shoe'))).rejects.toThrow(/SECOND OPTION|REAL PROVIDER SPOT|not switched on/)
     expect((await handleSetup(req('x'), 'v:a', {}, deps({ provider: pickProvider({ SETUP_PROVIDER: 'gemini' }, sleep, fetchFn) }))).status).toBe(500)
     expect(fetchFn).not.toHaveBeenCalled()
@@ -172,21 +190,21 @@ describe('provider choice from env (R4.4, R4.5)', () => {
     expect(NOVA_MODEL_ID).toBe('eu.amazon.nova-2-lite-v1:0')
     const input = novaInput(req('shoe'))
     expect(input.modelId).toBe(NOVA_MODEL_ID)
-    expect(input.inferenceConfig.maxTokens).toBe(ANSWER_MAX_TOKENS)
+    expect(input.inferenceConfig.maxTokens).toBe(PLAN_MAX_TOKENS)
   })
 })
 
 describe('Gemini provider (live; fetch is mocked, the key is a stand-in)', () => {
   const KEY = 'test-key'
-  const good = mockRecipe(req('Burgers, $12 each'))
+  const good = mockPlan(req('Burgers, $12 each'))
   const geminiAnswer = (text: string, status = 200) =>
     new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text }] } }] }), { status, headers: { 'content-type': 'application/json' } })
   const withFetch = (fetchFn: typeof fetch, timeoutMs?: number) => deps({ provider: geminiProvider(KEY, fetchFn), timeoutMs })
 
-  it('asks gemini-3.5-flash-lite with the key in a header, JSON with the recipe schema, minimal thinking, 400 tokens', async () => {
+  it('asks gemini-3.5-flash-lite with the key in a header, JSON with the plan schema, minimal thinking, the plan\'s token cap', async () => {
     const fetchFn = vi.fn<typeof fetch>(async () => geminiAnswer(JSON.stringify(good)))
     const answer = await handleSetup(req('Burgers, $12 each', { hasPhoto: true }), 'v:a', {}, withFetch(fetchFn))
-    expect(answer).toEqual({ status: 200, body: { recipe: good } })
+    expect(answer).toEqual({ status: 200, body: { plan: good } })
     const [url, init] = fetchFn.mock.calls[0] ?? []
     expect(url).toBe(GEMINI_URL)
     expect(String(url)).toContain('gemini-3.5-flash-lite:generateContent')
@@ -195,8 +213,8 @@ describe('Gemini provider (live; fetch is mocked, the key is a stand-in)', () =>
     const body = JSON.parse(String(init?.body))
     expect(body.generationConfig).toEqual({
       responseMimeType: 'application/json',
-      responseJsonSchema: RECIPE_SCHEMA,
-      maxOutputTokens: ANSWER_MAX_TOKENS,
+      responseJsonSchema: JSON.parse(JSON.stringify(PLAN_SCHEMA)),
+      maxOutputTokens: PLAN_MAX_TOKENS,
       thinkingConfig: { thinkingLevel: 'minimal' },
     })
     expect(body.generationConfig).not.toHaveProperty('temperature')
@@ -205,9 +223,9 @@ describe('Gemini provider (live; fetch is mocked, the key is a stand-in)', () =>
     expect(body.systemInstruction.parts[0].text).toBe(SYSTEM_PROMPT)
   })
 
-  it('bad JSON or a recipe that breaks the rules is a 502', async () => {
-    expect(await handleSetup(req('x'), 'v:a', {}, withFetch(async () => geminiAnswer('{"size": "reel",')))).toEqual({ status: 502, body: { error: 'invalid' } })
-    expect((await handleSetup(req('x'), 'v:a', {}, withFetch(async () => geminiAnswer(JSON.stringify({ ...good, texts: ['x'.repeat(31)] }))))).status).toBe(502)
+  it('bad JSON or a plan that breaks the shape is a 502 (after the one retry)', async () => {
+    expect(await handleSetup(req('x'), 'v:a', {}, withFetch(async () => geminiAnswer('{"duration": 6,')))).toEqual({ status: 502, body: { error: 'invalid' } })
+    expect((await handleSetup(req('x'), 'v:a', {}, withFetch(async () => geminiAnswer(JSON.stringify({ ...good, extra: true }))))).status).toBe(502)
     expect((await handleSetup(req('x'), 'v:a', {}, withFetch(async () => new Response('{}', { status: 200 })))).status).toBe(502)
   })
 
@@ -234,20 +252,41 @@ describe('Gemini provider (live; fetch is mocked, the key is a stand-in)', () =>
     expect(geminiText(null)).toBe('')
     expect(geminiText({ candidates: [] })).toBe('')
   })
+})
 
-  it('the instructions describe each template and carry the burger example', () => {
-    expect(SYSTEM_PROMPT).toMatch(/phone-slide-in = ONLY apps, websites or phone screens/)
-    expect(SYSTEM_PROMPT).toMatch(/price-tag-drop = any post with a price, discount or offer/)
-    expect(SYSTEM_PROMPT).toContain('"Burgers, $12 each"')
-    expect(SYSTEM_PROMPT).toContain('"texts":["Burgers","$12 each","Order now"]')
-    // dollars and things everyone knows (James, 28 Nov): no local currency or dishes in the instructions
-    expect((SYSTEM_PROMPT.match(/\p{Sc}/gu) ?? []).every((c) => c === '$')).toBe(true)
-    expect(SYSTEM_PROMPT.indexOf('$')).toBeLessThan(SYSTEM_PROMPT.indexOf('%'))
+describe('the instructions are motion principles, not templates (docs/design/ai-motion-brain.md)', () => {
+  it('name no template, give no finished example, and say no hashtags or emojis', () => {
+    expect(SYSTEM_PROMPT).not.toMatch(/product-reveal|price-tag-drop|phone-slide-in|logo-pop|template id|\bblank\b/i)
+    expect(SYSTEM_PROMPT).toMatch(/There are no templates/)
+    // no finished plan in the prompt (a line of JSON), and no worked example
+    expect(SYSTEM_PROMPT.split('\n').filter((l) => l.startsWith('{') || l.startsWith('"'))).toEqual([])
+    expect(SYSTEM_PROMPT).not.toMatch(/Examples?:/)
     expect(SYSTEM_PROMPT).toMatch(/No hashtags, no emojis/)
-    // every example in it is itself a valid recipe
-    const examples = SYSTEM_PROMPT.split('\n').filter((l) => l.startsWith('{'))
-    expect(examples).toHaveLength(3)
-    for (const e of examples) expect(parseRecipe(JSON.parse(e))).not.toBeNull()
+  })
+
+  it('carry the principles: beats, big type, about 6 words, staggered arrivals, calm background, contrast, the safe area', () => {
+    for (const part of [/hook/, /hero/, /offer/, /call to action/, /6 words/, /1 second per 3 words/, /80-150 ms/, /bounce only when the brief is playful/, /strongly contrasting/, /8% margin/, /12% at the bottom/, /5-8 seconds/]) {
+      expect(SYSTEM_PROMPT).toMatch(part)
+    }
+  })
+
+  it('describe every engine part the plan has', () => {
+    for (const word of ['line', 'arc', 'wave', 'zigzag', 's-curve', 'circle', 'spiral', 'point', 'glide', 'bounce', 'zip', 'steady', 'pop', 'wipe-left', 'wipe-up', 'fade', 'burst', 'pill', 'startAt', 'turnWithPath', 'backAndForth']) {
+      expect(SYSTEM_PROMPT).toContain(word)
+    }
+  })
+
+  it('dollars only; the seller\'s own words are reused exactly', () => {
+    expect((SYSTEM_PROMPT.match(/\p{Sc}/gu) ?? []).every((c) => c === '$')).toBe(true)
+    expect(SYSTEM_PROMPT).toMatch(/Reuse the seller's own words, prices, names and places exactly/)
+  })
+
+  it('the schema asks for exactly the plan, no template field, nothing extra', () => {
+    const schema = JSON.parse(JSON.stringify(PLAN_SCHEMA)) as { required: string[]; properties: Record<string, unknown>; additionalProperties: boolean }
+    expect(schema.required).toEqual(['duration', 'background', 'paths', 'objects'])
+    expect(Object.keys(schema.properties)).toEqual(['duration', 'background', 'paths', 'objects'])
+    expect(schema.additionalProperties).toBe(false)
+    expect(JSON.stringify(schema)).not.toMatch(/template/i)
   })
 })
 
@@ -268,7 +307,8 @@ describe('HTTP entry', () => {
       await vi.advanceTimersByTimeAsync(1000)
       const res = await pending
       expect(res.status).toBe(200)
-      expect(((await res.json()) as { recipe: { feel: string } }).recipe.feel).toBe('bounce')
+      const body = (await res.json()) as { plan: { duration: number; paths: { feel: string }[] } }
+      expect(body.plan.paths.some((p) => p.feel === 'bounce')).toBe(true)
     } finally {
       vi.useRealTimers()
       vi.unstubAllEnvs()

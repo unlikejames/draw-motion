@@ -71,7 +71,7 @@ export function luminance(hex: string): number {
 }
 
 /** The contrast ratio of two luminances (WCAG), 1 to 21. */
-const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+export const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
 
 /**
  * The colour of the selection box on a scene background (James, 2026-11-27): white on a dark background, black on a light

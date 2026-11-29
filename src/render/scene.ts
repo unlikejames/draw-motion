@@ -1,10 +1,15 @@
-import type { Path } from '../engine'
+import type { Appearance, Path } from '../engine'
 import type { Fill } from './fill'
 
 interface ObjectBase {
   id: string
   /** The path this object rides on. */
   pathId: string
+  /**
+   * When it is on screen and how it arrives, leaves and changes over its time there (the AI motion brain; the object
+   * card's Appear / Leave section). Absent: always there, as in every older scene. Its ride along the path starts at `startAt`.
+   */
+  look?: Appearance
   /** Extra turn in degrees, on top of the motion (Image, Shape and Text cards). Absent means 0. */
   rotation?: number
   /** True: turns along the path as it moves; false: stays upright. Absent: the path's own setting (older scenes). */
@@ -24,12 +29,25 @@ export type MotionObject =
   /** `size` is the width; `height` absent means as high as wide. A circle with another height is an oval. */
   | (ObjectBase & { kind: 'shape'; shape: ShapeKind; size: number; height?: number; fill: string })
   /** `fontFamily`: a Google Fonts family (Spec 4 task 9); absent means Inter (older scenes). */
-  | (ObjectBase & { kind: 'text'; text: string; fontSize: number; fontWeight: number; fill: string; fontFamily?: string })
+  | (ObjectBase & {
+      kind: 'text'
+      text: string
+      fontSize: number
+      fontWeight: number
+      fill: string
+      fontFamily?: string
+      /** Drawn in capitals (the text itself keeps its case). Absent: as typed. */
+      uppercase?: boolean
+      /** The text wraps to lines no wider than this, in scene pixels. Absent: one line. */
+      maxWidth?: number
+    })
 
 /** Scene size is the real pixel size of the exported video. */
 export interface Scene {
   width: number
   height: number
+  /** How long the scene lasts, in seconds (3-10). The clock of every object's look repeats at this. Absent: the longest path cycle. */
+  duration?: number
   /** A colour, or a linear gradient (Scene card). */
   background: Fill
   paths: Path[]

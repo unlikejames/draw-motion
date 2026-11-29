@@ -19,6 +19,8 @@ export function wholeLoops(loops: number): number {
  * A path with no objects counts once, with the default pauses.
  */
 export function sceneLapMs(scene: Scene): number {
+  // a scene with its own duration (the AI's) is exactly that long
+  if (scene.duration !== undefined && scene.duration > 0) return scene.duration * 1000
   let longest = 0
   for (const path of scene.paths) {
     const objects = objectsOnPath(scene, path.id)

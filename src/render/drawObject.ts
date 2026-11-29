@@ -1,4 +1,4 @@
-import type { Pose } from '../engine'
+import type { AppearanceState, Pose } from '../engine'
 import type { ImageStore } from './imageStore'
 import type { MotionObject } from './scene'
 
@@ -77,10 +77,56 @@ function drawBody(ctx: Ctx2D, object: MotionObject, images: ImageStore): void {
       ctx.font = textFont(object)
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      ctx.fillText(object.text, 0, 0)
+      const lines = textLines(ctx, object)
+      if (lines.length === 1) {
+        ctx.fillText(lines[0] ?? '', 0, 0)
+        return
+      }
+      const lh = object.fontSize * TEXT_LINE_HEIGHT
+      lines.forEach((line, k) => ctx.fillText(line, 0, (k - (lines.length - 1) / 2) * lh))
       return
     }
   }
+}
+
+/** Line height of a wrapped text, as a multiple of its font size. */
+export const TEXT_LINE_HEIGHT = 1.15
+
+/** The width of `text` in the current font; a context that cannot measure (a test stand-in) gets a rough estimate. */
+function widthOf(ctx: Ctx2D, text: string, fontSize: number): number {
+  const w = (ctx.measureText?.(text) as { width?: number } | undefined)?.width
+  return typeof w === 'number' && Number.isFinite(w) ? w : text.length * fontSize * 0.58
+}
+
+/**
+ * The lines a text is drawn in: capitals when `uppercase`, wrapped to `maxWidth` at spaces (a word longer than the width
+ * stays on a line of its own). Without either it is the text as it is, on one line. The font must already be set.
+ */
+export function textLines(ctx: Ctx2D, object: { text: string; fontSize: number; uppercase?: boolean; maxWidth?: number }): string[] {
+  const text = object.uppercase ? object.text.toUpperCase() : object.text
+  const limit = object.maxWidth
+  if (limit === undefined || !(limit > 0)) return [text]
+  const lines: string[] = []
+  let line = ''
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word
+    if (line && widthOf(ctx, next, object.fontSize) > limit) {
+      lines.push(line)
+      line = word
+    } else line = next
+  }
+  lines.push(line)
+  return lines
+}
+
+/** The box an object fills, centred on its pose, in scene pixels (a wipe reveals this box). */
+export function objectSize(ctx: Ctx2D, object: MotionObject): { width: number; height: number } {
+  if (object.kind === 'image') return { width: object.width, height: object.height }
+  if (object.kind === 'shape') return { width: object.size, height: object.height ?? object.size }
+  ctx.font = textFont(object)
+  const lines = textLines(ctx, object)
+  const width = Math.max(...lines.map((l) => widthOf(ctx, l, object.fontSize)))
+  return { width, height: object.fontSize * (lines.length === 1 ? 1.2 : TEXT_LINE_HEIGHT * lines.length) }
 }
 
 /**
@@ -101,14 +147,25 @@ export function objectTurn(object: MotionObject): number {
 
 /**
  * Draws one object, centred on its pose. It turns along the path when it faces its direction (its own setting, or the
- * path's when it has none: `facing`), plus its own Rotate. Never throws.
+ * path's when it has none: `facing`), plus its own Rotate. `look`: its opacity, scale and wipe at this moment. Never throws.
  */
-export function drawObject(ctx: Ctx2D, object: MotionObject, pose: Pose, images: ImageStore, facing = true): void {
+export function drawObject(ctx: Ctx2D, object: MotionObject, pose: Pose, images: ImageStore, facing = true, look?: AppearanceState): void {
   ctx.save()
   try {
     ctx.translate(pose.x, pose.y)
     const turn = (facing ? pose.angle : 0) + objectTurn(object)
     ctx.rotate(turn)
+    if (look) {
+      if (look.opacity !== 1) ctx.globalAlpha = look.opacity
+      if (look.scale !== 1) ctx.scale(look.scale, look.scale)
+      if (look.wipe.left < 1 || look.wipe.up < 1) {
+        // a wipe shows part of the object's own box: from its left edge, or from its bottom edge upwards
+        const { width, height } = objectSize(ctx, object)
+        ctx.beginPath()
+        ctx.rect(-width / 2 - 2, height / 2 - (height + 4) * look.wipe.up, (width + 4) * look.wipe.left, (height + 4) * look.wipe.up)
+        ctx.clip()
+      }
+    }
     drawBody(ctx, object, images)
   } catch {
     // A bad object must not stop the rest of the frame.

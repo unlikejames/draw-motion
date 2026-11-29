@@ -6,8 +6,9 @@ import { createFakeCtx } from '../../render/testCtx'
 import { ImageStore } from '../../render/imageStore'
 import { ImageLibrary } from '../../editor/imageLibrary'
 import editorCss from '../../editor/editor.css?raw'
-import { buildFromRecipe } from '../../ai/buildFromRecipe'
-import type { Recipe } from '../../ai/recipe'
+import { buildFromPlan } from '../../ai/buildFromPlan'
+import { repairPlan } from '../../ai/plan'
+import { samplePlan } from '../../ai/testPlan'
 import { LINES } from '../../ai/setupClient'
 import type { SetupAsk, SetupOptions, SetupResult } from '../../ai/setupClient'
 import { EXAMPLE_TICK_MS, PLACEHOLDER, STEP_MS, WAITING_STEP, statusSteps } from './DescribeBox'
@@ -29,7 +30,6 @@ vi.mock('voice-glow', () => ({
   },
 }))
 
-const recipe: Recipe = { size: 'reel', template: 'product-reveal', path: 'arc', feel: 'bounce', pauses: [], texts: ['20% off'] }
 type Request = (ask: SetupAsk, opts?: SetupOptions) => Promise<SetupResult>
 
 beforeEach(() => {
@@ -352,7 +352,7 @@ describe('Describe it: setting up (Figma 400:13104)', () => {
     expect(main.hasAttribute('inert')).toBe(true)
     expect(rule('.dm-start__main--busy')).toMatch(/opacity:\s*0?\.35/)
 
-    await act(async () => answer({ kind: 'recipe', recipe }))
+    await act(async () => answer({ kind: 'plan', plan: samplePlan }))
     expect(chips()).toEqual(['Reel 9:16', 'Drawing the path…'])
     await wait(STEP_MS)
     expect(chips()[1]).toBe('Picking the feel…')
@@ -361,11 +361,12 @@ describe('Describe it: setting up (Figma 400:13104)', () => {
     expect(document.querySelectorAll('.dm-describe__chip')).toHaveLength(2)
     expect(onOpen).not.toHaveBeenCalled()
     await wait(STEP_MS)
-    expect(onOpen).toHaveBeenCalledWith({ template: 'product-reveal', scene: buildFromRecipe(recipe, { size: { width: 1080, height: 1920 } }) })
+    const frame = { width: 1080, height: 1920 }
+    expect(onOpen).toHaveBeenCalledWith({ scene: buildFromPlan(repairPlan(samplePlan, { ...frame, hasPhoto: false }).plan, { size: frame }) })
   })
 
-  it('the status words for a recipe with no text', () => {
-    expect(statusSteps({ ...recipe, texts: [] })).toEqual(['Drawing the path…', 'Picking the feel…', 'Putting it together…'])
+  it('the status words for a plan with no text', () => {
+    expect(statusSteps({ ...samplePlan, objects: samplePlan.objects.filter((o) => o.kind !== 'text') })).toEqual(['Drawing the path…', 'Picking the feel…', 'Putting it together…'])
   })
 
   it('the glow runs only while the AI works: voice-glow, dither, its own colours, dark; the content above it', async () => {
@@ -390,7 +391,7 @@ describe('Describe it: setting up (Figma 400:13104)', () => {
     expect(motion.gather).toBe(0)
     expect(rule('.dm-describe__content')).toMatch(/z-index:\s*5/)
     // it stops when the result arrives
-    await act(async () => answer({ kind: 'recipe', recipe }))
+    await act(async () => answer({ kind: 'plan', plan: samplePlan }))
     await wait(STEP_MS * 4)
     expect(screen.queryByTestId('voice-beam')).toBeNull()
   })
@@ -426,7 +427,7 @@ describe('Describe it: setting up (Figma 400:13104)', () => {
       fireEvent.click(send())
       await wait(0)
       expect(((beams.at(-1)?.motion as () => { offset: number })()).offset).toBe(0)
-      await act(async () => answer({ kind: 'recipe', recipe }))
+      await act(async () => answer({ kind: 'plan', plan: samplePlan }))
       expect(chips()[1]).toBe('Writing “20% off”…')
       expect(editorCss).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-shimmer\s*{\s*animation:\s*none/)
     }))
@@ -452,7 +453,7 @@ describe('Describe it: setting up (Figma 400:13104)', () => {
     type('shoe')
     fireEvent.click(send())
     await wait(0)
-    await act(async () => answer({ kind: 'recipe', recipe }))
+    await act(async () => answer({ kind: 'plan', plan: samplePlan }))
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
     await wait(STEP_MS * 10)
     expect(onOpen).not.toHaveBeenCalled()
@@ -487,7 +488,7 @@ describe('Describe it: setting up (Figma 400:13104)', () => {
     type('shoe')
     fireEvent.click(send())
     await wait(0)
-    await act(async () => answer({ kind: 'recipe', recipe }))
+    await act(async () => answer({ kind: 'plan', plan: samplePlan }))
     await wait(STEP_MS * 5)
     const opened = onOpen.mock.calls[0]?.[0]
     expect(opened?.library).toBe(library)
@@ -509,7 +510,7 @@ describe('Describe it: setting up (Figma 400:13104)', () => {
     await wait(0)
     expect(request.mock.calls[0]?.[0].size).toBe('custom')
     expect(chips()[0]).toBe('1200 × 800')
-    await act(async () => answer({ kind: 'recipe', recipe }))
+    await act(async () => answer({ kind: 'plan', plan: samplePlan }))
     await wait(STEP_MS * 5)
     expect(onOpen.mock.calls[0]?.[0].scene).toMatchObject({ width: 1200, height: 800 })
   })

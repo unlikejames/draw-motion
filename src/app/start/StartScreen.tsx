@@ -15,9 +15,10 @@ import { FORMAT_SIZES } from '../../render/scene'
 import type { FormatId, Scene } from '../../render/scene'
 import { TEMPLATES, buildTemplate, closestFormat } from '../../templates/templates'
 import type { TemplateId } from '../../templates/templates'
-import { buildFromRecipe } from '../../ai/buildFromRecipe'
-import type { RecipePhoto } from '../../ai/buildFromRecipe'
-import type { Recipe } from '../../ai/recipe'
+import { buildFromPlan } from '../../ai/buildFromPlan'
+import type { PlanPhoto } from '../../ai/buildFromPlan'
+import { repairPlan } from '../../ai/plan'
+import type { Plan } from '../../ai/plan'
 import type { SetupAsk, SetupOptions, SetupResult } from '../../ai/setupClient'
 import logo from './assets/logo.svg'
 import web from './assets/web-v8.svg?raw'
@@ -44,7 +45,8 @@ export const DEFAULT_CUSTOM: Size = { width: 1200, height: 800 }
 
 /** What the start screen hands the app when a template or a set-up scene is opened. */
 export interface Opened {
-  template: TemplateId
+  /** The template that was opened; absent for a scene the AI designed (it has no template). */
+  template?: TemplateId
   scene: Scene
   /** "Describe it" with a photo: the pictures the scene already uses, and their files to keep with the project. */
   library?: ImageLibrary
@@ -139,9 +141,9 @@ export function StartScreen({
   }
 
   // the steps are done: the photo goes into a new picture library (it never leaves the browser), then the scene opens
-  const openRecipe = async (recipe: Recipe, file: File | null) => {
+  const openPlan = async (plan: Plan, file: File | null) => {
     let library: ImageLibrary | undefined
-    let photo: RecipePhoto | undefined
+    let photo: PlanPhoto | undefined
     if (file) {
       const lib = makeLibrary()
       const id = await lib.addFile(file).catch(() => null)
@@ -151,8 +153,13 @@ export function StartScreen({
         photo = { imageId: id, width: entry.width, height: entry.height, fileName: file.name }
       }
     }
-    const scene = buildFromRecipe(recipe, { size: sizeOfChoice(size), photo })
-    onOpen({ template: recipe.template, scene, ...(library && photo && file ? { library, files: [{ id: photo.imageId, blob: file }] } : {}) })
+    // the plan is repaired against the real frame (its size, and whether there is a photo), never replaced by a template;
+    // a plan with nothing left to draw is an error the box shows (it keeps the prompt), not a fallback scene
+    const frame = sizeOfChoice(size)
+    const { plan: safe } = repairPlan(plan, { width: frame.width, height: frame.height, hasPhoto: photo !== undefined })
+    if (safe.objects.length === 0) throw new Error('nothing to draw')
+    const scene = buildFromPlan(safe, { size: frame, photo })
+    onOpen({ scene, ...(library && photo && file ? { library, files: [{ id: photo.imageId, blob: file }] } : {}) })
   }
 
   // never scrolls: fit everything in the window (startLayout.ts)
@@ -180,7 +187,7 @@ export function StartScreen({
         <h1 id="dm-start-title" className="dm-start__title">
           What are you making today?
         </h1>
-        <DescribeBox size={size} onSize={setSize} onCustom={openCustom} onBusy={setBusy} onReady={openRecipe} request={request} />
+        <DescribeBox size={size} onSize={setSize} onCustom={openCustom} onBusy={setBusy} onReady={openPlan} request={request} />
       </Squircle>
       <div ref={main} className={busy ? 'dm-start__main dm-start__main--busy' : 'dm-start__main'} aria-busy={busy || undefined}>
         <section className="dm-start__templates" aria-labelledby="dm-start-templates">
