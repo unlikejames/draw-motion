@@ -7,7 +7,9 @@ import {
   BODY_MAX,
   CONTEXT_MAX,
   DailyCounts,
+  GEMINI_MAX_OUTPUT_TOKENS,
   GEMINI_URL,
+  PHOTO_MAX,
   GET,
   NOVA_MODEL_ID,
   NOVA_REGION,
@@ -15,6 +17,7 @@ import {
   POST,
   SYSTEM_PROMPT,
   dailyCap,
+  geminiBody,
   geminiProvider,
   geminiText,
   handleSetup,
@@ -245,24 +248,24 @@ describe('Gemini provider (live; fetch is mocked, the key is a stand-in)', () =>
     new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text }] } }] }), { status, headers: { 'content-type': 'application/json' } })
   const withFetch = (fetchFn: typeof fetch, timeoutMs?: number) => deps({ provider: geminiProvider(KEY, fetchFn), timeoutMs })
 
-  it('asks gemini-3.5-flash-lite with the key in a header, JSON with the plan schema, minimal thinking, the plan\'s token cap', async () => {
+  it('asks gemini-3.5-flash with the key in a header, JSON with the plan schema, medium thinking, room for the thinking', async () => {
     const fetchFn = vi.fn<typeof fetch>(async () => geminiAnswer(JSON.stringify(good)))
     const answer = await handleSetup(req('Burgers, $12 each', { hasPhoto: true }), 'v:a', {}, withFetch(fetchFn))
     expect(answer).toEqual({ status: 200, body: { plan: good } })
     const [url, init] = fetchFn.mock.calls[0] ?? []
     expect(url).toBe(GEMINI_URL)
-    expect(String(url)).toContain('gemini-3.5-flash-lite:generateContent')
+    expect(String(url)).toContain('models/gemini-3.5-flash:generateContent')
     expect(String(url)).not.toContain(KEY)
     expect((init?.headers as Record<string, string>)['x-goog-api-key']).toBe(KEY)
     const body = JSON.parse(String(init?.body))
     expect(body.generationConfig).toEqual({
       responseMimeType: 'application/json',
       responseJsonSchema: JSON.parse(JSON.stringify(PLAN_SCHEMA)),
-      maxOutputTokens: PLAN_MAX_TOKENS,
-      thinkingConfig: { thinkingLevel: 'minimal' },
+      maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS,
+      thinkingConfig: { thinkingLevel: 'medium' },
     })
     expect(body.generationConfig).not.toHaveProperty('temperature')
-    // only the prompt, the size and the photo flag go out, never a photo
+    // no photo was attached: only the words go out
     expect(JSON.parse(body.contents[0].parts[0].text)).toEqual({ prompt: 'Burgers, $12 each', size: 'reel', hasPhoto: true })
     expect(body.systemInstruction.parts[0].text).toBe(SYSTEM_PROMPT)
   })
@@ -327,8 +330,9 @@ describe('the instructions are motion principles, not templates (docs/design/ai-
 
   it('the schema asks for exactly the plan, no template field, nothing extra', () => {
     const schema = JSON.parse(JSON.stringify(PLAN_SCHEMA)) as { required: string[]; properties: Record<string, unknown>; additionalProperties: boolean }
-    expect(schema.required).toEqual(['duration', 'background', 'paths', 'objects'])
-    expect(Object.keys(schema.properties)).toEqual(['duration', 'background', 'paths', 'objects'])
+    expect(schema.required).toEqual(['concept', 'duration', 'background', 'paths', 'objects'])
+    // the concept is first: the model writes its idea before the design
+    expect(Object.keys(schema.properties)).toEqual(['concept', 'duration', 'background', 'paths', 'objects'])
     expect(schema.additionalProperties).toBe(false)
     expect(JSON.stringify(schema)).not.toMatch(/template/i)
   })
@@ -362,3 +366,61 @@ describe('HTTP entry', () => {
     expect(GET().status).toBe(405)
   })
 })
+
+describe('thinking, the concept, the photo and the context (29 Nov)', () => {
+  const base = { prompt: 'sneakers 20% off', size: 'reel', hasPhoto: true } as const
+  const deps = (provider: Provider, extra: Partial<SetupDeps> = {}): SetupDeps => ({ counts: new DailyCounts(), now: () => Date.UTC(2026, 10, 29), provider, ...extra })
+
+  it('the model is gemini-3.5-flash with medium thinking, and the output cap leaves room for the thinking', () => {
+    expect(GEMINI_URL).toContain('models/gemini-3.5-flash:generateContent')
+    expect(GEMINI_URL).not.toContain('lite')
+    const cfg = geminiBody(base).generationConfig
+    expect(cfg.thinkingConfig).toEqual({ thinkingLevel: 'medium' })
+    expect(cfg.maxOutputTokens).toBe(GEMINI_MAX_OUTPUT_TOKENS)
+    expect(GEMINI_MAX_OUTPUT_TOKENS).toBeGreaterThanOrEqual(PLAN_MAX_TOKENS + 6_000)
+  })
+
+  it('the photo goes as its own JPEG part, never inside the JSON words', () => {
+    const body = geminiBody({ ...base, photo: 'QUJD' })
+    const parts = body.contents[0]?.parts ?? []
+    expect(parts).toHaveLength(2)
+    expect(JSON.parse((parts[0] as { text: string }).text)).toEqual(base)
+    expect(parts[1]).toEqual({ inlineData: { mimeType: 'image/jpeg', data: 'QUJD' } })
+    expect(geminiBody(base).contents[0]?.parts).toHaveLength(1)
+  })
+
+  it('a request may carry a photo only with hasPhoto, as base64, within the limit', () => {
+    expect(parseRequest({ ...base, photo: 'QUJD' })?.photo).toBe('QUJD')
+    expect(parseRequest({ ...base, hasPhoto: false, photo: 'QUJD' })).toBeNull()
+    for (const photo of ['', 'not base64!', 5, 'A'.repeat(PHOTO_MAX + 1)]) expect(parseRequest({ ...base, photo }), String(photo).slice(0, 10)).toBeNull()
+  })
+
+  it('a whole plan with its concept fits the context limit, and the system prompt asks for the concept first', () => {
+    expect(JSON.stringify(mockPlan({ ...base, hasPhoto: false })).length).toBeLessThan(CONTEXT_MAX)
+    expect(SYSTEM_PROMPT).toMatch(/concept.*FIRST/)
+    expect(SYSTEM_PROMPT).toMatch(/WHOLE new plan/)
+    expect(SYSTEM_PROMPT).toMatch(/photo.*attached/i)
+  })
+
+  it('a plan that does not follow its own concept gets one more try; the second answer is taken', async () => {
+    const good = mockPlan({ ...base, hasPhoto: false })
+    const lost = { ...good, concept: { ...good.concept!, beats: good.concept!.beats.map((b) => ({ ...b, from: 8, to: 9 })) } }
+    const answers = [JSON.stringify(lost), JSON.stringify(good)]
+    const provider = vi.fn<Provider>(async () => answers.shift() ?? '')
+    expect((await handleSetup(base, 'v:a', {}, deps(provider))).status).toBe(200)
+    expect(provider).toHaveBeenCalledTimes(2)
+    // twice off: the plan is still taken (the repair stretches the beats), not an error
+    const again = vi.fn<Provider>(async () => JSON.stringify(lost))
+    expect((await handleSetup(base, 'v:b', {}, deps(again))).status).toBe(200)
+    expect(again).toHaveBeenCalledTimes(2)
+  })
+
+  it('the stand-in says so in its answer; a real provider does not', async () => {
+    const plan = mockPlan({ ...base, hasPhoto: false })
+    const mock = await handleSetup(base, 'v:a', {}, deps(async () => JSON.stringify(plan), { standIn: true }))
+    expect(mock).toEqual({ status: 200, body: { plan, standIn: true } })
+    const real = await handleSetup(base, 'v:b', {}, deps(async () => JSON.stringify(plan)))
+    expect(real).toEqual({ status: 200, body: { plan } })
+  })
+})
+

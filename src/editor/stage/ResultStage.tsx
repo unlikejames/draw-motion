@@ -10,7 +10,10 @@ import { repairPlan } from '../../ai/plan'
 import type { Plan } from '../../ai/plan'
 import { contextFor } from '../../ai/sceneContext'
 import { LINES, requestSetup } from '../../ai/setupClient'
-import { SLOW_LINE, useSlow } from '../../ai/useSlow'
+import { logRepair } from '../../ai/devLog'
+import { SLOW_LINE, useSlow, waitForFloor } from '../../ai/useSlow'
+import { drawableToJpeg } from '../../ai/photoJpeg'
+import { StandInLabel } from '../../app/start/StandInLabel'
 import { ErrorLine } from '../../app/start/ErrorLine'
 import type { SetupAsk, SetupOptions, SetupResult } from '../../ai/setupClient'
 import { nextNumber, openStage, shownVersion, stageReducer } from '../../ai/versions'
@@ -134,6 +137,8 @@ export interface ResultStageProps {
   scene: Scene
   /** The plan version 1 was built from, when it has one (then a change is sent as that plan). */
   plan?: Plan
+  /** Version 1 came from the stand-in designer (development only: a label says so). */
+  standIn?: boolean
   images: ImageStore
   /** "Use this": the version that shows becomes the scene. */
   onUse: (scene: Scene) => void
@@ -150,11 +155,12 @@ export interface ResultStageProps {
  * and its button is Stop. The new version arrives with a distortion wave (type "vertical"). Used by the start screen
  * (after "Describe it") and by "Edit with AI" in the editor.
  */
-export function ResultStage({ scene, plan, images, onUse, onClose, request = requestSetup }: ResultStageProps) {
+export function ResultStage({ scene, plan, standIn: openedStandIn = false, images, onUse, onClose, request = requestSetup }: ResultStageProps) {
   const [stage, dispatch] = useReducer(stageReducer, undefined, () => openStage(scene, plan))
   const [prompt, setPrompt] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [canTryAgain, setCanTryAgain] = useState(false)
+  const [standIn, setStandIn] = useState(openedStandIn)
   const [revealN, setRevealN] = useState<number | null>(null)
   const [examples, setExamples] = useState(true)
   const ask = useRef<AbortController | null>(null)
@@ -200,12 +206,23 @@ export function ResultStage({ scene, plan, images, onUse, onClose, request = req
     const ctrl = new AbortController()
     ask.current = ctrl
     const photo = sendPhoto
-    const result = await request({ prompt: text, size: 'custom', hasPhoto: photo !== undefined, context: contextFor(version) }, { signal: ctrl.signal })
+    const startedAt = Date.now()
+    // the photo as a small JPEG (its own picture from the images in this stage), so the AI designs around the real product
+    const entry = photo ? images.get(photo.imageId) : undefined
+    const jpeg = entry ? await drawableToJpeg(entry.source as Parameters<typeof drawableToJpeg>[0]) : undefined
+    const result = await request({ prompt: text, size: 'custom', hasPhoto: photo !== undefined, context: contextFor(version), ...(jpeg ? { photo: jpeg } : {}) }, { signal: ctrl.signal })
     if (ask.current !== ctrl) return // cancelled meanwhile
+    // the new version shows no earlier than 10 s after Send; Cancel works the whole time
+    if (result.kind === 'plan') {
+      await waitForFloor(startedAt, ctrl.signal)
+      if (ask.current !== ctrl) return
+    }
     ask.current = null
     if (result.kind === 'plan') {
       // repaired against this frame, never replaced by a template; nothing left to draw is an error, not a fallback scene
-      const { plan: safe } = repairPlan(result.plan, { ...frame, hasPhoto: photo !== undefined })
+      const { plan: safe, fixes } = repairPlan(result.plan, { ...frame, hasPhoto: photo !== undefined })
+      logRepair('result stage', result.plan, safe, fixes)
+      setStandIn(result.standIn === true)
       if (safe.objects.length > 0) {
         const built = buildFromPlan(safe, { size: frame, photo })
         setRevealN(madeN)
@@ -268,6 +285,7 @@ export function ResultStage({ scene, plan, images, onUse, onClose, request = req
             {making ? `Making version ${making.n}…` : "Here's your post"}
           </h2>
           <p className="dm-rstage__sub">{making ? `Version ${shownN} stays, so you can always go back` : `Version ${shownN} · press play to watch it move`}</p>
+          {standIn && import.meta.env.DEV ? <StandInLabel /> : null}
         </div>
 
 

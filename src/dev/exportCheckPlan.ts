@@ -1,4 +1,4 @@
-import { designPlan } from '../../api/mockDesigner'
+import { designPlan } from '../../server/mockDesigner'
 import { parsePlan, repairPlan } from '../ai/plan'
 import type { Plan, PlanObject } from '../ai/plan'
 import type { Scene } from '../render/scene'

@@ -191,5 +191,16 @@ export function designPlan(req: DesignRequest & { context?: string }): Plan {
   objects.push(base({ kind: 'shape', pathId: 'cta', shape: 'pill', color: mood.accent, size: wide ? 22 : 46, startAt: d * 0.72, endAt: d, enter: 'pop', enterDuration: 0.4 }))
   objects.push(base({ kind: 'text', pathId: 'cta', text: mood.cta, style: style(wide ? 6 : 5, '#000000', 900), startAt: d * 0.72 + 0.15, endAt: d, enter: 'fade', enterDuration: 0.3 }))
 
-  return { duration: d, background: mood.background, paths, objects }
+  // the concept the stand-in writes first (fixed words, not thinking): the beats it just built, so plan and concept agree
+  const r = (v: number) => Math.round(v * 10) / 10
+  const concept = {
+    idea: `Hook with "${hook}", show the ${req.hasPhoto ? 'product' : 'shape'} as the hero, land the offer, end on a call to action.`,
+    beats: [
+      { from: 0, to: r(d * 0.3), what: 'The hook arrives, big and short', why: 'It stops the scroll' },
+      { from: r(d * 0.3), to: r(d * 0.55), what: 'The hero and the offer arrive', why: 'The product and the reason to care' },
+      { from: r(d * 0.55), to: r(d * 0.7), what: 'The offer holds', why: 'Time to read the numbers' },
+      { from: r(d * 0.7), to: d, what: 'The call to action pops in', why: 'Tell them what to do next' },
+    ],
+  }
+  return { concept, duration: d, background: mood.background, paths, objects }
 }

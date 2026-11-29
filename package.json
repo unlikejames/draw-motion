@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "vite",
     "test": "vitest run",
-    "build": "tsc --noEmit && vite build",
-    "lint": "eslint src scripts api",
-    "check": "npm run lint && npm run test && npm run build"
+    "build:api": "node scripts/bundle-api.mjs",
+    "build": "tsc --noEmit && npm run build:api && vite build",
+    "lint": "eslint src scripts server",
+    "check": "npm run build:api && npm run lint && npm run test && npm run build"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

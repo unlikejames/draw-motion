@@ -18,13 +18,25 @@ describe('requestSetup (R3.4, R5.4)', () => {
     expect(await requestSetup(ask, { fetchFn: bad, visitor: 'visitor-1' })).toEqual({ kind: 'error', line: LINES.retry, retry: true })
   })
 
-  it('sends only the prompt, size and photo flag, never the photo', async () => {
+  it('sends the prompt, size and photo flag, and the small JPEG only when there is a photo; a file or a Blob is never sent', async () => {
     const fetchFn = vi.fn<typeof fetch>(async () => answer(200, { plan }))
-    await requestSetup({ ...ask, photo: new Blob(['img']) } as typeof ask, { fetchFn, visitor: 'visitor-1' })
+    await requestSetup({ ...ask, photo: new Blob(['img']) } as unknown as typeof ask, { fetchFn, visitor: 'visitor-1' })
     const [url, init] = fetchFn.mock.calls[0] ?? []
     expect(url).toBe('/api/setup')
     expect(JSON.parse(String(init?.body))).toEqual({ prompt: 'Sneakers 20% off', size: 'reel', hasPhoto: true })
     expect((init?.headers as Record<string, string>)['x-dm-visitor']).toBe('visitor-1')
+    await requestSetup({ ...ask, photo: 'QUJD' }, { fetchFn, visitor: 'visitor-1' })
+    expect(JSON.parse(String(fetchFn.mock.calls[1]?.[1]?.body))).toEqual({ prompt: 'Sneakers 20% off', size: 'reel', hasPhoto: true, photo: 'QUJD' })
+    // no photo flag: nothing about a photo goes out
+    await requestSetup({ ...ask, hasPhoto: false, photo: 'QUJD' }, { fetchFn, visitor: 'visitor-1' })
+    expect(JSON.parse(String(fetchFn.mock.calls[2]?.[1]?.body))).not.toHaveProperty('photo')
+  })
+
+  it('tells the editor when the stand-in designer answered', async () => {
+    const standIn = await requestSetup(ask, { fetchFn: async () => answer(200, { plan, standIn: true }), visitor: 'visitor-1' })
+    expect(standIn).toEqual({ kind: 'plan', plan, standIn: true })
+    const real = await requestSetup(ask, { fetchFn: async () => answer(200, { plan }), visitor: 'visitor-1' })
+    expect(real).toEqual({ kind: 'plan', plan })
   })
 
   it('limits, server errors and network errors give kind lines', async () => {

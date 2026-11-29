@@ -24,18 +24,19 @@ describe('secrets check (Spec 5, R6)', () => {
     expect(checkLine("modelId: 'eu.amazon.nova-2-lite-v1:0'")).toEqual([])
     expect(checkLine('amazon.nova-2-lite-v1:0')).toEqual([])
     expect(checkLine(`modelId: '${other('eu.amazon', 'nova-pro-v1:0')}'`)).toEqual([
-      { kind: 'model', detail: `model id "${other('eu.amazon', 'nova-pro-v1:0')}" is not Gemini 3.5 Flash Lite or Amazon Nova 2 Lite` },
+      { kind: 'model', detail: `model id "${other('eu.amazon', 'nova-pro-v1:0')}" is not Gemini 3.5 Flash (or Flash Lite) or Amazon Nova 2 Lite` },
     ])
     expect(checkLine(`'${other('anthropic', 'claude' + '-3-haiku')}'`)[0]?.kind).toBe('model')
     expect(checkLine(`model: '${'gpt' + '-4o-mini'}'`)[0]?.kind).toBe('model')
   })
 
-  it('allows Gemini 3.5 Flash Lite (live), flags other Gemini models', () => {
+  it('allows Gemini 3.5 Flash (live) and Flash Lite, flags other Gemini models', () => {
     expect(checkLine("export const GEMINI_MODEL_ID = 'gemini-3.5-flash-lite'")).toEqual([])
     expect(checkLine('models/gemini-3.5-flash-lite:generateContent')).toEqual([])
     expect(checkLine('The live model is gemini-3.5-flash-lite.')).toEqual([])
     expect(checkLine(`'${'gemini' + '-3.6-flash'}'`)[0]?.kind).toBe('model')
-    expect(checkLine(`'${'gemini' + '-3.5-flash'}'`)[0]?.kind).toBe('model')
+    expect(checkLine(`'${'gemini' + '-3.5-flash'}'`)).toEqual([]) // Flash is the live model since 29 Nov
+    expect(checkLine(`'${'gemini' + '-3.5-pro'}'`)[0]?.kind).toBe('model')
   })
 
   it('blocks Google API keys, not the variable name', () => {

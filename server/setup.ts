@@ -10,7 +10,7 @@
  * Only the prompt, the size and a "has a photo" flag arrive here. The photo itself never leaves the browser.
  */
 import { PLAN_MAX_TOKENS, PROMPT_MAX, TIMEOUT_MS, VISITOR_DAILY, cleanPrompt } from '../src/ai/limits'
-import { LIMITS, OBJECT_KINDS, OBJECT_SHAPES, PLAN_FEELS, PLAN_SHAPES, TEXT_WEIGHTS, parsePlan } from '../src/ai/plan'
+import { LIMITS, OBJECT_KINDS, OBJECT_SHAPES, PLAN_FEELS, PLAN_SHAPES, TEXT_WEIGHTS, conceptProblems, parsePlan } from '../src/ai/plan'
 import type { Plan } from '../src/ai/plan'
 import { REVEALS } from '../src/engine'
 import { designPlan } from './mockDesigner'
@@ -24,14 +24,21 @@ export interface SetupRequest {
   size: RequestSize
   hasPhoto: boolean
   /**
-   * Edit with AI: the current version in words or as its plan (never a picture), so the prompt is a change to it. At most
-   * CONTEXT_MAX characters. Absent for a first set-up.
+   * Edit with AI: the current version as its whole plan (JSON, with its concept) or, when it has none, in words, so the
+   * prompt is a change to it. At most CONTEXT_MAX characters. Absent for a first set-up.
    */
   context?: string
+  /**
+   * The seller's product photo as a JPEG of at most 512 px on its longer side, in base64 (no "data:" prefix), so the AI can
+   * design around the real product. Only with `hasPhoto`. Sent to Gemini and nowhere else; never stored or logged.
+   */
+  photo?: string
 }
 
-/** The longest "current version" text the server accepts. */
-export const CONTEXT_MAX = 4_000
+/** The longest "current version" text the server accepts: a whole plan with its concept is about 6,000 characters. */
+export const CONTEXT_MAX = 12_000
+/** The longest photo (base64 characters) the server accepts: a 512 px JPEG is about 40-120 KB. */
+export const PHOTO_MAX = 300_000
 
 /**
  * What the provider is asked. It answers with text that should be a motion plan as JSON. `signal` aborts the call when the
@@ -60,7 +67,7 @@ export interface SetupEnv {
 }
 
 export type SetupAnswer =
-  | { status: 200; body: { plan: Plan } }
+  | { status: 200; body: { plan: Plan; standIn?: true } }
   | { status: 400 | 405 | 413; body: { error: 'bad-request' } }
   | { status: 429; body: { error: 'limit'; scope: 'visitor' | 'everyone' } }
   | { status: 502; body: { error: 'invalid' } }
@@ -70,7 +77,7 @@ export type SetupAnswer =
 /** The provider has this long before the server gives up (the browser gives up a little later, at TIMEOUT_MS). */
 export const PROVIDER_TIMEOUT_MS = TIMEOUT_MS - 3_000
 /** Bodies longer than this are refused before parsing. */
-export const BODY_MAX = 2_000 + CONTEXT_MAX + 500
+export const BODY_MAX = 2_000 + CONTEXT_MAX + PHOTO_MAX + 500
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Limits (R5.3): kept in memory per function instance and reset each day (DECISIONS: a shared store would be exact).
@@ -113,14 +120,22 @@ export function parseRequest(body: unknown): SetupRequest | null {
   const b = body as Record<string, unknown>
   const keys = Object.keys(b)
   const required = ['prompt', 'size', 'hasPhoto']
-  if (!required.every((k) => keys.includes(k)) || !keys.every((k) => required.includes(k) || k === 'context')) return null
+  if (!required.every((k) => keys.includes(k)) || !keys.every((k) => required.includes(k) || k === 'context' || k === 'photo')) return null
   const prompt = cleanPrompt(b.prompt)
   if (prompt === null) return null
   if (typeof b.size !== 'string' || !(REQUEST_SIZES as readonly string[]).includes(b.size)) return null
   if (typeof b.hasPhoto !== 'boolean') return null
-  if (!('context' in b)) return { prompt, size: b.size as RequestSize, hasPhoto: b.hasPhoto }
-  if (typeof b.context !== 'string' || b.context.length === 0 || b.context.length > CONTEXT_MAX) return null
-  return { prompt, size: b.size as RequestSize, hasPhoto: b.hasPhoto, context: b.context }
+  const req: SetupRequest = { prompt, size: b.size as RequestSize, hasPhoto: b.hasPhoto }
+  if ('context' in b) {
+    if (typeof b.context !== 'string' || b.context.length === 0 || b.context.length > CONTEXT_MAX) return null
+    req.context = b.context
+  }
+  if ('photo' in b) {
+    // a base64 JPEG, only when the seller attached a photo
+    if (b.hasPhoto !== true || typeof b.photo !== 'string' || b.photo.length === 0 || b.photo.length > PHOTO_MAX || !/^[A-Za-z0-9+/]+={0,2}$/.test(b.photo)) return null
+    req.photo = b.photo
+  }
+  return req
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -166,8 +181,10 @@ export const SYSTEM_PROMPT = [
   '- Motion always has a job. Things enter (slide in along a path, drop in with a bounce, pop up from small, fade, wipe), get emphasis (a short hold, a pulse, a small overshoot), then leave, or the beat cuts to the next.',
   '- Things that arrive together arrive one after another, 80-150 ms apart, never all at once. Enter fast and settle slowly. Use bounce only when the brief is playful, and glide for calm or classy ones.',
   '- One hero at a time. Keep the background calm: a solid or a soft gradient. Make the text and the background strongly contrasting.',
-  '- Decide the beats in your head first, then write the plan.',
-  '- When the request has a "context", it is the current version (its plan, or a summary of the scene). The seller\'s words are then a change to make to it: keep everything they did not ask to change (the words, the colours, the photo, the length), change what they asked, and answer with the whole new plan.',
+  '- Think before you design. Write the "concept" FIRST: one sentence with the idea, and 3-4 beats. Each beat has from and to (seconds on the scene clock), what happens, and why (the job it does for the viewer). Beats follow each other and together cover the whole duration.',
+  '- Then write the plan so it follows the concept: every object starts (startAt) inside the beat it belongs to, and the duration is where the last beat ends. A plan that does not follow its own concept is wrong.',
+  '- When a photo of the product is attached, look at it. Pick the background and text colours from the product\'s own colours so it stands out, size and place the photo by its shape (a tall bottle, a wide shoe, a round box), and leave the space around it for the words.',
+  '- When the request has a "context", it is the current version: its whole plan as JSON with its concept (or, for a scene with no plan, a summary of it). The seller\'s words are then a change to make to it: keep everything they did not ask to change (the words, the colours, the photo, the length, the beats that are still right), change what they asked, update the concept to match, and answer with the WHOLE new plan.',
   '',
   'WORDS',
   '- Reuse the seller\'s own words, prices, names and places exactly. Do not invent facts, prices or claims. No hashtags, no emojis.',
@@ -181,6 +198,26 @@ const reveal = { type: 'string', enum: [...REVEALS] } as const
 export const PLAN_SCHEMA = {
   type: 'object',
   properties: {
+    // first on purpose: the model writes its idea before the design, and the design follows it
+    concept: {
+      type: 'object',
+      properties: {
+        idea: { type: 'string', maxLength: 200 },
+        beats: {
+          type: 'array',
+          minItems: 3,
+          maxItems: 4,
+          items: {
+            type: 'object',
+            properties: { from: NUMBER, to: NUMBER, what: { type: 'string', maxLength: 160 }, why: { type: 'string', maxLength: 160 } },
+            required: ['from', 'to', 'what', 'why'],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ['idea', 'beats'],
+      additionalProperties: false,
+    },
     duration: { type: 'number', minimum: LIMITS.duration[0], maximum: LIMITS.duration[1] },
     background: {
       type: 'object',
@@ -253,29 +290,39 @@ export const PLAN_SCHEMA = {
       },
     },
   },
-  required: ['duration', 'background', 'paths', 'objects'],
+  required: ['concept', 'duration', 'background', 'paths', 'objects'],
   additionalProperties: false,
 } as const
 
 // ---------------------------------------------------------------------------------------------------------------------
-// >>> LIVE PROVIDER: Google Gemini 3.5 Flash Lite (Gemini API, REST) <<<
+// >>> LIVE PROVIDER: Google Gemini 3.5 Flash (Gemini API, REST) <<<
 //
 // On with SETUP_PROVIDER=gemini, or by default when GEMINI_API_KEY is set (a secret in Vercel, never in code).
-// Structured output (JSON with the plan schema), the lowest thinking level, the answer capped at PLAN_MAX_TOKENS.
+// Structured output (JSON with the plan schema, the concept first), medium thinking, the product photo as a small JPEG.
 
-export const GEMINI_MODEL_ID = 'gemini-3.5-flash-lite'
+export const GEMINI_MODEL_ID = 'gemini-3.5-flash'
+/**
+ * The most Gemini may write, thinking included (thinking tokens count against it): medium thinking is a few thousand tokens
+ * and the plan itself about PLAN_MAX_TOKENS.
+ */
+export const GEMINI_MAX_OUTPUT_TOKENS = PLAN_MAX_TOKENS + 8_000
 export const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_ID}:generateContent`
 
 /** The generateContent body for a request. */
 export function geminiBody(req: SetupRequest) {
+  const { photo, ...ask } = req
+  // the words as JSON, then the photo as its own part (never inside the JSON text)
+  const parts: ({ text: string } | { inlineData: { mimeType: 'image/jpeg'; data: string } })[] = [{ text: JSON.stringify(ask) }]
+  if (photo) parts.push({ inlineData: { mimeType: 'image/jpeg', data: photo } })
   return {
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-    contents: [{ role: 'user', parts: [{ text: JSON.stringify(req) }] }],
+    contents: [{ role: 'user', parts }],
     generationConfig: {
       responseMimeType: 'application/json',
       responseJsonSchema: PLAN_SCHEMA,
-      maxOutputTokens: PLAN_MAX_TOKENS,
-      thinkingConfig: { thinkingLevel: 'minimal' },
+      maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS,
+      // "minimal" is no thinking; "medium" lets it plan the beats before it writes the plan
+      thinkingConfig: { thinkingLevel: 'medium' },
     },
   }
 }
@@ -326,7 +373,7 @@ export function novaInput(req: SetupRequest) {
   return {
     modelId: NOVA_MODEL_ID,
     system: [{ text: SYSTEM_PROMPT }],
-    messages: [{ role: 'user' as const, content: [{ text: JSON.stringify(req) }] }],
+    messages: [{ role: 'user' as const, content: [{ text: JSON.stringify({ ...req, photo: undefined }) }] }],
     inferenceConfig: { maxTokens: PLAN_MAX_TOKENS, temperature: 0.4 },
   }
 }
@@ -368,6 +415,8 @@ export interface SetupDeps {
   now: () => number
   provider: Provider
   timeoutMs?: number
+  /** True when the provider is the stand-in designer (not an AI): the answer says so, so the editor can show a label. */
+  standIn?: boolean
 }
 
 /** The whole server-side job, without HTTP: check, count, ask, check again. */
@@ -392,7 +441,9 @@ export async function handleSetup(body: unknown, visitor: string, env: SetupEnv,
       const text = await Promise.race([deps.provider(req, ctrl.signal), timeout])
       if (text === 'timeout') return { status: 504, body: { error: 'timeout' } }
       const plan = planFromText(text)
-      if (plan) return { status: 200, body: { plan } }
+      // a plan whose timing does not follow its own concept gets one more try; the second answer is taken (the repair then
+      // stretches the beats to the objects), so a slightly untidy design never becomes an error
+      if (plan && (attempt === 1 || conceptProblems(plan).length === 0)) return { status: 200, body: deps.standIn ? { plan, standIn: true } : { plan } }
     }
     return { status: 502, body: { error: 'invalid' } }
   } catch (err) {
@@ -437,6 +488,7 @@ export async function POST(request: Request): Promise<Response> {
     counts: sharedCounts,
     now: Date.now,
     provider: pickProvider(env, sleep),
+    standIn: providerName(env) === 'mock',
   })
   return json(answer.status, answer.body)
 }

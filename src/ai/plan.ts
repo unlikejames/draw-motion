@@ -109,7 +109,27 @@ export interface PlanObject {
   opacityTo: number
 }
 
+/** One beat of the concept: a stretch of the video, what happens in it and why. */
+export interface PlanBeat {
+  /** Seconds, on the scene's clock. */
+  from: number
+  to: number
+  what: string
+  why: string
+}
+
+/**
+ * The idea the AI wrote down before it designed anything (the first field of the plan): one sentence, and 3-4 beats that
+ * say what happens when and why. The objects' times follow the beats. Kept in the version, so Edit with AI can build on it.
+ */
+export interface PlanConcept {
+  idea: string
+  beats: PlanBeat[]
+}
+
 export interface Plan {
+  /** Absent in plans made before 29 Nov; the AI always writes it first. */
+  concept?: PlanConcept
   /** Seconds */
   duration: number
   background: PlanBackground
@@ -204,13 +224,31 @@ function parseObject(v: unknown): PlanObject | null {
   return out
 }
 
+function parseConcept(v: unknown): PlanConcept | null {
+  if (!isObject(v) || !exactKeys(v, ['idea', 'beats']) || typeof v.idea !== 'string') return null
+  if (!Array.isArray(v.beats) || v.beats.length < 3 || v.beats.length > 4) return null
+  const beats: PlanBeat[] = []
+  for (const b of v.beats) {
+    if (!isObject(b) || !exactKeys(b, ['from', 'to', 'what', 'why']) || !finite(b.from) || !finite(b.to)) return null
+    if (typeof b.what !== 'string' || typeof b.why !== 'string') return null
+    beats.push({ from: b.from, to: b.to, what: b.what, why: b.why })
+  }
+  return { idea: v.idea, beats }
+}
+
 /**
  * The plan when `value` is structurally exactly one (the keys, the types, the word lists, #RRGGBB colours), else null.
  * Returns a fresh copy. Numbers may be out of range: `repairPlan` brings them in.
  */
 export function parsePlan(value: unknown): Plan | null {
-  if (!isObject(value) || !exactKeys(value, ['duration', 'background', 'paths', 'objects'])) return null
+  if (!isObject(value) || !exactKeys(value, ['duration', 'background', 'paths', 'objects'], ['concept'])) return null
   if (!finite(value.duration)) return null
+  let concept: PlanConcept | undefined
+  if ('concept' in value) {
+    const c = parseConcept(value.concept)
+    if (!c) return null
+    concept = c
+  }
   const background = parseBackground(value.background)
   if (!background) return null
   if (!Array.isArray(value.paths) || value.paths.length < 1 || value.paths.length > 12) return null
@@ -227,7 +265,53 @@ export function parsePlan(value: unknown): Plan | null {
     if (!object) return null
     objects.push(object)
   }
-  return { duration: value.duration, background, paths, objects }
+  return { ...(concept ? { concept } : {}), duration: value.duration, background, paths, objects }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The concept: the beats and the plan's timing have to agree.
+
+/** How far an object may start outside every beat before the plan and its concept are said to disagree, in seconds. */
+export const BEAT_SLACK = 0.5
+
+/** The beat that starts at `at` seconds (within the slack), or null. */
+const beatAt = (beats: readonly PlanBeat[], at: number): PlanBeat | null => beats.find((b) => at >= b.from - BEAT_SLACK && at <= b.to + BEAT_SLACK) ?? null
+
+/**
+ * Where the plan and its concept disagree, in plain words (empty: they agree). A plan with no concept is a problem for a
+ * live answer (the AI must write one); a beat outside the scene, or an object that starts when no beat is running, is too.
+ */
+export function conceptProblems(plan: Plan): string[] {
+  const c = plan.concept
+  if (!c) return ['the plan has no concept']
+  const problems: string[] = []
+  for (const b of c.beats) if (!(b.from >= -BEAT_SLACK && b.to <= plan.duration + BEAT_SLACK && b.to > b.from)) problems.push(`a beat (${b.from}-${b.to} s) is outside the ${plan.duration} s scene`)
+  for (const o of plan.objects) if (!beatAt(c.beats, o.startAt)) problems.push(`an object starts at ${o.startAt} s when no beat is running`)
+  return problems
+}
+
+const cleanLine = (s: string, max: number): string => s.replace(/\s+/g, ' ').trim().slice(0, max)
+
+/** The concept brought in line with the repaired plan: tidy words, beats inside the scene in order, and every object inside a beat. */
+function fitConcept(c: PlanConcept, duration: number, objects: readonly PlanObject[], note: (s: string) => void): PlanConcept {
+  const beats = c.beats
+    .map((b) => {
+      const from = round3(clamp(b.from, 0, duration - 0.2))
+      const to = round3(clamp(b.to, from + 0.2, duration))
+      return { from, to, what: cleanLine(b.what, 160), why: cleanLine(b.why, 160) }
+    })
+    .sort((a, b) => a.from - b.from)
+  // an object that starts when no beat runs: the nearest beat stretches to cover it (the plan's timing wins, the words stay)
+  for (const o of objects) {
+    if (beatAt(beats, o.startAt)) continue
+    const nearest = beats.reduce((best, b) => (Math.min(Math.abs(o.startAt - b.from), Math.abs(o.startAt - b.to)) < Math.min(Math.abs(o.startAt - best.from), Math.abs(o.startAt - best.to)) ? b : best))
+    if (o.startAt < nearest.from) nearest.from = round3(Math.max(0, o.startAt))
+    else nearest.to = round3(Math.min(duration, Math.max(nearest.to, o.startAt + 0.3)))
+    note('a beat was stretched to cover when an object starts')
+  }
+  const next = { idea: cleanLine(c.idea, 200), beats }
+  if (JSON.stringify(next) !== JSON.stringify(c)) note('the concept was tidied')
+  return next
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -510,7 +594,8 @@ function repairOnce(input: Plan, frame: Frame): Repaired {
     return { ...o, style: { ...o.style, color } }
   })
 
-  return { plan: { duration, background, paths, objects }, fixes }
+  const concept = input.concept ? fitConcept(input.concept, duration, objects, note) : undefined
+  return { plan: { ...(concept ? { concept } : {}), duration, background, paths, objects }, fixes }
 }
 
 /**

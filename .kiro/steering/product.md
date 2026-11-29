@@ -42,5 +42,5 @@ Mobile/phone layout, accounts and login, server rendering, audio, collaboration,
 - Desktop only (min width 1280px). Show a friendly "open on a desktop" note on small screens.
 - No login. Everything works for a judge who just opens the URL.
 - Plain, friendly wording in the UI. No jargon like "keyframe", "easing curve" or "Bézier"; say "feel", "path", "speed".
-- Never upload user images anywhere. All rendering happens in the browser.
+- Never upload user images anywhere. All rendering happens in the browser. One exception (James, 29 Nov): with "Describe it" and "Edit with AI", a 512 px JPEG copy of the product photo is sent to the AI (Gemini) so it can design around the real product. It is not stored or logged.
 - This is a new build for Kiroween 2026. Do not copy code from the earlier Figma Makeathon prototype.

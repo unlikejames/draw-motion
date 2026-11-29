@@ -7,7 +7,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 /**
- * In development, `/api/setup` is served by the same `api/setup.ts` the host runs (Spec 5), so the start screen's
+ * In development, `/api/setup` is served by the same `server/setup.ts` the host runs (Spec 5), so the start screen's
  * "Describe it" box works with `npm run dev`. Loaded through Vite, so edits to the file apply without a restart.
  */
 function devSetupApi(): Plugin {
@@ -24,7 +24,7 @@ function devSetupApi(): Plugin {
         // the stage's "making" state (Figma 07) and then the wave as it arrives can be looked at
         const wait = Number(new URL(req.headers.referer ?? 'http://x/').searchParams.get('apiwait') ?? 0)
         if (wait > 0 && Buffer.concat(chunks).includes('"context"')) await new Promise((r) => setTimeout(r, Math.min(wait, 120000)))
-        const mod = (await server.ssrLoadModule('/api/setup.ts')) as {
+        const mod = (await server.ssrLoadModule('/server/setup.ts')) as {
           POST: (r: Request) => Promise<Response>
           GET: () => Response
         }
@@ -75,7 +75,7 @@ export default defineConfig({
     testTimeout: 30000,
     // Lets tests read the shared stylesheet as text (?raw).
     css: { include: [/(ui|editor)\.css/] },
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.ts', 'api/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.ts', 'server/**/*.test.ts'],
     // the guides start as already seen in every test (src/testSetup.ts)
     setupFiles: ['src/testSetup.ts'],
   },

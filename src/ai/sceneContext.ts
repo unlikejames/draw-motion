@@ -1,12 +1,13 @@
 /**
- * The current version, in words, for "Edit with AI" (the stage's prompt bar sends this as `context`, so the seller's words
- * are a change to it). Only text: the pictures, the photo and its pixels never leave the browser.
+ * The current version for "Edit with AI" (the stage's prompt bar sends this as `context`, so the seller's words are a change
+ * to it): its whole plan with its concept as JSON, or, for a scene that came from no plan, a summary in words. Only text:
+ * the photo goes separately, as its own small JPEG.
  */
 import type { Version } from './versions'
 import type { Scene } from '../render/scene'
 
-/** The longest context the browser sends (the server takes 4,000). */
-export const CONTEXT_LIMIT = 3_800
+/** The longest context the browser sends (the server takes 12,000). A whole plan with its concept is about 6,000. */
+export const CONTEXT_LIMIT = 11_800
 
 const fillWords = (fill: Scene['background']): string => (typeof fill === 'string' ? fill : `a gradient from ${fill.from} to ${fill.to}`)
 
@@ -25,7 +26,7 @@ export function describeScene(scene: Scene): string {
   return lines.filter(Boolean).join(' ')
 }
 
-/** What to send as `context` for a version: its plan as JSON when it has one and it fits, else the words. */
+/** What to send as `context` for a version: its whole plan as JSON when it has one (never a summary of it), else the words. */
 export function contextFor(version: Version): string {
   if (version.plan) {
     const json = JSON.stringify(version.plan)

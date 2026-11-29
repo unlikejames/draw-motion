@@ -8,8 +8,8 @@ import { ImageStore } from '../render/imageStore'
 import { createFakeCtx } from '../render/testCtx'
 import { FORMAT_SIZES } from '../render/scene'
 import { buildFromPlan } from './buildFromPlan'
-import { LIMITS, OBJECT_SHAPES, PLAN_FEELS, PLAN_SHAPES, busiestWords, cleanText, holdFor, parsePlan, planSteps, readableOn, repairPlan, safeArea, textExtent } from './plan'
-import type { Frame, Plan, PlanObject } from './plan'
+import { LIMITS, OBJECT_SHAPES, conceptProblems, PLAN_FEELS, PLAN_SHAPES, busiestWords, cleanText, holdFor, parsePlan, planSteps, readableOn, repairPlan, safeArea, textExtent } from './plan'
+import type { Frame, Plan, PlanConcept, PlanObject } from './plan'
 
 const reel: Frame = { width: 1080, height: 1920, hasPhoto: true }
 
@@ -356,3 +356,57 @@ describe('[PBT] any plan repairs to a plan that is safe to draw', () => {
     )
   })
 })
+
+describe('the concept (29 Nov): the idea and the beats the plan follows', () => {
+  const concept: PlanConcept = {
+    idea: 'Hook, hero, offer, call to action.',
+    beats: [
+      { from: 0, to: 2, what: 'Hook', why: 'Stops the scroll' },
+      { from: 2, to: 4, what: 'Offer', why: 'The reason' },
+      { from: 4, to: 6, what: 'Call to action', why: 'Next step' },
+    ],
+  }
+  const withConcept = (c: unknown) => parsePlan({ ...JSON.parse(JSON.stringify(good)), concept: c })
+
+  it('is optional, but when it is there it must be an idea and 3 or 4 beats', () => {
+    expect(parsePlan(JSON.parse(JSON.stringify(good)))).not.toBeNull()
+    expect(withConcept(concept)?.concept).toEqual(concept)
+    expect(withConcept({ ...concept, beats: concept.beats.slice(0, 2) })).toBeNull()
+    expect(withConcept({ ...concept, beats: [...concept.beats, ...concept.beats] })).toBeNull()
+    expect(withConcept({ ...concept, extra: 1 })).toBeNull()
+    expect(withConcept({ idea: 5, beats: concept.beats })).toBeNull()
+    expect(withConcept({ ...concept, beats: concept.beats.map((b) => ({ ...b, from: 'x' })) })).toBeNull()
+  })
+
+  it('the timing check names what disagrees: no concept, a beat outside the scene, an object when no beat runs', () => {
+    expect(conceptProblems({ ...good, concept: undefined })).toEqual(['the plan has no concept'])
+    expect(conceptProblems({ ...good, concept })).toEqual([])
+    expect(conceptProblems({ ...good, concept: { ...concept, beats: concept.beats.map((b) => ({ ...b, to: 20 })) } })[0]).toMatch(/outside/)
+    const late = { ...good, concept: { ...concept, beats: concept.beats.map((b) => ({ ...b, from: 8, to: 9 })) }, duration: 9 }
+    expect(conceptProblems(late).some((p) => /no beat is running/.test(p))).toBe(true)
+  })
+
+  it('the repair keeps the concept, tidies its words and stretches a beat to cover an object', () => {
+    const plan: Plan = { ...good, concept: { idea: '  a   big   idea  ', beats: concept.beats.map((b, i) => (i === 0 ? { ...b, what: ' Hook ', from: -3, to: 1 } : { ...b, from: 4, to: 5 })) } }
+    const { plan: fixed, fixes } = repairPlan(plan, { ...FORMAT_SIZES.reel, hasPhoto: true })
+    expect(fixed.concept?.idea).toBe('a big idea')
+    expect(fixed.concept?.beats[0]).toMatchObject({ what: 'Hook', from: 0 })
+    expect(conceptProblems(fixed)).toEqual([])
+    expect(fixes).toContain('the concept was tidied')
+  })
+
+  it('[PBT] after the repair, the concept and the timing always agree, and repairing again leaves the concept as it is', () => {
+    const arbBeat = fc.record({ from: num(-3, 30), to: num(-3, 30), what: fc.string({ maxLength: 300 }), why: fc.string({ maxLength: 300 }) })
+    const arbConcept = fc.record({ idea: fc.string({ maxLength: 400 }), beats: fc.array(arbBeat, { minLength: 3, maxLength: 4 }) })
+    fc.assert(
+      fc.property(arbPlan, arbConcept, fc.constantFrom(...frames), (plan, c, frame) => {
+        const once = repairPlan({ ...plan, concept: c }, frame).plan
+        expect(conceptProblems(once)).toEqual([])
+        expect(repairPlan(once, frame).plan.concept).toEqual(once.concept)
+        return true
+      }),
+      { numRuns: 120 },
+    )
+  })
+})
+

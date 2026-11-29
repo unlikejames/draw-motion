@@ -15,6 +15,7 @@ import { FORMAT_SIZES } from '../../render/scene'
 import type { FormatId, Scene } from '../../render/scene'
 import { TEMPLATES, buildTemplate, closestFormat } from '../../templates/templates'
 import type { TemplateId } from '../../templates/templates'
+import { logRepair } from '../../ai/devLog'
 import { ResultStage } from '../../editor/stage/ResultStage'
 import { buildFromPlan } from '../../ai/buildFromPlan'
 import type { PlanPhoto } from '../../ai/buildFromPlan'
@@ -109,7 +110,7 @@ export function StartScreen({
   const [lastCustom, setLastCustom] = useState<Size | null>(() => loadLastCustom(memory))
   const [customOpen, setCustomOpen] = useState(false)
   // the result stage (Figma 06) while a described scene is on it; its box is remade when the stage closes
-  const [stage, setStage] = useState<{ scene: Scene; plan: Plan; images: ImageStore; open: Pick<Opened, 'library' | 'files'> } | null>(null)
+  const [stage, setStage] = useState<{ scene: Scene; plan: Plan; images: ImageStore; standIn: boolean; open: Pick<Opened, 'library' | 'files'> } | null>(null)
   const [describeKey, setDescribeKey] = useState(0)
   const opener = useRef<HTMLElement | null>(null)
   const images = useMemo(() => given ?? new ImageStore(), [given])
@@ -145,7 +146,7 @@ export function StartScreen({
   }
 
   // the steps are done: the photo goes into a new picture library (it never leaves the browser), then the scene opens
-  const openPlan = async (plan: Plan, file: File | null) => {
+  const openPlan = async (plan: Plan, file: File | null, standIn = false) => {
     let library: ImageLibrary | undefined
     let photo: PlanPhoto | undefined
     if (file) {
@@ -160,11 +161,12 @@ export function StartScreen({
     // the plan is repaired against the real frame (its size, and whether there is a photo), never replaced by a template;
     // a plan with nothing left to draw is an error the box shows (it keeps the prompt), not a fallback scene
     const frame = sizeOfChoice(size)
-    const { plan: safe } = repairPlan(plan, { width: frame.width, height: frame.height, hasPhoto: photo !== undefined })
+    const { plan: safe, fixes } = repairPlan(plan, { width: frame.width, height: frame.height, hasPhoto: photo !== undefined })
+    logRepair('start screen', plan, safe, fixes)
     if (safe.objects.length === 0) throw new Error('nothing to draw')
     const scene = buildFromPlan(safe, { size: frame, photo })
     // the result opens on the stage (Figma 06): the seller watches it, asks for changes, then "Use this" opens the editor
-    setStage({ scene, plan: safe, images: library?.store ?? images, open: { ...(library && photo && file ? { library, files: [{ id: photo.imageId, blob: file }] } : {}) } })
+    setStage({ scene, plan: safe, images: library?.store ?? images, standIn, open: { ...(library && photo && file ? { library, files: [{ id: photo.imageId, blob: file }] } : {}) } })
   }
 
   // never scrolls: fit everything in the window (startLayout.ts)
@@ -215,6 +217,7 @@ export function StartScreen({
         <ResultStage
           scene={stage.scene}
           plan={stage.plan}
+          standIn={stage.standIn}
           images={stage.images}
           onUse={(scene) => onOpen({ scene, ...stage.open })}
           onClose={() => {
