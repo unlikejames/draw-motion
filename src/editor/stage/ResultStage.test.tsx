@@ -376,7 +376,7 @@ describe('the numbers, from Figma 06 and 07', () => {
 })
 
 describe('waiting longer and trying again (fake timers)', () => {
-  it('the pill keeps "Drawing version 2" for 10 s, then says it is taking a little longer', async () => {
+  it('the pill keeps "Drawing version 2" for 15 s, then says it is taking a little longer', async () => {
     vi.useFakeTimers()
     try {
       open()
@@ -385,7 +385,7 @@ describe('waiting longer and trying again (fake timers)', () => {
       await settle()
       const pill = () => document.querySelector('.dm-rstage__pilltext')?.textContent
       expect(pill()).toBe('Drawing version 2')
-      await act(() => vi.advanceTimersByTimeAsync(9_999))
+      await act(() => vi.advanceTimersByTimeAsync(14_999))
       expect(pill()).toBe('Drawing version 2')
       await act(() => vi.advanceTimersByTimeAsync(1))
       expect(pill()).toBe('Taking a little longer…')

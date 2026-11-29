@@ -29,5 +29,5 @@ fileMatchPattern: ["api/**", "src/ai/**", "src/app/start/**"]
 ## Privacy and limits
 - The product photo never leaves the browser. Only the prompt (at most 600 characters, no counter in the box), the size and a "has a photo" flag are sent. (The privacy line under the box was removed by James on 28 Nov.)
 - A rate limit from the provider (HTTP 429) shows the "Lots of people are setting up posts right now" line.
-- The answer is capped at 2000 tokens (`PLAN_MAX_TOKENS`, a plan is about 1,200), with a 25 s timeout. 5 set-ups per visitor a day, plus the global cap `SETUP_DAILY_CAP`.
+- The answer is capped at 2000 tokens (`PLAN_MAX_TOKENS`, a plan is about 1,200), with a 30 s timeout (the server gives up at 27 s, Vercel at 35 s). 5 set-ups per visitor a day, plus the global cap `SETUP_DAILY_CAP`.
 - Any failure shows a kind line and leaves the normal start screen working.
