@@ -15,7 +15,7 @@ describe('requestSetup (R3.4, R5.4)', () => {
     const fetchFn = vi.fn(async () => answer(200, { plan }))
     expect(await requestSetup(ask, { fetchFn, visitor: 'visitor-1' })).toEqual({ kind: 'plan', plan })
     const bad = vi.fn(async () => answer(200, { plan: { ...plan, duration: 'long' } }))
-    expect(await requestSetup(ask, { fetchFn: bad, visitor: 'visitor-1' })).toEqual({ kind: 'error', line: LINES.retry, retry: true })
+    expect(await requestSetup(ask, { fetchFn: bad, visitor: 'visitor-1' })).toEqual({ kind: 'error', line: LINES.failed })
   })
 
   it('sends the prompt, size and photo flag, and the small JPEG only when there is a photo; a file or a Blob is never sent', async () => {
@@ -43,10 +43,16 @@ describe('requestSetup (R3.4, R5.4)', () => {
     const run = (res: Response | Error) => requestSetup(ask, { visitor: 'visitor-1', fetchFn: async () => (res instanceof Error ? Promise.reject(res) : res) })
     expect(await run(answer(429, { error: 'limit', scope: 'visitor' }))).toEqual({ kind: 'error', line: LINES.visitor })
     expect(await run(answer(429, { error: 'limit', scope: 'everyone' }))).toEqual({ kind: 'error', line: LINES.everyone })
-    expect(await run(answer(502, { error: 'invalid' }))).toEqual({ kind: 'error', line: LINES.retry, retry: true })
+    expect(await run(answer(502, { error: 'invalid' }))).toEqual({ kind: 'error', line: LINES.failed })
     expect(await run(answer(504, { error: 'timeout' }))).toEqual({ kind: 'error', line: LINES.timeout, retry: true })
-    expect(await run(new Response('oops', { status: 500 }))).toEqual({ kind: 'error', line: LINES.retry, retry: true })
-    expect(await run(new TypeError('offline'))).toEqual({ kind: 'error', line: LINES.retry, retry: true })
+    expect(await run(new Response('oops', { status: 500 }))).toEqual({ kind: 'error', line: LINES.failed })
+    expect(await run(new TypeError('offline'))).toEqual({ kind: 'error', line: LINES.failed })
+    // a 500 or a 502 is the normal failure line, never "took too long", and has no Try again button
+    for (const status of [500, 502, 503]) {
+      const r = await run(answer(status, { error: 'failed' }))
+      expect(r).toEqual({ kind: 'error', line: LINES.failed })
+      expect(JSON.stringify(r)).not.toMatch(/too long|\b5\d\d\b/)
+    }
     expect(lineFor(429, null)).toBe(LINES.visitor)
   })
 

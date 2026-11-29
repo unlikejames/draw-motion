@@ -10,6 +10,7 @@ import {
   GEMINI_MAX_OUTPUT_TOKENS,
   GEMINI_URL,
   PHOTO_MAX,
+  ProviderError,
   GET,
   NOVA_MODEL_ID,
   NOVA_REGION,
@@ -27,6 +28,8 @@ import {
   parseRequest,
   pickProvider,
   planFromText,
+  safeProviderDetail,
+  stripNulls,
   providerName,
   visitorKey,
 } from './setup'
@@ -421,6 +424,94 @@ describe('thinking, the concept, the photo and the context (29 Nov)', () => {
     expect(mock).toEqual({ status: 200, body: { plan, standIn: true } })
     const real = await handleSetup(base, 'v:b', {}, deps(async () => JSON.stringify(plan)))
     expect(real).toEqual({ status: 200, body: { plan } })
+  })
+})
+
+describe('what Gemini accepts, and the one safe log line (29 Nov)', () => {
+  const base = { prompt: 'New sneakers, 20% off, make it bouncy', size: 'reel', hasPhoto: false } as const
+  const KEY_ = 'test-key'
+  const deps = (provider: Provider, lines: string[]): SetupDeps => ({ counts: new DailyCounts(), now: () => Date.UTC(2026, 10, 29), provider, log: (l) => lines.push(l) })
+  const gemini = (status: number, body: unknown): Provider => geminiProvider(KEY_, async () => new Response(JSON.stringify(body), { status }), (l) => lines0.push(l))
+  const lines0: string[] = []
+
+  /** Every keyword used in the schema, at any depth. */
+  const keywords = (node: unknown, found = new Set<string>()): Set<string> => {
+    if (Array.isArray(node)) node.forEach((n) => keywords(n, found))
+    else if (typeof node === 'object' && node !== null) {
+      for (const [k, v] of Object.entries(node)) {
+        // property names are not keywords: only look inside what a property holds
+        if (k === 'properties') Object.values(v as object).forEach((p) => keywords(p, found))
+        else {
+          found.add(k)
+          keywords(v, found)
+        }
+      }
+    }
+    return found
+  }
+
+  it('the schema only uses keywords Gemini accepts: no pattern, no length limits, no numeric enum', () => {
+    const used = keywords(JSON.parse(JSON.stringify(PLAN_SCHEMA)))
+    for (const bad of ['pattern', 'minLength', 'maxLength', 'uniqueItems', 'minProperties', 'maxProperties', '$ref', 'anyOf']) expect(used.has(bad), bad).toBe(false)
+    const allowed = new Set(['type', 'properties', 'required', 'additionalProperties', 'items', 'minItems', 'maxItems', 'enum', 'description', 'minimum', 'maximum'])
+    expect([...used].filter((k) => !allowed.has(k))).toEqual([])
+    const weight = (PLAN_SCHEMA.properties.objects.items.properties.style.properties.weight) as { type: string; enum?: unknown }
+    expect(weight.type).toBe('integer')
+    expect(weight.enum).toBeUndefined()
+  })
+
+  it('array bounds stay small: only the concept\'s beats have them, and the objects schema has no optional fields', () => {
+    const json = JSON.stringify(PLAN_SCHEMA)
+    expect(json.match(/"minItems"/g)?.length).toBe(1)
+    const item = PLAN_SCHEMA.properties.objects.items
+    expect([...item.required].sort()).toEqual(Object.keys(item.properties).sort())
+  })
+
+  it('the request is what Gemini 3.5 Flash takes: lower-case medium thinking, 10,000 output tokens, the image as an inline JPEG part', () => {
+    const body = geminiBody({ ...base, hasPhoto: true, photo: 'QUJD' })
+    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'medium' })
+    expect(body.generationConfig.maxOutputTokens).toBe(10_000)
+    expect(body.contents[0]?.parts[1]).toEqual({ inlineData: { mimeType: 'image/jpeg', data: 'QUJD' } })
+  })
+
+  it('an answer with nulls for the fields it left out is a valid plan', () => {
+    const plan = mockPlan(base)
+    const withNulls = JSON.stringify({
+      ...plan,
+      objects: plan.objects.map((o) => ({ text: null, style: null, shape: null, color: null, size: null, ...o })),
+    })
+    expect(planFromText(withNulls)).toEqual(plan)
+    expect(stripNulls({ a: null, b: [{ c: null, d: 1 }] })).toEqual({ b: [{ d: 1 }] })
+  })
+
+  it('a Gemini error is logged as one safe line: status, Google\'s status word and message; never the prompt, the key, the photo or the plan', async () => {
+    const lines: string[] = []
+    const answer = await handleSetup({ ...base, hasPhoto: true, photo: 'UEhPVE8=', context: 'CONTEXT-TEXT' }, 'v:a', {}, deps(gemini(400, { error: { code: 400, status: 'INVALID_ARGUMENT', message: `Invalid JSON payload. Unknown name "pattern" at 'generation_config.response_json_schema'. key=${'AI' + 'za' + 'x'.repeat(35)}` } }), lines))
+    expect(answer).toEqual({ status: 500, body: { error: 'failed' } })
+    expect(lines).toHaveLength(1)
+    expect(lines[0]).toMatch(/^\[setup\] gemini 400 INVALID_ARGUMENT: Invalid JSON payload\. Unknown name "pattern"/)
+    for (const secret of ['sneakers', KEY_, 'UEhPVE8=', 'CONTEXT-TEXT', 'AI' + 'za']) expect(lines.join('\n')).not.toContain(secret)
+  })
+
+  it('safeProviderDetail keeps a word and a short message, and drops keys and long text', () => {
+    expect(safeProviderDetail({ error: { status: 'INVALID_ARGUMENT', message: 'x'.repeat(900) } }).detail).toHaveLength(300)
+    expect(safeProviderDetail({ error: { status: 'not a word!', message: 5 } })).toEqual({ code: 'ERROR', detail: '' })
+    expect(safeProviderDetail('<html>').code).toBe('ERROR')
+    expect(new ProviderError('gemini', 503, 'UNAVAILABLE', '').message).toBe('gemini 503 UNAVAILABLE')
+  })
+
+  it('a plan that cannot be read is logged once, with no content, and is a 502', async () => {
+    const lines: string[] = []
+    const answer = await handleSetup(base, 'v:a', {}, deps(async () => 'not json at all, sneakers', lines))
+    expect(answer.status).toBe(502)
+    expect(lines).toEqual(['[setup] the provider answered, but not with a usable plan'])
+  })
+
+  it('a cut-off answer says why (the finish reason) and nothing else', async () => {
+    const out: string[] = []
+    const provider = geminiProvider(KEY_, async () => new Response(JSON.stringify({ candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [{ text: '{"concept":' }] } }] }), { status: 200 }), (l) => out.push(l))
+    await provider({ ...base }, undefined)
+    expect(out).toEqual(['[setup] gemini finishReason MAX_TOKENS'])
   })
 })
 

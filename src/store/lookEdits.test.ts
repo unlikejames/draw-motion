@@ -55,3 +55,12 @@ describe('look edits', () => {
     expect(b.objects[0]!.look).toBeUndefined()
   })
 })
+
+describe('a scene length off the 0.1 s grid (the AI may pick 3.75 s)', () => {
+  it('keeps the 0.3 s minimum when the end is not on the grid', () => {
+    const r = dragRange({ start: 0, end: 3.75 }, 3.75, 'start', 3.45)
+    expect(r.end - r.start).toBeGreaterThanOrEqual(0.3 - 1e-9)
+    const e = dragRange({ start: 3.4, end: 3.75 }, 3.75, 'end', 0)
+    expect(e.end - e.start).toBeGreaterThanOrEqual(0.3 - 1e-9)
+  })
+})

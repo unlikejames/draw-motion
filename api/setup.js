@@ -61,30 +61,6 @@ const TEXT_WEIGHTS = [
 	700,
 	900
 ];
-/** Limits shared by the browser, the server and the repair. */
-const LIMITS = {
-	duration: [3, 10],
-	paths: [1, 4],
-	objects: [1, 8],
-	pausesPerPath: 2,
-	pauseSeconds: [.2, 3],
-	revealSeconds: [.15, .8],
-	scale: [.2, 3],
-	textChars: 30,
-	/** Text height as a share of the frame's height, in percent. */
-	textSize: [4, 22],
-	/** The widest a text line may be, as a share of the frame's width, in percent. */
-	textWidth: [30, 84],
-	/** Words on screen at the same moment. */
-	wordsOnScreen: 6,
-	/** The least time a line stays: about 1 s per 3 words, and never under this. */
-	holdMin: .8,
-	/** WCAG contrast between a text and the background. */
-	contrast: 4.5,
-	/** Safe area: the margin on every side, and at the bottom of a tall frame, as a share of the frame. */
-	margin: .08,
-	marginBottomTall: .12
-};
 const oneOf = (list, v) => list.includes(v);
 const isObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 const finite = (v) => typeof v === "number" && Number.isFinite(v);
@@ -162,10 +138,11 @@ function parseStyle(v) {
 		"color",
 		"maxWidth"
 	])) return null;
-	if (!finite(v.size) || !oneOf(TEXT_WEIGHTS, v.weight) || !hex(v.color) || !finite(v.maxWidth)) return null;
+	if (!finite(v.size) || !finite(v.weight) || !hex(v.color) || !finite(v.maxWidth)) return null;
+	const weight = TEXT_WEIGHTS.reduce((best, w) => Math.abs(w - v.weight) < Math.abs(best - v.weight) ? w : best, 700);
 	return {
 		size: v.size,
-		weight: v.weight,
+		weight,
 		color: v.color,
 		maxWidth: v.maxWidth
 	};
@@ -805,6 +782,32 @@ var ProviderBusy = class extends Error {
 		this.name = "ProviderBusy";
 	}
 };
+/**
+* The provider answered with an error. Carries only what is safe to log: the HTTP status, Google's error status word (such as
+* INVALID_ARGUMENT) and a short message with anything key-shaped taken out. Never the prompt, the photo, the key or the plan.
+*/
+var ProviderError = class extends Error {
+	provider;
+	httpStatus;
+	code;
+	detail;
+	constructor(provider, httpStatus, code, detail) {
+		super(`${provider} ${httpStatus} ${code}`);
+		this.provider = provider;
+		this.httpStatus = httpStatus;
+		this.code = code;
+		this.detail = detail;
+		this.name = "ProviderError";
+	}
+};
+/** Google's error body as a safe, short line: status word and message, no key-like strings, one line, at most 300 characters. */
+function safeProviderDetail(body) {
+	const e = body?.error;
+	return {
+		code: typeof e?.status === "string" && /^[A-Z_]{3,40}$/.test(e.status) ? e.status : "ERROR",
+		detail: (typeof e?.message === "string" ? e.message : "").replace(/AIza[\w-]{20,}/g, "[key]").replace(/\b(?:AKIA|ASIA)[A-Z0-9]{12,}\b/g, "[key]").replace(/\s+/g, " ").trim().slice(0, 300)
+	};
+}
 const PROVIDER_NAMES = [
 	"gemini",
 	"nova",
@@ -916,7 +919,24 @@ const reveal = {
 	type: "string",
 	enum: [...REVEALS]
 };
-/** The plan as a JSON schema, for providers with structured output. `parsePlan` and `repairPlan` still check every answer. */
+/** A colour: a plain string (Gemini's schema has no `pattern`); `parsePlan` checks #RRGGBB. */
+const COLOUR = {
+	type: "string",
+	description: "#RRGGBB"
+};
+const nullable = (t) => ({
+	...t,
+	type: [t.type, "null"]
+});
+/**
+* The plan as a JSON schema for Gemini's structured output, kept inside what it accepts (checked against
+* https://ai.google.dev/gemini-api/docs/structured-output on 29 Nov): types, enum, properties, required,
+* additionalProperties, items, minItems/maxItems, minimum/maximum. NOT `pattern`, `minLength` or `maxLength` (not enforced or
+* not accepted), and no numeric enum. Every limit that is dropped here stays in the prompt and in `parsePlan` / `repairPlan`,
+* which still check every answer. A schema with many optional fields, big array bounds and long enums can be rejected as too
+* complex (400 INVALID_ARGUMENT), so the optional object fields are required and nullable instead (`stripNulls` removes the
+* nulls before the check), and only the concept's beats keep array bounds.
+*/
 const PLAN_SCHEMA = {
 	type: "object",
 	properties: {
@@ -925,7 +945,7 @@ const PLAN_SCHEMA = {
 			properties: {
 				idea: {
 					type: "string",
-					maxLength: 200
+					description: "One sentence, at most 200 characters"
 				},
 				beats: {
 					type: "array",
@@ -936,14 +956,8 @@ const PLAN_SCHEMA = {
 						properties: {
 							from: NUMBER,
 							to: NUMBER,
-							what: {
-								type: "string",
-								maxLength: 160
-							},
-							why: {
-								type: "string",
-								maxLength: 160
-							}
+							what: { type: "string" },
+							why: { type: "string" }
 						},
 						required: [
 							"from",
@@ -960,8 +974,7 @@ const PLAN_SCHEMA = {
 		},
 		duration: {
 			type: "number",
-			minimum: LIMITS.duration[0],
-			maximum: LIMITS.duration[1]
+			description: "Seconds, 3 to 10"
 		},
 		background: {
 			type: "object",
@@ -972,12 +985,8 @@ const PLAN_SCHEMA = {
 				},
 				colors: {
 					type: "array",
-					items: {
-						type: "string",
-						pattern: "^#[0-9a-fA-F]{6}$"
-					},
-					minItems: 1,
-					maxItems: 2
+					items: COLOUR,
+					description: "One colour, or two for a gradient"
 				},
 				angle: NUMBER
 			},
@@ -990,14 +999,13 @@ const PLAN_SCHEMA = {
 		},
 		paths: {
 			type: "array",
-			minItems: LIMITS.paths[0],
-			maxItems: LIMITS.paths[1],
+			description: "1 to 4 paths",
 			items: {
 				type: "object",
 				properties: {
 					id: {
 						type: "string",
-						pattern: "^[\\w-]{1,20}$"
+						description: "A short name without spaces, such as hero"
 					},
 					shape: {
 						type: "string",
@@ -1029,7 +1037,7 @@ const PLAN_SCHEMA = {
 					turnWithPath: { type: "boolean" },
 					pauses: {
 						type: "array",
-						maxItems: LIMITS.pausesPerPath,
+						description: "At most 2",
 						items: {
 							type: "object",
 							properties: {
@@ -1057,8 +1065,7 @@ const PLAN_SCHEMA = {
 		},
 		objects: {
 			type: "array",
-			minItems: LIMITS.objects[0],
-			maxItems: LIMITS.objects[1],
+			description: "1 to 8 objects",
 			items: {
 				type: "object",
 				properties: {
@@ -1067,22 +1074,16 @@ const PLAN_SCHEMA = {
 						enum: [...OBJECT_KINDS]
 					},
 					pathId: { type: "string" },
-					text: {
-						type: "string",
-						maxLength: LIMITS.textChars
-					},
+					text: nullable({ type: "string" }),
 					style: {
-						type: "object",
+						type: ["object", "null"],
 						properties: {
 							size: NUMBER,
 							weight: {
-								type: "number",
-								enum: [...TEXT_WEIGHTS]
+								type: "integer",
+								description: "400 (regular), 700 (bold) or 900 (black)"
 							},
-							color: {
-								type: "string",
-								pattern: "^#[0-9a-fA-F]{6}$"
-							},
+							color: COLOUR,
 							maxWidth: NUMBER
 						},
 						required: [
@@ -1094,14 +1095,11 @@ const PLAN_SCHEMA = {
 						additionalProperties: false
 					},
 					shape: {
-						type: "string",
-						enum: [...OBJECT_SHAPES]
+						type: ["string", "null"],
+						enum: [...OBJECT_SHAPES, null]
 					},
-					color: {
-						type: "string",
-						pattern: "^#[0-9a-fA-F]{6}$"
-					},
-					size: NUMBER,
+					color: nullable(COLOUR),
+					size: nullable(NUMBER),
 					startAt: NUMBER,
 					endAt: NUMBER,
 					enter: reveal,
@@ -1116,6 +1114,11 @@ const PLAN_SCHEMA = {
 				required: [
 					"kind",
 					"pathId",
+					"text",
+					"style",
+					"shape",
+					"color",
+					"size",
 					"startAt",
 					"endAt",
 					"enter",
@@ -1140,6 +1143,12 @@ const PLAN_SCHEMA = {
 	],
 	additionalProperties: false
 };
+/** An answer with its `null` values taken out: a field the model left "null" is a field it left out. */
+function stripNulls(value) {
+	if (Array.isArray(value)) return value.map(stripNulls);
+	if (typeof value === "object" && value !== null) return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== null).map(([k, v]) => [k, stripNulls(v)]));
+	return value;
+}
 const GEMINI_MODEL_ID = "gemini-3.5-flash";
 /**
 * The most Gemini may write, thinking included (thinking tokens count against it): medium thinking is a few thousand tokens
@@ -1175,7 +1184,7 @@ function geminiText(data) {
 	if (!Array.isArray(parts)) return "";
 	return parts.map((p) => typeof p?.text === "string" && p.thought !== true ? p.text : "").join("");
 }
-function geminiProvider(key, fetchFn = fetch) {
+function geminiProvider(key, fetchFn = fetch, log = (line) => console.error(line)) {
 	return async (req, signal) => {
 		if (!key) throw new Error("GEMINI_API_KEY is not set");
 		const res = await fetchFn(GEMINI_URL, {
@@ -1188,8 +1197,14 @@ function geminiProvider(key, fetchFn = fetch) {
 			signal
 		});
 		if (res.status === 429) throw new ProviderBusy();
-		if (!res.ok) throw new Error(`Gemini answered ${res.status}`);
-		return geminiText(await res.json());
+		if (!res.ok) {
+			const { code, detail } = safeProviderDetail(await res.json().catch(() => null));
+			throw new ProviderError("gemini", res.status, code, detail);
+		}
+		const data = await res.json();
+		const finish = data?.candidates?.[0]?.finishReason;
+		if (typeof finish === "string" && finish !== "STOP" && /^[A-Z_]{3,40}$/.test(finish)) log(`[setup] gemini finishReason ${finish}`);
+		return geminiText(data);
 	};
 }
 const NOVA_REGION = "eu-north-1";
@@ -1231,7 +1246,7 @@ function pickProvider(env, sleep, fetchFn = fetch) {
 function planFromText(text) {
 	const raw = (/```(?:json)?\s*([\s\S]*?)```/.exec(text)?.[1] ?? text).trim();
 	try {
-		return parsePlan(JSON.parse(raw));
+		return parsePlan(stripNulls(JSON.parse(raw)));
 	} catch {
 		return null;
 	}
@@ -1275,6 +1290,7 @@ async function handleSetup(body, visitor, env, deps) {
 				} : { plan }
 			};
 		}
+		(deps.log ?? ((line) => console.error(line)))("[setup] the provider answered, but not with a usable plan");
 		return {
 			status: 502,
 			body: { error: "invalid" }
@@ -1291,6 +1307,9 @@ async function handleSetup(body, visitor, env, deps) {
 				scope: "everyone"
 			}
 		};
+		const log = deps.log ?? ((line) => console.error(line));
+		if (err instanceof ProviderError) log(`[setup] ${err.provider} ${err.httpStatus} ${err.code}${err.detail ? `: ${err.detail}` : ""}`);
+		else log(`[setup] provider failed: ${err instanceof Error ? err.name : "unknown"}`);
 		return {
 			status: 500,
 			body: { error: "failed" }
@@ -1342,4 +1361,4 @@ async function POST(request) {
 function GET() {
 	return json(405, { error: "bad-request" });
 }
-export { BODY_MAX, CONTEXT_MAX, DailyCounts, GEMINI_MAX_OUTPUT_TOKENS, GEMINI_MODEL_ID, GEMINI_URL, GET, MOCK_DELAY_MS, NOVA_MODEL_ID, NOVA_REGION, PHOTO_MAX, PLAN_SCHEMA, POST, PROVIDER_NAMES, PROVIDER_TIMEOUT_MS, ProviderBusy, REQUEST_SIZES, SYSTEM_PROMPT, dailyCap, geminiBody, geminiProvider, geminiText, handleSetup, mockPlan, mockProvider, novaInput, novaProvider, parseRequest, pickProvider, planFromText, providerName, visitorKey };
+export { BODY_MAX, CONTEXT_MAX, DailyCounts, GEMINI_MAX_OUTPUT_TOKENS, GEMINI_MODEL_ID, GEMINI_URL, GET, MOCK_DELAY_MS, NOVA_MODEL_ID, NOVA_REGION, PHOTO_MAX, PLAN_SCHEMA, POST, PROVIDER_NAMES, PROVIDER_TIMEOUT_MS, ProviderBusy, ProviderError, REQUEST_SIZES, SYSTEM_PROMPT, dailyCap, geminiBody, geminiProvider, geminiText, handleSetup, mockPlan, mockProvider, novaInput, novaProvider, parseRequest, pickProvider, planFromText, providerName, safeProviderDetail, stripNulls, visitorKey };
