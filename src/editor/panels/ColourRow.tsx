@@ -70,7 +70,7 @@ export function ColourRow({ label, value, onPick }: { label: string; value: stri
           </button>
         </div>
       </Row>
-      {open ? <ColourPicker value={value} onChange={onPick} onClose={close} anchor={plus.current} /> : null}
+      {open ? <ColourPicker value={value} onChange={onPick} onClose={close} anchor={plus.current} title={label} /> : null}
     </div>
   )
 }
@@ -100,7 +100,7 @@ export function PickSwatch({ label, value, onChange }: { label: string; value: s
           setOpen(true)
         }}
       />
-      {open ? <ColourPicker value={value} onChange={onChange} onClose={close} anchor={button.current} /> : null}
+      {open ? <ColourPicker value={value} onChange={onChange} onClose={close} anchor={button.current} title={label} /> : null}
     </span>
   )
 }

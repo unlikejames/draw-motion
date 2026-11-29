@@ -2,12 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useEditor } from '../../store/StoreContext'
-import { hexToHsv, hsvToHex, parseHex } from '../colour'
+import { hexToHsv, hsvToHex, joinColour, splitColour } from '../colour'
 import type { Hsv } from '../colour'
 import { UI_SCALE } from '../uiScale'
+import { Squircle } from '../../ui/Squircle'
+
+interface EyeDropperApi {
+  open(): Promise<{ sRGBHex: string }>
+}
+const eyeDropper = (): (new () => EyeDropperApi) | null => (typeof window !== 'undefined' ? ((window as unknown as { EyeDropper?: new () => EyeDropperApi }).EyeDropper ?? null) : null)
 
 /** The square and the hue bar (Figma 256:5708, 256:5710): 224 wide, 150 and 12 high. */
-export const SQUARE = { width: 224, height: 150 }
+export const SQUARE = { width: 256, height: 168 }
 /** Arrow keys move 1% (hue: 1 degree); with Shift 10. */
 const step = (e: { shiftKey: boolean }) => (e.shiftKey ? 10 : 1)
 
@@ -24,18 +30,22 @@ function fraction(e: ReactPointerEvent, el: HTMLElement): { x: number; y: number
  * square, the hue bar, the preview and the hex field, then up to 5 recent colours. Every change shows at once (`onChange`);
  * the owner makes the whole pick one undo step when it closes. Escape or a press outside closes it.
  */
-export function ColourPicker({ value, onChange, onClose, anchor }: { value: string; onChange: (hex: string) => void; onClose: () => void; anchor: HTMLElement | null }) {
+export function ColourPicker({ value, onChange, onClose, anchor, title = 'Colour' }: { value: string; onChange: (hex: string) => void; onClose: () => void; anchor: HTMLElement | null; title?: string }) {
   const recent = useEditor((s) => s.recentColours)
   const [hsv, setHsv] = useState<Hsv>(() => hexToHsv(value))
+  const [alpha, setAlpha] = useState<number>(() => splitColour(value)?.alpha ?? 1)
   const [typed, setTyped] = useState<string | null>(null)
+  const [typedAlpha, setTypedAlpha] = useState<string | null>(null)
   const ref = useRef<HTMLDivElement>(null)
-  const hex = hsvToHex(hsv)
 
-  const set = (next: Hsv) => {
+  const set = (next: Hsv, a: number = alpha) => {
     setHsv(next)
+    setAlpha(a)
     setTyped(null)
-    onChange(hsvToHex(next))
+    setTypedAlpha(null)
+    onChange(joinColour(hsvToHex(next), a))
   }
+  const setOpacity = (a: number) => set(hsv, Math.min(1, Math.max(0, a)))
 
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
@@ -85,22 +95,60 @@ export function ColourPicker({ value, onChange, onClose, anchor }: { value: stri
     set({ ...hsv, h: Math.min(360, Math.max(0, hsv.h + d)) })
   }
   const commitTyped = (raw: string) => {
-    const good = parseHex(raw)
+    const good = splitColour(raw)
     setTyped(null)
-    if (good) set(hexToHsv(good)) // anything else is ignored: the last good colour stays
+    if (good) set(hexToHsv(good.hex), raw.replace('#', '').length === 8 ? good.alpha : alpha) // anything else is ignored: the last good colour stays
+  }
+  const commitAlpha = (raw: string) => {
+    setTypedAlpha(null)
+    const n = Number(raw.replace('%', '').replace(',', '.').trim())
+    if (raw.trim() !== '' && Number.isFinite(n)) setOpacity(n / 100)
+  }
+  const onAlphaKey = (e: KeyboardEvent) => {
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? step(e) : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -step(e) : 0
+    if (!d) return
+    e.preventDefault()
+    setOpacity(alpha + d / 100)
+  }
+  const Eye = eyeDropper()
+  const pickFromScreen = () => {
+    if (!Eye) return
+    new Eye().open().then(
+      (r) => {
+        const c = splitColour(r.sRGBHex)
+        if (c) set(hexToHsv(c.hex))
+      },
+      () => undefined, // cancelled
+    )
   }
 
   // Beside the card, on its left, 8 px apart (Figma 256:5780); the top a little above the swatch row, kept on screen.
   const card = anchor?.closest('.dm-objcard, .dm-panel') ?? null
   const cardRect = card?.getBoundingClientRect()
   const swatch = anchor?.getBoundingClientRect()
-  const place = cardRect && swatch ? { left: (cardRect.left - 8 * UI_SCALE) / UI_SCALE - 250, top: Math.max(10, (swatch.top - 30 * UI_SCALE) / UI_SCALE) } : undefined
+  const place = cardRect && swatch ? { left: (cardRect.left - 8 * UI_SCALE) / UI_SCALE - 280, top: Math.max(10, (swatch.top - 30 * UI_SCALE) / UI_SCALE) } : undefined
   const root = (typeof document !== 'undefined' && document.querySelector('.dm-editor')) || null
 
+  const solid = hsvToHex(hsv)
   const picker = (
-    <div className={root ? 'dm-picker dm-picker--floating' : 'dm-picker'} style={root ? place : undefined} ref={ref} role="dialog" aria-label="Custom colour">
+    <Squircle
+      className={root ? 'dm-cp dm-cp--floating' : 'dm-cp'}
+      style={root ? place : undefined}
+      ref={ref as React.Ref<HTMLElement>}
+      role="dialog"
+      aria-label={title}
+      radius={24}
+      shadows="css"
+      stroke={{ width: 1, color: 'rgb(255 255 255 / 8%)' }}
+    >
+      <div className="dm-cp__head">
+        <span className="dm-cp__title">{title}</span>
+        <button type="button" className="dm-pill dm-cp__done" style={{ '--h': '32px' } as React.CSSProperties} onClick={onClose}>
+          <span className="dm-pill__label">Done</span>
+        </button>
+      </div>
       <div
-        className="dm-picker__square"
+        className="dm-cp__square"
         role="slider"
         tabIndex={0}
         aria-label="Saturation and brightness"
@@ -113,10 +161,10 @@ export function ColourPicker({ value, onChange, onClose, anchor }: { value: stri
         onPointerMove={(e) => e.buttons === 1 && set(squareAt(fraction(e, e.currentTarget)))}
         onKeyDown={onSquareKey}
       >
-        <span className="dm-picker__knob" style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, backgroundColor: hex }} />
+        <span className="dm-cp__knob" style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, backgroundColor: solid }} />
       </div>
       <div
-        className="dm-picker__hue"
+        className="dm-cp__bar dm-cp__hue"
         role="slider"
         tabIndex={0}
         aria-label="Hue"
@@ -127,15 +175,42 @@ export function ColourPicker({ value, onChange, onClose, anchor }: { value: stri
         onPointerMove={(e) => e.buttons === 1 && set(hueAt(fraction(e, e.currentTarget)))}
         onKeyDown={onHueKey}
       >
-        <span className="dm-picker__knob dm-picker__knob--hue" style={{ left: `${(hsv.h / 360) * 100}%`, backgroundColor: hsvToHex({ h: hsv.h, s: 1, v: 1 }) }} />
+        <span className="dm-cp__knob dm-cp__knob--bar" style={{ left: `${(hsv.h / 360) * 100}%`, backgroundColor: hsvToHex({ h: hsv.h, s: 1, v: 1 }) }} />
       </div>
-      <div className="dm-picker__hexrow">
-        <span className="dm-picker__preview" style={{ backgroundColor: hex }} aria-hidden="true" />
+      <div
+        className="dm-cp__bar dm-cp__alpha"
+        role="slider"
+        tabIndex={0}
+        aria-label="Opacity"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(alpha * 100)}
+        aria-valuetext={`${Math.round(alpha * 100)} percent`}
+        style={{ ['--cp-colour' as string]: solid }}
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture?.(e.pointerId)
+          setOpacity(fraction(e, e.currentTarget).x)
+        }}
+        onPointerMove={(e) => e.buttons === 1 && setOpacity(fraction(e, e.currentTarget).x)}
+        onKeyDown={onAlphaKey}
+      >
+        <span className="dm-cp__knob dm-cp__knob--bar" style={{ left: `${alpha * 100}%`, backgroundColor: solid }} />
+      </div>
+      <div className="dm-cp__row">
+        {Eye ? (
+          <button type="button" className="dm-cp__eye" aria-label="Pick a colour from the screen" onClick={pickFromScreen}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m2 22 1-1h3l9-9" />
+              <path d="M3 21v-3l9-9" />
+              <path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z" />
+            </svg>
+          </button>
+        ) : null}
         <input
-          className="dm-picker__hex"
+          className="dm-cp__hex"
           aria-label="Hex colour"
-          value={typed ?? hex}
-          maxLength={7}
+          value={typed ?? solid}
+          maxLength={9}
           onChange={(e) => setTyped(e.target.value)}
           onBlur={(e) => commitTyped(e.currentTarget.value)}
           onKeyDown={(e) => {
@@ -145,18 +220,42 @@ export function ColourPicker({ value, onChange, onClose, anchor }: { value: stri
             }
           }}
         />
+        <input
+          className="dm-cp__opacity"
+          aria-label="Opacity percent"
+          inputMode="numeric"
+          value={typedAlpha ?? `${Math.round(alpha * 100)}%`}
+          onChange={(e) => setTypedAlpha(e.target.value)}
+          onBlur={(e) => commitAlpha(e.currentTarget.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              commitAlpha(e.currentTarget.value)
+            }
+          }}
+        />
       </div>
       {recent.length > 0 ? (
-        <>
-          <p className="dm-picker__label">Recent</p>
-          <div className="dm-picker__recent">
-            {recent.map((c) => (
-              <button key={c} type="button" className="dm-picker__chip" aria-label={`Recent colour ${c}`} style={{ backgroundColor: c }} onClick={() => set(hexToHsv(c))} />
+        <div className="dm-cp__recentwrap">
+          <p className="dm-cp__label">Recent</p>
+          <div className="dm-cp__recent">
+            {recent.slice(0, 6).map((c) => (
+              <button
+                key={c}
+                type="button"
+                className="dm-cp__chip"
+                aria-label={`Recent colour ${c}`}
+                style={{ backgroundColor: c }}
+                onClick={() => {
+                  const sp = splitColour(c)
+                  if (sp) set(hexToHsv(sp.hex), sp.alpha)
+                }}
+              />
             ))}
           </div>
-        </>
+        </div>
       ) : null}
-    </div>
+    </Squircle>
   )
   return root ? createPortal(picker, root) : picker
 }
