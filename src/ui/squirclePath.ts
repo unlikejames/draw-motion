@@ -57,3 +57,46 @@ export function ringPath(width: number, height: number, radius: number, spread: 
   const inner = movePath(squirclePath(width, height, radius, smoothing), spread, spread)
   return `${outer} ${inner}`
 }
+
+/** Splits a CSS list on its top-level commas (not the ones inside rgb(...)). */
+function splitTop(s: string): string[] {
+  const parts: string[] = []
+  let depth = 0
+  let cur = ''
+  for (const ch of s) {
+    if (ch === '(') depth++
+    if (ch === ')') depth--
+    if (ch === ',' && depth === 0) {
+      parts.push(cur.trim())
+      cur = ''
+    } else cur += ch
+  }
+  if (cur.trim()) parts.push(cur.trim())
+  return parts
+}
+
+/**
+ * Reads a computed `box-shadow` (the browser writes it as "rgba(0, 0, 0, 0.5) 0px 20px 48px 0px, ..."): the outer shadows
+ * become SVG shadows on the smoothed outline, the inset ones stay CSS (`inset`, ready to put back).
+ */
+export function parseBoxShadow(value: string): { outer: SquircleShadow[]; inset: string } {
+  const outer: SquircleShadow[] = []
+  const inset: string[] = []
+  if (!value || value === 'none') return { outer, inset: '' }
+  for (const part of splitTop(value)) {
+    if (/\binset\b/.test(part)) {
+      inset.push(part)
+      continue
+    }
+    const color = /(rgba?\([^)]*\)|#[0-9a-f]{3,8}\b|transparent)/i.exec(part)?.[1] ?? 'rgb(0 0 0)'
+    const nums = part
+      .replace(color, ' ')
+      .trim()
+      .split(/\s+/)
+      .map((n) => parseFloat(n))
+      .filter((n) => Number.isFinite(n))
+    const [x = 0, y = 0, blur = 0, spread = 0] = nums
+    outer.push({ x, y, blur, spread, color })
+  }
+  return { outer, inset: inset.join(', ') }
+}

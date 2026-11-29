@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, RefObject } from 'react'
 import { createPortal } from 'react-dom'
+import { Squircle } from '../../ui/Squircle'
 import type { FormatId } from '../../render/scene'
 import checkIcon from './assets/describe/menu-check.svg'
 import plusIcon from './assets/describe/menu-plus.svg'
@@ -105,15 +106,18 @@ export function SizeMenu({
     </button>
   )
 
+  // a fixed holder places it under the chip; the glass panel inside has the smoothed 20 px outline with its CSS shadow
+  // drawn on it
   return createPortal(
-    <div
-      ref={menu}
-      className="dm-sizemenu"
-      role="menu"
-      aria-label="Size"
-      style={at ? { left: at.left, top: at.top } : { visibility: 'hidden' }}
-      onKeyDown={onKeyDown}
-    >
+    <div className="dm-sizemenu-at" style={at ? { left: at.left, top: at.top } : { visibility: 'hidden' }}>
+      <Squircle
+        ref={menu}
+        className="dm-sizemenu"
+        shadows="css"
+        role="menu"
+        aria-label="Size"
+        onKeyDown={onKeyDown}
+      >
       {SIZE_MENU.map((o) =>
         row(o.id, o.label, current === o.id, o.icon, () => {
           onPick(o.id)
@@ -122,6 +126,7 @@ export function SizeMenu({
       )}
       <div className="dm-sizemenu__line" role="separator" />
       {row('custom', CUSTOM_LABEL, current === 'custom', plusIcon, onCustom)}
+      </Squircle>
     </div>,
     document.body,
   )

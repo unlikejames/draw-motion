@@ -7,7 +7,6 @@ import { createEditorStore } from '../../store/editorStore'
 import editorCss from '../editor.css?raw'
 import { makeSampleScene } from '../sampleScene'
 import { bannedWordsIn } from '../words'
-import { MORE_OPTIONS_SUMMARY } from './PathCard'
 import { RightPanel } from './RightPanel'
 
 afterEach(cleanup)
@@ -55,7 +54,8 @@ describe('Path panel (Figma 262:3967): one panel about the selected path', () =>
     expect(screen.getAllByRole('radio').map((r) => r.textContent?.trim().split(/\s/)[0])).toEqual(['Glide', 'Bounce', 'Zip', 'Steady'])
     expect(speed()).toBeTruthy()
     expect(more().getAttribute('aria-expanded')).toBe('false')
-    expect(more().textContent).toContain(MORE_OPTIONS_SUMMARY)
+    // no line under it (James, 28 Nov: filler)
+    expect(more().textContent).toBe('More options')
     for (const name of ['Spacing', 'Smoothness']) expect(screen.queryByRole('slider', { name })).toBeNull()
     expect(screen.queryByRole('switch')).toBeNull()
   })

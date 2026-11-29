@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Squircle } from "../ui/Squircle";
 import { FORMAT_SIZES } from "../render/scene";
 import type { FormatId } from "../render/scene";
 import { clampSceneSide } from "../store/documentEdits";
@@ -149,8 +150,10 @@ export function NewSceneWindow({ onClose }: { onClose: () => void }) {
       className="dm-dim dm-dim--scrim"
       onPointerDown={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div
+      {/* 28 px corners at 60% smoothing; the CSS shadow is drawn on that outline */}
+      <Squircle
         className="dm-newscene dm-window"
+        shadows="css"
         ref={dialog}
         tabIndex={-1}
         role="dialog"
@@ -333,7 +336,7 @@ export function NewSceneWindow({ onClose }: { onClose: () => void }) {
             </div>
           </aside>
         </div>
-      </div>
+      </Squircle>
     </div>,
     root,
   );

@@ -45,7 +45,8 @@ describe('top bar', () => {
     expect(names).toEqual(['Undo', 'Redo', 'Export'])
     const bar = screen.getByRole('banner')
     const parts = Array.from(bar.children).map((el) => el.className)
-    expect(parts).toEqual(['dm-topbar__actions', 'dm-topbar__divider', 'dm-export dm-hit'])
+    // the first child is the bar's smoothed fill (Squircle), under everything
+    expect(parts).toEqual(['dm-topbar__bg', 'dm-topbar__actions', 'dm-topbar__divider', 'dm-pill dm-export dm-hit'])
   })
 
   it('Undo and Redo have tooltips with their shortcuts', () => {

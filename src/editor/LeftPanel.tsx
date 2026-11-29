@@ -2,6 +2,7 @@ import logo from './assets/logo-editor.svg'
 import { MotionStack } from './MotionStack'
 import { ToolsPanel } from './ToolsPanel'
 import { Tooltip } from '../ui/Tooltip'
+import { Squircle } from '../ui/Squircle'
 
 /** The words on the logo's tooltip, and its spoken name (Figma 314:9445). */
 export const HOME_TIP = 'Back to start screen'
@@ -14,6 +15,8 @@ export const HOME_TIP = 'Back to start screen'
 export function LeftPanel({ onHome }: { onHome?: () => void }) {
   return (
     <div className="dm-left">
+      {/* the grey tab's fill, on the smoothed 28 px outline; a layer of its own so the logo tooltip is never clipped */}
+      <Squircle as="span" className="dm-left__bg" aria-hidden="true" />
       <div className="dm-left__home">
         {onHome ? (
           <span className="dm-home__slot">
@@ -26,10 +29,10 @@ export function LeftPanel({ onHome }: { onHome?: () => void }) {
           <img className="dm-home__logo" src={logo} alt="Draw Motion" width={133} height={34} draggable={false} />
         )}
       </div>
-      <aside className="dm-panel dm-left__panel" aria-label="Tools and paths">
+      <Squircle as="aside" className="dm-panel dm-left__panel" aria-label="Tools and paths">
         <ToolsPanel />
         <MotionStack />
-      </aside>
+      </Squircle>
     </div>
   )
 }

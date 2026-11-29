@@ -53,6 +53,33 @@
           name2: '.dm-start__cards li:nth-child(2) .dm-tcard__name',
           card5: '.dm-start__cards li:nth-child(5) .dm-tcard__button',
         },
+        // /measure.html?preset=editor&path=/?sample=1%26guide=0
+        editor: {
+          left: '.dm-left',
+          leftBg: '.dm-left__bg',
+          leftPanel: '.dm-left__panel',
+          tools: '.dm-tools__list',
+          tool1: '.dm-tool--move',
+          tool2: '.dm-tool--freehand',
+          preset: '.dm-ready__label',
+          shape1: '.dm-shape',
+          stackHead: '.dm-stack__head',
+          count: '.dm-stack__count',
+          list: '.dm-stack__list',
+          row1: '.dm-stack__list .dm-row',
+          rowName: '.dm-stack__list .dm-row__name',
+          rowObjects: '.dm-stack__list .dm-row__objects',
+          topbar: '.dm-topbar',
+          topbarBg: '.dm-topbar__bg',
+          undo: '.dm-round-button',
+          exportBtn: '.dm-topbar .dm-export',
+          right: '.dm-right',
+          panel: '.dm-pathpanel',
+          addPause: '.dm-add-pause',
+          more: '.dm-more',
+          newScene: '.dm-new-scene',
+          play: '.dm-play',
+        },
       }
       const KEYS = q.get('keys') ? q.get('keys').split(',') : null
       const round = (n) => Math.round(n * 10) / 10
@@ -84,7 +111,7 @@
               col: s.color,
               op: s.opacity !== '1' ? s.opacity : '',
               bf: s.backdropFilter && s.backdropFilter !== 'none' ? s.backdropFilter : '',
-              cs: s.cornerShape || '',
+              sq: s.clipPath && s.clipPath.startsWith('path') ? 'smoothed' : '',
             }
             out[name] = Object.fromEntries(Object.entries(pick).filter(([, v]) => v !== ''))
           }

@@ -28,7 +28,7 @@ describe('values copied from Figma', () => {
     expect(tab).toMatch(/top:\s*10px/)
     expect(tab).toMatch(/left:\s*10px/)
     expect(tab).toMatch(/width:\s*240px/)
-    expect(tab).toMatch(/background:\s*#565252/)
+    expect(rule('.dm-left__bg')).toMatch(/background:\s*#565252/)
     expect(tab).toMatch(/border-radius:\s*var\(--dm-side-panel-radius\)/)
     expect(css).toMatch(/--dm-side-panel-radius:\s*28px/)
     expect(rule('.dm-left__home')).toMatch(/height:\s*50px/)
@@ -81,10 +81,14 @@ describe('values copied from Figma', () => {
     expect(rule('.dm-stack__title')).toMatch(/font:\s*700 16px/)
   })
 
-  it('top bar 287:4718: 16px gap, 8 and 10 padding, 20px corners; 40px #efe9e1 buttons with 12px corners', () => {
+  it('top bar (Apple look 400:19823): 16px gap, 8 and 10 padding, 20 / 28 / 28 / 20 corners, no shadow; 40px #efe9e1 buttons with 12px corners; Export a 42 px pill', () => {
     const r = rule('.dm-topbar')
     expect(r).toMatch(/padding:\s*8px 10px/)
-    expect(r).toMatch(/border-radius:\s*var\(--dm-radius-panel\)/)
+    expect(r).toMatch(/border-radius:\s*var\(--dm-topbar-radius\)/)
+    expect(r).not.toMatch(/box-shadow/)
+    expect(css).toMatch(/--dm-topbar-radius:\s*20px 28px 28px 20px/)
+    expect(rule('.dm-topbar__bg')).toMatch(/z-index:\s*-1;[^}]*background:\s*var\(--dm-panel\)/)
+    expect(rule('.dm-pill.dm-export')).toMatch(/--h:\s*42px;[^}]*--icon:\s*24px;[^}]*inset 0 0 0 1px var\(--dm-accent-pressed\)/)
     const b = rule('.dm-round-button')
     expect(b).toMatch(/width:\s*40px/)
     expect(b).toMatch(/height:\s*40px/)
@@ -156,7 +160,7 @@ describe('values copied from Figma', () => {
     expect(String(makeSampleScene().background).toUpperCase()).toBe('#FFFFFF')
   })
 
-  it('right column: 320 wide, 10 from the corner, 12 between cards; cards pad 12 with 20px corners', () => {
+  it('right column: 320 wide, 10 from the corner, 12 between cards; cards pad 12 with 28px corners (Apple look 400:19588)', () => {
     const r = rule('.dm-right')
     expect(r).toMatch(/width:\s*320px/)
     expect(r).toMatch(/top:\s*10px/)
@@ -164,8 +168,8 @@ describe('values copied from Figma', () => {
     expect(r).toMatch(/max-height:\s*calc\(100vh - 20px\)/)
     expect(r).toMatch(/gap:\s*12px/)
     expect(rule('.dm-card')).toMatch(/padding:\s*12px/)
-    expect(rule('.dm-panel')).toMatch(/border-radius:\s*var\(--dm-radius-panel\)/)
-    expect(css).toMatch(/--dm-radius-panel:\s*20px/)
+    expect(rule('.dm-panel')).toMatch(/border-radius:\s*var\(--dm-side-panel-radius\)/)
+    expect(rule('.dm-panel')).not.toMatch(/box-shadow/)
   })
 
   it('panel title 36:1628: Inter extra bold 18 on a 28px line, 4px above and below', () => {

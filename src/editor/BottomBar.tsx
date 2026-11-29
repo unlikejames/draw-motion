@@ -97,13 +97,13 @@ export function BottomBar() {
           <button
             type="button"
             ref={newSceneButton}
-            className="dm-new-scene"
+            className="dm-pill dm-new-scene"
             aria-haspopup="dialog"
             aria-expanded={newScene}
             onClick={() => setNewScene(true)}
           >
-            <img src={figma.bar.filmstrip} alt="" width={24} height={24} />
-            Create new scene
+            <img className="dm-pill__icon" src={figma.bar.filmstrip} alt="" width={24} height={24} />
+            <span className="dm-pill__label">Create new scene</span>
           </button>
           <button
             type="button"

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { keepRatio, parseSide, previewBox, snapSide } from './customSize'
 import type { Size } from './customSize'
+import { Squircle } from '../../ui/Squircle'
 
 /**
  * The Custom size window (Figma 321:6020, modal 321:6263): Width and Height in px, the keep-the-ratio button, a live preview
@@ -85,7 +86,8 @@ export function CustomSizeWindow({ initial, onUse, onClose }: { initial: Size; o
 
   return (
     <div className="dm-dim" onKeyDown={onKey} onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dm-customwin dm-window" ref={box} role="dialog" aria-modal="true" aria-labelledby="dm-customwin-title">
+      {/* 38 px corners at 60% smoothing; the CSS shadow is drawn on that outline */}
+      <Squircle className="dm-customwin dm-window" ref={box} shadows="css" role="dialog" aria-modal="true" aria-labelledby="dm-customwin-title">
         <header className="dm-customwin__head">
           <h2 id="dm-customwin-title" className="dm-customwin__title">
             Custom size
@@ -121,7 +123,7 @@ export function CustomSizeWindow({ initial, onUse, onClose }: { initial: Size; o
             Use this size
           </button>
         </div>
-      </div>
+      </Squircle>
     </div>
   )
 }

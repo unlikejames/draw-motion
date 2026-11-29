@@ -176,12 +176,13 @@
   pointer-events: none;
   user-select: none;
 }
+/* The editor panels (Figma "Apple look" 08: left 419:12226, Path panel 400:19588): #1C1917, 28 px corners at 60%
+   smoothing (<Squircle> reads this radius), no shadow */
 .dm-panel {
   box-sizing: border-box;
   border: 1px solid var(--dm-panel);
-  border-radius: var(--dm-radius-panel);
+  border-radius: var(--dm-side-panel-radius);
   background: var(--dm-panel);
-  box-shadow: var(--dm-shadow-panel);
 }
 .dm-panel__title {
   margin: 0;
@@ -223,13 +224,20 @@
   width: 240px;
   display: flex;
   flex-direction: column;
-  /* Figma "Apple look" 419:12195: 28 px corners all round */
+  /* Figma "Apple look" 419:12195: 28 px corners all round at 60% smoothing, no shadow; the #565252 fill is .dm-left__bg */
+  border-radius: var(--dm-side-panel-radius);
+}
+.dm-left__bg {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
   border-radius: var(--dm-side-panel-radius);
   background: #565252;
-  box-shadow: var(--dm-shadow-panel);
+  pointer-events: none;
 }
 /* The logo row (315:25426): 50 high, 20 from the left */
 .dm-left__home {
+  position: relative;
   display: flex;
   align-items: center;
   height: 50px;
@@ -438,10 +446,35 @@
 }
 
 /* Paths list (271:2633, 271:2636) */
+/* The header (419:12269): "Paths" Bold 16 and the count Medium 13 #A8A29E, 6 apart on one baseline */
+.dm-stack__head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
 .dm-stack__title {
   margin: 0;
   color: var(--dm-white);
   font: 700 16px/normal Inter, system-ui, sans-serif;
+}
+.dm-stack__count {
+  color: var(--dm-panel-muted);
+  font: 500 13px/16px Inter, system-ui, sans-serif;
+}
+/* The name and, under it, the objects on the path (419:12273: Medium 12 #A8A29E, one line with "…") */
+.dm-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.dm-row__objects {
+  overflow: hidden;
+  color: var(--dm-panel-muted);
+  font: 500 12px/15px Inter, system-ui, sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* The list (419:12272): the panel's 216 wide, rows 2 apart */
 .dm-stack__list {
@@ -506,6 +539,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.dm-row--hidden .dm-row__objects,
 .dm-row--hidden .dm-row__name {
   opacity: 0.5;
 }
@@ -720,9 +754,18 @@
   gap: 16px;
   padding: 8px 10px;
   box-sizing: border-box;
-  border-radius: var(--dm-radius-panel);
+  /* Figma "Apple look" 400:19823: 20 px on the left corners and 28 on the right, 60% smoothing, no shadow; the #1C1917
+     fill is .dm-topbar__bg */
+  border-radius: var(--dm-topbar-radius);
+}
+/* under everything in the bar (the bar is its own stacking context) */
+.dm-topbar__bg {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: var(--dm-topbar-radius);
   background: var(--dm-panel);
-  box-shadow: var(--dm-shadow-panel);
+  pointer-events: none;
 }
 .dm-topbar__actions {
   display: flex;
@@ -886,6 +929,16 @@
   width: 24px;
   height: 24px;
 }
+/* The top bar's Export (Figma "Apple look" 400:19837): a 42 px pill, 9 on the rocket's side, 22.5 after the word, 10.5
+   between (the .dm-pill sums for Medium 18/28), #6366F1 with its 1 px #4F46E5 edge drawn inside (it takes no room) */
+.dm-pill.dm-export {
+  --h: 42px;
+  --icon: 24px;
+  border: 0;
+  box-shadow:
+    inset 0 0 0 1px var(--dm-accent-pressed),
+    var(--dm-shadow-button);
+}
 
 /* ---------- Bottom bar (Figma 50:1793): 476 x 100 ---------- */
 .dm-bottombar {
@@ -1004,18 +1057,23 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  padding: 10px;
   cursor: pointer;
+}
+.dm-play {
+  padding: 10px;
 }
 .dm-bottombar__panel > button::after {
   content: '';
   position: absolute;
   inset: calc(-2px - var(--dm-hit-extra));
 }
+/* Create new scene (Figma "Apple look" 400:19587): a 44 px .dm-pill (10 on the film strip's side, 20.7 after the words, 10
+   between: the pill's sums for 16/24), the 1 px #C9BBA8 edge inside; it keeps its wooden shadows */
 .dm-new-scene {
-  gap: 10px;
+  --h: 44px;
+  --icon: 24px;
+  --bd: 1px;
   border: 1px solid #c9bba8;
-  border-radius: 10px;
   background: var(--dm-cream);
   box-shadow:
     0 2px 0 #b8a68f,
@@ -2252,23 +2310,18 @@
   color: var(--dm-panel-muted);
 }
 
-/* "Add a pause" in the Path panel (Figma 278:8055; pause mode on 278:9897): 296 x 40, 10 px corners */
+/* "Add a pause" (Figma "Apple look" 400:19673; pause mode on 278:9897): 296 wide, a 40 px .dm-pill with the 22 px icon
+   (9 on its side, 11.5 between, 18.3 after the words: the pill's sums for Semi Bold 14/17), #404040 */
 .dm-add-pause {
+  --h: 40px;
+  --icon: 22px;
   position: relative;
-  display: flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
   width: 100%;
-  height: 40px;
-  padding: 0 12px;
-  box-sizing: border-box;
   border: 0;
-  border-radius: 10px;
   background: var(--dm-control);
   color: var(--dm-white);
-  font: 600 14px/normal Inter, system-ui, sans-serif;
+  font: 600 14px/17px Inter, system-ui, sans-serif;
   cursor: pointer;
 }
 .dm-add-pause::after {
@@ -5282,7 +5335,7 @@ button.dm-describe__chip:hover {
    space from the words, and equal padding pushes an icon off-centre: an icon at an end sits concentric with the round end,
    and a label at an end gets back the area the curve cuts off. */
 .dm-pill {
-  --bd: 0px;
+  /* --bd is left to the button (its own rule may come before this one); unset it is 0 */
   --py: calc((var(--h) - 1lh) / 2);
   --px: 1em;
   --pill: calc(var(--py) + 0.5lh);
@@ -5292,7 +5345,7 @@ button.dm-describe__chip:hover {
   justify-content: center;
   box-sizing: border-box;
   min-height: var(--h);
-  padding: calc(var(--py) - var(--bd)) calc(var(--px) - var(--bd));
+  padding: calc(var(--py) - var(--bd, 0px)) calc(var(--px) - var(--bd, 0px));
   gap: max(var(--py), var(--px) - (1lh - 1cap) / 2);
   border-radius: var(--r);
 }
@@ -5315,9 +5368,15 @@ button.dm-describe__chip:hover {
 /* ---------- The size menu (Figma "01b Start — size menu (Apple-style)" 448:11585, menu 449:9269) ---------- */
 /* Glass: #3A3A3C at 62%, blur 40, 0.5 px white 10% inside, a 1 px white 8% inner top light, shadow black 40% y 16 blur 40
    spread -6 and a 1 px black 25% outline; 20 px corners at 60% smoothing, 6 px in, 200 wide; 6 px under the chip */
-.dm-sizemenu {
+/* the holder is placed under the chip and runs the open animation, so the glass and its shadow move together */
+.dm-sizemenu-at {
   position: fixed;
   z-index: 100;
+  transform-origin: top left;
+  animation: dm-sizemenu-in 150ms ease-out;
+}
+.dm-sizemenu {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 200px;
@@ -5333,8 +5392,6 @@ button.dm-describe__chip:hover {
     0 0 1px 0 rgb(0 0 0 / 25%);
   color: var(--dm-white);
   font-family: Inter, system-ui, sans-serif;
-  transform-origin: top left;
-  animation: dm-sizemenu-in 150ms ease-out;
 }
 @keyframes dm-sizemenu-in {
   from {
@@ -5348,7 +5405,7 @@ button.dm-describe__chip:hover {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dm-sizemenu {
+  .dm-sizemenu-at {
     animation: dm-sizemenu-fade 150ms ease-out;
   }
 }

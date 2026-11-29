@@ -4,6 +4,7 @@ import { ExportPopover } from './ExportPopover'
 import { ExportWindow } from './export/ExportWindow'
 import { figma } from './figma'
 import { Tooltip } from '../ui/Tooltip'
+import { Squircle } from '../ui/Squircle'
 
 export const COMING_SOON = 'Coming soon'
 
@@ -54,6 +55,9 @@ export function TopBar({ onExport }: { onExport?: (sceneIds: string[]) => void }
 
   return (
     <header className="dm-topbar" aria-label="Top bar">
+      {/* the bar's fill on its smoothed outline (20 left, 28 right); a layer of its own, so the tooltips and the Export
+          popover under the bar are never clipped */}
+      <Squircle as="span" className="dm-topbar__bg" aria-hidden="true" />
       <div className="dm-topbar__actions">
         <HistoryButton label="Undo" tip={tips.undo} icon={figma.top.undo} disabled={!canUndo} onClick={() => store.getState().undo()} />
         <HistoryButton label="Redo" tip={tips.redo} icon={figma.top.redo} disabled={!canRedo} onClick={() => store.getState().redo()} />
@@ -62,14 +66,14 @@ export function TopBar({ onExport }: { onExport?: (sceneIds: string[]) => void }
       <button
         type="button"
         ref={exportRef}
-        className="dm-export dm-hit"
+        className="dm-pill dm-export dm-hit"
         data-tour="export"
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
-        <img src={figma.top.rocket} alt="" width={24} height={24} />
-        Export
+        <img className="dm-pill__icon" src={figma.top.rocket} alt="" width={24} height={24} />
+        <span className="dm-pill__label">Export</span>
       </button>
       {open ? <ExportPopover onClose={close} onExport={go} anchor={exportRef.current} /> : null}
       {exporting ? <ExportWindow sceneIds={exporting} onClose={closeExport} /> : null}
