@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>AI contact sheets (dev only)</title>
+    <style>
+      body { margin: 0; padding: 16px; background: #222; color: #eee; font: 14px Inter, system-ui, sans-serif; }
+      .sheet { margin: 0 0 24px; }
+      .sheet h2 { margin: 0 0 6px; font-size: 15px; }
+      .sheet p { margin: 0 0 8px; color: #aaa; }
+      canvas { display: block; }
+    </style>
+  </head>
+  <body>
+    <!-- Dev tool for docs/design/ai-results: draws a 5-frame contact sheet for each test prompt, from the stand-in designer's
+         plan (api/mockDesigner.ts) through the same parse, repair, build and render the app uses. /contact.html?n=3 draws one. -->
+    <div id="root"></div>
+    <script type="module" src="/src/dev/contact.ts"></script>
+  </body>
+</html>

@@ -1,9 +1,10 @@
 /**
- * The browser side of "Describe it" (Spec 5, R3.4, R5.4): asks `/api/setup` for a recipe and turns every failure into a
+ * The browser side of "Describe it" (Spec 5, R3.4, R5.4): asks `/api/setup` for a motion plan and turns every failure into a
  * kind line. Only the prompt, the size and a "has a photo" flag are sent; the photo itself never leaves the browser.
  */
-import { TIMEOUT_MS, cleanPrompt, parseRecipe } from './recipe'
-import type { Recipe } from './recipe'
+import { TIMEOUT_MS, cleanPrompt } from './limits'
+import { parsePlan } from './plan'
+import type { Plan } from './plan'
 
 export type SetupSize = 'reel' | 'post' | 'wide' | 'custom'
 
@@ -14,7 +15,7 @@ export const LINES = {
   failed: "I couldn't set that up. Try different words, or pick a template below.",
 } as const
 
-export type SetupResult = { kind: 'recipe'; recipe: Recipe } | { kind: 'error'; line: string } | { kind: 'stopped' }
+export type SetupResult = { kind: 'plan'; plan: Plan } | { kind: 'error'; line: string } | { kind: 'stopped' }
 
 export interface SetupAsk {
   prompt: string
@@ -77,8 +78,8 @@ export async function requestSetup(ask: SetupAsk, opts: SetupOptions = {}): Prom
     })
     const data: unknown = await res.json().catch(() => null)
     if (!res.ok) return { kind: 'error', line: lineFor(res.status, data) }
-    const recipe = parseRecipe(typeof data === 'object' && data !== null ? (data as { recipe?: unknown }).recipe : null)
-    return recipe ? { kind: 'recipe', recipe } : { kind: 'error', line: LINES.failed }
+    const plan = parsePlan(typeof data === 'object' && data !== null ? (data as { plan?: unknown }).plan : null)
+    return plan ? { kind: 'plan', plan } : { kind: 'error', line: LINES.failed }
   } catch {
     if (timedOut) return { kind: 'error', line: LINES.timeout }
     if (opts.signal?.aborted) return { kind: 'stopped' }

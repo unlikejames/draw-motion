@@ -1,4 +1,4 @@
-import { normalizePauses, pointAt, preparePath, smoothedPose } from '../engine'
+import { appearanceAt, hasAppearance, normalizePauses, pointAt, preparePath, smoothedPose } from '../engine'
 import type { Path, Pose, PoseCache, PreparedPath } from '../engine'
 import { drawObject } from './drawObject'
 import { fillBackground } from './fill'
@@ -111,6 +111,9 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
   const { scale, showPaths, images, cache, hiddenPathIds, guideScale, focusPathId, origin, selectedPause, raisedPathIds } = options
   // A hidden layer is left out completely: its line, its pause markers and its objects.
   const scene = withoutHidden(fullScene, hiddenPathIds)
+  // A scene with a duration (the AI's) has one clock that repeats: everything on screen is the same on every lap.
+  const sceneMs = scene.duration !== undefined && scene.duration > 0 ? scene.duration * 1000 : Infinity
+  const sceneT = Number.isFinite(sceneMs) && t > 0 ? t % sceneMs : t
   const guide = guideScale ?? scale
   ctx.setTransform(scale, 0, 0, scale, origin?.x ?? 0, origin?.y ?? 0)
   fillBackground(ctx, scene.background, scene.width, scene.height)
@@ -138,8 +141,12 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
     // frame, so the smoothing cache keeps running); an object that stays upright just leaves the angle out.
     const facingPath = facingVersion(path)
     objectsOnPath(scene, path.id).forEach((object, slot) => {
-      const pose: Pose = cache ? cache.smoothedPose(facingPath, prepared, slot, t, object.id) : smoothedPose(facingPath, prepared, slot, t, object.id)
-      drawObject(ctx, object, pose, images, object.faceDirection ?? path.motion.faceDirection)
+      // its look (when it is there, how it arrives and leaves); its ride along the path starts when it appears
+      const look = hasAppearance(object.look) ? appearanceAt(object.look, sceneT, sceneMs) : undefined
+      if (look && !look.visible) return
+      const ownT = look ? Math.max(0, sceneT - Math.max(0, object.look?.startAt ?? 0) * 1000) : sceneT
+      const pose: Pose = cache ? cache.smoothedPose(facingPath, prepared, slot, ownT, object.id) : smoothedPose(facingPath, prepared, slot, ownT, object.id)
+      drawObject(ctx, object, pose, images, object.faceDirection ?? path.motion.faceDirection, look)
     })
   }
   // The selected path's line on top of every object; then every pause marker, on top as before (James, 2026-11-26), so a

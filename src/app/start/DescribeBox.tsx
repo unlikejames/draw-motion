@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ChangeEvent, KeyboardEvent } from 'react'
-import { PROMPT_MAX, cleanPrompt } from '../../ai/recipe'
-import type { Recipe } from '../../ai/recipe'
+import { PROMPT_MAX, cleanPrompt } from '../../ai/limits'
+import type { Plan } from '../../ai/plan'
 import { LINES, requestSetup } from '../../ai/setupClient'
 import type { SetupAsk, SetupOptions, SetupResult } from '../../ai/setupClient'
 import { prefersReducedMotion } from '../../editor/ScenePreview'
@@ -39,9 +39,9 @@ export function sizeLabel(choice: SizeChoice): string {
   return SIZE_OPTIONS.find((o) => o.id === choice.id)?.label ?? ''
 }
 
-/** The status chip's words once the recipe is here: the path, the feel, then the first text (or putting it together). */
-export function statusSteps(recipe: Recipe): string[] {
-  const first = recipe.texts[0]
+/** The status chip's words once the plan is here: the path, the feel, then the first text (or putting it together). */
+export function statusSteps(plan: Plan): string[] {
+  const first = plan.objects.find((o) => o.kind === 'text' && o.text)?.text
   return ['Drawing the path…', 'Picking the feel…', first ? `Writing “${first}”…` : 'Putting it together…']
 }
 
@@ -85,7 +85,7 @@ export function DescribeBox({
   /** True while it sets up, so the templates can fade. */
   onBusy: (busy: boolean) => void
   /** The steps are done: build the scene and open it. A rejection shows the kind error line. */
-  onReady: (recipe: Recipe, photo: File | null) => Promise<void>
+  onReady: (plan: Plan, photo: File | null) => Promise<void>
   request?: (ask: SetupAsk, opts?: SetupOptions) => Promise<SetupResult>
 }) {
   const [prompt, setPrompt] = useState('')
@@ -128,20 +128,20 @@ export function DescribeBox({
     onBusy(false)
   }
 
-  const finish = (recipe: Recipe) => {
-    onReady(recipe, photo?.file ?? null).catch(() => backToIdle(LINES.failed))
+  const finish = (plan: Plan) => {
+    onReady(plan, photo?.file ?? null).catch(() => backToIdle(LINES.failed))
   }
 
-  const reveal = (recipe: Recipe) => {
-    const steps = statusSteps(recipe)
+  const reveal = (plan: Plan) => {
+    const steps = statusSteps(plan)
     if (prefersReducedMotion()) {
       setPhase({ kind: 'showing', steps, shown: steps.length })
-      later(STEP_MS, () => finish(recipe))
+      later(STEP_MS, () => finish(plan))
       return
     }
     setPhase({ kind: 'showing', steps, shown: 1 })
     for (let i = 2; i <= steps.length; i++) later(STEP_MS * (i - 1), () => setPhase({ kind: 'showing', steps, shown: i }))
-    later(STEP_MS * steps.length, () => finish(recipe))
+    later(STEP_MS * steps.length, () => finish(plan))
   }
 
   const send = async () => {
@@ -155,7 +155,7 @@ export function DescribeBox({
     ask.current = ctrl
     const result = await request({ prompt: text, size: size.kind === 'custom' ? 'custom' : size.id, hasPhoto: photo !== null }, { signal: ctrl.signal })
     if (ask.current !== ctrl) return // stopped meanwhile
-    if (result.kind === 'recipe') reveal(result.recipe)
+    if (result.kind === 'plan') reveal(result.plan)
     else backToIdle(result.kind === 'error' ? result.line : null)
   }
 

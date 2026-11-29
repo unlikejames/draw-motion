@@ -1,5 +1,5 @@
 /**
- * The one server function for AI calls (Spec 5, R4): `POST /api/setup` turns a short prompt into a scene recipe.
+ * The one server function for AI calls (Spec 5, R4): `POST /api/setup` turns a short prompt into a motion plan the AI designs freely.
  *
  * Every AI call in Draw Motion goes through this file (.kiro/steering/ai-setup.md). Switching provider is a change here plus
  * environment variables. `SETUP_PROVIDER` picks it: `gemini` (Google's Gemini 3.5 Flash Lite, the live one; the default
@@ -9,21 +9,11 @@
  *
  * Only the prompt, the size and a "has a photo" flag arrive here. The photo itself never leaves the browser.
  */
-import {
-  ANSWER_MAX_TOKENS,
-  FEELS,
-  MAX_PAUSES,
-  MAX_TEXTS,
-  PATHS,
-  PROMPT_MAX,
-  SIZES,
-  TEMPLATE_IDS,
-  TEXT_MAX,
-  VISITOR_DAILY,
-  cleanPrompt,
-  parseRecipe,
-} from '../src/ai/recipe'
-import type { Recipe, RecipeFeel, RecipePath, RecipeSize, RecipeTemplate } from '../src/ai/recipe'
+import { PLAN_MAX_TOKENS, PROMPT_MAX, TIMEOUT_MS, VISITOR_DAILY, cleanPrompt } from '../src/ai/limits'
+import { LIMITS, OBJECT_KINDS, OBJECT_SHAPES, PLAN_FEELS, PLAN_SHAPES, TEXT_WEIGHTS, parsePlan } from '../src/ai/plan'
+import type { Plan } from '../src/ai/plan'
+import { REVEALS } from '../src/engine'
+import { designPlan } from './mockDesigner'
 
 /** The sizes the start screen may send; `custom` keeps the visitor's own size in the browser. */
 export const REQUEST_SIZES = ['reel', 'post', 'wide', 'custom'] as const
@@ -36,7 +26,7 @@ export interface SetupRequest {
 }
 
 /**
- * What the provider is asked. It answers with text that should be a recipe as JSON. `signal` aborts the call when the
+ * What the provider is asked. It answers with text that should be a motion plan as JSON. `signal` aborts the call when the
  * server gives up.
  */
 export type Provider = (req: SetupRequest, signal?: AbortSignal) => Promise<string>
@@ -62,15 +52,15 @@ export interface SetupEnv {
 }
 
 export type SetupAnswer =
-  | { status: 200; body: { recipe: Recipe } }
+  | { status: 200; body: { plan: Plan } }
   | { status: 400 | 405 | 413; body: { error: 'bad-request' } }
   | { status: 429; body: { error: 'limit'; scope: 'visitor' | 'everyone' } }
   | { status: 502; body: { error: 'invalid' } }
   | { status: 504; body: { error: 'timeout' } }
   | { status: 500; body: { error: 'failed' } }
 
-/** The provider has this long before the server gives up (the browser gives up at 10 s). */
-export const PROVIDER_TIMEOUT_MS = 9_000
+/** The provider has this long before the server gives up (the browser gives up a little later, at TIMEOUT_MS). */
+export const PROVIDER_TIMEOUT_MS = TIMEOUT_MS - 3_000
 /** Bodies longer than this are refused before parsing. */
 export const BODY_MAX = 2_000
 
@@ -123,53 +113,12 @@ export function parseRequest(body: unknown): SetupRequest | null {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Mock provider (R4.3): picks a pretend recipe from keywords, after a short delay so the steps can animate.
+// Mock provider (R4.3): the stand-in designer (api/mockDesigner.ts) composes a plan, after a short delay so the steps can
+// animate. It is not an AI and it never picks a template.
 
-const has = (text: string, words: RegExp): boolean => words.test(text)
-
-function mockTemplate(p: string): RecipeTemplate {
-  // any currency sign counts, dollars first
-  if (has(p, /price|sale|discount|deal|\d\s*off\b|\$|€|£|₦|%/)) return 'price-tag-drop'
-  if (has(p, /phone|\bapp\b|mobile|screen/)) return 'phone-slide-in'
-  if (has(p, /logo|brand|opening|intro/)) return 'logo-pop'
-  if (has(p, /shoe|sneaker|product|bag|dress|bottle|new\b/)) return 'product-reveal'
-  return 'product-reveal'
-}
-
-function mockFeel(p: string, template: RecipeTemplate): RecipeFeel {
-  if (has(p, /bouncy|bounce|playful|fun\b/)) return 'bounce'
-  if (has(p, /fast|quick|zip|snappy/)) return 'zip'
-  if (has(p, /slow|calm|gentle|soft|smooth/)) return 'glide'
-  if (has(p, /steady|even|constant/)) return 'steady'
-  return template === 'price-tag-drop' || template === 'logo-pop' ? 'bounce' : 'glide'
-}
-
-function mockPath(p: string, template: RecipeTemplate): RecipePath {
-  if (has(p, /circle|round|orbit|loop/)) return 'circle'
-  if (has(p, /spiral|swirl|twirl/)) return 'spiral'
-  if (has(p, /straight|line|slide/)) return 'line'
-  if (has(p, /arc|curve|jump|hop/)) return 'arc'
-  return template === 'phone-slide-in' ? 'line' : 'arc'
-}
-
-/** Prices and percentages from the prompt ("$12", "20% off"; any currency sign), plus anything in quotes, 3 lines of 30. */
-export function mockTexts(prompt: string): string[] {
-  const found: string[] = []
-  const quoted = prompt.match(/["“”']([^"“”']{1,60})["“”']/g) ?? []
-  for (const q of quoted) found.push(q.slice(1, -1))
-  const money = prompt.match(/(?:[$€£₦]\s?\d[\d,]*(?:\.\d+)?)|(?:\d+(?:\.\d+)?\s?%(?:\s?off)?)/gi) ?? []
-  found.push(...money)
-  const lines = found.map((t) => t.replace(/\s+/g, ' ').trim().slice(0, 30).trim()).filter((t) => t.length > 0)
-  return [...new Set(lines)].slice(0, 3)
-}
-
-/** The pretend recipe for a request. Pure, so it can be tested without the delay. */
-export function mockRecipe(req: SetupRequest): Recipe {
-  const p = req.prompt.toLowerCase()
-  const template = mockTemplate(p)
-  const size: RecipeSize = req.size === 'custom' ? 'reel' : req.size
-  const pauses = has(p, /pause|stop|hold|wait/) ? [0.5] : []
-  return { size, template, path: mockPath(p, template), feel: mockFeel(p, template), pauses, texts: mockTexts(req.prompt) }
+/** The pretend plan for a request. Pure, so it can be tested without the delay. */
+export function mockPlan(req: SetupRequest): Plan {
+  return designPlan(req)
 }
 
 /** How long the mock pretends to think. */
@@ -178,52 +127,122 @@ export const MOCK_DELAY_MS = 900
 export function mockProvider(sleep: (ms: number) => Promise<void>): Provider {
   return async (req) => {
     await sleep(MOCK_DELAY_MS)
-    return JSON.stringify(mockRecipe(req))
+    return JSON.stringify(mockPlan(req))
   }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The instructions every real provider gets (Gemini and Nova share them).
+// The instructions every real provider gets (Gemini and Nova share them). Written as motion principles for a designer who
+// has the engine's parts, not as finished examples and not as a list of templates: the model designs freely.
 
 export const SYSTEM_PROMPT = [
-  'You set up a short social video for a small seller in Draw Motion. Answer with one JSON recipe only, no other words.',
+  'You are a motion designer. You make a short social video (a Reel, a post or a wide frame) for a small seller in Draw Motion.',
+  'Answer with one JSON motion plan only, no other words. You design it yourself from the parts below. There are no templates.',
   '',
-  'Keys:',
-  '- size: reel | post | wide. Use the size you are given; if it is "custom", use "reel".',
-  '- template, pick the one that fits best:',
-  '  product-reveal = a product photo glides in and is revealed.',
-  '  price-tag-drop = any post with a price, discount or offer ($, %, "off", "buy 2 get 1").',
-  '  phone-slide-in = ONLY apps, websites or phone screens.',
-  '  logo-pop = a brand, a shop opening or a logo intro.',
-  '  blank = when nothing fits.',
-  '- path: line | arc | circle | spiral (how it moves).',
-  '- feel: glide (smooth) | bounce (playful) | zip (fast) | steady (even).',
-  '- pauses: 0 to 2 numbers between 0 and 1, where it stops for a moment. Usually [].',
-  '- texts: 0 to 3 short lines, at most 30 characters each. Reuse the seller\'s own words, prices and places.',
-  '  At most one short extra line such as "Order now". No hashtags, no emojis.',
-  `The seller's words are at most ${PROMPT_MAX} characters. hasPhoto says if they added a product photo.`,
+  'THE PARTS (the engine)',
+  '- The frame is 0-1 across and down. Keep everything inside the safe area: 8% margin on every side, 12% at the bottom of a tall (9:16) frame.',
+  '- duration: 3-10 seconds. background: a solid colour or a soft 2-colour gradient (#RRGGBB, angle in degrees).',
+  '- paths (1-4): everything moves along a path. shape: line | arc | wave | zigzag | s-curve | circle | spiral | point (a point does not move: use it to place something and hold it). box: x, y, w, h in 0-1 of the frame.',
+  '  feel: glide (smooth in and out) | bounce (lands, rebounds a little, settles) | zip (fast start, soft stop) | steady (even). speed 0-100 (0 is a 10 s ride, 100 is 0.2 s). loop, backAndForth, turnWithPath. pauses: up to 2 of {at: 0-1 along the path, seconds: 0.2-3}.',
+  '- objects (1-8): each rides one path and starts its ride at its startAt. kind: photo (the seller\'s product photo, only when hasPhoto is true) | text | shape (circle | star | burst | pill | rect).',
+  '  startAt and endAt in seconds. enter and exit: none | fade | pop | wipe-left | wipe-up, each with a duration of 0.15-0.8 s. scaleFrom/scaleTo 0.2-3 and opacityFrom/opacityTo 0-1 change over its time on screen.',
+  '  text: the words (at most 30 characters, at most 6 words), style {size: the text height in percent of the frame height (4-22), weight 600 or 800, color, uppercase, maxWidth in percent of the frame width (30-84)}.',
+  '  shape and photo: size is the width in percent of the frame width.',
   '',
-  'Examples:',
-  '"New sneakers just dropped, make it bouncy" ->',
-  '{"size":"reel","template":"product-reveal","path":"arc","feel":"bounce","pauses":[],"texts":["New sneakers","Just dropped"]}',
-  '"Burgers, $12 each" ->',
-  '{"size":"reel","template":"price-tag-drop","path":"line","feel":"steady","pauses":[],"texts":["Burgers","$12 each","Order now"]}',
-  '"Grand opening of Ada\'s Salon this Saturday" ->',
-  '{"size":"post","template":"logo-pop","path":"circle","feel":"bounce","pauses":[],"texts":["Ada\'s Salon","Grand opening","This Saturday"]}',
+  'WHAT GOOD SHORT SOCIAL MOTION LOOKS LIKE',
+  '- 5-8 seconds. Tell it in 3-4 beats, one idea each: a hook (the brand or one bold word), the product as the hero, the offer or key fact (big type: a price, a percentage), then a call to action (a pill with "Order now", "Shop now", "Link in bio").',
+  '- Big, bold type and few words: never more than about 6 words on screen at once. Give each line time to be read, about 1 second per 3 words, before the next thing arrives.',
+  '- Motion always has a job. Things enter (slide in along a path, drop in with a bounce, pop up from small, fade, wipe), get emphasis (a short hold, a pulse, a small overshoot), then leave, or the beat cuts to the next.',
+  '- Things that arrive together arrive one after another, 80-150 ms apart, never all at once. Enter fast and settle slowly. Use bounce only when the brief is playful, and glide for calm or classy ones.',
+  '- One hero at a time. Keep the background calm: a solid or a soft gradient. Make the text and the background strongly contrasting.',
+  '- Decide the beats in your head first, then write the plan.',
+  '',
+  'WORDS',
+  '- Reuse the seller\'s own words, prices, names and places exactly. Do not invent facts, prices or claims. No hashtags, no emojis.',
+  `- The seller's words are at most ${PROMPT_MAX} characters. size says the frame: reel (9:16), post (4:5), wide (16:9) or custom.`,
 ].join('\n')
 
-/** The recipe as a JSON schema, for providers with structured output. `parseRecipe` still checks every answer. */
-export const RECIPE_SCHEMA = {
+const NUMBER = { type: 'number' } as const
+const reveal = { type: 'string', enum: [...REVEALS] } as const
+
+/** The plan as a JSON schema, for providers with structured output. `parsePlan` and `repairPlan` still check every answer. */
+export const PLAN_SCHEMA = {
   type: 'object',
   properties: {
-    size: { type: 'string', enum: [...SIZES] },
-    template: { type: 'string', enum: [...TEMPLATE_IDS] },
-    path: { type: 'string', enum: [...PATHS] },
-    feel: { type: 'string', enum: [...FEELS] },
-    pauses: { type: 'array', items: { type: 'number', minimum: 0.05, maximum: 0.95 }, maxItems: MAX_PAUSES },
-    texts: { type: 'array', items: { type: 'string', minLength: 1, maxLength: TEXT_MAX }, maxItems: MAX_TEXTS },
+    duration: { type: 'number', minimum: LIMITS.duration[0], maximum: LIMITS.duration[1] },
+    background: {
+      type: 'object',
+      properties: {
+        type: { type: 'string', enum: ['solid', 'gradient'] },
+        colors: { type: 'array', items: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' }, minItems: 1, maxItems: 2 },
+        angle: NUMBER,
+      },
+      required: ['type', 'colors', 'angle'],
+      additionalProperties: false,
+    },
+    paths: {
+      type: 'array',
+      minItems: LIMITS.paths[0],
+      maxItems: LIMITS.paths[1],
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', pattern: '^[\\w-]{1,20}$' },
+          shape: { type: 'string', enum: [...PLAN_SHAPES] },
+          box: { type: 'object', properties: { x: NUMBER, y: NUMBER, w: NUMBER, h: NUMBER }, required: ['x', 'y', 'w', 'h'], additionalProperties: false },
+          feel: { type: 'string', enum: [...PLAN_FEELS] },
+          speed: NUMBER,
+          loop: { type: 'boolean' },
+          backAndForth: { type: 'boolean' },
+          turnWithPath: { type: 'boolean' },
+          pauses: { type: 'array', maxItems: LIMITS.pausesPerPath, items: { type: 'object', properties: { at: NUMBER, seconds: NUMBER }, required: ['at', 'seconds'], additionalProperties: false } },
+        },
+        required: ['id', 'shape', 'box', 'feel', 'speed', 'loop', 'backAndForth', 'turnWithPath', 'pauses'],
+        additionalProperties: false,
+      },
+    },
+    objects: {
+      type: 'array',
+      minItems: LIMITS.objects[0],
+      maxItems: LIMITS.objects[1],
+      items: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: [...OBJECT_KINDS] },
+          pathId: { type: 'string' },
+          text: { type: 'string', maxLength: LIMITS.textChars },
+          style: {
+            type: 'object',
+            properties: {
+              size: NUMBER,
+              weight: { type: 'number', enum: [...TEXT_WEIGHTS] },
+              color: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+              uppercase: { type: 'boolean' },
+              maxWidth: NUMBER,
+            },
+            required: ['size', 'weight', 'color', 'uppercase', 'maxWidth'],
+            additionalProperties: false,
+          },
+          shape: { type: 'string', enum: [...OBJECT_SHAPES] },
+          color: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
+          size: NUMBER,
+          startAt: NUMBER,
+          endAt: NUMBER,
+          enter: reveal,
+          enterDuration: NUMBER,
+          exit: reveal,
+          exitDuration: NUMBER,
+          scaleFrom: NUMBER,
+          scaleTo: NUMBER,
+          opacityFrom: NUMBER,
+          opacityTo: NUMBER,
+        },
+        required: ['kind', 'pathId', 'startAt', 'endAt', 'enter', 'enterDuration', 'exit', 'exitDuration', 'scaleFrom', 'scaleTo', 'opacityFrom', 'opacityTo'],
+        additionalProperties: false,
+      },
+    },
   },
-  required: ['size', 'template', 'path', 'feel', 'pauses', 'texts'],
+  required: ['duration', 'background', 'paths', 'objects'],
   additionalProperties: false,
 } as const
 
@@ -231,7 +250,7 @@ export const RECIPE_SCHEMA = {
 // >>> LIVE PROVIDER: Google Gemini 3.5 Flash Lite (Gemini API, REST) <<<
 //
 // On with SETUP_PROVIDER=gemini, or by default when GEMINI_API_KEY is set (a secret in Vercel, never in code).
-// Structured output (JSON with the recipe schema), the lowest thinking level, the answer capped at ANSWER_MAX_TOKENS.
+// Structured output (JSON with the plan schema), the lowest thinking level, the answer capped at PLAN_MAX_TOKENS.
 
 export const GEMINI_MODEL_ID = 'gemini-3.5-flash-lite'
 export const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_ID}:generateContent`
@@ -243,8 +262,8 @@ export function geminiBody(req: SetupRequest) {
     contents: [{ role: 'user', parts: [{ text: JSON.stringify(req) }] }],
     generationConfig: {
       responseMimeType: 'application/json',
-      responseJsonSchema: RECIPE_SCHEMA,
-      maxOutputTokens: ANSWER_MAX_TOKENS,
+      responseJsonSchema: PLAN_SCHEMA,
+      maxOutputTokens: PLAN_MAX_TOKENS,
       thinkingConfig: { thinkingLevel: 'minimal' },
     },
   }
@@ -286,7 +305,7 @@ export function geminiProvider(key: string | undefined, fetchFn: typeof fetch = 
 //   const out = await client.send(new ConverseCommand(novaInput(req)), { abortSignal: signal })
 //   return out.output?.message?.content?.[0]?.text ?? ''
 //
-// The answer goes through the same `parseRecipe` check as every provider, so a bad answer can never reach the editor.
+// The answer goes through the same `parsePlan` check as every provider, so a bad answer can never reach the editor.
 
 export const NOVA_REGION = 'eu-north-1'
 export const NOVA_MODEL_ID = 'eu.amazon.nova-2-lite-v1:0'
@@ -297,7 +316,7 @@ export function novaInput(req: SetupRequest) {
     modelId: NOVA_MODEL_ID,
     system: [{ text: SYSTEM_PROMPT }],
     messages: [{ role: 'user' as const, content: [{ text: JSON.stringify(req) }] }],
-    inferenceConfig: { maxTokens: ANSWER_MAX_TOKENS, temperature: 0.4 },
+    inferenceConfig: { maxTokens: PLAN_MAX_TOKENS, temperature: 0.4 },
   }
 }
 
@@ -322,12 +341,12 @@ export function pickProvider(env: SetupEnv, sleep: (ms: number) => Promise<void>
   return mockProvider(sleep)
 }
 
-/** The recipe in the provider's text: plain JSON, or JSON inside a ```json fence. Null when it is not a valid recipe. */
-export function recipeFromText(text: string): Recipe | null {
+/** The plan in the provider's text: plain JSON, or JSON inside a ```json fence. Null when it is not a structurally valid plan. */
+export function planFromText(text: string): Plan | null {
   const fenced = /```(?:json)?\s*([\s\S]*?)```/.exec(text)
   const raw = (fenced?.[1] ?? text).trim()
   try {
-    return parseRecipe(JSON.parse(raw))
+    return parsePlan(JSON.parse(raw))
   } catch {
     return null
   }
@@ -356,11 +375,15 @@ export async function handleSetup(body: unknown, visitor: string, env: SetupEnv,
     }, deps.timeoutMs ?? PROVIDER_TIMEOUT_MS)
   })
   try {
-    const text = await Promise.race([deps.provider(req, ctrl.signal), timeout])
-    if (text === 'timeout') return { status: 504, body: { error: 'timeout' } }
-    const recipe = recipeFromText(text)
-    if (!recipe) return { status: 502, body: { error: 'invalid' } }
-    return { status: 200, body: { recipe } }
+    // the answer must be a structurally valid plan; if it cannot be read at all, ask once more, then give up (never a template).
+    // The browser repairs the plan against the real frame (size, photo) before it is drawn.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const text = await Promise.race([deps.provider(req, ctrl.signal), timeout])
+      if (text === 'timeout') return { status: 504, body: { error: 'timeout' } }
+      const plan = planFromText(text)
+      if (plan) return { status: 200, body: { plan } }
+    }
+    return { status: 502, body: { error: 'invalid' } }
   } catch (err) {
     if (ctrl.signal.aborted) return { status: 504, body: { error: 'timeout' } }
     if (err instanceof ProviderBusy) return { status: 429, body: { error: 'limit', scope: 'everyone' } }

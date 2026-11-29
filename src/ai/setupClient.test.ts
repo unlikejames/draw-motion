@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { LINES, lineFor, requestSetup, visitorId } from './setupClient'
-import type { Recipe } from './recipe'
+import { samplePlan } from './testPlan'
 
-const recipe: Recipe = { size: 'reel', template: 'price-tag-drop', path: 'line', feel: 'bounce', pauses: [], texts: ['20% off'] }
+const plan = samplePlan
 const answer = (status: number, body: unknown) => new Response(JSON.stringify(body), { status })
 const ask = { prompt: 'Sneakers 20% off', size: 'reel' as const, hasPhoto: true }
 
@@ -11,15 +11,15 @@ const hanging: typeof fetch = (_url, init) =>
   new Promise((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))))
 
 describe('requestSetup (R3.4, R5.4)', () => {
-  it('returns the recipe, after checking it again', async () => {
-    const fetchFn = vi.fn(async () => answer(200, { recipe }))
-    expect(await requestSetup(ask, { fetchFn, visitor: 'visitor-1' })).toEqual({ kind: 'recipe', recipe })
-    const bad = vi.fn(async () => answer(200, { recipe: { ...recipe, feel: 'wobble' } }))
+  it('returns the plan, after checking it again', async () => {
+    const fetchFn = vi.fn(async () => answer(200, { plan }))
+    expect(await requestSetup(ask, { fetchFn, visitor: 'visitor-1' })).toEqual({ kind: 'plan', plan })
+    const bad = vi.fn(async () => answer(200, { plan: { ...plan, duration: 'long' } }))
     expect(await requestSetup(ask, { fetchFn: bad, visitor: 'visitor-1' })).toEqual({ kind: 'error', line: LINES.failed })
   })
 
   it('sends only the prompt, size and photo flag, never the photo', async () => {
-    const fetchFn = vi.fn<typeof fetch>(async () => answer(200, { recipe }))
+    const fetchFn = vi.fn<typeof fetch>(async () => answer(200, { plan }))
     await requestSetup({ ...ask, photo: new Blob(['img']) } as typeof ask, { fetchFn, visitor: 'visitor-1' })
     const [url, init] = fetchFn.mock.calls[0] ?? []
     expect(url).toBe('/api/setup')
