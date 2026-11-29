@@ -49,7 +49,8 @@ export function VersionsRail({ stage, images, onShow }: { stage: Stage; images: 
         <li key={v.n}>
           <button
             type="button"
-            className={v.n === stage.shown ? 'dm-rail__item dm-rail__item--on' : 'dm-rail__item'}
+            // Figma 07: while a version is made, the ring is on its loading tile only (version 1 has its 1 px white 15% edge)
+            className={v.n === stage.shown && !stage.making ? 'dm-rail__item dm-rail__item--on' : 'dm-rail__item'}
             style={{ width: THUMB_W, height }}
             aria-label={`Version ${v.n}`}
             aria-current={v.n === stage.shown ? 'true' : undefined}

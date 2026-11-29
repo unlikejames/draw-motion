@@ -14,10 +14,20 @@
          list). /measure.html?w=1440&h=1024&preset=start&path=/?start=1%26saved=1%26guide=0 -->
     <script>
       const q = new URLSearchParams(location.search)
+      // a new visitor id each load, so the dev server's 5-a-day limit never stops a measuring run
+      localStorage.removeItem('dm-visitor')
       const f = document.createElement('iframe')
       f.width = q.get('w') || '1440'
       f.height = q.get('h') || '1024'
       f.src = q.get('path') || '/?start=1&saved=1&guide=0'
+      // &fit=1 shrinks the whole frame into this window, for a screenshot of the full 1440 x 1024 (the page inside keeps its size)
+      if (q.get('fit')) {
+        const k = Math.min(innerWidth / Number(f.width), innerHeight / Number(f.height))
+        f.style.transform = `scale(${k})`
+        f.style.transformOrigin = '0 0'
+        document.body.style.margin = '0'
+        document.body.style.overflow = 'hidden'
+      }
       document.body.appendChild(f)
       const PRESETS = {
         start: {
@@ -117,6 +127,48 @@
           nsClose: '.dm-newscene__close',
           wave: '.dm-scene-wave',
           waveCanvas: '.dm-scene-wave canvas',
+          editAI: '.dm-topbar .dm-edit-ai',
+          editAIIcon: '.dm-topbar .dm-edit-ai .dm-pill__icon',
+          editAILabel: '.dm-topbar .dm-edit-ai .dm-pill__label',
+        },
+        // the result stage (Figma 06 / 07): /measure.html?preset=stage&path=/?sample=1%26guide=0%26apiwait=60000&click=.dm-edit-ai
+        stage: {
+          scrim: '.dm-rstage__scrim',
+          actions: '.dm-rstage__actions',
+          use: '.dm-rstage__use',
+          useLabel: '.dm-rstage__use .dm-pill__label',
+          close: '.dm-rstage__close',
+          closeIcon: '.dm-rstage__close img',
+          result: '.dm-rstage__result',
+          rail: '.dm-rail',
+          tile1: '.dm-rail li:first-child .dm-rail__item',
+          tile1Pic: '.dm-rail li:first-child .dm-rail__canvas',
+          tileMaking: '.dm-rail__item--making',
+          tileLoader: '.dm-rail__item--making .dm-diamond',
+          controls: '.dm-stageplayer__controls',
+          toggle: '.dm-stageplayer__toggle',
+          track: '.dm-stageplayer__track',
+          time: '.dm-stageplayer__time',
+          veil: '.dm-rstage__veil',
+          pill: '.dm-rstage__pill',
+          pillLoader: '.dm-rstage__pill .dm-diamond',
+          pillText: '.dm-rstage__pilltext',
+          pillLine: '.dm-rstage__pillline',
+          cancel: '.dm-rstage__cancel',
+          bar: '.dm-stagebar .dm-describe__box',
+          field: '.dm-stagebar .dm-describe__field',
+          example: '.dm-stagebar .dm-describe__example',
+          options: '.dm-stagebar .dm-describe__options',
+          chipPhoto: '.dm-stagebar .dm-describe__chip--photo',
+          chipThumb: '.dm-stagebar .dm-describe__thumb',
+          chipName: '.dm-stagebar .dm-describe__filename',
+          chipRemove: '.dm-stagebar .dm-describe__remove',
+          chipSize: '.dm-stagebar .dm-describe__chip--size',
+          send: '.dm-stagebar .dm-describe__send',
+          stopMark: '.dm-stagebar .dm-describe__stopmark',
+          waveEl: '.dm-rstage__wave',
+          waveCanvas: '.dm-rstage__wave canvas',
+          tile2: '.dm-rail li:nth-child(2) .dm-rail__item',
         },
       }
       const KEYS = q.get('keys') ? q.get('keys').split(',') : null
@@ -133,12 +185,30 @@
             set.call(box, typed)
             box.dispatchEvent(new f.contentWindow.Event('input', { bubbles: true }))
             if (q.get('send')) setTimeout(() => d.querySelector('.dm-describe__send')?.click(), 200)
-          }, 800)
+          }, Number(q.get('typeat') || '800'))
+        }
+        // &change=words&changeat=ms types into the result stage's bar and sends it (the "making" state, Figma 07)
+        const change = q.get('change')
+        if (change) {
+          setTimeout(() => {
+            const d = f.contentDocument
+            const box = d.querySelector('.dm-stagebar .dm-describe__field')
+            if (!box) return
+            const set = Object.getOwnPropertyDescriptor(f.contentWindow.HTMLTextAreaElement.prototype, 'value').set
+            set.call(box, change)
+            box.dispatchEvent(new f.contentWindow.Event('input', { bubbles: true }))
+            setTimeout(() => d.querySelector('.dm-stagebar .dm-describe__send')?.click(), 200)
+          }, Number(q.get('changeat') || '3000'))
         }
         // &click=sel1|sel2 presses those elements one after another, 400 ms apart, from 1 s after the load
         const clicks = q.get('click') ? q.get('click').split('|') : []
         clicks.forEach((sel, i) => setTimeout(() => f.contentDocument.querySelector(sel)?.click(), 1000 + i * 400))
-        setTimeout(() => {
+        // &until=selector measures as soon as that element shows (checked every 30 ms, up to 60 s), not after a fixed delay;
+        // the times it showed and went are written as _seen
+        const until = q.get('until')
+        const seen = { at: null, gone: null }
+        const start = performance.now()
+        const measureNow = () => {
           const d = f.contentDocument
           const w = f.contentWindow
           const list = PRESETS[q.get('preset') || 'start'] || {}
@@ -169,8 +239,25 @@
             }
             out[name] = Object.fromEntries(Object.entries(pick).filter(([, v]) => v !== ''))
           }
+          out._window = `${innerWidth}x${innerHeight} ${f.style.transform || 'no fit'}`
+          if (until) out._seen = seen
           document.title = 'M:' + JSON.stringify(out)
-        }, Number(q.get('delay') || '1500'))
+        }
+        if (!until) setTimeout(measureNow, Number(q.get('delay') || '1500'))
+        else {
+          const poll = setInterval(() => {
+            const t = Math.round(performance.now() - start)
+            const here = f.contentDocument?.querySelector(until)
+            if (here && seen.at === null) {
+              seen.at = t
+              measureNow()
+            } else if (!here && seen.at !== null && seen.gone === null) {
+              seen.gone = t
+              clearInterval(poll)
+              document.title = document.title.replace('"gone":null', `"gone":${t}`)
+            } else if (t > 60000) clearInterval(poll)
+          }, 30)
+        }
       })
     </script>
   </body>

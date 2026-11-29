@@ -106,7 +106,7 @@ describe('Describe it: empty and typed (Figma "Apple look" 400:12493, 400:12908)
   it('the box is dark glass with the lavender 1.5 px edge; the words are 15/22', () => {
     const box = rule('.dm-describe__box')
     expect(box).toMatch(/background:\s*var\(--dm-glass\)/)
-    expect(box).toMatch(/backdrop-filter:\s*blur\(30px\)/)
+    expect(box).toMatch(/backdrop-filter:\s*blur\(15px\)/)
     // the edge and the shadow follow the smoothed outline (Squircle), not a box-shadow
     expect(box).not.toMatch(/box-shadow/)
     expect(PROMPT_STROKE).toEqual({ width: 1.5, color: '#b9a4f5' })

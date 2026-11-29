@@ -29,10 +29,13 @@ export interface WaveRect {
   readonly height: number
 }
 
-/** In development, `?wave=0.4` holds the wave at that point of its run over the scene, for the screenshot check. */
-export function devWaveScrub(search: string = typeof window === 'undefined' ? '' : window.location.search): number | null {
+/**
+ * In development, `?wave=0.4` holds the wave at that point of its run over the scene, for the screenshot check
+ * (`?stagewave=0.4` does the same for the result stage's wave, as a new version arrives).
+ */
+export function devWaveScrub(search: string = typeof window === 'undefined' ? '' : window.location.search, key = 'wave'): number | null {
   if (!import.meta.env.DEV) return null
-  const v = new URLSearchParams(search).get('wave')
+  const v = new URLSearchParams(search).get(key)
   const n = v === null ? NaN : Number(v)
   return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : null
 }
