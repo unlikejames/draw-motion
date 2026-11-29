@@ -1153,17 +1153,37 @@ function stripNulls(value) {
 	if (typeof value === "object" && value !== null) return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== null).map(([k, v]) => [k, stripNulls(v)]));
 	return value;
 }
-const GEMINI_MODEL_ID = "gemini-3.5-flash";
-/** How hard it thinks: minimal (none), low, medium or high. */
-const GEMINI_THINKING = "low";
+/** The default model. Flash was too slow on the free tier (27 s timeouts, 29 Nov); Flash Lite with medium thinking is far faster. */
+const GEMINI_MODEL_ID = "gemini-3.5-flash-lite";
+const THINKING_LEVELS = [
+	"minimal",
+	"low",
+	"medium",
+	"high"
+];
+/** The default thinking level: minimal (none), low, medium or high. */
+const GEMINI_THINKING = "medium";
+/** The model and thinking level to use: the environment's when it is a Gemini id and a known level, else the defaults. */
+function geminiConfig(env) {
+	const model = env.SETUP_MODEL?.trim().toLowerCase() ?? "";
+	const level = env.SETUP_THINKING?.trim().toLowerCase() ?? "";
+	return {
+		model: /^gemini-[a-z0-9][a-z0-9.-]{1,38}$/.test(model) ? model : GEMINI_MODEL_ID,
+		thinking: THINKING_LEVELS.includes(level) ? level : GEMINI_THINKING
+	};
+}
+/** "gemini-3.5-flash-lite thinking medium", for the log. */
+const configLabel = (c) => `${c.model} thinking ${c.thinking}`;
 /**
 * The most Gemini may write, thinking included (thinking tokens count against it): medium thinking is a few thousand tokens
 * and the plan itself about PLAN_MAX_TOKENS.
 */
 const GEMINI_MAX_OUTPUT_TOKENS = 1e4;
-const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_ID}:generateContent`;
+const geminiUrl = (model) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+/** The URL of the default model. */
+const GEMINI_URL = geminiUrl(GEMINI_MODEL_ID);
 /** The generateContent body for a request. */
-function geminiBody(req) {
+function geminiBody(req, thinking = GEMINI_THINKING) {
 	const { photo, ...ask } = req;
 	const parts = [{ text: JSON.stringify(ask) }];
 	if (photo) parts.push({ inlineData: {
@@ -1180,7 +1200,7 @@ function geminiBody(req) {
 			responseMimeType: "application/json",
 			responseJsonSchema: PLAN_SCHEMA,
 			maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS,
-			thinkingConfig: { thinkingLevel: "low" }
+			thinkingConfig: { thinkingLevel: thinking }
 		}
 	};
 }
@@ -1190,17 +1210,20 @@ function geminiText(data) {
 	if (!Array.isArray(parts)) return "";
 	return parts.map((p) => typeof p?.text === "string" && p.thought !== true ? p.text : "").join("");
 }
-function geminiProvider(key, fetchFn = fetch, log = (line) => console.error(line), clock = Date.now) {
+function geminiProvider(key, fetchFn = fetch, log = (line) => console.error(line), clock = Date.now, config = {
+	model: GEMINI_MODEL_ID,
+	thinking: GEMINI_THINKING
+}) {
 	return async (req, signal) => {
 		if (!key) throw new Error("GEMINI_API_KEY is not set");
 		const started = clock();
-		const res = await fetchFn(GEMINI_URL, {
+		const res = await fetchFn(geminiUrl(config.model), {
 			method: "POST",
 			headers: {
 				"content-type": "application/json",
 				"x-goog-api-key": key
 			},
-			body: JSON.stringify(geminiBody(req)),
+			body: JSON.stringify(geminiBody(req, config.thinking)),
 			signal
 		});
 		if (res.status === 429) throw new ProviderBusy();
@@ -1211,7 +1234,7 @@ function geminiProvider(key, fetchFn = fetch, log = (line) => console.error(line
 		const data = await res.json();
 		const finish = data?.candidates?.[0]?.finishReason;
 		const why = typeof finish === "string" && /^[A-Z_]{3,40}$/.test(finish) ? finish : "none";
-		log(`[setup] ${GEMINI_MODEL_ID} thinking low ${clock() - started} ms finish ${why}`);
+		log(`[setup] ${configLabel(config)} ${clock() - started} ms finish ${why}`);
 		return geminiText(data);
 	};
 }
@@ -1246,7 +1269,7 @@ function providerName(env) {
 }
 function pickProvider(env, sleep, fetchFn = fetch) {
 	const name = providerName(env);
-	if (name === "gemini") return geminiProvider(env.GEMINI_API_KEY?.trim(), fetchFn);
+	if (name === "gemini") return geminiProvider(env.GEMINI_API_KEY?.trim(), fetchFn, void 0, void 0, geminiConfig(env));
 	if (name === "nova") return novaProvider;
 	return mockProvider(sleep);
 }
@@ -1278,6 +1301,7 @@ async function handleSetup(body, visitor, env, deps) {
 	let timer;
 	const timeout = new Promise((resolve) => {
 		timer = setTimeout(() => {
+			(deps.log ?? ((line) => console.error(line)))(`[setup] ${deps.label ?? "provider"} ${deps.timeoutMs ?? PROVIDER_TIMEOUT_MS} ms aborted`);
 			ctrl.abort();
 			resolve("timeout");
 		}, deps.timeoutMs ?? PROVIDER_TIMEOUT_MS);
@@ -1357,13 +1381,16 @@ async function POST(request) {
 	const env = {
 		SETUP_PROVIDER: process.env.SETUP_PROVIDER,
 		SETUP_DAILY_CAP: process.env.SETUP_DAILY_CAP,
-		GEMINI_API_KEY: process.env.GEMINI_API_KEY
+		GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+		SETUP_MODEL: process.env.SETUP_MODEL,
+		SETUP_THINKING: process.env.SETUP_THINKING
 	};
 	const answer = await handleSetup(body, visitorKey(request.headers), env, {
 		counts: sharedCounts,
 		now: Date.now,
 		provider: pickProvider(env, sleep),
-		standIn: providerName(env) === "mock"
+		standIn: providerName(env) === "mock",
+		label: configLabel(geminiConfig(env))
 	});
 	return json(answer.status, answer.body);
 }
@@ -1371,4 +1398,4 @@ async function POST(request) {
 function GET() {
 	return json(405, { error: "bad-request" });
 }
-export { BODY_MAX, CONTEXT_MAX, DailyCounts, GEMINI_MAX_OUTPUT_TOKENS, GEMINI_MODEL_ID, GEMINI_THINKING, GEMINI_URL, GET, MOCK_DELAY_MS, NOVA_MODEL_ID, NOVA_REGION, PHOTO_MAX, PLAN_SCHEMA, POST, PROVIDER_NAMES, PROVIDER_TIMEOUT_MS, ProviderBusy, ProviderError, REQUEST_SIZES, RETRY_WITHIN_MS, SYSTEM_PROMPT, dailyCap, geminiBody, geminiProvider, geminiText, handleSetup, mockPlan, mockProvider, novaInput, novaProvider, parseRequest, pickProvider, planFromText, providerName, safeProviderDetail, stripNulls, visitorKey };
+export { BODY_MAX, CONTEXT_MAX, DailyCounts, GEMINI_MAX_OUTPUT_TOKENS, GEMINI_MODEL_ID, GEMINI_THINKING, GEMINI_URL, GET, MOCK_DELAY_MS, NOVA_MODEL_ID, NOVA_REGION, PHOTO_MAX, PLAN_SCHEMA, POST, PROVIDER_NAMES, PROVIDER_TIMEOUT_MS, ProviderBusy, ProviderError, REQUEST_SIZES, RETRY_WITHIN_MS, SYSTEM_PROMPT, THINKING_LEVELS, configLabel, dailyCap, geminiBody, geminiConfig, geminiProvider, geminiText, geminiUrl, handleSetup, mockPlan, mockProvider, novaInput, novaProvider, parseRequest, pickProvider, planFromText, providerName, safeProviderDetail, stripNulls, visitorKey };
