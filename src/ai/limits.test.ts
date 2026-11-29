@@ -20,13 +20,13 @@ describe('the Describe it limits (R5)', () => {
 
 describe('the waiting limits nest: server < browser < Vercel', () => {
   it('27 s, 30 s, 35 s, and the "longer" line comes at 15 s', async () => {
-    const { PROVIDER_TIMEOUT_MS } = await import('../../api/setup')
+    const { PROVIDER_TIMEOUT_MS } = await import('../../server/setup')
     const { SLOW_AFTER_MS } = await import('./useSlow')
     const vercel = (await import('../../vercel.json')).default as { functions: Record<string, { maxDuration: number }> }
     expect(PROVIDER_TIMEOUT_MS).toBe(27_000)
     expect(PROVIDER_TIMEOUT_MS).toBeLessThan(TIMEOUT_MS)
-    expect(vercel.functions['api/setup.ts']?.maxDuration).toBe(35)
-    expect(vercel.functions['api/setup.ts']!.maxDuration * 1000).toBeGreaterThan(TIMEOUT_MS)
+    expect(vercel.functions['api/setup.js']?.maxDuration).toBe(35)
+    expect(vercel.functions['api/setup.js']!.maxDuration * 1000).toBeGreaterThan(TIMEOUT_MS)
     expect(SLOW_AFTER_MS).toBe(15_000)
   })
 })

@@ -1,6 +1,7 @@
 /**
  * The browser side of "Describe it" (Spec 5, R3.4, R5.4): asks `/api/setup` for a motion plan and turns every failure into a
- * kind line. Only the prompt, the size and a "has a photo" flag are sent; the photo itself never leaves the browser.
+ * kind line. The prompt, the size and a "has a photo" flag are sent, and, since 29 Nov, a small JPEG copy of the product photo
+ * (512 px) so the AI can design around the real product. The photo file itself and its full size never leave the browser.
  */
 import { TIMEOUT_MS, cleanPrompt } from './limits'
 import { parsePlan } from './plan'
@@ -21,7 +22,7 @@ export const LINES = {
 } as const
 
 /** `retry`: the same ask may work next time, so the line comes with a Try again button. */
-export type SetupResult = { kind: 'plan'; plan: Plan } | { kind: 'error'; line: string; retry?: boolean } | { kind: 'stopped' }
+export type SetupResult = { kind: 'plan'; plan: Plan; /** The answer came from the stand-in designer, not an AI (local development). */ standIn?: boolean } | { kind: 'error'; line: string; retry?: boolean } | { kind: 'stopped' }
 
 export interface SetupAsk {
   prompt: string
@@ -29,6 +30,8 @@ export interface SetupAsk {
   hasPhoto: boolean
   /** Edit with AI: the current version as words or its plan (never a picture); the prompt is then a change to it. */
   context?: string
+  /** The product photo as a base64 JPEG of at most 512 px (`photoJpeg`), sent only with `hasPhoto`. */
+  photo?: string
 }
 
 export interface SetupOptions {
@@ -78,8 +81,8 @@ export async function requestSetup(ask: SetupAsk, opts: SetupOptions = {}): Prom
   if (opts.signal?.aborted) ctrl.abort()
   opts.signal?.addEventListener('abort', stop)
   try {
-    // exactly these fields (the context only when there is one), so a photo can never be sent by mistake
-    const body = JSON.stringify({ prompt, size: ask.size, hasPhoto: ask.hasPhoto === true, ...(ask.context ? { context: ask.context } : {}) })
+    // exactly these fields (the context and the small photo only when there are ones; the photo only with hasPhoto)
+    const body = JSON.stringify({ prompt, size: ask.size, hasPhoto: ask.hasPhoto === true, ...(ask.context ? { context: ask.context } : {}), ...(typeof ask.photo === 'string' && ask.photo && ask.hasPhoto === true ? { photo: ask.photo } : {}) })
     const res = await fetchFn('/api/setup', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-dm-visitor': opts.visitor ?? visitorId() },
@@ -91,8 +94,9 @@ export async function requestSetup(ask: SetupAsk, opts: SetupOptions = {}): Prom
       const line = lineFor(res.status, data)
       return canRetry(line) ? { kind: 'error', line, retry: true } : { kind: 'error', line }
     }
-    const plan = parsePlan(typeof data === 'object' && data !== null ? (data as { plan?: unknown }).plan : null)
-    return plan ? { kind: 'plan', plan } : { kind: 'error', line: LINES.retry, retry: true }
+    const answerBody = typeof data === 'object' && data !== null ? (data as { plan?: unknown; standIn?: unknown }) : null
+    const plan = parsePlan(answerBody?.plan ?? null)
+    return plan ? { kind: 'plan', plan, ...(answerBody?.standIn === true ? { standIn: true } : {}) } : { kind: 'error', line: LINES.retry, retry: true }
   } catch {
     if (timedOut) return { kind: 'error', line: LINES.timeout, retry: true }
     if (opts.signal?.aborted) return { kind: 'stopped' }

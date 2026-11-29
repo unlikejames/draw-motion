@@ -2,16 +2,16 @@
 // Secrets and model-id check (Spec 5, .kiro/steering/ai-setup.md). Run by the git pre-commit hook on the staged changes:
 //   node scripts/kiro-hooks/secrets-check.mjs
 // Blocks the commit (exit 1) when an added line looks like an AWS access key or secret, or a Google API key. Flags (prints,
-// exit 0) any model id other than Gemini 3.5 Flash Lite or Amazon Nova 2 Lite. The rules are plain functions, so they are
+// exit 0) any model id other than Gemini 3.5 Flash (or Flash Lite) or Amazon Nova 2 Lite. The rules are plain functions, so they are
 // tested in secrets-check.test.ts.
 import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 
 /**
- * The model ids the project may use: Gemini 3.5 Flash Lite (live) and Amazon Nova 2 Lite (the second option, as the
+ * The model ids the project may use: Gemini 3.5 Flash (live; Flash Lite allowed too) and Amazon Nova 2 Lite (the second option, as the
  * inference profile or the bare model id).
  */
-export const ALLOWED_MODEL = /^(?:gemini-3\.5-flash-lite|(?:[a-z]+\.)?amazon\.nova-2-lite-v1(?::0)?)$/
+export const ALLOWED_MODEL = /^(?:gemini-3\.5-flash(?:-lite)?|(?:[a-z]+\.)?amazon\.nova-2-lite-v1(?::0)?)$/
 
 /** An AWS access key id: AKIA (long-term) or ASIA (temporary) and 16 capitals or digits. */
 const ACCESS_KEY = /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/
@@ -36,7 +36,7 @@ export function checkLine(line) {
   if (GOOGLE_KEY.test(line)) found.push({ kind: 'secret', detail: 'looks like a Google API key' })
   for (const m of line.matchAll(MODEL_ID)) {
     const id = m[0].replace(/[.,;:)]+$/, '')
-    if (!ALLOWED_MODEL.test(id)) found.push({ kind: 'model', detail: `model id "${id}" is not Gemini 3.5 Flash Lite or Amazon Nova 2 Lite` })
+    if (!ALLOWED_MODEL.test(id)) found.push({ kind: 'model', detail: `model id "${id}" is not Gemini 3.5 Flash (or Flash Lite) or Amazon Nova 2 Lite` })
   }
   return found
 }
@@ -86,7 +86,7 @@ function main() {
     console.log('Commit blocked: remove the key. Keys belong in environment variables on the host, never in the repo.')
     process.exit(1)
   }
-  if (problems.length > 0) console.log('Check the model ids above: Draw Motion uses Gemini 3.5 Flash Lite, with Amazon Nova 2 Lite as the second option (.kiro/steering/ai-setup.md).')
+  if (problems.length > 0) console.log('Check the model ids above: Draw Motion uses Gemini 3.5 Flash, with Amazon Nova 2 Lite as the second option (.kiro/steering/ai-setup.md).')
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main()

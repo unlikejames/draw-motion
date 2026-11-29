@@ -1,4 +1,4 @@
-import { designPlan } from '../../api/mockDesigner'
+import { designPlan } from '../../server/mockDesigner'
 import { buildFromPlan } from '../ai/buildFromPlan'
 import { busiestWords, parsePlan, repairPlan } from '../ai/plan'
 import { PoseCache } from '../engine'

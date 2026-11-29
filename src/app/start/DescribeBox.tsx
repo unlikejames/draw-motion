@@ -3,7 +3,8 @@ import type { ChangeEvent, KeyboardEvent } from 'react'
 import { PROMPT_MAX, cleanPrompt } from '../../ai/limits'
 import type { Plan } from '../../ai/plan'
 import { LINES, requestSetup } from '../../ai/setupClient'
-import { SLOW_LINE, useSlow } from '../../ai/useSlow'
+import { fileToJpeg } from '../../ai/photoJpeg'
+import { SLOW_LINE, useSlow, waitForFloor } from '../../ai/useSlow'
 import type { SetupAsk, SetupOptions, SetupResult } from '../../ai/setupClient'
 import { prefersReducedMotion } from '../../editor/ScenePreview'
 import type { FormatId } from '../../render/scene'
@@ -11,6 +12,7 @@ import { DiamondLoader } from '../../ui/DiamondLoader'
 import type { Size } from './customSize'
 import { EXAMPLE_PROMPTS, exampleAt } from './examplePrompts'
 import { ErrorLine } from './ErrorLine'
+import { StandInLabel } from './StandInLabel'
 import { PromptGlow } from './PromptGlow'
 import { SIZE_MENU, SizeMenu } from './SizeMenu'
 import arrowIcon from './assets/describe/arrow.svg'
@@ -87,7 +89,7 @@ export function DescribeBox({
   /** True while it sets up, so the templates can fade. */
   onBusy: (busy: boolean) => void
   /** The steps are done: build the scene and open it. A rejection shows the kind error line. */
-  onReady: (plan: Plan, photo: File | null) => Promise<void>
+  onReady: (plan: Plan, photo: File | null, standIn?: boolean) => Promise<void>
   request?: (ask: SetupAsk, opts?: SetupOptions) => Promise<SetupResult>
 }) {
   const [prompt, setPrompt] = useState('')
@@ -96,6 +98,8 @@ export function DescribeBox({
   const [error, setError] = useState<string | null>(null)
   const [canTryAgain, setCanTryAgain] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  // development only: the answer came from the stand-in designer, not an AI
+  const [standIn, setStandIn] = useState(false)
   // the examples run until the first click or key in the box
   const [examples, setExamples] = useState(true)
   const ask = useRef<AbortController | null>(null)
@@ -132,20 +136,21 @@ export function DescribeBox({
     onBusy(false)
   }
 
-  const finish = (plan: Plan) => {
-    onReady(plan, photo?.file ?? null).catch(() => backToIdle(LINES.failed))
+  const finish = (plan: Plan, fromStandIn = false) => {
+    onReady(plan, photo?.file ?? null, fromStandIn).catch(() => backToIdle(LINES.failed))
   }
 
-  const reveal = (plan: Plan) => {
+  const reveal = (plan: Plan, fromStandIn: boolean) => {
     const steps = statusSteps(plan)
+    setStandIn(fromStandIn)
     if (prefersReducedMotion()) {
       setPhase({ kind: 'showing', steps, shown: steps.length })
-      later(STEP_MS, () => finish(plan))
+      later(STEP_MS, () => finish(plan, fromStandIn))
       return
     }
     setPhase({ kind: 'showing', steps, shown: 1 })
     for (let i = 2; i <= steps.length; i++) later(STEP_MS * (i - 1), () => setPhase({ kind: 'showing', steps, shown: i }))
-    later(STEP_MS * steps.length, () => finish(plan))
+    later(STEP_MS * steps.length, () => finish(plan, fromStandIn))
   }
 
   const send = async () => {
@@ -157,10 +162,17 @@ export function DescribeBox({
     onBusy(true)
     const ctrl = new AbortController()
     ask.current = ctrl
-    const result = await request({ prompt: text, size: size.kind === 'custom' ? 'custom' : size.id, hasPhoto: photo !== null }, { signal: ctrl.signal })
+    const startedAt = Date.now()
+    // the product photo as a small JPEG, so the AI can design around the real product
+    const jpeg = photo ? await fileToJpeg(photo.file) : undefined
+    const result = await request({ prompt: text, size: size.kind === 'custom' ? 'custom' : size.id, hasPhoto: photo !== null, ...(jpeg ? { photo: jpeg } : {}) }, { signal: ctrl.signal })
     if (ask.current !== ctrl) return // stopped meanwhile
-    if (result.kind === 'plan') reveal(result.plan)
-    else backToIdle(result.kind === 'error' ? result.line : null, result.kind === 'error' && result.retry === true)
+    if (result.kind === 'plan') {
+      // the result shows no earlier than 10 s after Send, including the steps that follow (Stop works the whole time)
+      await waitForFloor(startedAt, ctrl.signal, (prefersReducedMotion() ? 1 : statusSteps(result.plan).length) * STEP_MS)
+      if (ask.current !== ctrl) return
+      reveal(result.plan, result.standIn === true)
+    } else backToIdle(result.kind === 'error' ? result.line : null, result.kind === 'error' && result.retry === true)
   }
 
   const stop = () => {
@@ -248,6 +260,7 @@ export function DescribeBox({
                   {status}
                 </span>
               </span>
+              {standIn && import.meta.env.DEV ? <StandInLabel /> : null}
             </div>
           ) : (
             <div className="dm-describe__options">

@@ -668,3 +668,24 @@
 - Options: 10 s / 25 s / 22 s / 30 s (before), or 15 s / 30 s / 27 s / 35 s.
 - Choice: "Taking a little longer…" after 15 s; the browser gives up at 30 s (`TIMEOUT_MS`); the server's provider call at 27 s (`TIMEOUT_MS` minus 3 s, `PROVIDER_TIMEOUT_MS`); `vercel.json` `maxDuration` 35 s for `api/setup.ts`.
 - Why: James: a plan can take 10 to 20 s on a slow model, and 10 s made the "longer" line show on normal waits. 30 s is still short enough that nobody thinks it hung. Each limit is above the one inside it (27 < 30 < 35), so the server answers before the browser gives up, and Vercel never cuts the function off before the server answers.
+
+## 2026-11-29: Fix the deploy, and make the AI think (Job: real AI on the preview)
+**Why the real AI never ran.** On the Vercel preview every `/api/setup` call returned 500: `ERR_MODULE_NOT_FOUND: Cannot find module '/var/task/src/ai/limits'`. Node runs the function as ESM and needs a file extension on every relative import; our code (and everything it imports from `src/`, such as the whole engine) imports without extensions. What James saw locally was only the stand-in designer.
+- Options: (a) add `.js` to every relative import in `server/` and in all the `src/` files the function reaches (about 40 files, easy to break again); (b) bundle the function into one file.
+- Choice: (b). The source moved to `server/setup.ts` and `server/mockDesigner.ts`; `scripts/bundle-api.mjs` (rolldown, already installed with Vite) writes `api/setup.js`, which has no relative imports. It is committed (Vercel finds functions in `api/`), and `npm run check` rebuilds it first. `server/bundle.test.ts` loads it in plain Node and sends a request, so a function that cannot load fails `npm run check`. `vercel.json` now names `api/setup.js`.
+- The secrets hook now allows `gemini-3.5-flash` (it allowed only Flash Lite and Nova 2 Lite).
+
+**Flash with medium thinking.** Model `gemini-3.5-flash` (not Flash Lite), `thinkingLevel: "medium"` (`minimal` means no thinking). Thinking tokens count against `maxOutputTokens`, so the cap is now the plan's 2,000 plus 8,000 for thinking. Why: Flash Lite with no thinking wrote plans that looked like nonsense; a plan needs a concept before it needs numbers. Cost: James's estimate is about 4 to 5 cents per answer (medium thinking makes it a few thousand output tokens), well under the 5 set-ups a visitor a day cap. [check: the real cost needs one run on the preview]
+
+**Concept first.** The plan's schema starts with `concept`: `idea` (one sentence) and 3 to 4 `beats` `{from, to, what, why}`. The model writes the concept, then the plan. `conceptProblems` checks that every object starts inside a beat (0.5 s slack) and no beat leaves the scene; if not, the server asks once more, and the second answer is taken (the repair stretches a beat to cover an object, so the AI's design is not thrown away). The concept is optional in `parsePlan` (older plans have none) and is kept in each version, so Edit with AI sends it back.
+- Options for a plan that disagrees with its concept: reject (502) / retry once then take it / always take it. Chosen: retry once then take it; an error for an untidy timing would be worse than a slightly off beat.
+
+**The product photo goes to Gemini.** A 512 px JPEG (quality 0.8, base64, at most 300,000 characters, only with `hasPhoto`) is sent as its own image part so the AI can use the product's colours, shape and place. This changes the old rule "the photo never leaves the browser": product.md and ai-setup.md now say so. The full-size file stays in the browser; the JPEG is not stored or logged. The picture is made in the browser (`src/ai/photoJpeg.ts`); a browser that cannot make it simply sends no photo.
+
+**Edit with AI** sends the whole current plan with its concept as `context` (up to 12,000 characters; a plan is about 6,000), not a summary; the prompt asks for the whole new plan. Only a scene that came from no plan (the editor's own) still gets a words summary.
+
+**Repair is watched.** In development only, `logRepair` writes how many values the repair changed of the AI's plan (`[repair] where: n values changed (what)`), to see whether repair is undoing the design.
+
+**Loading lasts at least 10 s.** A plan shows no earlier than 10 s after Send, on the start screen (the steps "Drawing the path…" run inside that time) and for a new version. Cancel and Stop work at any time. The 15 s "Taking a little longer…" and the 30 s limit are unchanged. Tests set the floor to 0.
+
+**"Stand-in AI" label.** The server marks an answer from the stand-in with `standIn: true`; development builds show a small "Stand-in AI" label, so it is never mistaken for the real AI.

@@ -8,6 +8,9 @@ import { repairPlan } from '../../ai/plan'
 import type { SetupAsk, SetupOptions, SetupResult } from '../../ai/setupClient'
 import { LINES } from '../../ai/setupClient'
 import { samplePlan } from '../../ai/testPlan'
+import { MIN_LOADING_MS, setLoadingFloor } from '../../ai/useSlow'
+import { contextFor } from '../../ai/sceneContext'
+import { openStage } from '../../ai/versions'
 import { ImageStore } from '../../render/imageStore'
 import { createFakeCtx } from '../../render/testCtx'
 import css from '../editor.css?raw'
@@ -408,6 +411,77 @@ describe('waiting longer and trying again (fake timers)', () => {
     expect(h.request).toHaveBeenCalledTimes(2)
     expect(h.request.mock.calls[1]?.[0]).toEqual(h.request.mock.calls[0]?.[0])
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+})
+
+describe('the new version shows no earlier than 10 s after Send (James, 29 Nov)', () => {
+  const versions = () => rail().getAllByRole('button').length
+  it('a quick answer is held until 10 s; Cancel works while it is held', async () => {
+    vi.useFakeTimers()
+    setLoadingFloor(MIN_LOADING_MS)
+    try {
+      const h = open()
+      type('Make it slower')
+      fireEvent.click(sendButton())
+      await settle()
+      await act(() => vi.advanceTimersByTimeAsync(2_000))
+      await act(async () => h.answer({ kind: 'plan', plan: planV2 }))
+      await act(() => vi.advanceTimersByTimeAsync(7_900))
+      expect(versions()).toBe(1)
+      await act(() => vi.advanceTimersByTimeAsync(200))
+      expect(versions()).toBe(2)
+
+      // a second one, cancelled while it waits for the 10 s
+      type('Make it bigger')
+      fireEvent.click(sendButton())
+      await settle()
+      await act(() => vi.advanceTimersByTimeAsync(1_000))
+      await act(async () => h.answer({ kind: 'plan', plan: planV2 }))
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+      await act(() => vi.advanceTimersByTimeAsync(15_000))
+      expect(versions()).toBe(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('an answer that already took 10 s or more shows at once', async () => {
+    vi.useFakeTimers()
+    setLoadingFloor(MIN_LOADING_MS)
+    try {
+      const h = open()
+      type('Make it slower')
+      fireEvent.click(sendButton())
+      await settle()
+      await act(() => vi.advanceTimersByTimeAsync(12_000))
+      await act(async () => h.answer({ kind: 'plan', plan: planV2 }))
+      await act(() => vi.advanceTimersByTimeAsync(0))
+      expect(versions()).toBe(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+describe('Edit with AI sends the whole plan with its concept (29 Nov)', () => {
+  it('the context is the plan as JSON, concept first, not a summary', async () => {
+    const h = open()
+    type('Make it slower')
+    fireEvent.click(sendButton())
+    await settle()
+    const ctx = h.asks[0]?.context ?? ''
+    expect(JSON.parse(ctx)).toEqual(samplePlan)
+    expect(ctx.startsWith('{"concept"')).toBe(true)
+    expect(contextFor(openStage(v1, samplePlan).versions[0]!)).toBe(JSON.stringify(samplePlan))
+  })
+
+  it('shows "Stand-in AI" for an answer from the stand-in designer (development only)', async () => {
+    const h = open()
+    type('Make it slower')
+    fireEvent.click(sendButton())
+    await settle()
+    await act(async () => h.answer({ kind: 'plan', plan: planV2, standIn: true }))
+    expect(screen.getByText('Stand-in AI')).toBeTruthy()
   })
 })
 

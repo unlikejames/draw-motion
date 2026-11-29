@@ -10,6 +10,7 @@ import { buildFromPlan } from '../../ai/buildFromPlan'
 import { repairPlan } from '../../ai/plan'
 import { samplePlan } from '../../ai/testPlan'
 import { LINES, requestSetup } from '../../ai/setupClient'
+import { MIN_LOADING_MS, setLoadingFloor } from '../../ai/useSlow'
 import type { SetupAsk, SetupOptions, SetupResult } from '../../ai/setupClient'
 import { EXAMPLE_TICK_MS, PLACEHOLDER, STEP_MS, WAITING_STEP, statusSteps } from './DescribeBox'
 import { EXAMPLE_PROMPTS, FADE_MS, HOLD_MS, TYPE_MS, exampleAt } from './examplePrompts'
@@ -574,6 +575,69 @@ describe('waiting longer and trying again (fake timers)', () => {
     await wait(0)
     await act(async () => answer({ kind: 'error', line: LINES.visitor }))
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
+  })
+})
+
+describe('the result shows no earlier than 10 s after Send (James, 29 Nov)', () => {
+  it('a quick answer waits for the 10 s; the stage opens at 10 s, not before', async () => {
+    setLoadingFloor(MIN_LOADING_MS)
+    const { request, answer } = held()
+    setup(request)
+    type('shoe')
+    fireEvent.click(send())
+    await wait(2_000)
+    await act(async () => answer({ kind: 'plan', plan: samplePlan }))
+    // the answer is here, but the loading goes on: the first words stay, then the steps run, and the stage waits for 10 s
+    await wait(1_000)
+    expect(document.querySelector('.dm-describe__chip--status')?.textContent).toContain(WAITING_STEP)
+    await wait(6_000 + 900)
+    expect(document.querySelector('.dm-rstage')).toBeNull()
+    await wait(100 + 200)
+    expect(document.querySelector('.dm-rstage')).not.toBeNull()
+  })
+
+  it('Stop works while the answer waits for the 10 s, and nothing opens afterwards', async () => {
+    setLoadingFloor(MIN_LOADING_MS)
+    const { request, answer } = held()
+    setup(request)
+    type('shoe')
+    fireEvent.click(send())
+    await wait(1_000)
+    await act(async () => answer({ kind: 'plan', plan: samplePlan }))
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
+    await wait(15_000)
+    expect(document.querySelector('.dm-rstage')).toBeNull()
+    expect(field().value).toBe('shoe')
+  })
+
+  it('an answer that was already slow is not held longer', async () => {
+    setLoadingFloor(MIN_LOADING_MS)
+    const { request, answer } = held()
+    setup(request)
+    type('shoe')
+    fireEvent.click(send())
+    await wait(12_000)
+    await act(async () => answer({ kind: 'plan', plan: samplePlan }))
+    await wait(STEP_MS * 6)
+    expect(document.querySelector('.dm-rstage')).not.toBeNull()
+  })
+
+  it('shows "Stand-in AI" in development when the stand-in answered, and not for the real one', async () => {
+    const { request, answer } = held()
+    setup(request)
+    type('shoe')
+    fireEvent.click(send())
+    await wait(0)
+    await act(async () => answer({ kind: 'plan', plan: samplePlan, standIn: true }))
+    expect(screen.getByText('Stand-in AI')).toBeTruthy()
+    cleanup()
+    const real = held()
+    setup(real.request)
+    type('shoe')
+    fireEvent.click(send())
+    await wait(0)
+    await act(async () => real.answer({ kind: 'plan', plan: samplePlan }))
+    expect(screen.queryByText('Stand-in AI')).toBeNull()
   })
 })
 

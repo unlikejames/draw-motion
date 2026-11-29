@@ -56,3 +56,5 @@ Counts: steering 8 (2 are manual /commands), specs 5, hooks 7 (IDE hook files, n
 | secrets-check | hook (Kiro IDE file `.kiro/hooks/secrets-check.json`, PostFileSave) + git pre-commit (`scripts/git-hooks/pre-commit` running `scripts/kiro-hooks/secrets-check.mjs`) | Blocks a commit whose added lines look like an AWS access key or secret, or (since 2026-11-28) a Google API key; flags any model id other than Gemini 3.5 Flash Lite (live) and Nova 2 Lite (second option) | The git hook really runs on every commit. On its first run it flagged `import.meta.url` as a model id, which was fixed before the commit |
 
 (29 Nov, manual controls: no change to `.kiro/`; counts unchanged.)
+
+(29 Nov, real-AI job: `.kiro/steering/ai-setup.md` and `.kiro/steering/product.md` edited, no new steering, spec or hook; the secrets hook now allows Gemini 3.5 Flash; counts unchanged.)
