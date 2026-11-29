@@ -52,6 +52,31 @@
           still2: '.dm-start__cards li:nth-child(2) .dm-ttile__still',
           name2: '.dm-start__cards li:nth-child(2) .dm-tcard__name',
           card5: '.dm-start__cards li:nth-child(5) .dm-tcard__button',
+          chip1: '.dm-describe__options > .dm-describe__chip:nth-child(1)',
+          chip2: '.dm-describe__options > .dm-describe__chip:nth-child(2)',
+          status: '.dm-describe__chip--status',
+          loader: '.dm-describe__loader',
+          beam: '.dm-describe__beam',
+          stop: '.dm-describe__send--stop',
+          shadow: '.dm-sq-shadow',
+          stroke: '.dm-describe__box .dm-sq-stroke',
+          menu: '.dm-sizemenu',
+          menuAt: '.dm-sizemenu-at',
+          menuRow: '.dm-sizemenu__row',
+          menuLine: '.dm-sizemenu__line',
+          menuLabel: '.dm-sizemenu__label',
+          menuIcon: '.dm-sizemenu__icon',
+          chipOpen: '.dm-describe__chip--size',
+          win: '.dm-customwin',
+          winTitle: '.dm-customwin__title',
+          winBox: '.dm-customwin__box',
+          winUse: '.dm-customwin__use',
+          winCancel: '.dm-customwin__cancel',
+          dim: '.dm-dim',
+          guide: '.dm-guide',
+          guideNext: '.dm-guide__next',
+          guideSkip: '.dm-guide__skip',
+          thumb: '.dm-describe__field',
         },
         // /measure.html?preset=editor&path=/?sample=1%26guide=0
         editor: {
@@ -79,11 +104,40 @@
           more: '.dm-more',
           newScene: '.dm-new-scene',
           play: '.dm-play',
+          ns: '.dm-newscene',
+          nsDim: '.dm-dim',
+          nsFormats: '.dm-newscene__formats',
+          nsFormat: '.dm-newscene__format',
+          nsCustom: '.dm-newscene__customsize',
+          nsTile: '.dm-newscene__grid .dm-ttile',
+          nsDetail: '.dm-newscene__detail',
+          nsInput: '.dm-newscene__input',
+          nsCancel: '.dm-newscene__cancel',
+          nsCreate: '.dm-newscene__create',
+          nsClose: '.dm-newscene__close',
+          wave: '.dm-scene-wave',
+          waveCanvas: '.dm-scene-wave canvas',
         },
       }
       const KEYS = q.get('keys') ? q.get('keys').split(',') : null
       const round = (n) => Math.round(n * 10) / 10
       f.addEventListener('load', () => {
+        // &type=words fills the prompt box (React sees a real input event); &send=1 then presses Set it up
+        const typed = q.get('type')
+        if (typed) {
+          setTimeout(() => {
+            const d = f.contentDocument
+            const box = d.querySelector('.dm-describe__field')
+            if (!box) return
+            const set = Object.getOwnPropertyDescriptor(f.contentWindow.HTMLTextAreaElement.prototype, 'value').set
+            set.call(box, typed)
+            box.dispatchEvent(new f.contentWindow.Event('input', { bubbles: true }))
+            if (q.get('send')) setTimeout(() => d.querySelector('.dm-describe__send')?.click(), 200)
+          }, 800)
+        }
+        // &click=sel1|sel2 presses those elements one after another, 400 ms apart, from 1 s after the load
+        const clicks = q.get('click') ? q.get('click').split('|') : []
+        clicks.forEach((sel, i) => setTimeout(() => f.contentDocument.querySelector(sel)?.click(), 1000 + i * 400))
         setTimeout(() => {
           const d = f.contentDocument
           const w = f.contentWindow

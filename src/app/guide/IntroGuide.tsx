@@ -114,12 +114,12 @@ export function IntroGuide({ onDone }: { onDone: () => void }) {
             </span>
             <span className="dm-guide__buttons">
               {last ? null : (
-                <button type="button" className="dm-guide__skip" onClick={onDone}>
-                  Skip
+                <button type="button" className="dm-pill dm-guide__skip" onClick={onDone}>
+                  <span className="dm-pill__label">Skip</span>
                 </button>
               )}
-              <button type="button" className="dm-guide__next" onClick={next}>
-                {last ? 'Start creating' : 'Next'}
+              <button type="button" className="dm-pill dm-guide__next" onClick={next}>
+                <span className="dm-pill__label">{last ? 'Start creating' : 'Next'}</span>
               </button>
             </span>
           </div>

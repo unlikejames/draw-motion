@@ -28,8 +28,8 @@ other languages than the prompt's own, pushing or merging this branch.
    also sets the size of the template tiles below. Custom… opens the Custom size window; its size shows on the chip.
 4. A round send button (40 px) sits on the right: pale (#6B3FD8 at 25%) and off while the box is empty; full purple when
    there is text. Enter sends; Shift+Enter is not needed (one line).
-5. "Try:" and three suggestion chips sit under the box ("New sneakers, 20% off, make it bouncy", "Jollof rice, ₦3,500 a
-   plate", "Grand opening this Saturday"): white at 14%, 1 px white at 22%, round, Medium 13. A click fills the box with it.
+5. (Changed 28 Nov, James) No "Try:" chips under the box. While the box is empty, example prompts type in where the
+   placeholder is, in dollars only; a click or typing stops them and Tab fills in the one showing.
 6. THE logo's ghost SHALL peek over the box's top-left edge (Figma 360:7887), behind the box.
 7. "Pick up where you left off" SHALL become a small Continue pill on the right of the "Start with a template" heading
    (Figma 361:7552: white at 6%, 1 px white at 8%, 12 px corners, a 32 px picture, the name Semi Bold 13 and "Edited 5 min
@@ -65,7 +65,7 @@ other languages than the prompt's own, pushing or merging this branch.
    environment variables.
 2. For now it uses a mock provider: it picks a pretend recipe by keywords (bouncy or bounce → Bounce; price, ₦, $ or % →
    Price-tag drop; phone or app → Phone slide-in; logo, brand or opening → Logo pop; shoe, sneaker or product → Product
-   reveal; fast or quick → Zip; slow or calm → Glide), takes texts from the prompt ("20% off", "₦3,500"), and waits a short
+   reveal; fast or quick → Zip; slow or calm → Glide), takes texts from the prompt ("20% off", "$12"), and waits a short
    fake delay so the steps animate.
 3. A clearly marked spot SHALL hold the real provider: Amazon Nova 2 Lite on Amazon Bedrock, region eu-north-1, the
    `eu.amazon.nova-2-lite-v1:0` inference profile, credentials only from environment variables, never in code.
@@ -79,7 +79,7 @@ other languages than the prompt's own, pushing or merging this branch.
 7. (28 Nov) THE instructions to the model SHALL describe each template in one line (product-reveal: a product photo
    glides in and is revealed; price-tag-drop: any post with a price, discount or offer; phone-slide-in: ONLY apps,
    websites or phone screens; logo-pop: a brand, a shop opening or a logo intro; blank: when nothing fits) and give 3
-   short examples, one Nigerian. Texts SHALL reuse the seller's own words, prices and places, at most 30 characters, no
+   short examples in dollars (28 Nov: no local currency or dishes). Texts SHALL reuse the seller's own words, prices and places, at most 30 characters, no
    hashtags or emojis.
 8. (28 Nov) A rate limit from the provider (HTTP 429) SHALL show a kind line and leave the manual start working.
 

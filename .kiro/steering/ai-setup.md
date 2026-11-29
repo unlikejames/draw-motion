@@ -16,7 +16,7 @@ fileMatchPattern: ["api/**", "src/ai/**", "src/app/start/**"]
 - The browser only calls `/api/setup` through `src/ai/setupClient.ts`.
 - `SETUP_PROVIDER` picks the provider: `gemini` (the default when `GEMINI_API_KEY` is set), `nova`, or `mock` (the default with no key, so local dev and tests need nothing). Switching provider is a change to `api/setup.ts` plus environment variables.
 - The provider's answer always goes through `parseRecipe` on the server, and again in the browser. Never trust it unchecked.
-- The model's instructions (`SYSTEM_PROMPT`) describe each template in one line and give 3 examples, one Nigerian. Texts reuse the seller's own words, prices and places: at most 30 characters, no hashtags, no emojis.
+- The model's instructions (`SYSTEM_PROMPT`) describe each template in one line and give 3 examples, in dollars only (James, 28 Nov: no local currency or dishes). Texts reuse the seller's own words, prices and places: at most 30 characters, no hashtags, no emojis.
 
 ## Keys
 - Never commit keys. Credentials come only from environment variables on the host: `GEMINI_API_KEY` (a secret in Vercel for Production, Preview and Development), and for Nova `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (or a role). Never in code, tests, docs or logs. Tests use a stand-in key.

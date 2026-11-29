@@ -146,3 +146,10 @@
 - James opened AWS support case 179580318700155. It stayed unassigned for over 24 hours, with the deadline on 3 Dec.
 - What we did: the live provider became Google's Gemini 3.5 Flash Lite (one REST call in `api/setup.ts`, key in a Vercel secret). Nova stays wired as the second option behind `SETUP_PROVIDER=nova`. Because every AI call already went through one file, the switch touched only `api/setup.ts`, its tests, the privacy line, the steering file and the hook.
 - Also: the browser tool's screenshots stopped working ("secret_check_failed", then a capture timeout), so the new privacy line was checked by tests only, not by eye.
+
+## 2026-11-29 Smoothed corners without breaking shadows, tooltips and the glow
+- `clip-path` gives Figma's exact squircle, but it also cuts off everything outside the box: box-shadows, the logo and undo tooltips, the Export popover. First try clipped the top bar itself and hid its popover; fixed by drawing the bar's fill as its own smoothed layer under the content. Shadows are now an SVG filter just under the box that keeps only what falls outside (feComposite "out").
+- A filter on a wrapper (the usual drop-shadow trick) would have broken the prompt box's backdrop blur, so it was not used.
+- Moving the prompt box into `<Squircle>` made the words and chips vanish while the AI worked: voice-glow's own sheet makes its host `position: relative`, so the absolutely placed host had no height. Found only in the live check; fixed with width and height 100% and a test.
+- `squircle.ts` and `Squircle.tsx` are the same file name on macOS, so the import resolved to the wrong one ("Element type is invalid"). Renamed the helper to `squirclePath.ts`.
+- `.dm-pill` set `--bd: 0px` and came later in the stylesheet, so it quietly reset the 1 px edge of the chips and Create new scene; measured with getComputedStyle and fixed with `var(--bd, 0px)`. The same kind of order bug made the Custom size window #292524 instead of #26221F; fixed with `:where(.dm-window)`.

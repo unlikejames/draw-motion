@@ -107,9 +107,9 @@ export function ExportDone({ files, kind, title, loops, note, onDownload, onClos
           </dl>
           {note ? <p className="dm-exportwin__note">{note}</p> : null}
         </div>
-        <button type="button" className="dm-done__download" onClick={onDownload}>
-          <img src={downloadIcon} alt="" width={16} height={16} />
-          {files.length > 1 ? `Download ${files.length} ${kind}s` : `Download ${kind}`}
+        <button type="button" className="dm-pill dm-done__download" onClick={onDownload}>
+          <img className="dm-pill__icon" src={downloadIcon} alt="" width={16} height={16} />
+          <span className="dm-pill__label">{files.length > 1 ? `Download ${files.length} ${kind}s` : `Download ${kind}`}</span>
         </button>
       </div>
       <button type="button" className="dm-done__close" aria-label="Close" onClick={onClose}>

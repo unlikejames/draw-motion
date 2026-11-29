@@ -190,12 +190,12 @@ export function NewSceneWindow({ onClose }: { onClose: () => void }) {
                     aria-checked={format === f.id}
                     className={
                       format === f.id
-                        ? "dm-newscene__format dm-newscene__format--on"
-                        : "dm-newscene__format"
+                        ? "dm-pill dm-newscene__format dm-newscene__format--on"
+                        : "dm-pill dm-newscene__format"
                     }
                     onClick={() => setFormat(f.id)}
                   >
-                    {f.label}
+                    <span className="dm-pill__label">{f.label}</span>
                   </button>
                 ))}
               </div>
@@ -321,17 +321,17 @@ export function NewSceneWindow({ onClose }: { onClose: () => void }) {
             <div className="dm-newscene__actions">
               <button
                 type="button"
-                className="dm-newscene__cancel"
+                className="dm-pill dm-newscene__cancel"
                 onClick={onClose}
               >
-                Cancel
+                <span className="dm-pill__label">Cancel</span>
               </button>
               <button
                 type="button"
-                className="dm-newscene__create"
+                className="dm-pill dm-newscene__create"
                 onClick={create}
               >
-                Create scene
+                <span className="dm-pill__label">Create scene</span>
               </button>
             </div>
           </aside>
