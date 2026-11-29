@@ -235,3 +235,4 @@
 - 2026-11-29: Real-AI job: function bundled to `api/setup.js` (source in `server/`), bundle load test in `npm run check`; Gemini 3.5 Flash with medium thinking; plan starts with a concept (idea and 3-4 beats) with timing checks; product photo sent as a 512 px JPEG; Edit with AI sends the whole plan; dev log of repair changes; 10 s minimum loading; dev-only "Stand-in AI" label.
 - 2026-11-29: Preview 500 fix attempt: safe server log of Gemini's status and message; Gemini-safe schema (no pattern/length limits/numeric enum, nullable optionals, integer weight); only a real timeout says "took too long".
 - 2026-11-29: Removed the rule that the app shows a privacy / data-sharing line (steering, spec, DECISIONS); none is shown or may be added.
+- 2026-11-29: Gemini thinking level low (medium took 25 s); concept retry only when the first call took under 8 s; one timing log line per Gemini call.

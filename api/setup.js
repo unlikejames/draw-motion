@@ -791,12 +791,14 @@ var ProviderError = class extends Error {
 	httpStatus;
 	code;
 	detail;
-	constructor(provider, httpStatus, code, detail) {
+	ms;
+	constructor(provider, httpStatus, code, detail, ms) {
 		super(`${provider} ${httpStatus} ${code}`);
 		this.provider = provider;
 		this.httpStatus = httpStatus;
 		this.code = code;
 		this.detail = detail;
+		this.ms = ms;
 		this.name = "ProviderError";
 	}
 };
@@ -815,6 +817,8 @@ const PROVIDER_NAMES = [
 ];
 /** The provider has this long before the server gives up (the browser gives up a little later, at TIMEOUT_MS). */
 const PROVIDER_TIMEOUT_MS = 27e3;
+/** A plan that disagrees with its concept is asked for again only if the first call took less than this. */
+const RETRY_WITHIN_MS = 8e3;
 /** Bodies longer than this are refused before parsing. */
 const BODY_MAX = 314500;
 var DailyCounts = class {
@@ -1150,6 +1154,8 @@ function stripNulls(value) {
 	return value;
 }
 const GEMINI_MODEL_ID = "gemini-3.5-flash";
+/** How hard it thinks: minimal (none), low, medium or high. */
+const GEMINI_THINKING = "low";
 /**
 * The most Gemini may write, thinking included (thinking tokens count against it): medium thinking is a few thousand tokens
 * and the plan itself about PLAN_MAX_TOKENS.
@@ -1174,7 +1180,7 @@ function geminiBody(req) {
 			responseMimeType: "application/json",
 			responseJsonSchema: PLAN_SCHEMA,
 			maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS,
-			thinkingConfig: { thinkingLevel: "medium" }
+			thinkingConfig: { thinkingLevel: "low" }
 		}
 	};
 }
@@ -1184,9 +1190,10 @@ function geminiText(data) {
 	if (!Array.isArray(parts)) return "";
 	return parts.map((p) => typeof p?.text === "string" && p.thought !== true ? p.text : "").join("");
 }
-function geminiProvider(key, fetchFn = fetch, log = (line) => console.error(line)) {
+function geminiProvider(key, fetchFn = fetch, log = (line) => console.error(line), clock = Date.now) {
 	return async (req, signal) => {
 		if (!key) throw new Error("GEMINI_API_KEY is not set");
+		const started = clock();
 		const res = await fetchFn(GEMINI_URL, {
 			method: "POST",
 			headers: {
@@ -1199,11 +1206,12 @@ function geminiProvider(key, fetchFn = fetch, log = (line) => console.error(line
 		if (res.status === 429) throw new ProviderBusy();
 		if (!res.ok) {
 			const { code, detail } = safeProviderDetail(await res.json().catch(() => null));
-			throw new ProviderError("gemini", res.status, code, detail);
+			throw new ProviderError("gemini", res.status, code, detail, clock() - started);
 		}
 		const data = await res.json();
 		const finish = data?.candidates?.[0]?.finishReason;
-		if (typeof finish === "string" && finish !== "STOP" && /^[A-Z_]{3,40}$/.test(finish)) log(`[setup] gemini finishReason ${finish}`);
+		const why = typeof finish === "string" && /^[A-Z_]{3,40}$/.test(finish) ? finish : "none";
+		log(`[setup] ${GEMINI_MODEL_ID} thinking low ${clock() - started} ms finish ${why}`);
 		return geminiText(data);
 	};
 }
@@ -1275,6 +1283,7 @@ async function handleSetup(body, visitor, env, deps) {
 		}, deps.timeoutMs ?? PROVIDER_TIMEOUT_MS);
 	});
 	try {
+		const started = deps.now();
 		for (let attempt = 0; attempt < 2; attempt++) {
 			const text = await Promise.race([deps.provider(req, ctrl.signal), timeout]);
 			if (text === "timeout") return {
@@ -1282,7 +1291,8 @@ async function handleSetup(body, visitor, env, deps) {
 				body: { error: "timeout" }
 			};
 			const plan = planFromText(text);
-			if (plan && (attempt === 1 || conceptProblems(plan).length === 0)) return {
+			const quick = deps.now() - started < RETRY_WITHIN_MS;
+			if (plan && (attempt === 1 || !quick || conceptProblems(plan).length === 0)) return {
 				status: 200,
 				body: deps.standIn ? {
 					plan,
@@ -1308,7 +1318,7 @@ async function handleSetup(body, visitor, env, deps) {
 			}
 		};
 		const log = deps.log ?? ((line) => console.error(line));
-		if (err instanceof ProviderError) log(`[setup] ${err.provider} ${err.httpStatus} ${err.code}${err.detail ? `: ${err.detail}` : ""}`);
+		if (err instanceof ProviderError) log(`[setup] ${err.provider} ${err.httpStatus} ${err.code}${err.ms === void 0 ? "" : ` (${err.ms} ms)`}${err.detail ? `: ${err.detail}` : ""}`);
 		else log(`[setup] provider failed: ${err instanceof Error ? err.name : "unknown"}`);
 		return {
 			status: 500,
@@ -1361,4 +1371,4 @@ async function POST(request) {
 function GET() {
 	return json(405, { error: "bad-request" });
 }
-export { BODY_MAX, CONTEXT_MAX, DailyCounts, GEMINI_MAX_OUTPUT_TOKENS, GEMINI_MODEL_ID, GEMINI_URL, GET, MOCK_DELAY_MS, NOVA_MODEL_ID, NOVA_REGION, PHOTO_MAX, PLAN_SCHEMA, POST, PROVIDER_NAMES, PROVIDER_TIMEOUT_MS, ProviderBusy, ProviderError, REQUEST_SIZES, SYSTEM_PROMPT, dailyCap, geminiBody, geminiProvider, geminiText, handleSetup, mockPlan, mockProvider, novaInput, novaProvider, parseRequest, pickProvider, planFromText, providerName, safeProviderDetail, stripNulls, visitorKey };
+export { BODY_MAX, CONTEXT_MAX, DailyCounts, GEMINI_MAX_OUTPUT_TOKENS, GEMINI_MODEL_ID, GEMINI_THINKING, GEMINI_URL, GET, MOCK_DELAY_MS, NOVA_MODEL_ID, NOVA_REGION, PHOTO_MAX, PLAN_SCHEMA, POST, PROVIDER_NAMES, PROVIDER_TIMEOUT_MS, ProviderBusy, ProviderError, REQUEST_SIZES, RETRY_WITHIN_MS, SYSTEM_PROMPT, dailyCap, geminiBody, geminiProvider, geminiText, handleSetup, mockPlan, mockProvider, novaInput, novaProvider, parseRequest, pickProvider, planFromText, providerName, safeProviderDetail, stripNulls, visitorKey };
