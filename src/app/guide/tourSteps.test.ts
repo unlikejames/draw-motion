@@ -6,7 +6,8 @@ import { BUBBLE_WIDTH, TOUR_STEPS, bubbleAt, dimBoxes, progressOf, ringBox, step
 
 /** The Figma targets (each ring minus 6 px) and where each frame puts the bubble. */
 const FIGMA = [
-  { target: { x: 22, y: 126, w: 216, h: 40 }, ring: { x: 16, y: 120, w: 228, h: 52 }, bubble: { x: 266, y: 106 } },
+  // step 1 from "Apple look" 11 (400:23896): the bubble 26 right of the ring, 11 down
+  { target: { x: 22, y: 126, w: 216, h: 40 }, ring: { x: 16, y: 120, w: 228, h: 52 }, bubble: { x: 270, y: 131 } },
   { target: { x: 1128, y: 91, w: 66, h: 66 }, ring: { x: 1122, y: 85, w: 78, h: 78 }, bubble: { x: 794, y: 126 } },
   { target: { x: 1122, y: 348, w: 68, h: 61.2 }, ring: { x: 1116, y: 342, w: 80, h: 73.2 }, bubble: { x: 788, y: 338.6 } },
   { target: { x: 1122, y: 479.2, w: 296, h: 40 }, ring: { x: 1116, y: 473.2, w: 308, h: 52 }, bubble: { x: 788, y: 459.2 } },

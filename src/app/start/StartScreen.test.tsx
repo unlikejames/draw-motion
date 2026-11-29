@@ -55,7 +55,7 @@ describe('start screen (Figma 00, R1)', () => {
     expect(screen.queryByRole('radiogroup', { name: 'Format' })).toBeNull()
     expect(sizeChip().textContent).toBe('Reel 9:16')
     fireEvent.click(sizeChip())
-    expect(screen.getAllByRole('menuitemradio').map((i) => i.getAttribute('aria-label') ?? i.textContent)).toEqual(['Reel 9:16', 'Post 4:5', 'Wide 16:9', 'Custom…'])
+    expect(screen.getAllByRole('menuitemradio').map((i) => i.getAttribute('aria-label') ?? i.textContent)).toEqual(['Reel 9:16', 'Post 4:5', 'Wide 16:9', 'Custom size…'])
     fireEvent.keyDown(screen.getByRole('menu', { name: 'Size' }), { key: 'Escape' })
     expect(screen.queryByRole('menu')).toBeNull()
     expect(screen.queryByText(/Best for/)).toBeNull()
@@ -68,8 +68,11 @@ describe('start screen (Figma 00, R1)', () => {
     setup()
     const mockups = () => [...document.querySelectorAll('.dm-start__cards .dm-ttile')].map((t) => t.getAttribute('data-mockup'))
     expect(mockups()).toEqual(['blank', 'reel', 'reel', 'reel', 'reel'])
-    const outline = () => (document.querySelector('.dm-start__cards .dm-ttile__blank') as HTMLElement).style
+    const blank = () => document.querySelector('.dm-start__cards .dm-ttile__blank') as SVGElement
+    const outline = () => ({ width: `${blank().getAttribute('width')}px`, height: `${blank().getAttribute('height')}px` })
     expect([outline().width, outline().height]).toEqual(['90px', '160px'])
+    // Figma 400:12546: 1.5 px white 35% inside, dashes 5 and gaps 4
+    expect(blank().querySelector('rect')?.getAttribute('stroke-dasharray')).toBe('5 4')
     expect(document.querySelectorAll('.dm-ttile__ig--reel')).toHaveLength(4)
     expect(document.querySelectorAll('.dm-ttile__round')).toHaveLength(12)
     pickSize('Post 4:5')
@@ -82,8 +85,17 @@ describe('start screen (Figma 00, R1)', () => {
     const screens = [...document.querySelectorAll('.dm-start__cards .dm-ttile__screen')].map((s) => [(s as HTMLElement).style.width, (s as HTMLElement).style.height])
     expect(screens[0]).toEqual(['140px', '79px'])
     expect(rule('.dm-ttile')).toMatch(/width:\s*188px[\s\S]*height:\s*188px[\s\S]*border-radius:\s*14px/)
-    expect(rule('.dm-ttile')).toMatch(/background:\s*var\(--dm-panel\)/)
-    expect(rule('.dm-ttile--hover::after')).toMatch(/border:\s*2px solid #8b6cf0/)
+    expect(rule('.dm-ttile')).toMatch(/--dm-ttile-fill:\s*var\(--dm-panel\)/)
+    expect(rule('.dm-ttile__inner')).toMatch(/background:\s*var\(--dm-ttile-fill\)/)
+    // Figma 400:12545: the tile has the 6 px white 5% ring and no edge, on the smoothed outline; the card around it has none
+    expect(rule('.dm-ttile__ring')).toMatch(/fill:\s*rgb\(255 255 255 \/ 5%\)/)
+    const tile = document.querySelector('.dm-start__cards .dm-ttile') as HTMLElement
+    const ringSvg = tile.querySelector('.dm-ttile__ring') as SVGElement
+    expect([ringSvg.getAttribute('width'), ringSvg.style.left]).toEqual(['200', '-6px'])
+    expect((tile.querySelector('.dm-ttile__inner') as HTMLElement).style.clipPath).toMatch(/^path\(/)
+    expect(editorCss).toMatch(/--dm-tile-ring:\s*0 0 0 6px rgb\(255 255 255 \/ 5%\)/)
+    expect(rule('.dm-tcard__button')).not.toMatch(/box-shadow/)
+    expect(editorCss).not.toMatch(/\.dm-ttile--hover::after/)
   })
 
   it('clicking a card opens that template at the size the chip picked', () => {
@@ -105,7 +117,7 @@ describe('start screen (Figma 00, R1)', () => {
     const kept = new Map<string, string>()
     const memory = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) }
     render(<StartScreen onOpen={onOpen} images={new ImageStore()} memory={memory} />)
-    pickSize('Custom…')
+    pickSize('Custom size…')
     const win = within(screen.getByRole('dialog', { name: 'Custom size' }))
     // no rule line under the boxes (James, 27 Nov)
     expect(win.queryByText(/Between 200 and 3,840/)).toBeNull()
@@ -128,7 +140,7 @@ describe('start screen (Figma 00, R1)', () => {
     // a new start screen remembers the last size in the window
     cleanup()
     render(<StartScreen onOpen={onOpen} images={new ImageStore()} memory={memory} />)
-    pickSize('Custom…')
+    pickSize('Custom size…')
     expect((screen.getByLabelText('Width in pixels') as HTMLInputElement).value).toBe('1082')
   })
 
@@ -191,10 +203,14 @@ describe('start screen (Figma 00, R1)', () => {
     expect(rule('.dm-start__web')).not.toMatch(/z-index/)
     // the Continue pill (361:7552) and the 41 px to the tiles
     expect(rule('.dm-cpill')).toMatch(/border-radius:\s*12px/)
-    expect(rule('.dm-cpill')).toMatch(/border:\s*1px solid rgb\(255 255 255 \/ 8%\)/)
-    // Continue is a pill (400:12660)
-    expect(rule('.dm-cpill__go')).toMatch(/padding:\s*8px 14px[\s\S]*border-radius:\s*var\(--dm-pill\)/)
-    expect(rule('.dm-start__headrow')).toMatch(/height:\s*47px[\s\S]*margin-bottom:\s*calc\(27\.5px \* var\(--dm-start-gap, 1\)\)/)
+    // the 1 px white 8% edge is drawn on the smoothed outline (ContinuePill CPILL_STROKE), so the padding is 6 + 1
+    expect(rule('.dm-cpill')).toMatch(/padding:\s*7px/)
+    expect(rule('.dm-cpill')).not.toMatch(/border:/)
+    // Continue is a 32 px .dm-pill (400:12660: 16.4 in, 8 down)
+    expect(rule('.dm-cpill__go')).toMatch(/--h:\s*32px/)
+    // the cards are 41 under the heading's text and the tile 12 above its name at every window height
+    expect(rule('.dm-start__headrow')).toMatch(/height:\s*47px[\s\S]*margin-bottom:\s*27\.5px/)
+    expect(rule('.dm-tcard__button')).toMatch(/gap:\s*12px/)
     expect(rule('.dm-tcard__use')).toMatch(/width:\s*156px/)
     expect(rule('.dm-tcard__use')).toMatch(/background:\s*#6b3fd8/)
     expect(rule('.dm-start__cards')).toMatch(/gap:\s*16px/)

@@ -8,11 +8,17 @@ import type { ShapeKind } from './draw/shapes'
 import presetArc from './assets/figma/preset-arc.svg'
 import presetCircle from './assets/figma/preset-circle.svg'
 import presetLine from './assets/figma/preset-line.svg'
+import drawIcon from './assets/figma/tool-draw-18.svg'
+import moveIcon from './assets/figma/tool-move-18.svg'
+import { Tooltip } from '../ui/Tooltip'
 
-/** The tool rows (Figma 271:2606, 271:2611): the label and the key that picks it. */
-export const TOOLS: { id: ToolId; label: string; key: string; icon: string }[] = [
-  { id: 'move', label: 'Move', key: 'V', icon: figma.tool.move.default },
-  { id: 'freehand', label: 'Draw a path', key: 'P', icon: figma.tool.freehand.active },
+/**
+ * The two segments of the tool switch (Figma "Apple look" 419:12227): the word shown, the spoken name, the key that picks
+ * it (now in the tooltip) and the 18 px white icon.
+ */
+export const TOOLS: { id: ToolId; word: string; label: string; key: string; icon: string }[] = [
+  { id: 'move', word: 'Move', label: 'Move', key: 'V', icon: moveIcon },
+  { id: 'freehand', word: 'Draw', label: 'Draw a path', key: 'P', icon: drawIcon },
 ]
 
 /** The preset paths (Figma 275:21416), in order: the short name under the tile and the full name in its tooltip. */
@@ -31,9 +37,9 @@ export function addShapePath(store: EditorStoreApi, kind: ShapeKind): void {
 }
 
 /**
- * The tools at the top of the left panel (Figma "AFTER" 275:21401): no heading; Move (V) and "Draw a path" (P) as
- * full-width rows, the active one primary purple; a line; then "Preset paths": Line, Arc, Circle and Spiral tiles with their
- * names under them (no tooltip, James 27 Nov; each keeps its spoken name, "Arc path"). A click adds that path in the middle
+ * The tools at the top of the left panel (Figma "Apple look" 419:12226): Move and Draw as one segmented switch, the active
+ * one primary purple, the keys V and P in their tooltips; no line; then "Preset paths": Line, Arc, Circle and Spiral tiles
+ * with their names under them (no tooltip; each keeps its spoken name, "Arc path"). A click adds that path in the middle
  * of the scene, selected.
  */
 export function ToolsPanel() {
@@ -56,30 +62,29 @@ export function ToolsPanel() {
         {TOOLS.map((tool, index) => {
           const isActive = tool.id === active
           return (
-            <button
-              key={tool.id}
-              id={`dm-tool-${tool.id}`}
-              type="button"
-              role="radio"
-              aria-checked={isActive}
-              aria-label={tool.label}
-              aria-keyshortcuts={tool.key}
-              tabIndex={isActive ? 0 : -1}
-              className={`dm-tool dm-tool--${tool.id}${isActive ? ' dm-tool--active' : ''}`}
-              data-tour={tool.id === 'freehand' ? 'draw' : undefined}
-              onClick={() => store.getState().setTool(tool.id)}
-              onKeyDown={(e) => onKeyDown(e, index)}
-            >
-              <img src={tool.icon} alt="" width={24} height={24} />
-              <span className="dm-tool__label">{tool.label}</span>
-              <kbd className="dm-tool__key" aria-hidden="true">
-                {tool.key}
-              </kbd>
-            </button>
+            <span key={tool.id} className="dm-tool__slot">
+              <button
+                id={`dm-tool-${tool.id}`}
+                type="button"
+                role="radio"
+                aria-checked={isActive}
+                aria-label={tool.label}
+                aria-keyshortcuts={tool.key}
+                aria-describedby={`dm-tip-tool-${tool.id}`}
+                tabIndex={isActive ? 0 : -1}
+                className={`dm-pill dm-tool dm-tool--${tool.id}${isActive ? ' dm-tool--active' : ''}`}
+                data-tour={tool.id === 'freehand' ? 'draw' : undefined}
+                onClick={() => store.getState().setTool(tool.id)}
+                onKeyDown={(e) => onKeyDown(e, index)}
+              >
+                <img className="dm-pill__icon" src={tool.icon} alt="" width={18} height={18} />
+                <span className="dm-tool__label dm-pill__label">{tool.word}</span>
+              </button>
+              <Tooltip className="dm-tool__tip" id={`dm-tip-tool-${tool.id}`} text={tool.label} keys={tool.key} />
+            </span>
           )
         })}
       </div>
-      <hr className="dm-divider" />
       <div className="dm-ready">
         <p className="dm-ready__label">Preset paths</p>
         <div className="dm-shapes">

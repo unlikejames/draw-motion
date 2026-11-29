@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import closeIcon from '../assets/figma/done-close.svg'
+// Figma 400:29572: white at 85%, 1.5 px
+import closeIcon from '../assets/figma/window-close.svg'
 import downloadIcon from '../assets/figma/done-download.svg'
 import pauseIcon from '../assets/figma/done-pause.svg'
 import playIcon from '../assets/figma/done-play.svg'
-import { clock, fileSizeText, lengthText, previewSize, readyFor } from './doneInfo'
+import { clock, fileSizeText, lengthText, previewSize } from './doneInfo'
 import type { Rendered } from './exportJob'
 
 export interface DoneProps {
@@ -11,8 +12,8 @@ export interface DoneProps {
   kind: 'MP4' | 'GIF'
   /** The window's big title: the project's name (the exported scene's own name), or "Your video". */
   title: string
-  /** "Scene 2". */
-  sceneLabel: string
+  /** "Scene 2" (no longer shown since 28 Nov; kept for the video's spoken name). */
+  sceneLabel?: string
   /** Whether the scene loops (the Length row). */
   loops: boolean
   /** Words about fonts that could not load, if any. */
@@ -22,12 +23,12 @@ export interface DoneProps {
 }
 
 /**
- * The Export window when the video is made (James, 27 Nov; Figma "09e Export -- done v3", window 363:9392): on the left the
- * exported video itself, playing on a loop at its real shape, with pause and play, a thin progress bar and "0:01 / 0:03"
- * on a soft dark gradient; on the right the name, "Scene N · fresh out of the cauldron.", the spec sheet from the real
- * file, "Ready for" tags and Download. The x closes it and goes back to editing.
+ * The Export window when the video is made (Figma "Apple look" 13, window 400:29519): on the left the exported video itself,
+ * playing on a loop at its real shape, with pause and play, a thin progress bar and "0:01 / 0:03" on a soft dark gradient;
+ * on the right the name, the spec sheet from the real file and Download. "Scene N · fresh out of the cauldron." and the
+ * "Ready for" tags were taken out (James, 28 Nov). The x closes it and goes back to editing.
  */
-export function ExportDone({ files, kind, title, sceneLabel, loops, note, onDownload, onClose }: DoneProps) {
+export function ExportDone({ files, kind, title, loops, note, onDownload, onClose }: DoneProps) {
   const first = files[0]
   const plan = first?.plan
   const url = useMemo(() => (first && typeof URL.createObjectURL === 'function' ? URL.createObjectURL(first.blob) : ''), [first])
@@ -46,7 +47,6 @@ export function ExportDone({ files, kind, title, sceneLabel, loops, note, onDown
   }
 
   const box = plan ? previewSize(plan.width, plan.height) : previewSize(1080, 1920)
-  const tags = plan ? readyFor(plan.width, plan.height) : []
   const share = time.total > 0 ? Math.min(1, time.now / time.total) : 0
   const rows: [string, string][] = first
     ? [
@@ -94,12 +94,9 @@ export function ExportDone({ files, kind, title, sceneLabel, loops, note, onDown
       </div>
       <div className="dm-done__details">
         <div className="dm-done__content">
-          <div className="dm-done__titles">
-            <h2 id="dm-export-title" className="dm-done__title">
-              {title}
-            </h2>
-            <p className="dm-done__sub">{sceneLabel} · fresh out of the cauldron.</p>
-          </div>
+          <h2 id="dm-export-title" className="dm-done__title" title={title}>
+            {title}
+          </h2>
           <dl className="dm-done__sheet">
             {rows.map(([label, value]) => (
               <div key={label} className="dm-done__row">
@@ -108,16 +105,6 @@ export function ExportDone({ files, kind, title, sceneLabel, loops, note, onDown
               </div>
             ))}
           </dl>
-          {tags.length ? (
-            <div className="dm-done__ready">
-              <span>Ready for</span>
-              {tags.map((t) => (
-                <span key={t} className="dm-done__tag">
-                  {t}
-                </span>
-              ))}
-            </div>
-          ) : null}
           {note ? <p className="dm-exportwin__note">{note}</p> : null}
         </div>
         <button type="button" className="dm-done__download" onClick={onDownload}>

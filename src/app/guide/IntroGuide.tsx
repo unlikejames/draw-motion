@@ -85,7 +85,7 @@ export function IntroGuide({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <div className="dm-dim" onKeyDown={onKey} onPointerDown={() => (tabbed.current = false)}>
+    <div className="dm-dim dm-dim--blur" onKeyDown={onKey} onPointerDown={() => (tabbed.current = false)}>
       <div className="dm-guide dm-window" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-guide-title" aria-describedby="dm-guide-line">
         {/* key: a new slide mounts a new picture, so its animation starts fresh; only the open slide is drawn */}
         <div

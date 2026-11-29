@@ -23,7 +23,7 @@ fileMatchPattern: ["api/**", "src/ai/**", "src/app/start/**"]
 - The git `pre-commit` hook (`scripts/kiro-hooks/secrets-check.mjs`) blocks a commit with anything that looks like an AWS access key or secret, or a Google API key.
 
 ## Privacy and limits
-- The product photo never leaves the browser. Only the prompt (at most 200 characters), the size and a "has a photo" flag are sent, and the start screen says so under the box: "What you type is sent to Google's Gemini AI to set up your post. Your photo stays on your device."
+- The product photo never leaves the browser. Only the prompt (at most 600 characters, no counter in the box), the size and a "has a photo" flag are sent. (The privacy line under the box was removed by James on 28 Nov.)
 - A rate limit from the provider (HTTP 429) shows the "Lots of people are setting up posts right now" line.
 - The answer is capped at about 400 tokens. 5 set-ups per visitor a day, plus the global cap `SETUP_DAILY_CAP`.
 - Any failure shows a kind line and leaves the normal start screen working.

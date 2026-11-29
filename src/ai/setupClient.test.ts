@@ -52,7 +52,7 @@ describe('requestSetup (R3.4, R5.4)', () => {
   it('an empty or too long prompt is not sent', async () => {
     const fetchFn = vi.fn<typeof fetch>()
     expect((await requestSetup({ ...ask, prompt: '   ' }, { fetchFn })).kind).toBe('error')
-    expect((await requestSetup({ ...ask, prompt: 'x'.repeat(201) }, { fetchFn })).kind).toBe('error')
+    expect((await requestSetup({ ...ask, prompt: 'x'.repeat(601) }, { fetchFn })).kind).toBe('error')
     expect(fetchFn).not.toHaveBeenCalled()
   })
 })

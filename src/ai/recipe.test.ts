@@ -97,7 +97,8 @@ describe('parseRecipe (Spec 5, R3.2): strict', () => {
 })
 
 describe('prompt and steps', () => {
-  it('a prompt is 1 to 200 characters after trimming', () => {
+  it('a prompt is 1 to 600 characters after trimming', () => {
+    expect(PROMPT_MAX).toBe(600)
     expect(cleanPrompt('  New  sneakers ')).toBe('New sneakers')
     expect(cleanPrompt('')).toBeNull()
     expect(cleanPrompt('x'.repeat(PROMPT_MAX))).toHaveLength(PROMPT_MAX)

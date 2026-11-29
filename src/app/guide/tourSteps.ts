@@ -27,11 +27,14 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     target: 'draw',
     title: 'Draw how it moves',
-    text: 'Pick "Draw a path", then drag on the scene. Your product will follow the line you draw.',
+    // Figma "Apple look" 11 (400:25646 ring, 400:25648 bubble): the ring round the Draw segment, the bubble 26 to its right
+    // and 11 below its top; the pointer points at the ring's middle (Figma's pointer sits 13 px higher, over the bubble's
+    // top edge: VISUAL_CHECK)
+    text: 'Pick "Draw", then drag on the scene. Your product will follow the line you draw.',
     side: 'right',
-    gap: 22,
-    offset: -14,
-    tip: 39,
+    gap: 26,
+    offset: 11,
+    tip: 10,
     // Figma gives a mirrored layer's x at its right edge (285.76); its left edge is 65.36 less
     ghost: { left: 220.4, top: -30, flip: true },
   },

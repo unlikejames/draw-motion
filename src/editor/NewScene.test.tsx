@@ -49,19 +49,21 @@ describe('New scene window (Figma 05, 90:1120; R8.2)', () => {
     expect(d.getByRole('radio', { name: 'Product reveal' }).getAttribute('aria-checked')).toBe('true') // as in Figma 05
     expect(d.getByText('1920 × 1080 px')).toBeTruthy()
     fireEvent.click(d.getByRole('radio', { name: 'Product reveal' }))
-    expect(d.getByText(/Swoops in on a curved path/)).toBeTruthy()
+    // no line about the template (James, 28 Nov): its name only
+    expect(d.queryByText(/Swoops in on a curved path/)).toBeNull()
+    expect(dialog().querySelector('.dm-newscene__about')).toBeNull()
     fireEvent.click(d.getByRole('radio', { name: 'Reel 9:16' }))
     expect(d.getByText('1080 × 1920 px')).toBeTruthy()
     expect(d.getByRole('button', { name: 'Pause the preview' })).toBeTruthy()
   })
 
-  it('the tiles are the start screen\'s square tiles at the picked size, 136 wide; a line under the sizes says what each is for (v8)', () => {
+  it('the tiles are the start screen\'s square tiles at the picked size, 136 wide; no "Best for" line (James, 28 Nov)', () => {
     setup()
     openWindow()
     const d = within(dialog())
     const box = dialog()
     const kinds = () => [...box.querySelectorAll('.dm-ttile')].map((t) => t.getAttribute('data-mockup'))
-    expect(d.getByText('Best for YouTube and websites · 1920 × 1080')).toBeTruthy()
+    expect(d.queryByText(/Best for/)).toBeNull()
     expect(kinds()).toEqual(['blank', 'wide', 'wide', 'wide', 'wide'])
     expect(Number((box.querySelector('.dm-ttile') as HTMLElement).style.zoom) * 188).toBeCloseTo(136, 2)
     expect(box.querySelectorAll('.dm-ttile--glass')).toHaveLength(5)
@@ -69,10 +71,10 @@ describe('New scene window (Figma 05, 90:1120; R8.2)', () => {
     expect(d.getByRole('radio', { name: 'Product reveal' }).querySelector('.dm-ttile--picked')).toBeTruthy()
     expect(box.querySelectorAll('.dm-ttile--picked')).toHaveLength(1)
     fireEvent.click(d.getByRole('radio', { name: 'Post 4:5' }))
-    expect(d.getByText('Best for Instagram and Facebook feeds · 1080 × 1350')).toBeTruthy()
+    expect(d.getByText('1080 × 1350 px')).toBeTruthy()
     expect(kinds()).toEqual(['blank', 'post', 'post', 'post', 'post'])
     fireEvent.click(d.getByRole('radio', { name: 'Reel 9:16' }))
-    expect(d.getByText('Best for TikTok, Reels and Status · 1080 × 1920')).toBeTruthy()
+    expect(d.getByText('1080 × 1920 px')).toBeTruthy()
     expect(kinds()).toEqual(['blank', 'reel', 'reel', 'reel', 'reel'])
   })
 

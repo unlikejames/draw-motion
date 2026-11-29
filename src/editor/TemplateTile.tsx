@@ -6,9 +6,20 @@ import instagramLogo from './assets/mockup/instagram.svg'
 import roundIcon from './assets/mockup/round-icon.svg'
 import youtubeLogo from './assets/mockup/youtube.svg'
 import { ScenePreview } from './ScenePreview'
+import { clipPathOf, ringPath, squirclePath } from '../ui/squirclePath'
+import { Squircle } from '../ui/Squircle'
+
+/** The mockups' shadow (Figma 310:623): 0 6 14 black 35%, on their smoothed outline. */
+const MOCKUP_SHADOW = [{ x: 0, y: 6, blur: 14, color: 'rgb(0 0 0 / 35%)' }] as const
 
 /** The tile (Figma v8 310:613): 188 x 188. The New scene window draws the same tile at 136 (Figma 305:704). */
 export const TILE = 188
+/** 14 px corners at Figma's 60% smoothing (400:12545); 10 at 136 in the New scene window. */
+export const TILE_RADIUS = 14
+export const TILE_PATH = squirclePath(TILE, TILE, TILE_RADIUS)
+/** The soft white 5% ring: 6 px on the start screen (400:12545); 6 px on screen at 136 in New scene, so 6 x 188/136 here. */
+export const SOLID_RING = { spread: 6, d: ringPath(TILE, TILE, TILE_RADIUS, 6) }
+export const GLASS_RING = { spread: 8.294, d: ringPath(TILE, TILE, TILE_RADIUS, 8.294) }
 
 /** The little screen inside each mockup, where the template is drawn (Figma 310:624, 312:5840, 312:6260). */
 export const SCREEN: Record<FormatId, { width: number; height: number }> = {
@@ -43,8 +54,8 @@ export function blankOutline(size: { width: number; height: number }, kind: Form
 function Mockup({ kind, children }: { kind: FormatId; children: ReactNode }) {
   if (kind === 'reel') {
     return (
-      <span className="dm-ttile__reel">
-        <span className="dm-ttile__screen" style={SCREEN.reel}>
+      <Squircle as="span" className="dm-ttile__reel" radius={11} shadows={MOCKUP_SHADOW}>
+        <Squircle as="span" className="dm-ttile__screen" radius={8} style={SCREEN.reel}>
           {children}
           <img className="dm-ttile__ig dm-ttile__ig--reel" src={instagramLogo} alt="" width={12} height={12} />
           {[0, 1, 2].map((i) => (
@@ -52,25 +63,25 @@ function Mockup({ kind, children }: { kind: FormatId; children: ReactNode }) {
           ))}
           <span className="dm-ttile__bar dm-ttile__bar--light" style={{ top: 134, width: 44 }} />
           <span className="dm-ttile__bar dm-ttile__bar--lighter" style={{ top: 142, width: 28 }} />
-        </span>
-      </span>
+        </Squircle>
+      </Squircle>
     )
   }
   const post = kind === 'post'
   return (
-    <span className="dm-ttile__card">
+    <Squircle as="span" className="dm-ttile__card" radius={8} shadows={MOCKUP_SHADOW}>
       <span className="dm-ttile__head">
         {post ? <img src={instagramLogo} alt="" width={10} height={10} /> : <img src={youtubeLogo} alt="" width={13} height={9.1} />}
         <span className="dm-ttile__skel" style={{ width: post ? 37 : 56 }} />
       </span>
-      <span className="dm-ttile__screen dm-ttile__screen--card" style={SCREEN[kind]}>
+      <Squircle as="span" className="dm-ttile__screen dm-ttile__screen--card" radius={4} style={SCREEN[kind]}>
         {children}
-      </span>
+      </Squircle>
       <span className="dm-ttile__caption">
         <span className="dm-ttile__skel" style={{ width: post ? 69 : 105 }} />
         <span className="dm-ttile__skel dm-ttile__skel--soft" style={{ width: post ? 46 : 70 }} />
       </span>
-    </span>
+    </Squircle>
   )
 }
 
@@ -80,24 +91,64 @@ function Mockup({ kind, children }: { kind: FormatId; children: ReactNode }) {
  * `scale` draws it smaller (the New scene window's 136 tiles). `state`: hover shows the purple edge (and `overlay`, the start
  * screen's "Use template"); picked shows the New scene window's chosen edge.
  */
-export function TemplateTile({ size, scene, images, version, playing, scale = 1, state = 'idle', overlay, tone = 'solid' }: { size: { width: number; height: number }; scene: Scene | null; images: ImageStore; version: number; playing: boolean; scale?: number; state?: 'idle' | 'hover' | 'picked'; overlay?: ReactNode; tone?: 'solid' | 'glass' }) {
+export function TemplateTile({
+  size,
+  scene,
+  images,
+  version,
+  playing,
+  scale = 1,
+  state = 'idle',
+  overlay,
+  tone = 'solid',
+  still,
+}: {
+  size: { width: number; height: number }
+  scene: Scene | null
+  images: ImageStore
+  version: number
+  playing: boolean
+  scale?: number
+  state?: 'idle' | 'hover' | 'picked'
+  overlay?: ReactNode
+  tone?: 'solid' | 'glass'
+  /** The Figma picture for a resting Reel tile (Figma 400:12557 and the others: the motion trail and the shadows). */
+  still?: string
+}) {
   const kind = mockupFor(size)
   const outline = blankOutline(size, kind)
   const screen = SCREEN[kind]
+  const showStill = Boolean(still) && !playing && kind === 'reel'
+  const ring = tone === 'glass' ? GLASS_RING : SOLID_RING
   return (
     <span className={`dm-ttile dm-ttile--${tone} dm-ttile--${state}`} style={scale === 1 ? undefined : { zoom: scale }} data-mockup={scene ? kind : 'blank'}>
-      <span className="dm-ttile__inner">
+      {/* the soft ring outside the tile, on the same smoothed outline */}
+      <svg className="dm-ttile__ring" aria-hidden="true" width={TILE + ring.spread * 2} height={TILE + ring.spread * 2} style={{ left: -ring.spread, top: -ring.spread }}>
+        <path d={ring.d} fillRule="evenodd" />
+      </svg>
+      <span className="dm-ttile__inner" style={{ clipPath: clipPathOf(TILE_PATH) }}>
         {scene ? (
           <Mockup kind={kind}>
-            <ScenePreview scene={scene} width={screen.width} height={screen.height} images={images} version={version} playing={playing} fit="cover" />
+            {showStill ? (
+              <img className="dm-ttile__still" src={still} alt="" width={87} height={154} draggable={false} />
+            ) : (
+              <ScenePreview scene={scene} width={screen.width} height={screen.height} images={images} version={version} playing={playing} fit="cover" />
+            )}
           </Mockup>
         ) : (
           <>
-            <span className="dm-ttile__blank" style={outline} />
+            {/* the outline (Figma 400:12546): a 1.5 px white 35% line inside the box, dashes 5 and gaps 4, 10 px corners */}
+            <svg className="dm-ttile__blank" width={outline.width} height={outline.height} viewBox={`0 0 ${outline.width} ${outline.height}`} aria-hidden="true">
+              <rect x={0.75} y={0.75} width={outline.width - 1.5} height={outline.height - 1.5} rx={9.25} fill="none" stroke="rgb(255 255 255 / 35%)" strokeWidth={1.5} strokeDasharray="5 4" />
+            </svg>
             <span className="dm-ttile__plus" />
           </>
         )}
         {overlay}
+        {/* the edge (New scene: white 8%, picked #6B6BF5) drawn inside the outline; CSS sets its colour and width */}
+        <svg className="dm-ttile__edge" aria-hidden="true" width={TILE} height={TILE}>
+          <path d={TILE_PATH} />
+        </svg>
       </span>
     </span>
   )

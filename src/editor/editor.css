@@ -45,15 +45,12 @@
   --dm-info-divider: rgb(255 255 255 / 5%);
   --dm-info-label-font: 400 14px/17px Inter, system-ui, sans-serif;
   --dm-info-value-font: 500 14px/17px Inter, system-ui, sans-serif;
-  /* Buttons are pills. Main actions 48 high, Medium 15; small ones 32 high, 0 12 px in, Medium 13. A button with an icon
-     and a label gets 4 px more room on the right than on the left. */
+  /* Buttons are pills (.dm-pill works out their padding). Main actions 48 high, Medium 15; small ones 32 high, Medium 13. */
   --dm-btn-main-h: 48px;
   --dm-btn-main-pad: 0 20px;
   --dm-btn-main-font: 500 15px/18px Inter, system-ui, sans-serif;
   --dm-btn-small-h: 32px;
-  --dm-btn-small-pad: 0 12px;
   --dm-btn-small-font: 500 13px/16px Inter, system-ui, sans-serif;
-  --dm-btn-icon-extra: 4px;
   /* Segmented tabs (Reel / Post / Wide): 3 px inset and gap, tabs 30 high, 0 12 px in, Medium 13 */
   --dm-seg-inset: 3px;
   --dm-seg-tab-h: 30px;
@@ -68,18 +65,19 @@
   /* Panels: the left and right panels 28 px corners; the top bar 20 px on its left corners and 28 px on its right */
   --dm-side-panel-radius: 28px;
   --dm-topbar-radius: 20px 28px 28px 20px;
-  /* Chips (the prompt box): 32 px pills, 10 px in on the left and 14 px on the right, 6 apart, 16 px icons, Medium 13 */
+  /* Chips (the prompt box): 32 px .dm-pill, 16 px icons, Medium 13 */
   --dm-chip-h: 32px;
-  --dm-chip-pad: 0 14px 0 10px;
-  --dm-chip-gap: 6px;
   --dm-chip-icon: 16px;
   --dm-chip-font: 500 13px/16px Inter, system-ui, sans-serif;
   /* Figma's glass and chip fills (400:12493 #1C1C1E at 86%, 400:12496 #2C2C2E at 94%), their 1 px white 12% edge */
   --dm-glass: rgb(28 28 30 / 86%);
   --dm-chip-fill: rgb(44 44 46 / 94%);
   --dm-chip-edge: rgb(255 255 255 / 12%);
+  /* Template tiles and cards (400:12544, 400:12545): drop shadow 0 0 blur 0 spread 6, white 5% */
+  --dm-tile-ring: 0 0 0 6px rgb(255 255 255 / 5%);
+  /* The prompt box shadow (400:12493): #290A73 at 35%, y 12, blur 32, spread -8 */
+  --dm-prompt-shadow: 0 12px 32px -8px rgb(41 10 115 / 35%);
 }
-
 /* Inter, served from the project (no network): the Figma file uses Inter only. */
 @font-face {
   font-family: 'Inter';
@@ -225,7 +223,8 @@
   width: 240px;
   display: flex;
   flex-direction: column;
-  border-radius: 20px 20px 18px 18px;
+  /* Figma "Apple look" 419:12195: 28 px corners all round */
+  border-radius: var(--dm-side-panel-radius);
   background: #565252;
   box-shadow: var(--dm-shadow-panel);
 }
@@ -237,13 +236,13 @@
   padding: 0 20px;
   box-sizing: border-box;
 }
-/* The dark panel (275:21401 / 315:25456): padding 12/12/6/12, 14 between sections, corners 20 and 16 */
+/* The dark panel (419:12226): padding 12, 20 between sections, 28 px corners at 60% smoothing, no lines */
 .dm-left__panel {
-  padding: 12px 12px 6px;
-  border-radius: 20px 20px 16px 16px;
+  padding: 12px;
+  border-radius: var(--dm-side-panel-radius);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 20px;
   box-shadow: none;
 }
 /* The logo button: the ghost (41 x 34) and "DrawMotion" (Raleway Bold 15 as outlines) 4 apart, one picture 133 x 34 */
@@ -292,65 +291,75 @@
   border: 0;
   background: rgb(255 255 255 / 12%);
 }
-.dm-tools,
+.dm-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+/* Paths (419:12268): the title and the list 12 apart */
 .dm-stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
+/* The tool switch (419:12227): one track 216 x 40, white 6%, 20 px corners, 3 px in and 3 apart */
 .dm-tools__list {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  gap: var(--dm-seg-inset);
+  height: 40px;
+  padding: var(--dm-seg-inset);
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 6%);
 }
-/* Tool rows (271:2606, 271:2611): 40 high, 12 px sides, 10 px gap, 10 px corners; the key letter on the right */
-.dm-tool {
+.dm-tool__slot {
   position: relative;
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex: 1 0 0;
+  min-width: 0;
+}
+/* A segment (419:12228): a 34 px .dm-pill (the pill works out the padding and gap), the 18 px icon, Medium 13 white; the
+   active one primary purple (#6B3FD8) */
+.dm-tool {
+  --h: 34px;
+  --icon: 18px;
+  position: relative;
   width: 100%;
-  height: 40px;
-  padding: 0 12px;
-  box-sizing: border-box;
   border: 0;
-  border-radius: 10px;
   background: transparent;
   color: var(--dm-white);
-  font: 500 15px/normal Inter, system-ui, sans-serif;
-  text-align: left;
+  font: 500 13px/16px Inter, system-ui, sans-serif;
   white-space: nowrap;
   cursor: pointer;
 }
 .dm-tool::after {
   content: '';
   position: absolute;
-  inset: calc(-2px - var(--dm-hit-extra)) 0;
+  inset: calc(-5px - var(--dm-hit-extra)) 0;
 }
 .dm-tool:hover {
-  background: #3c3835;
+  background: rgb(255 255 255 / 6%);
 }
 .dm-tool img {
   display: block;
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
 }
-.dm-tool__label {
-  flex: 1;
-  min-width: 0;
-}
-.dm-tool__key {
-  color: var(--dm-panel-muted);
-  font: 500 12px/normal Inter, system-ui, sans-serif;
-}
-/* The active tool: primary purple (#6B3FD8) */
 .dm-tool--active,
 .dm-tool--active:hover {
   background: #6b3fd8;
 }
-.dm-tool--active .dm-tool__key {
-  color: rgb(255 255 255 / 70%);
+/* The keys live in the tooltip now (James, 28 Nov): "Move V", "Draw a path P", under the segment */
+.dm-tool__tip {
+  top: calc(100% + 14px);
+  left: 50%;
+  display: none;
+  transform: translateX(-50%);
+}
+.dm-tool__slot:hover .dm-tool__tip,
+.dm-tool__slot:has(.dm-tool:focus-visible) .dm-tool__tip {
+  display: flex;
 }
 /* Preset paths (275:21414) */
 .dm-ready {
@@ -358,10 +367,11 @@
   flex-direction: column;
   gap: 12px;
 }
+/* "Preset paths" (419:12241): Semi Bold 12 #A8A29E */
 .dm-ready__label {
   margin: 0;
   color: var(--dm-panel-muted);
-  font: 400 12px/normal Inter, system-ui, sans-serif;
+  font: 600 12px/15px Inter, system-ui, sans-serif;
 }
 .dm-shapes {
   display: flex;
@@ -433,38 +443,39 @@
   color: var(--dm-white);
   font: 700 16px/normal Inter, system-ui, sans-serif;
 }
+/* The list (419:12272): the panel's 216 wide, rows 2 apart */
 .dm-stack__list {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  width: 230px; /* wider than the panel inside (275:21433): 7 px into the padding each side */
-  margin: 0 -7px;
+  gap: 2px;
+  width: 216px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-/* A row (275:21434): 48 high, 6 px left and 10 px right, 4 px after the dots, 10 px corners; no line unless selected */
+/* A row (419:12273): 48 high, 12 px corners, 6 px in on the left and 8 on the right, 8 apart. With the drag dots showing
+   (hover, keyboard focus, touch: 419:12320) it is 4 px in and the dots sit 4 before the thumbnail. */
 .dm-row {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   height: 48px;
-  padding: 0 10px 0 6px;
+  padding: 0 8px 0 6px;
   box-sizing: border-box;
   border: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   background: transparent;
 }
 .dm-row:hover,
 .dm-row--lifted {
   background: #3c3835;
 }
-/* The selected row: a purple tint and outline (271:2650) */
+/* The selected row (419:12287): the violet fill only, #6B3FD8 at 32%, no outline */
 .dm-row--selected,
 .dm-row--selected:hover {
-  border: 1.5px solid #8b6cf0;
-  background: rgb(107 63 216 / 28%);
+  background: rgb(107 63 216 / 32%);
 }
 .dm-row__select {
   position: relative;
@@ -491,7 +502,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--dm-white);
-  font: 500 14px/normal Inter, system-ui, sans-serif;
+  font: 500 13px/16px Inter, system-ui, sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -536,15 +547,15 @@
 .dm-handle {
   position: relative;
   z-index: 1;
-  display: grid;
+  display: none;
   place-items: center;
   flex: none;
   width: 6px;
   height: 32px;
+  margin-right: -4px;
   padding: 0;
   border: 0;
   background: transparent;
-  opacity: 0;
   cursor: grab;
 }
 .dm-handle::after {
@@ -563,9 +574,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  margin-left: 4px; /* 8 px after the name, like the thumbnail and name (275:21494) */
   width: 20px;
-  height: 28px;
+  height: 20px;
   padding: 0;
   box-sizing: border-box;
   border: 0;
@@ -574,25 +584,44 @@
   opacity: 0;
   cursor: pointer;
 }
-/* 44 x 44 click area around the 20 x 28 eye */
+/* 44 x 44 click area around the 20 x 20 eye (419:12287) */
 .dm-eye::after {
   content: '';
   position: absolute;
-  inset: calc(-8px - var(--dm-hit-extra)) calc(-12px - var(--dm-hit-extra));
+  inset: calc(-12px - var(--dm-hit-extra));
 }
 .dm-eye img {
   display: block;
   width: 20px;
   height: 20px;
 }
-.dm-row:hover .dm-handle,
 .dm-row:hover .dm-eye,
-.dm-row:has(:focus-visible) .dm-handle,
 .dm-row:has(:focus-visible) .dm-eye,
-.dm-row--lifted .dm-handle,
 .dm-row--lifted .dm-eye,
 .dm-row--hidden .dm-eye {
   opacity: 1;
+}
+/* the drag dots take their place only on hover, keyboard focus or a lifted row (419:12320), and always on a touch screen */
+.dm-row:hover,
+.dm-row:has(:focus-visible),
+.dm-row--lifted {
+  padding-left: 4px;
+}
+.dm-row:hover .dm-handle,
+.dm-row:has(:focus-visible) .dm-handle,
+.dm-row--lifted .dm-handle {
+  display: grid;
+}
+@media (hover: none) {
+  .dm-row {
+    padding-left: 4px;
+  }
+  .dm-row .dm-handle {
+    display: grid;
+  }
+  .dm-row .dm-eye {
+    opacity: 1;
+  }
 }
 /* Reordering (James's prototype, 2026-11-24): the row's own place stays as an empty slot, the other rows slide to make room,
    and a lifted copy follows the pointer. */
@@ -3058,12 +3087,14 @@
   transform: scaleX(-1);
 }
 /* "What are you making today?" (v8 310:713): Extra Bold 40/48, -0.8 px, 20 from the top */
+/* 400:12382: the title's frame is 541 wide at x 449.5 in the band (not the band's middle), 20 from the top */
 .dm-start__title {
   position: absolute;
   top: 20px;
-  left: 0;
-  right: 0;
+  left: 449.5px;
+  width: 541px;
   margin: 0;
+  white-space: nowrap;
   font: 800 40px/48px Inter, system-ui, sans-serif;
   letter-spacing: -0.8px;
   text-align: center;
@@ -3089,17 +3120,21 @@
   height: 66px;
   pointer-events: none;
 }
+/* the 1.5 px #B9A4F5 edge and the shadow (--dm-prompt-shadow) follow the smoothed outline: PromptGlow draws them with
+   <Squircle> (PROMPT_STROKE, PROMPT_SHADOWS); the radius here is only the fallback before it measures */
 .dm-describe__box {
   position: relative;
   height: 120px;
   box-sizing: border-box;
-  overflow: visible;
   border-radius: 20px;
   background: var(--dm-glass);
-  box-shadow:
-    inset 0 0 0 1.5px #b9a4f5,
-    0 12px 32px 0 rgb(41 10 115 / 35%);
   backdrop-filter: blur(30px);
+}
+/* while the AI works the beam fills the box under the content */
+.dm-describe__beam {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
 }
 .dm-describe__content {
   position: relative;
@@ -3112,7 +3147,7 @@
 .dm-describe__field {
   position: absolute;
   left: 22px;
-  top: 20px;
+  top: 22px;
   width: 688px;
   height: 44px;
   box-sizing: border-box;
@@ -3148,7 +3183,7 @@
 .dm-describe__example {
   position: absolute;
   left: 22px;
-  top: 20px;
+  top: 22px;
   width: 670px;
   overflow: hidden;
   color: rgb(255 255 255 / 45%);
@@ -3173,31 +3208,25 @@
   align-items: center;
   gap: 8px;
 }
-/* A chip (400:12496): a 32 px pill, #292524 at 94% (our stone, for Figma's grey), 1 px white 12% inside, 10 px in on the
-   left and 14 px on the right, 6 apart, 16 px icons, Medium 13 white */
+/* A chip (400:12496): a 32 px .dm-pill with 16 px icons, #2C2C2E at 94%, 1 px white 12% inside, Medium 13/16 white */
 .dm-describe__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--dm-chip-gap);
-  height: var(--dm-chip-h);
-  padding: var(--dm-chip-pad);
-  box-sizing: border-box;
+  --h: var(--dm-chip-h);
+  --icon: var(--dm-chip-icon);
+  --bd: 1px;
   border: 1px solid var(--dm-chip-edge);
-  border-radius: var(--dm-pill);
   background: var(--dm-chip-fill);
   color: var(--dm-white);
   font: var(--dm-chip-font);
   white-space: nowrap;
   cursor: pointer;
 }
-.dm-describe__chip > img {
+.dm-describe__chip img {
+  display: block;
   flex: none;
-  width: var(--dm-chip-icon);
-  height: var(--dm-chip-icon);
 }
-.dm-describe__chip > img[width='12'] {
-  width: 12px;
-  height: 12px;
+/* the size chip while its menu is open (448:11813): #3A3A3C at 94% */
+.dm-describe__chip--size[aria-expanded='true'] {
+  background: rgb(58 58 60 / 94%);
 }
 span.dm-describe__chip {
   cursor: default;
@@ -3205,11 +3234,9 @@ span.dm-describe__chip {
 button.dm-describe__chip:hover {
   border-color: rgb(255 255 255 / 24%);
 }
-/* Photo attached (400:12911): 6 px in on the left, the photo a 20 px circle, the file name, the 12 px x */
-.dm-describe__chip--photo {
-  padding-left: 6px;
-}
+/* Photo attached (400:12911): the photo a 20 px circle, concentric with the round end; the file name; the 12 px x */
 .dm-describe__thumb {
+  --icon: 20px;
   width: 20px;
   height: 20px;
   border-radius: 50%;
@@ -3220,13 +3247,14 @@ button.dm-describe__chip:hover {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* the x keeps a 24 px click area round its 12 px mark */
+/* the x keeps a 24 px click area round its 12 px mark, both concentric with the round end */
 .dm-describe__remove {
+  --icon: 24px;
   display: grid;
   place-items: center;
   width: 24px;
   height: 24px;
-  margin: -6px -8px -6px -4px;
+  margin-block: -4px;
   padding: 0;
   border: 0;
   border-radius: var(--dm-pill);
@@ -3236,6 +3264,14 @@ button.dm-describe__chip:hover {
 /* The status chip while it sets up (400:13355): dashed 1 px #E4DDF7, the diamond loader, the shimmering words */
 .dm-describe__chip--status {
   border: 1px dashed #e4ddf7;
+}
+/* the diamond loader's 16 px place (its canvas is twice that, for the glow) */
+.dm-describe__loader {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  overflow: visible;
 }
 /* Shimmering words next to the diamond loader (ai-effects-reference §2): white, a #D9CCFF sweep, 2.2 s; still with
    reduced motion */
@@ -3265,62 +3301,6 @@ button.dm-describe__chip:hover {
   .dm-shimmer {
     animation: none;
   }
-}
-/* The size menu (not drawn in Figma): a dark list under the chip, in the chips' look, rows 32 high */
-.dm-describe__sizewrap {
-  position: relative;
-}
-.dm-describe__menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 6;
-  display: flex;
-  flex-direction: column;
-  min-width: 100%;
-  padding: 4px;
-  box-sizing: border-box;
-  border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: 16px;
-  background: var(--dm-panel);
-  box-shadow: 0 12px 32px 0 rgb(41 10 115 / 35%);
-}
-.dm-describe__menuitem {
-  height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--dm-pill);
-  background: transparent;
-  color: var(--dm-white);
-  font: var(--dm-chip-font);
-  text-align: left;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.dm-describe__menuitem:hover,
-.dm-describe__menuitem[aria-checked='true'] {
-  background: rgb(255 255 255 / 8%);
-}
-/* A size with its hint under it (the old size cards' lines): 44 high, 16 px corners, the hint Regular 12 grey */
-.dm-describe__menuitem--hint {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1px;
-  height: 44px;
-  border-radius: 16px;
-}
-.dm-describe__menuhint {
-  color: var(--dm-panel-muted);
-  font: 400 12px/15px Inter, system-ui, sans-serif;
-}
-/* The counter shows near the limit, left of the send button */
-.dm-describe__count {
-  position: absolute;
-  right: 66px;
-  top: 80px;
-  color: rgb(255 255 255 / 45%);
-  font: 500 12px/16px Inter, system-ui, sans-serif;
 }
 /* Send (400:12922): 40 round at 664, 68; #6B3FD8 at 25% until there are words, then #6B3FD8 with a soft glow; the white
    arrow 18 */
@@ -3380,15 +3360,18 @@ button.dm-describe__chip:hover {
 }
 
 /* ---------- Custom size window (Figma 321:6020, modal 321:6263) ---------- */
-/* 440 wide, #26221F, 20 px corners, padding 24, 20 apart; the shared window shadow (.dm-window), not Figma's 0 20 48 black at 50% */
+/* Figma "Apple look" 04, 400:13782: 440 x 409, #26221F, 38 px corners at 60% smoothing, padding 31 21 21 21, 20 apart,
+   shadow black 50% y 20 blur 48; the boxes #2E2A25 */
 .dm-customwin {
+  --dm-window-surface: #26221f;
+  --dm-window-box: #2e2a25;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--dm-win-gap);
   width: 440px;
-  padding: 24px;
+  padding: var(--dm-win-pad-top) var(--dm-win-pad) var(--dm-win-pad);
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--dm-win-radius);
   background: var(--dm-window-surface);
   color: var(--dm-white);
   font-family: Inter, system-ui, sans-serif;
@@ -3437,23 +3420,26 @@ button.dm-describe__chip:hover {
   color: var(--dm-panel-muted);
   font: 500 13px/normal Inter, system-ui, sans-serif;
 }
-/* The box (321:6276): #2E2A25, 1 px white at 50%, 10 px corners, 11/14; the one being typed in 2 px #8B6CF0 (321:6270) */
+/* The box (400:13795): #2E2A25, 1 px white at 50% inside, 22 px corners, 11/14, 43 high; the one being typed in
+   (400:13789) 2 px #8B6CF0, 23 px corners, 45 high; "px" Medium 14 #A8A29E */
 .dm-customwin__box {
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 44px;
-  padding: 0 14px;
+  height: 43px;
+  padding: 11px 14px;
   box-sizing: border-box;
   border: 1px solid rgb(255 255 255 / 50%);
-  border-radius: 10px;
+  border-radius: 22px;
   background: var(--dm-window-box);
   color: var(--dm-panel-muted);
-  font: 500 14px/normal Inter, system-ui, sans-serif;
+  font: 500 14px/17px Inter, system-ui, sans-serif;
 }
 .dm-customwin__box:focus-within {
+  height: 45px;
   border: 2px solid #8b6cf0;
-  padding: 0 13px;
+  border-radius: 23px;
+  padding: 11px 13px;
 }
 .dm-customwin__box--bad:not(:focus-within) {
   border-color: #fca5a5;
@@ -3466,9 +3452,9 @@ button.dm-describe__chip:hover {
   outline: 0;
   background: transparent;
   color: var(--dm-white);
-  font: 600 16px/normal Inter, system-ui, sans-serif;
+  font: 600 16px/19px Inter, system-ui, sans-serif;
 }
-/* Keep the ratio (321:6280): 40 x 44, like the boxes; on: the picked purple edge */
+/* Keep the ratio (400:13799): 40 x 44, #2E2A25, 1 px white 50% inside, 10 px corners; on: the picked purple edge */
 .dm-customwin__lock {
   flex: none;
   width: 40px;
@@ -3476,7 +3462,7 @@ button.dm-describe__chip:hover {
   padding: 0;
   border: 1px solid rgb(255 255 255 / 50%);
   border-radius: 10px;
-  background: #2e2a25;
+  background: var(--dm-window-box);
   font: 400 16px/normal Inter, system-ui, sans-serif;
   cursor: pointer;
 }
@@ -3526,7 +3512,8 @@ button.dm-describe__chip:hover {
   color: var(--dm-panel-muted);
   font: 500 13px/normal Inter, system-ui, sans-serif;
 }
-/* Actions (321:6286): to the right, 10 apart; Cancel white at 10%, "Use this size" #6B3FD8; 12/20, 10 px corners, Semi Bold 15 */
+/* Actions (400:13805): to the right, 10 apart; 48 px pills, 0 20 px in, Medium 15; Cancel white at 10%, "Use this size"
+   #6B3FD8 */
 .dm-customwin__actions {
   display: flex;
   justify-content: flex-end;
@@ -3534,15 +3521,16 @@ button.dm-describe__chip:hover {
 }
 .dm-customwin__cancel,
 .dm-customwin__use {
-  padding: 12px 20px;
+  height: var(--dm-btn-main-h);
+  padding: var(--dm-btn-main-pad);
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--dm-pill);
   color: var(--dm-white);
-  font: 600 15px/normal Inter, system-ui, sans-serif;
+  font: var(--dm-btn-main-font);
   cursor: pointer;
 }
 .dm-customwin__cancel {
-  background: var(--dm-window-box);
+  background: rgb(255 255 255 / 10%);
 }
 .dm-customwin__use {
   background: #6b3fd8;
@@ -3619,7 +3607,8 @@ button.dm-describe__chip:hover {
   align-items: center;
   justify-content: space-between;
   height: 47px;
-  margin-bottom: calc(27.5px * var(--dm-start-gap, 1));
+  /* fixed: the cards sit 41 under the heading's text at every window height (startLayout FIXED.underHeading) */
+  margin-bottom: 27.5px;
 }
 .dm-start__heading {
   margin: 0;
@@ -3627,11 +3616,13 @@ button.dm-describe__chip:hover {
 }
 /* The Continue pill (361:7552): white at 6%, 1 px white at 8%, 12 px corners, padding 6, 12 apart */
 .dm-cpill {
+  /* 400:12643: x 943, 256.8 wide, so it ends at 1199.8, 22.2 inside the cards' right edge (1222) */
+  margin-right: 22.2px;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 6px;
-  border: 1px solid rgb(255 255 255 / 8%);
+  /* 6 in, plus the 1 px edge that <Squircle> draws on top (ContinuePill CPILL_STROKE) */
+  padding: 7px;
   border-radius: 12px;
   background: rgb(255 255 255 / 6%);
 }
@@ -3668,11 +3659,10 @@ button.dm-describe__chip:hover {
   color: var(--dm-panel-muted);
   font: 400 12px/15px Inter, system-ui, sans-serif;
 }
-/* Continue (361:7569): #6B3FD8, 8/14, 9 px corners, Semi Bold 13 white */
+/* Continue (400:12660): #6B3FD8, a 32 px .dm-pill (16.4 in on each side), Semi Bold 13 white */
 .dm-cpill__go {
-  padding: 8px 14px;
+  --h: 32px;
   border: 0;
-  border-radius: var(--dm-pill);
   background: #6b3fd8;
   color: var(--dm-white);
   font: 600 13px/16px Inter, system-ui, sans-serif;
@@ -3694,12 +3684,14 @@ button.dm-describe__chip:hover {
 .dm-tcard__button {
   display: flex;
   flex-direction: column;
-  gap: calc(12px * var(--dm-start-gap, 1));
+  /* fixed: the card is one 188 x 222 Figma frame (startLayout FIXED.tileToNames) */
+  gap: 12px;
   width: 100%;
   padding: 0;
   border: 0;
   border-radius: 18px;
   background: transparent;
+  /* no ring here: the card frame has no fill, so its shadow only follows the tile (400:12544) */
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -3717,9 +3709,8 @@ button.dm-describe__chip:hover {
   display: flex;
   align-items: center;
   justify-content: center;
+  --h: 34px;
   width: 156px;
-  height: 34px;
-  border-radius: var(--dm-pill);
   background: #6b3fd8;
   color: var(--dm-white);
   font: 600 13px/normal Inter, system-ui, sans-serif;
@@ -3736,33 +3727,47 @@ button.dm-describe__chip:hover {
 }
 
 /* ---------- Template tile (start screen v8 310:613 and New scene 305:704): 188 square, the format's flat screen inside ---------- */
+/* The tile's fill, ring and edge all follow Figma's smoothed outline (TILE_PATH, 14 px at 60%): the fill on the clipped
+   __inner, the ring an SVG just outside it, the edge an SVG inside it. */
 .dm-ttile {
+  --dm-ttile-fill: var(--dm-panel);
   position: relative;
   display: block;
   flex: none;
   width: 188px;
   height: 188px;
   border-radius: 14px;
-  background: var(--dm-panel);
 }
-/* The New scene window's tiles: white at 6% on the window */
+/* Start screen tiles (Figma "Apple look" 400:12545): #1C1917, no edge, and a 6 px soft ring (drop shadow 0 0 0 spread 6,
+   white 5%, --dm-tile-ring); hover adds only the dim and "Use template" (400:12553) */
+.dm-ttile__ring {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+  fill: rgb(255 255 255 / 5%);
+}
+/* The New scene window's tiles (400:27469): white at 6%, and the same 6 px white 5% ring on screen; the tile is the 188 one
+   drawn at 136 (zoom 136/188), so the ring is 6 x 188/136 here */
 .dm-ttile--glass {
-  background: rgb(255 255 255 / 6%);
+  --dm-ttile-fill: rgb(255 255 255 / 6%);
 }
-/* The edge sits on top, so the contents never move: 1 px white at 8%; hover 2 px #8B6CF0; picked 2 px #6B6BF5 (at 136) */
-.dm-ttile::after {
-  content: '';
+/* The edge sits on top, so the contents never move: the New scene window's tiles 1 px white at 8% (0.72 at 136), picked
+   2 px #6B6BF5 at 136 (2.76 here). The stroke is twice as wide: the outline clips its outer half. */
+.dm-ttile__edge {
   position: absolute;
   inset: 0;
-  border: 1px solid rgb(255 255 255 / 8%);
-  border-radius: 14px;
   pointer-events: none;
+  fill: none;
+  stroke: transparent;
+  stroke-width: 0;
 }
-.dm-ttile--hover::after {
-  border: 2px solid #8b6cf0;
+.dm-ttile--glass .dm-ttile__edge {
+  stroke: rgb(255 255 255 / 8%);
+  stroke-width: 2px;
 }
-.dm-ttile--picked::after {
-  border: 2.76px solid #6b6bf5;
+.dm-ttile--picked .dm-ttile__edge {
+  stroke: #6b6bf5;
+  stroke-width: 5.52px;
 }
 .dm-ttile__inner {
   position: absolute;
@@ -3772,6 +3777,7 @@ button.dm-describe__chip:hover {
   justify-content: center;
   overflow: hidden;
   border-radius: 14px;
+  background: var(--dm-ttile-fill);
 }
 /* Reel (310:623): a white 90 x 160 phone, 11 px corners, the screen 3 in (8 px corners, #E5E5EA) */
 .dm-ttile__reel {
@@ -3782,7 +3788,7 @@ button.dm-describe__chip:hover {
   overflow: hidden;
   border-radius: 11px;
   background: var(--dm-white);
-  box-shadow: 0 6px 14px 0 rgb(0 0 0 / 35%);
+  /* its shadow 0 6 14 black 35% follows the smoothed outline (TemplateTile MOCKUP_SHADOW) */
 }
 .dm-ttile__reel .dm-ttile__screen {
   position: absolute;
@@ -3800,6 +3806,15 @@ button.dm-describe__chip:hover {
 .dm-ttile__screen canvas {
   position: absolute;
   inset: 0;
+}
+/* The Figma picture of a resting Reel tile (400:12557): 87 x 154, 1 px left of the screen */
+.dm-ttile__still {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  display: block;
+  width: 87px;
+  height: 154px;
 }
 /* The Instagram logo 12 at 6,6; three round icons 9 (with their shadow, 13) at x 69, y 78/93/108 */
 .dm-ttile__ig--reel {
@@ -3831,7 +3846,7 @@ button.dm-describe__chip:hover {
   overflow: hidden;
   border-radius: 8px;
   background: var(--dm-white);
-  box-shadow: 0 6px 14px 0 rgb(0 0 0 / 35%);
+  /* its shadow 0 6 14 black 35% follows the smoothed outline (TemplateTile MOCKUP_SHADOW) */
 }
 .dm-ttile__head {
   display: flex;
@@ -3859,11 +3874,11 @@ button.dm-describe__chip:hover {
   background: #e8e8ec;
 }
 /* Blank (310:614): the shape dashed 1.5 px white at 35%, 10 px corners; the round + (36, white at 10%) in the middle */
+/* Blank canvas's outline is drawn in an svg (dashes 5 and 4, Figma 400:12546); the box itself has no border */
 .dm-ttile__blank {
   display: block;
-  box-sizing: border-box;
-  border: 1.5px dashed rgb(255 255 255 / 35%);
-  border-radius: 10px;
+  flex: none;
+  overflow: visible;
 }
 .dm-ttile__plus {
   position: absolute;
@@ -3901,27 +3916,28 @@ button.dm-describe__chip:hover {
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Custom size (Figma 400:13781): black at 70%, no blur */
   background: rgb(0 0 0 / 70%);
-  backdrop-filter: blur(6px);
 }
-/* Every window over the dim (James, 27 Nov: a little lighter than the #1C1917 of Figma, so it stands apart from the
-   dimmed page): the surface, the boxes inside it one step lighter, and a 1 px white 8% border. A new window gets it by
-   adding `dm-window`. The editor panels and the small popovers keep #1C1917. */
+/* The intro guide (400:14231): black at 70% with a background blur of 8 */
+.dm-dim--blur {
+  backdrop-filter: blur(8px);
+}
+/* New scene and Export (400:27341, 400:29431): #1C1917 at 35% with a background blur of 20 */
+.dm-dim--scrim {
+  background: rgb(28 25 23 / 35%);
+  backdrop-filter: blur(20px);
+}
+/* Every window over the dim ("Apple look", Figma wins, 28 Nov): each window has Figma's own surface, boxes, corners and
+   shadow, and no edge (the 27 Nov white 8% border is gone: no Figma window has a stroke). A window sets
+   --dm-window-surface and --dm-window-box for its own parts; the default is Export's #292524 with #36312F boxes. */
 .dm-window {
   --dm-window-surface: #292524;
   --dm-window-box: #36312f;
   position: relative;
   background: var(--dm-window-surface);
-  box-shadow: 0 20px 40px -8px rgb(16 24 40 / 10%);
-}
-/* drawn over the window's own content, so a full-bleed picture or side panel never hides it */
-.dm-window::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1px solid rgb(255 255 255 / 8%);
-  border-radius: inherit;
-  pointer-events: none;
+  /* 400:13782, 400:14232: black at 50%, y 20, blur 48 */
+  box-shadow: 0 20px 48px 0 rgb(0 0 0 / 50%);
 }
 /* Windows take focus themselves on opening; the box never shows a ring, its buttons do on Tab (:focus-visible) */
 .dm-window:focus {
@@ -3929,12 +3945,14 @@ button.dm-describe__chip:hover {
 }
 
 /* ---------- Intro guide (Figma 338:7960): 520 wide, #1C1917, 20 px corners, the shared window shadow ---------- */
+/* Figma "Apple look" 05, 400:14232: 520 wide, #1C1917, 28 px corners at 60% smoothing, black 50% y 20 blur 48 */
 .dm-guide {
+  --dm-window-surface: #1c1917;
   display: flex;
   flex-direction: column;
   width: 520px;
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: 28px;
   background: var(--dm-window-surface);
   color: var(--dm-white);
   font-family: Inter, system-ui, sans-serif;
@@ -4345,12 +4363,14 @@ button.dm-describe__chip:hover {
   display: flex;
   gap: 10px;
 }
-/* Skip white at 8%, 11/16; Next #6B3FD8, 11/20; 10 px corners, Semi Bold 15 */
+/* Skip white at 8%, 11/16; Next #6B3FD8, 11/20; 40 high pills (20 px corners, Figma 400:14285), Semi Bold 15 */
 .dm-guide__skip,
 .dm-guide__next {
+  height: 40px;
   padding: 11px 16px;
+  box-sizing: border-box;
   border: 0;
-  border-radius: 10px;
+  border-radius: 20px;
   background: rgb(255 255 255 / 8%);
   color: var(--dm-white);
   font: 600 15px/normal Inter, system-ui, sans-serif;
@@ -4503,15 +4523,19 @@ button.dm-describe__chip:hover {
     animation: none !important;
   }
 }
-/* 960 wide, #1C1917, 24 px corners, XLarge shadow */
+/* Figma "Apple look" 12, 400:27446: 960 x 550, #1C1917, 28 px corners at 60% smoothing, shadow #101828 10% y 20 blur 40
+   spread -8; the detail column #292524 */
 .dm-newscene {
+  --dm-window-surface: #1c1917;
+  --dm-window-box: #292524;
   zoom: var(--dm-ui-scale);
   display: flex;
   flex-direction: column;
   width: 960px;
   overflow: hidden;
-  border-radius: 24px;
+  border-radius: 28px;
   background: var(--dm-window-surface);
+  box-shadow: 0 20px 40px -8px rgb(16 24 40 / 10%);
   color: var(--dm-white);
 }
 /* Header (90:1121): 20/24/16, Bold 22 */
@@ -4538,9 +4562,9 @@ button.dm-describe__chip:hover {
   background: transparent;
   cursor: pointer;
 }
+/* the white x from Figma 400:27450 (white 85%, 1.7 px), so it shows on the dark window */
 .dm-newscene__close img {
   display: block;
-  filter: invert(1);
 }
 .dm-newscene__close::after {
   content: '';
@@ -4569,36 +4593,38 @@ button.dm-describe__chip:hover {
   align-items: center;
   gap: 10px;
 }
-/* Formats (90:1130): #404040, padding 4, gap 4, 12 px corners; options 8/16, Semi Bold 14/20 #A8A29E; chosen #57534E white */
+/* Formats (400:27456): #404040, 48 px corners, 3 px in and 3 apart; tabs 30 high, 36 px corners, 0 12 px in, Medium 13/20
+   #A8A29E; the chosen one #57534E white */
 .dm-newscene__formats {
   display: flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 12px;
+  gap: var(--dm-seg-inset);
+  padding: var(--dm-seg-inset);
+  border-radius: 48px;
   background: var(--dm-control);
 }
 .dm-newscene__format {
-  padding: 8px 16px;
+  height: var(--dm-seg-tab-h);
+  padding: var(--dm-seg-tab-pad);
   border: 0;
-  border-radius: 9px;
+  border-radius: 36px;
   background: transparent;
   color: var(--dm-panel-muted);
-  font: 600 14px/20px Inter, system-ui, sans-serif;
+  font: 500 13px/20px Inter, system-ui, sans-serif;
   cursor: pointer;
 }
 .dm-newscene__format--on {
   background: #57534e;
-  box-shadow: var(--dm-shadow-button);
   color: var(--dm-white);
 }
-/* + Custom size (90:1137): 1 px dashed #44403C, 8/12, 10 px corners */
+/* + Custom size (400:27463): 32 high, 16 px corners, 1 px dashed #44403C, 0 12 px in, Medium 13 #A8A29E */
 .dm-newscene__customsize {
-  padding: 8px 12px;
+  height: 32px;
+  padding: 0 12px;
   border: 1px dashed #44403c;
-  border-radius: 10px;
+  border-radius: 16px;
   background: transparent;
   color: var(--dm-panel-muted);
-  font: 600 14px/normal Inter, system-ui, sans-serif;
+  font: 500 13px/16px Inter, system-ui, sans-serif;
   cursor: pointer;
 }
 .dm-newscene__custom {
@@ -4660,8 +4686,8 @@ button.dm-describe__chip:hover {
   padding-left: 2px;
   font: 600 14px/24.386px Inter, system-ui, sans-serif;
 }
-.dm-newscene__pick:hover .dm-ttile--idle::after {
-  border-color: rgb(255 255 255 / 24%);
+.dm-newscene__pick:hover .dm-ttile--idle .dm-ttile__edge {
+  stroke: rgb(255 255 255 / 24%);
 }
 .dm-newscene__pick:focus-visible .dm-ttile,
 .dm-newscene__format:focus-visible,
@@ -4675,7 +4701,8 @@ button.dm-describe__chip:hover {
   outline: 2px solid var(--dm-white);
   outline-offset: 2px;
 }
-/* Detail panel (90:1189): 320 wide, #292524, padding 20, gap 12 (24 before the name field), the full height of the window */
+/* Detail panel (400:27560): 320 wide, #292524, padding 20; the preview, name and size 12 apart, then 24, then the name
+   field and the buttons 12 apart; the full height of the window */
 .dm-newscene__detail {
   display: flex;
   flex-direction: column;
@@ -4746,16 +4773,19 @@ button.dm-describe__chip:hover {
   color: var(--dm-panel-muted);
   font: 600 13px/normal Inter, system-ui, sans-serif;
 }
-/* Scene name (90:1217): #292524, 1 px #44403C, 10 px corners, 10/12, Medium 14 */
+/* Scene name (400:27588): 39 high, #292524, 1 px #44403C, 20 px corners, 10 0 10 12 in, Medium 14 */
 .dm-newscene__input {
-  padding: 10px 12px;
+  height: 39px;
+  padding: 10px 0 10px 12px;
+  box-sizing: border-box;
   border: 1px solid #44403c;
-  border-radius: 10px;
+  border-radius: 20px;
   background: var(--dm-window-box);
   color: var(--dm-white);
-  font: 500 14px/normal Inter, system-ui, sans-serif;
+  font: 500 14px/17px Inter, system-ui, sans-serif;
 }
-/* Actions (90:1219): 10 apart, 4 above; Cancel #404040; Create scene indigo with the button shadow; Semi Bold 16/24 */
+/* Actions (400:27590): 10 apart, 4 above; 48 px pills, 0 18 px in, Medium 15/24; Cancel #404040; Create scene indigo,
+   1 px #4F46E5 */
 .dm-newscene__actions {
   display: flex;
   gap: 10px;
@@ -4763,10 +4793,12 @@ button.dm-describe__chip:hover {
 }
 .dm-newscene__cancel,
 .dm-newscene__create {
-  padding: 10px 18px;
-  border-radius: 12px;
+  height: var(--dm-btn-main-h);
+  padding: 0 18px;
+  box-sizing: border-box;
+  border-radius: var(--dm-pill);
   color: var(--dm-white);
-  font: 600 16px/24px Inter, system-ui, sans-serif;
+  font: 500 15px/24px Inter, system-ui, sans-serif;
   cursor: pointer;
 }
 .dm-newscene__cancel {
@@ -4777,7 +4809,6 @@ button.dm-describe__chip:hover {
   flex: 1 0 0;
   border: 1px solid var(--dm-accent-pressed);
   background: var(--dm-accent);
-  box-shadow: var(--dm-shadow-button);
 }
 
 /* ---------- Spec 4 task 16: Export window (Figma 09 89:2443, 09b 89:3962, 09c 89:5450) ---------- */
@@ -4794,11 +4825,15 @@ button.dm-describe__chip:hover {
 }
 /* The done window, v3 (James, 27 Nov; Figma "09e Export -- done v3" 363:9392): the video on the left, details on the right,
    padding 20 24 20 20, 28 apart, 20 px corners. The shared .dm-window surface and border stay. */
+/* Figma "Apple look" 13, 400:29519: #292524, 38 px corners at 60% smoothing, black 50% y 24 blur 60, no padding, 28 apart */
 .dm-exportwin--done {
+  --dm-window-surface: #292524;
+  --dm-window-box: #36312f;
   width: auto;
-  border-radius: 32px;
+  border-radius: var(--dm-win-radius);
+  box-shadow: 0 24px 60px 0 rgb(0 0 0 / 50%);
 }
-/* No outer padding (Figma 363:9392, redrawn 27 Nov): a full-height dark panel on the left, the details on the right */
+/* No outer padding: a full-height dark panel on the left, the details on the right */
 .dm-done {
   position: relative;
   display: flex;
@@ -4882,96 +4917,77 @@ button.dm-describe__chip:hover {
   color: rgb(255 255 255 / 85%);
   font: 500 11px/normal Inter, system-ui, sans-serif;
 }
-/* Details (363:9408): 348 wide with 20 px on the right; the content and Download grouped in the middle, 40 apart */
+/* Details (400:29536): 348 wide, padding 31 21 21 0; the content and Download in the middle, 20 apart */
 .dm-done__details {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 40px;
+  gap: var(--dm-win-gap);
   width: 348px;
-  padding: 20px 20px 20px 0;
+  padding: var(--dm-win-pad-top) var(--dm-win-pad) var(--dm-win-pad) 0;
   box-sizing: border-box;
 }
 .dm-done__content {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
-.dm-done__titles {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+/* The window title (400:29539): one line of Medium 24/39, letter spacing -0.7%, ending with "…" when too long */
 .dm-done__title {
   margin: 0;
-  padding-right: 36px;
+  overflow: hidden;
   color: var(--dm-white);
-  font: 700 24px/normal Inter, system-ui, sans-serif;
-  letter-spacing: -0.36px;
+  font: 500 24px/39px Inter, system-ui, sans-serif;
+  letter-spacing: -0.007em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.dm-done__sub {
-  margin: 0;
-  color: #a8a29e;
-  font: 400 14px/normal Inter, system-ui, sans-serif;
-}
-/* Spec sheet (363:9419): #36312F, 12 px corners, padding 4 14; rows 8 apart with a white 6% line, 13 px */
+/* Spec sheet (400:29541, the info box tokens): 24 px corners, white 4%, 1 px #EBEBEB 10% inside, 1 14 px in; rows 44 high
+   with 1 px #EBEBEB 5% lines between; label Regular 14/17 #A8A29E, value Medium 14/17 #F5F5F4 */
 .dm-done__sheet {
   margin: 0;
-  padding: 4px 14px;
-  border-radius: 12px;
-  background: var(--dm-window-box);
-  font: 400 13px/normal Inter, system-ui, sans-serif;
+  padding: var(--dm-info-pad);
+  border: 1px solid rgb(235 235 235 / 10%);
+  border-radius: var(--dm-info-radius);
+  background: var(--dm-info-fill);
 }
 .dm-done__row {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid rgb(255 255 255 / 6%);
+  height: var(--dm-info-row);
+  border-bottom: 1px solid rgb(235 235 235 / 5%);
 }
 .dm-done__row:last-child {
   border-bottom: 0;
 }
 .dm-done__row dt {
   color: #a8a29e;
+  font: var(--dm-info-label-font);
 }
 .dm-done__row dd {
   margin: 0;
   overflow: hidden;
   color: #f5f5f4;
-  font-weight: 500;
+  font: var(--dm-info-value-font);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* "Ready for" and the outline tags (363:9435): 6 apart, 12 px, 1 px white 14%, 6 px corners */
-.dm-done__ready {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  color: #a8a29e;
-  font: 400 12px/normal Inter, system-ui, sans-serif;
-}
-.dm-done__tag {
-  padding: 3px 8px;
-  border: 1px solid rgb(255 255 255 / 14%);
-  border-radius: 6px;
-  color: #e7e5e4;
-  font-weight: 500;
-}
-/* Download (363:9445): full width, #6B3FD8, 12 px corners, 13 px top and bottom, Semi Bold 15, the icon 8 before */
+/* Download (400:29566): full width, 48 px pill, #6B3FD8, the 16 px icon 8 before, Medium 15 */
 .dm-done__download {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   width: 100%;
-  padding: 13px 0;
+  height: var(--dm-btn-main-h);
+  padding: 0;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--dm-pill);
   background: #6b3fd8;
   color: var(--dm-white);
-  font: 600 15px/normal Inter, system-ui, sans-serif;
+  font: var(--dm-btn-main-font);
   cursor: pointer;
 }
 /* Close (363:9413): 28 x 28, #36312F, 8 px corners, 20 from the top and the right (James, 27 Nov) */
@@ -5259,4 +5275,126 @@ button.dm-describe__chip:hover {
 .dm-exportwin__ready {
   margin: 0;
   font: 700 20px/normal Inter, system-ui, sans-serif;
+}
+
+/* ---------- The shared pill (James, 28 Nov; Haz / Ariakit optical spacing). Every pill button and chip uses it. ----------
+   --h is the height token (32, 40, 42 or 48), --icon the icon size, --bd a border drawn inside the height. Round ends eat
+   space from the words, and equal padding pushes an icon off-centre: an icon at an end sits concentric with the round end,
+   and a label at an end gets back the area the curve cuts off. */
+.dm-pill {
+  --bd: 0px;
+  --py: calc((var(--h) - 1lh) / 2);
+  --px: 1em;
+  --pill: calc(var(--py) + 0.5lh);
+  --r: var(--pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: var(--h);
+  padding: calc(var(--py) - var(--bd)) calc(var(--px) - var(--bd));
+  gap: max(var(--py), var(--px) - (1lh - 1cap) / 2);
+  border-radius: var(--r);
+}
+.dm-pill > .dm-pill__icon:first-child {
+  margin-inline-start: calc((var(--h) - var(--icon)) / 2 - var(--px));
+}
+.dm-pill > .dm-pill__icon:last-child {
+  margin-inline-end: calc((var(--h) - var(--icon)) / 2 - var(--px));
+}
+.dm-pill > .dm-pill__label:first-child {
+  margin-inline-start: calc(var(--r) * (1 - pi / 4) * var(--r) / var(--pill));
+}
+.dm-pill > .dm-pill__label:last-child {
+  margin-inline-end: calc(var(--r) * (1 - pi / 4) * var(--r) / var(--pill));
+}
+.dm-pill__icon--small {
+  --icon: 12px;
+}
+
+/* ---------- The size menu (Figma "01b Start — size menu (Apple-style)" 448:11585, menu 449:9269) ---------- */
+/* Glass: #3A3A3C at 62%, blur 40, 0.5 px white 10% inside, a 1 px white 8% inner top light, shadow black 40% y 16 blur 40
+   spread -6 and a 1 px black 25% outline; 20 px corners at 60% smoothing, 6 px in, 200 wide; 6 px under the chip */
+.dm-sizemenu {
+  position: fixed;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  width: 200px;
+  padding: 6px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: rgb(58 58 60 / 62%);
+  backdrop-filter: blur(40px);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 10%),
+    inset 0 1px 0 0 rgb(255 255 255 / 8%),
+    0 16px 40px -6px rgb(0 0 0 / 40%),
+    0 0 1px 0 rgb(0 0 0 / 25%);
+  color: var(--dm-white);
+  font-family: Inter, system-ui, sans-serif;
+  transform-origin: top left;
+  animation: dm-sizemenu-in 150ms ease-out;
+}
+@keyframes dm-sizemenu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes dm-sizemenu-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-sizemenu {
+    animation: dm-sizemenu-fade 150ms ease-out;
+  }
+}
+/* A row (449:9270): 36 high, 14 px corners at 60% smoothing, 0 12 0 10 in, 8 apart: the 14 px tick column, the label
+   Regular 14/20 white, the 16 px shape (white 85%) on the right; hover and keyboard focus white 10% */
+.dm-sizemenu__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px 0 10px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--dm-white);
+  font: 400 14px/20px Inter, system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.dm-sizemenu__row:hover,
+.dm-sizemenu__row:focus-visible {
+  outline: none;
+  background: rgb(255 255 255 / 10%);
+}
+.dm-sizemenu__check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.dm-sizemenu__check img,
+.dm-sizemenu__icon {
+  display: block;
+}
+.dm-sizemenu__label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.dm-sizemenu__icon {
+  flex: none;
+}
+/* The line (449:9286): 0.5 px white 14%, 12 px in, 4 above and below */
+.dm-sizemenu__line {
+  height: 0.5px;
+  margin: 4px 12px;
+  background: rgb(255 255 255 / 14%);
 }

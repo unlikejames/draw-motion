@@ -28,7 +28,6 @@ export function LeftPanel({ onHome }: { onHome?: () => void }) {
       </div>
       <aside className="dm-panel dm-left__panel" aria-label="Tools and paths">
         <ToolsPanel />
-        <hr className="dm-divider" />
         <MotionStack />
       </aside>
     </div>

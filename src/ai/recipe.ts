@@ -25,9 +25,8 @@ export interface Recipe {
 }
 
 /** Limits shared by the browser and the server (R5). */
-export const PROMPT_MAX = 200
-/** The counter shows from here (R5.1). */
-export const PROMPT_COUNTER_FROM = 170
+// 600 since 28 Nov (James): Figma 02b has a long prompt of about 5 lines and no counter, so the box has none
+export const PROMPT_MAX = 600
 /** The AI's answer is capped at about this many tokens (R5.2). */
 export const ANSWER_MAX_TOKENS = 400
 /** Set-ups per visitor a day (R5.3). */
@@ -61,7 +60,7 @@ export function parseRecipe(value: unknown): Recipe | null {
   return { size: v.size, template: v.template, path: v.path, feel: v.feel, pauses: [...(pauses as number[])], texts: [...(texts as string[])] }
 }
 
-/** A prompt the box may send: trimmed, 1 to 200 characters. Null otherwise. */
+/** A prompt the box may send: trimmed, 1 to PROMPT_MAX (600) characters. Null otherwise. */
 export function cleanPrompt(raw: unknown): string | null {
   if (typeof raw !== 'string') return null
   const t = raw.replace(/\s+/g, ' ').trim()
