@@ -97,8 +97,8 @@ other languages than the prompt's own, pushing or merging this branch.
    through `api/setup`. (28 Nov: Gemini 3.5 Flash Lite is now the live model because AWS had not enabled Bedrock on the
    account in time; Nova 2 Lite stays wired as the second option. The hook also allows `gemini-3.5-flash-lite` and blocks
    anything that looks like a Google API key.)
-2. (28 Nov) THE start screen SHALL show one small grey line under the prompt box: "What you type is sent to Google's
-   Gemini AI to set up your post. Your photo stays on your device."
+2. (28 Nov, WITHDRAWN 29 Nov by James) There is no privacy or data-sharing line in the product. Kiroween does not require
+   one. THE app SHALL NOT show one anywhere (start screen, stage or editor).
 2. A hook SHALL block a commit that contains anything that looks like an AWS access key or secret, and flag any model id
    other than Nova 2 Lite.
 
