@@ -4,6 +4,7 @@ import { SCENE_GRADIENTS, fillCss, sameFill } from '../../render/fill'
 import { clampSceneSide, setBackground, setSceneSize } from '../../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { Swatches } from './Swatches'
+import { Squircle } from '../../ui/Squircle'
 
 /** A size field (Figma 36:1583): 116 x 40, 16-4096; Enter or leaving the field keeps it; arrows step 1 (Shift: 10). */
 function SideField({ label, value, onCommit }: { label: string; value: number; onCommit: (n: number) => void }) {
@@ -61,7 +62,7 @@ export function SceneCard() {
   }
   const solid = typeof scene.background === 'string' ? scene.background : null
   return (
-    <section className="dm-panel dm-scenecard" aria-labelledby="dm-scene-title">
+    <Squircle as="section" className="dm-panel dm-scenecard" aria-labelledby="dm-scene-title">
       <div className="dm-objcard__head">
         <h2 id="dm-scene-title" className="dm-objcard__title">
           Scene
@@ -96,6 +97,6 @@ export function SceneCard() {
           </div>
         </Swatches>
       </div>
-    </section>
+    </Squircle>
   )
 }

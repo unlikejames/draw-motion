@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { KeyboardEvent, MouseEvent as ReactMouseEvent } from 'react'
 import type { Path } from '../engine'
@@ -7,6 +7,16 @@ import { useEditor, useEditorStoreApi } from '../store/StoreContext'
 import { figma } from './figma'
 import { PathPreviewIcon } from './PathPreviewIcon'
 import dragDots from './assets/figma/drag-dots-muted.svg'
+import type { MotionObject } from '../render/scene'
+import { objectNames } from './objectLabel'
+
+/** The line under each path's name (Figma "Apple look" 419:12273: "Bat"): the names of the objects on it, in order. */
+export function objectsLines(objects: readonly MotionObject[]): Map<string, string> {
+  const names = objectNames(objects)
+  const lines = new Map<string, string[]>()
+  for (const o of objects) lines.set(o.pathId, [...(lines.get(o.pathId) ?? []), names.get(o.id) ?? ''])
+  return new Map([...lines].map(([id, list]) => [id, list.filter(Boolean).join(', ')]))
+}
 
 interface RowProps {
   path: Path
@@ -14,6 +24,8 @@ interface RowProps {
   count: number
   selected: boolean
   hidden: boolean
+  /** The objects on it, by name ("Bat, Pumpkin"); empty: one line. */
+  objects?: string
   dragging: boolean
   /** How far the row slides (list units) to open the slot for a dragged row. */
   slide?: number
@@ -30,7 +42,7 @@ interface RowProps {
  * The dots and the eye show on hover or keyboard focus; a hidden path keeps its closed eye showing. Double-click the name
  * (or press F2) to rename it: Enter or leaving the field keeps the name, Escape cancels.
  */
-export function MotionRow({ path, number, count, selected, hidden, dragging, slide = 0, onSelect, onToggleEye, onGrab, onKeyMove, onRename }: RowProps) {
+export function MotionRow({ path, number, count, selected, hidden, objects = '', dragging, slide = 0, onSelect, onToggleEye, onGrab, onKeyMove, onRename }: RowProps) {
   const name = pathName(path, number - 1)
   const [renaming, setRenaming] = useState(false)
   const onHandleKey = (e: KeyboardEvent) => {
@@ -97,7 +109,10 @@ export function MotionRow({ path, number, count, selected, hidden, dragging, sli
           }}
         >
           <PathPreviewIcon points={path.points} faded={hidden} selected={selected} />
-          <span className="dm-row__name">{name}</span>
+          <span className="dm-row__text">
+            <span className="dm-row__name">{name}</span>
+            {objects ? <span className="dm-row__objects">{objects}</span> : null}
+          </span>
         </button>
       )}
       <button type="button" className="dm-eye" aria-label={hidden ? 'Show path' : 'Hide path'} aria-pressed={hidden} onClick={onToggleEye}>
@@ -203,6 +218,8 @@ function LiftedRow({ path, name, selected, hidden, box, lifted, settling }: { pa
 export function MotionStack() {
   const store = useEditorStoreApi()
   const paths = useEditor((s) => s.document.paths)
+  const objects = useEditor((s) => s.document.objects)
+  const lines = useMemo(() => objectsLines(objects), [objects])
   const selectedPathIds = useEditor((s) => s.selectedPathIds)
   const hiddenPathIds = useEditor((s) => s.hiddenPathIds)
   const listRef = useRef<HTMLUListElement>(null)
@@ -297,9 +314,17 @@ export function MotionStack() {
 
   return (
     <section className="dm-stack" aria-labelledby="dm-stack-title">
-      <h2 id="dm-stack-title" className="dm-stack__title">
-        Paths
-      </h2>
+      {/* Figma "Apple look" 419:12269: "Paths" Bold 16, then how many, Medium 13 #A8A29E, 6 apart */}
+      <div className="dm-stack__head">
+        <h2 id="dm-stack-title" className="dm-stack__title">
+          Paths
+        </h2>
+        {paths.length > 0 ? (
+          <span className="dm-stack__count" aria-label={paths.length === 1 ? '1 path' : `${paths.length} paths`}>
+            {paths.length}
+          </span>
+        ) : null}
+      </div>
       {paths.length === 0 ? (
         <EmptyStack />
       ) : (
@@ -312,6 +337,7 @@ export function MotionStack() {
               count={paths.length}
               selected={selectedPathIds.includes(path.id)}
               hidden={hiddenPathIds.has(path.id)}
+              objects={lines.get(path.id) ?? ''}
               dragging={drag?.id === path.id || settle?.id === path.id}
               slide={drag ? slideFor(index, drag.from, to) * drag.pitch : 0}
               onSelect={(additive) => (additive ? store.getState().toggleSelectPath(path.id) : store.getState().selectPath(path.id))}

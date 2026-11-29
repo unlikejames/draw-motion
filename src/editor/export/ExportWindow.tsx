@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
+import { Squircle } from '../../ui/Squircle'
 import { saveBlob } from '../../export/download'
 import { MP4_MISSING_MESSAGE } from '../../export/support'
 import type { Fps } from '../../export/types'
@@ -177,7 +178,7 @@ export function ExportWindow({ sceneIds, onClose, deps = realDeps, save = saveBl
     const own = first && first.name !== number ? first.name : 'Your video'
     return createPortal(
       <div className="dm-dim dm-dim--scrim" onKeyDown={onKey}>
-        <div className="dm-exportwin dm-exportwin--done dm-window" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-export-title">
+        <Squircle className="dm-exportwin dm-exportwin--done dm-window" ref={box} shadows="css" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-export-title">
           <ExportDone
             files={view.files}
             kind={kind}
@@ -188,14 +189,14 @@ export function ExportWindow({ sceneIds, onClose, deps = realDeps, save = saveBl
             onDownload={() => view.files.forEach((f) => save(f.blob, f.fileName))}
             onClose={close}
           />
-        </div>
+        </Squircle>
       </div>,
       root,
     )
   }
   return createPortal(
     <div className="dm-dim dm-dim--scrim" onKeyDown={onKey}>
-      <div className="dm-exportwin dm-window" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-export-title">
+      <Squircle className="dm-exportwin dm-window" ref={box} shadows="css" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-export-title">
         <header className="dm-exportwin__head">
           <h2 id="dm-export-title" className="dm-exportwin__title">
             {title}
@@ -295,7 +296,7 @@ export function ExportWindow({ sceneIds, onClose, deps = realDeps, save = saveBl
             </div>
           </div>
         ) : null}
-      </div>
+      </Squircle>
     </div>,
     root,
   )

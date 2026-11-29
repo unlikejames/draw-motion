@@ -3,6 +3,7 @@ import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { PathPanel } from './PathCard'
 import { ObjectPanel, hasCard } from './ObjectCard'
 import { SceneCard } from './SceneCard'
+import { Squircle } from '../../ui/Squircle'
 
 /** The title of the group card. */
 export function groupTitle(count: number): string {
@@ -18,7 +19,7 @@ function GroupCard({ ids }: { ids: readonly string[] }) {
     s.selectPath(null)
   }
   return (
-    <section className="dm-panel dm-pathpanel" aria-labelledby="dm-group-title">
+    <Squircle as="section" className="dm-panel dm-pathpanel" aria-labelledby="dm-group-title">
       <div className="dm-pathpanel__header">
         <h2 id="dm-group-title" className="dm-pathpanel__title">
           {groupTitle(ids.length)}
@@ -27,7 +28,7 @@ function GroupCard({ ids }: { ids: readonly string[] }) {
       <button type="button" className="dm-groupcard__delete" onClick={remove}>
         Delete
       </button>
-    </section>
+    </Squircle>
   )
 }
 

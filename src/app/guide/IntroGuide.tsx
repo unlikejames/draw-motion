@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { prefersReducedMotion } from '../../editor/ScenePreview'
+import { Squircle } from '../../ui/Squircle'
 import slide1 from './assets/slide1.svg?raw'
 import slide2 from './assets/slide2.svg?raw'
 import slide3 from './assets/slide3.svg?raw'
@@ -86,7 +87,8 @@ export function IntroGuide({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="dm-dim dm-dim--blur" onKeyDown={onKey} onPointerDown={() => (tabbed.current = false)}>
-      <div className="dm-guide dm-window" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-guide-title" aria-describedby="dm-guide-line">
+      {/* 28 px corners at 60% smoothing; the CSS shadow is drawn on that outline */}
+      <Squircle className="dm-guide dm-window" ref={box} shadows="css" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-guide-title" aria-describedby="dm-guide-line">
         {/* key: a new slide mounts a new picture, so its animation starts fresh; only the open slide is drawn */}
         <div
           key={at}
@@ -122,7 +124,7 @@ export function IntroGuide({ onDone }: { onDone: () => void }) {
             </span>
           </div>
         </div>
-      </div>
+      </Squircle>
     </div>
   )
 }

@@ -12,8 +12,8 @@ import { MoreOptions } from './MotionPanel'
 import { ObjectTile } from './ObjectTile'
 import { AddTiles } from './AddTiles'
 import { objectNames } from '../objectLabel'
+import { Squircle } from '../../ui/Squircle'
 
-export const MORE_OPTIONS_SUMMARY = 'Spacing, smoothness, direction, loop'
 /** The "Add a pause" button while pause mode is on (Figma 278:9897). */
 export const PAUSE_MODE_LABEL = 'Pick a spot on the path'
 
@@ -35,7 +35,7 @@ export function PathPanel({ pathId }: { pathId: string }) {
   if (!path) return null
 
   return (
-    <section className="dm-panel dm-pathpanel" aria-labelledby="dm-path-title">
+    <Squircle as="section" className="dm-panel dm-pathpanel" aria-labelledby="dm-path-title">
       <div className="dm-pathpanel__header">
         <h2 id="dm-path-title" className="dm-pathpanel__title">
           {pathName(path, index)}
@@ -74,26 +74,26 @@ export function PathPanel({ pathId }: { pathId: string }) {
 
       <button
         type="button"
-        className={pauseMode ? 'dm-add-pause dm-add-pause--on' : 'dm-add-pause'}
+        className={pauseMode ? 'dm-pill dm-add-pause dm-add-pause--on' : 'dm-pill dm-add-pause'}
         data-tour="pause"
         aria-pressed={pauseMode}
         disabled={hidden}
         onClick={() => store.getState().setSubTool('pausePoint')}
       >
-        <img src={pauseMode ? pauseBadgeOn : figma.pause.badge} alt="" width={22} height={22} />
-        {pauseMode ? PAUSE_MODE_LABEL : 'Add a pause'}
+        <img className="dm-pill__icon" src={pauseMode ? pauseBadgeOn : figma.pause.badge} alt="" width={22} height={22} />
+        <span className="dm-pill__label">{pauseMode ? PAUSE_MODE_LABEL : 'Add a pause'}</span>
       </button>
 
       <div className="dm-pathpanel__divider" aria-hidden="true" />
 
+      {/* no line under "More options" (James, 28 Nov: filler) */}
       <button type="button" className="dm-more" aria-expanded={open} aria-controls="dm-more-options" onClick={() => store.getState().setMoreOptionsOpen(!open)}>
         <span className="dm-more__text">
           <span className="dm-more__title">More options</span>
-          <span className="dm-more__summary">{MORE_OPTIONS_SUMMARY}</span>
         </span>
         <img src={open ? moreUp : moreDown} alt="" width={20} height={20} />
       </button>
       {open ? <MoreOptions pathId={pathId} /> : null}
-    </section>
+    </Squircle>
   )
 }

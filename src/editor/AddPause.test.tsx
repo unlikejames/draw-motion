@@ -52,7 +52,9 @@ describe('"Add a pause" in the Path panel (Figma 278:6218, 278:8060)', () => {
     expect(screen.queryByRole('toolbar', { name: 'Path tools' })).toBeNull()
     const speed = screen.getByRole('slider', { name: 'Speed' })
     expect(speed.compareDocumentPosition(button()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(editorCss).toMatch(/\.dm-add-pause\s*{[^}]*gap:\s*10px;[^}]*width:\s*100%;[^}]*height:\s*40px;[^}]*border-radius:\s*10px;[^}]*background:\s*var\(--dm-control\);[^}]*font:\s*600 14px/)
+    // Apple look 400:19673: a 40 px .dm-pill with the 22 px icon, full width, #404040, Semi Bold 14
+    expect(editorCss).toMatch(/\.dm-add-pause\s*{[^}]*--h:\s*40px;[^}]*--icon:\s*22px;[^}]*width:\s*100%;[^}]*background:\s*var\(--dm-control\);[^}]*font:\s*600 14px\/17px/)
+    expect(button().classList.contains('dm-pill')).toBe(true)
   })
 
   it('a click turns pause mode on: brand purple, "Pick a spot on the path"; clicking again cancels', () => {
