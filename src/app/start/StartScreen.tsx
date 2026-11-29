@@ -88,7 +88,7 @@ export function StartScreen({
   memory?: Pick<Storage, 'getItem' | 'setItem'> | null
   /** Where "the intro guide was seen" is kept (the browser's local storage by default). */
   guideMemory?: GuideMemory | null
-  /** Asks for a recipe (the `/api/setup` client by default). */
+  /** Asks for a motion plan (the `/api/setup` client by default). */
   request?: (ask: SetupAsk, opts?: SetupOptions) => Promise<SetupResult>
   /** A new picture library for a set-up scene's photo. */
   makeLibrary?: () => ImageLibrary
