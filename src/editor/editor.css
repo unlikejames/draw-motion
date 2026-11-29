@@ -5928,3 +5928,31 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   color: #ffffff;
   font: 600 12px/1 Inter, system-ui, sans-serif;
 }
+.dm-scenecard__preview {
+  display: block;
+  height: 28px;
+  border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / 12%);
+}
+.dm-scenecard__ai {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  border: 1px solid #6366f1;
+  background: transparent;
+  color: #ffffff;
+  font: 600 14px/20px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-scenecard__ai:hover {
+  background: rgb(99 102 241 / 18%);
+}
+.dm-scenecard__ai:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+.dm-pickswatch {
+  position: relative;
+  display: inline-flex;
+}

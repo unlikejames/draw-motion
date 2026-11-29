@@ -104,7 +104,7 @@ describe('Path panel (Figma 262:3967): one panel about the selected path', () =>
     const { store } = setup()
     act(() => store.getState().selectPath(null))
     expect(screen.queryByRole('slider', { name: 'Speed' })).toBeNull()
-    expect(screen.getByRole('heading', { level: 2, name: 'Scene' })).toBeTruthy() // the Scene card (task 11)
+    expect(screen.getByRole('heading', { level: 2, name: 'Scene 1' })).toBeTruthy() // the Scene card (task 11)
   })
 
   it('stays on the path while a pause point is selected: no Pause card in the panel', () => {

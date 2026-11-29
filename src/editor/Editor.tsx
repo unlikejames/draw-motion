@@ -110,7 +110,7 @@ export function Editor({
               onViewChange={onViewChange}
             />
           </main>
-          <RightPanel />
+          <RightPanel onEditWithAI={() => setEditing(store.getState().document)} />
           <BottomBar />
           <Toasts />
           {editing ? (
