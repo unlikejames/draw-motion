@@ -5754,3 +5754,133 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   width: 720px;
   margin-left: -360px;
 }
+
+/* ---------- Manual controls (docs/design/manual-controls.md, Figma 465:11612) ---------- */
+.dm-mrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+}
+.dm-mrow__label {
+  color: var(--dm-panel-muted);
+  font: 500 14px/normal Inter, system-ui, sans-serif;
+}
+.dm-mseg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 48px;
+  background: #404040;
+}
+.dm-mseg__tab {
+  min-height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 48px;
+  background: transparent;
+  color: #d6d3d1;
+  font: 500 13px/16px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-mseg__tab--on {
+  background: #6366f1;
+  color: #ffffff;
+}
+.dm-mseg__tab:focus-visible,
+.dm-mstep__btn:focus-visible,
+.dm-mstep__value:focus-visible,
+.dm-onscreen__grip:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 1px;
+}
+.dm-mstep {
+  display: flex;
+  align-items: center;
+  border-radius: 16px;
+  background: #404040;
+  color: #ffffff;
+}
+.dm-mstep__btn {
+  width: 24px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #d6d3d1;
+  font: 500 16px/16px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-mstep__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.dm-mstep__value {
+  width: 44px;
+  text-align: center;
+  font: 600 14px/28px Inter, system-ui, sans-serif;
+}
+.dm-mpair {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--dm-panel-muted);
+}
+.dm-onscreen {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dm-onscreen__range {
+  color: #ffffff;
+  font: 500 14px/normal Inter, system-ui, sans-serif;
+}
+.dm-onscreen__track {
+  position: relative;
+  height: 28px;
+  border-radius: 16px;
+  background: #404040;
+}
+.dm-onscreen__bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  border: 2px solid #6366f1;
+  border-radius: 16px;
+  background: rgb(99 102 241 / 45%);
+  cursor: grab;
+  touch-action: none;
+}
+.dm-onscreen__grip {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 2px;
+  background: #ffffff;
+  cursor: ew-resize;
+}
+.dm-onscreen__grip--start {
+  left: 6px;
+}
+.dm-onscreen__grip--end {
+  right: 6px;
+}
+.dm-onscreen__playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #ffffff;
+  pointer-events: none;
+}
+.dm-onscreen__ticks {
+  display: flex;
+  justify-content: space-between;
+  color: var(--dm-panel-muted);
+  font: 400 11px/normal Inter, system-ui, sans-serif;
+}

@@ -27,6 +27,7 @@ import { paintPreview } from './paintPreview'
 import { LABEL_SPACE, ZOOM_STEP, fitView, gridValues, panBy, zoomAt, wheelFactor } from './view'
 import { sceneToScreen } from './view'
 import type { Box, View } from './view'
+import { setPlayhead } from '../playhead'
 
 export { LABEL_SPACE }
 
@@ -214,6 +215,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   // The time readout (Figma 317:9603) shows whole seconds, so it only renders again when the second on show changes.
   const [shownMs, setShownMs] = useState(0)
   const showTime = useCallback(() => {
+    setPlayhead(timeRef.current)
     const st = storeApi.getState()
     const t = readoutTime(st.document, timeRef.current, st.hiddenPathIds)
     setShownMs((was) => (clock(was) === clock(t) ? was : t))
