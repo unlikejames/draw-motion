@@ -12,6 +12,7 @@ import switchOn from '../assets/figma/card-switch-on.svg'
 import trashIcon from '../assets/figma/card-trash.svg'
 import { figma } from '../figma'
 import { objectLabel, objectNames } from '../objectLabel'
+import { TimingSections, WhileItMoves } from './LookSections'
 import { useReplacePicture } from './useReplacePicture'
 
 /** The longest object name. */
@@ -155,6 +156,8 @@ function ImageCard({ object, name }: { object: MotionObject; name: string }) {
       <span role="status" className="dm-visually-hidden">
         {replace.message}
       </span>
+      <TimingSections object={object} />
+      <WhileItMoves object={object} />
     </CardShell>
   )
 }
