@@ -1,3 +1,5 @@
+import { readableOn } from '../ai/plan'
+import type { Fill } from '../render/fill'
 import type { MotionObject, Scene } from '../render/scene'
 import { nameFromFileName, nextShapeName } from '../editor/objectLabel'
 import type { SceneEdit } from './documentEdits'
@@ -124,9 +126,14 @@ export function newShapeObject(scene: Scene, pathId: string, id: string): Motion
   return clampObject({ id, pathId, kind: 'shape', shape: 'square', size, fill: NEW_SHAPE_FILL, name: nextShapeName(scene.objects, 'square') })
 }
 
-/** A new text "Text" in Poppins Bold (R5.8), dark #17121F, 48 (R3.4), so it shows on a white scene at once. */
-export function newTextObject(pathId: string, id: string): MotionObject {
-  return { id, pathId, kind: 'text', ...NEW_TEXT }
+/**
+ * A new text "Text" in Poppins Bold (R5.8), 48 (R3.4). Its colour is the dark #17121F when that reads on the scene's background
+ * and white (or black) when it does not, so a new text is never lost on a dark scene (James, 29 Nov).
+ */
+export function newTextObject(pathId: string, id: string, background?: Fill): MotionObject {
+  const colours = background === undefined ? [] : typeof background === 'string' ? [background] : [background.from, background.to]
+  const fill = colours.length === 0 ? NEW_TEXT.fill : readableOn(NEW_TEXT.fill, colours)
+  return { id, pathId, kind: 'text', ...NEW_TEXT, fill }
 }
 
 /** A new picture at its own proportions, its longer side a quarter of the scene's shorter side (R3.2), named from its file. */

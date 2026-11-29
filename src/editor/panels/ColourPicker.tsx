@@ -131,14 +131,13 @@ export function ColourPicker({ value, onChange, onClose, anchor, title = 'Colour
 
   const solid = hsvToHex(hsv)
   const picker = (
+    <div className={root ? 'dm-cp-wrap dm-cp-wrap--floating' : 'dm-cp-wrap'} style={root ? place : undefined}>
     <Squircle
-      className={root ? 'dm-cp dm-cp--floating' : 'dm-cp'}
-      style={root ? place : undefined}
+      className="dm-cp"
       ref={ref as React.Ref<HTMLElement>}
       role="dialog"
       aria-label={title}
       radius={24}
-      shadows="css"
       stroke={{ width: 1, color: 'rgb(255 255 255 / 8%)' }}
     >
       <div className="dm-cp__head">
@@ -256,6 +255,7 @@ export function ColourPicker({ value, onChange, onClose, anchor, title = 'Colour
         </div>
       ) : null}
     </Squircle>
+    </div>
   )
   return root ? createPortal(picker, root) : picker
 }
