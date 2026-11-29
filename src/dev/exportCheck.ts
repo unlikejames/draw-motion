@@ -1,6 +1,6 @@
 import { buildFromPlan } from '../ai/buildFromPlan'
 import { PoseCache } from '../engine'
-import { GIF_CHECK_FPS, checkPlan, checkTimes, difference } from './exportCheckPlan'
+import { GIF_CHECK_FPS, checkPlan, checkTimes, difference, handChanged, handTimes } from './exportCheckPlan'
 import { loadTemplateImages } from '../editor/templateImages'
 import { exportGif, planGif } from '../export/gif'
 import { exportMp4 } from '../export/mp4'
@@ -116,7 +116,7 @@ async function savePair(name: string, title: string, parts: { label: string; img
   ctx.fillRect(0, 0, canvas.width, canvas.height)
   ctx.fillStyle = '#fbbf24'
   ctx.font = '600 13px Inter, system-ui, sans-serif'
-  ctx.fillText(`STAND-IN DESIGNER · ${title}`, 4, 16)
+  ctx.fillText(`${new URLSearchParams(location.search).get('scene') === 'hand' ? 'STAND-IN DESIGNER, CHANGED BY HAND' : 'STAND-IN DESIGNER'} · ${title}`, 4, 16)
   parts.forEach((p, i) => {
     ctx.fillStyle = '#ddd'
     ctx.font = '500 12px Inter, system-ui, sans-serif'
@@ -134,11 +134,14 @@ async function main(): Promise<void> {
   await loadTemplateImages(images)
   const pic = TEMPLATE_IMAGES.sneaker
   const plan = checkPlan(size)
-  const scene = buildFromPlan(plan, { size, photo: { imageId: pic.id, width: pic.width, height: pic.height, fileName: 'sneaker.png' } })
+  const built = buildFromPlan(plan, { size, photo: { imageId: pic.id, width: pic.width, height: pic.height, fileName: 'sneaker.png' } })
+  const hand = new URLSearchParams(location.search).get('scene') === 'hand'
+  const scene = hand ? handChanged(built) : built
+  const prefix = hand ? 'hand-' : ''
   const looks = scene.objects.map((o) => `${o.kind}${o.kind === 'text' ? ` "${o.text}"` : ''}: ${JSON.stringify(o.look ?? {})}`)
   log(`plan ${plan.duration} s, ${plan.objects.length} objects\n${looks.join('\n')}`)
 
-  const moments = checkTimes(plan)
+  const moments = hand ? handTimes() : checkTimes(plan)
   const gifN = moments.map((m) => m.gifFrame)
   const mp4N = gifN.map((k) => k * (MP4_FPS / GIF_FPS))
   const mp4Ms = mp4N.map((n) => frameTimeMs(MP4_FPS, n))
@@ -177,7 +180,7 @@ async function main(): Promise<void> {
     const next = previewNext[i]
     const oneFrameOff = next ? difference(next, v) : null
     results.push({ moment: m.label, ms: Math.round(mp4Ms[i] ?? 0), mp4Frame: mp4N[i], gifFrame: gifN[i], mp4: mp4Diff, gif: gifDiff, oneFrameOff })
-    await savePair(`${i + 1}-${Math.round(mp4Ms[i] ?? 0)}ms`, `${m.label} · ${((mp4Ms[i] ?? 0) / 1000).toFixed(3)} s`, [
+    await savePair(`${prefix}${i + 1}-${Math.round(mp4Ms[i] ?? 0)}ms`, `${m.label} · ${((mp4Ms[i] ?? 0) / 1000).toFixed(3)} s`, [
       { label: 'preview', img: pb },
       { label: `MP4 frame ${mp4N[i]} · mean ${mp4Diff.mean}`, img: v },
       { label: `GIF frame ${gifN[i]} · mean ${gifDiff.mean}`, img: g },

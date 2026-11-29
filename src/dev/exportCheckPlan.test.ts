@@ -3,7 +3,7 @@ import { buildFromPlan } from '../ai/buildFromPlan'
 import { appearanceAt } from '../engine'
 import { frameTimeMs, sceneLapMs } from '../export/plan'
 import { FORMAT_SIZES } from '../render/scene'
-import { checkPlan, checkTimes, difference } from './exportCheckPlan'
+import { checkPlan, checkTimes, difference, handChanged, handTimes } from './exportCheckPlan'
 
 const size = FORMAT_SIZES.reel
 
@@ -41,5 +41,25 @@ describe('the export check scene (docs/design/ai-results/export-check)', () => {
     const px = (v: number) => ({ width: 2, height: 1, data: [v, v, v, 255, v, v, v, 255] })
     expect(difference(px(10), px(10))).toEqual({ mean: 0, off: 0 })
     expect(difference(px(0), px(255))).toEqual({ mean: 255, off: 100 })
+  })
+})
+
+describe('the hand-changed check scene', () => {
+  const built = buildFromPlan(checkPlan(size), { size, photo: { imageId: 'shoe', width: 800, height: 600, fileName: 'sneaker.png' } })
+  const scene = handChanged(built)
+
+  it('has every manual change: gradient, Slow fade, pop out, size, opacity, text style, wipe', () => {
+    expect(scene.background).toMatchObject({ kind: 'linear', angle: 45, to: '#6B3FD8' })
+    const photo = scene.objects.find((o) => o.kind === 'image')
+    expect(photo?.look).toMatchObject({ enter: 'fade', enterDuration: 0.8, exit: 'pop', scaleTo: 1.2, opacityFrom: 0.5 })
+    const hook = scene.objects.find((o) => o.kind === 'text')
+    expect(hook).toMatchObject({ fontSize: 120, fontWeight: 900, textAlign: 'left', fill: '#FACC15CC' })
+    expect(hook?.look?.enter).toBe('wipe-left')
+  })
+
+  it('four different moments inside the scene, on the 15 fps grid', () => {
+    const moments = handTimes()
+    expect(new Set(moments.map((m) => m.gifFrame)).size).toBe(4)
+    for (const m of moments) expect(m.gifFrame / 15).toBeLessThan(sceneLapMs(scene) / 1000)
   })
 })
