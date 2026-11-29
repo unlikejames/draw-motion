@@ -31,7 +31,7 @@ fileMatchPattern: ["server/**", "api/**", "src/ai/**", "src/app/start/**"]
 - The git `pre-commit` hook (`scripts/kiro-hooks/secrets-check.mjs`) blocks a commit with anything that looks like an AWS access key or secret, or a Google API key.
 
 ## Privacy and limits
-- The product photo file and its full size never leave the browser. Sent: the prompt (at most 600 characters, no counter in the box), the size, a "has a photo" flag and, with a photo, a 512 px JPEG copy for the AI (James, 29 Nov). (The privacy line under the box was removed by James on 28 Nov.)
+- The product photo file and its full size never leave the browser. Sent: the prompt (at most 600 characters, no counter in the box), the size, a "has a photo" flag and, with a photo, a 512 px JPEG copy for the AI (James, 29 Nov). No privacy or data-sharing line is shown anywhere in the app, and none is required (James, 29 Nov: Kiroween does not ask for it). Do not add one.
 - A rate limit from the provider (HTTP 429) shows the "Lots of people are setting up posts right now" line.
 - The answer is capped at 2000 tokens (`PLAN_MAX_TOKENS`, a plan is about 1,200), with a 30 s timeout (the server gives up at 27 s, Vercel at 35 s). 5 set-ups per visitor a day, plus the global cap `SETUP_DAILY_CAP`.
 - Any failure shows a kind line and leaves the normal start screen working.
