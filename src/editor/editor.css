@@ -446,7 +446,7 @@
 }
 
 /* Paths list (271:2633, 271:2636) */
-/* The header (419:12269): "Paths" Bold 16 and the count Medium 13 #A8A29E, 6 apart on one baseline */
+/* The header (417:11917): "Paths" Bold 16, no count */
 .dm-stack__head {
   display: flex;
   align-items: baseline;
@@ -457,24 +457,13 @@
   color: var(--dm-white);
   font: 700 16px/normal Inter, system-ui, sans-serif;
 }
-.dm-stack__count {
-  color: var(--dm-panel-muted);
-  font: 500 13px/16px Inter, system-ui, sans-serif;
-}
-/* The name and, under it, the objects on the path (419:12273: Medium 12 #A8A29E, one line with "…") */
+/* The name, one line with "…" (417:11917) */
 .dm-row__text {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: 1px;
   min-width: 0;
-}
-.dm-row__objects {
-  overflow: hidden;
-  color: var(--dm-panel-muted);
-  font: 500 12px/15px Inter, system-ui, sans-serif;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 /* The list (419:12272): the panel's 216 wide, rows 2 apart */
 .dm-stack__list {
@@ -539,7 +528,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.dm-row--hidden .dm-row__objects,
 .dm-row--hidden .dm-row__name {
   opacity: 0.5;
 }

@@ -654,3 +654,12 @@
 - Options: a separate timeout line only / one kind line with Try again for every failure that a retry can fix.
 - Choice: server errors, network errors, unusable answers and the 25 s timeout all show "That took too long. Try again" plus a Try again button. The two daily-limit lines stay as they were, without a button (a retry cannot help).
 - Why: James: never show a technical error or a status code. One line is easier to understand than five. The prompt stays in the box, so one tap resends the same prompt and photo setting.
+
+## 2026-11-29: Tooltips lose the ghost (Figma 338:8100, updated)
+- Options: keep the ghost / remove it.
+- Choice: removed. Padding is 6 top and bottom, 10 left and right. Black 90%, radius 8, Inter Medium 12 white.
+- Deleted with James's approval ("remove the ghost tooltip CSS and asset if nothing else uses them"). Nothing else imports them (checked with grep):
+  - `src/ui/assets/tooltip-ghost.svg` (only `Tooltip.tsx` and one test used it)
+  - CSS rule `.dm-tip__ghost` in `src/ui/ui.css`
+  - the ghost `<img>` in `src/ui/Tooltip.tsx`
+  - The tour ghost (`src/app/guide/assets/tour-ghost.svg`) and the slides are not tooltips and stay.

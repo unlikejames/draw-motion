@@ -62,7 +62,7 @@ describe('top bar', () => {
       expect(tip?.getAttribute('role')).toBe('tooltip')
       expect(tip?.textContent).toMatch(new RegExp(`^${name} (⇧?⌘Z|(Shift\\+)?Ctrl\\+Z)$`))
       expect(tip?.querySelector('.dm-tip__keys')).not.toBeNull()
-      expect(tip?.querySelector('.dm-tip__ghost')).not.toBeNull()
+      expect(tip?.querySelector('.dm-tip__ghost')).toBeNull()
       expect(button.getAttribute('title')).toBeNull() // no second, browser tooltip
     }
   })
