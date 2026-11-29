@@ -633,3 +633,14 @@
 - **Stage chips do something.** Figma shows the photo's x and the size chevron, so they work: the x leaves the photo out of the next version, the chevron opens the size menu (three formats, no Custom). Rejected: chips that only look like Figma.
 - **Export check in a real browser.** Options: a Node test with fake encoders (the existing tests already do that), or the real WebCodecs and gifenc in the browser with frames read back. Chose the browser: only that shows the encoded frames match the preview. The frames are saved through a dev-only server endpoint, limited to one folder and plain PNG names.
 - **Opacity added to the check scene.** The stand-in designer never changes opacity. Options: change the designer, or set 60% → 100% on the photo only in the check. Chose the check, so the designer (and its contact sheets) stays the same.
+
+## James's answers to QUESTIONS.md (29 Nov)
+- **Earlier defaults kept** (QUESTIONS 1-5): no panel shadows, bars 10 px from the edge, Edit with AI only once it works, the pill recipe on Skip, the size menu 4.1 px left of the chip.
+- **Old recipe files deleted** (QUESTIONS 9, James approved deleting only files nothing imports). `limits.ts` first got its own `PROMPT_MAX`, `VISITOR_DAILY` and `cleanPrompt` (with `limits.test.ts`), so nothing in the app imports the recipe any more. Deleted:
+  - `src/ai/buildFromRecipe.ts`: built a scene from a recipe and a template; imported only by its own test.
+  - `src/ai/buildFromRecipe.test.ts`: its test.
+  - `src/ai/recipe.ts`: the recipe type and `parseRecipe`; imported only by `buildFromRecipe.ts` and its own test.
+  - `src/ai/recipe.test.ts`: its test (the prompt-limit test moved to `limits.test.ts`).
+  - Kept: `src/templates/templates.ts` and `images.ts` (the start screen's and New scene's templates still use them).
+- **vercel.json** (QUESTIONS 11): `/api/setup` gets `maxDuration` 30 s.
+- **Live Gemini run** (QUESTIONS 6): on a Vercel preview, so the key stays in Vercel. One push of `spec5-ai-setup`, approved.
