@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
 import { makePath } from '../engine/testHelpers'
 import type { MotionObject, Scene } from '../render/scene'
+import { contrast, luminance } from '../editor/colour'
 import { runKeyAction } from '../editor/useKeyboard'
 import { createEditorStore } from './editorStore'
 import {
@@ -86,6 +87,10 @@ describe('object edits', () => {
     const two = { ...scene, objects: [...scene.objects, newShapeObject(scene, 'a', 'q')] }
     expect(newShapeObject(two, 'a', 'r').name).toBe('Square 2')
     expect(newTextObject('a', 't')).toMatchObject({ text: 'Text', fontWeight: 700, fill: '#17121F', fontSize: 48 })
+    // readable on the scene's background: dark on light, white on dark, and for a gradient the colour that reads on both ends
+    expect(newTextObject('a', 't', '#FFFFFF')).toMatchObject({ fill: '#17121F' })
+    expect(newTextObject('a', 't', '#101010')).toMatchObject({ fill: '#FFFFFF' })
+    expect(newTextObject('a', 't', { kind: 'linear', angle: 90, from: '#101010', to: '#202020' })).toMatchObject({ fill: '#FFFFFF' })
     const img = newImageObject(scene, 'a', 'i', { imageId: 'img', width: 400, height: 200, fileName: 'sneaker-orange.png' })
     expect(img).toMatchObject({ width: 270, height: 135, name: 'Sneaker orange' })
     expect(freeObjectId(scene)).toBe('obj-4')
@@ -165,5 +170,18 @@ describe('objects in the store', () => {
     expect(store.getState().document.paths).toHaveLength(2)
     expect(store.getState().document.objects.map((o) => o.id)).toEqual(['y', 'z'])
     expect(store.getState().undoStack).toHaveLength(1)
+  })
+})
+
+describe('a new text can be read on its scene', () => {
+  it('[PBT] on any plain background the new text colour has at least 4.5:1 contrast', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 0xffffff }), (n) => {
+        const bg = `#${n.toString(16).padStart(6, '0')}`
+        const t = newTextObject('a', 't', bg)
+        if (t.kind !== 'text') return false
+        return contrast(luminance(t.fill), luminance(bg)) >= 4.5
+      }),
+    )
   })
 })

@@ -651,3 +651,7 @@ Differences left, each on purpose or waiting:
 - 06 chips: the photo chip's x leaves the photo out of the next version; the size chip's menu has no "Custom size…" on the stage (the next version takes one of the three formats).
 - Not checked by eye: side-by-side screenshots of 06 and 07 and the wave frames. The agent's browser gave stale or timed-out screenshots for the stage; the numbers above come from the page itself. Needs a look in a real browser.
 - The stage wave took 6.3 s from showing to clearing in the agent's (background) tab; not timed in a front tab.
+
+## 29 Nov: manual controls fixes
+- Swatches keep the 1px white 12% ring from the spec and gain a second 1px white 12% ring outside it, so a dark colour shows on the #1C1917 panel. This is an addition to the spec. [check against Figma]
+- Not checked by eye in the browser: the picker without the stray box (the test checks that no shadow element is made).

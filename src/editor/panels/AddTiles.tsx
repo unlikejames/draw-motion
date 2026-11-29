@@ -35,7 +35,7 @@ export function AddTiles({ pathId }: { pathId: string }) {
     const scene = store.getState().document
     store.getState().addObject(newShapeObject(scene, pathId, freeObjectId(scene)))
   }
-  const addText = () => store.getState().addObject(newTextObject(pathId, freeObjectId(store.getState().document)))
+  const addText = () => store.getState().addObject(newTextObject(pathId, freeObjectId(store.getState().document), store.getState().document.background))
   const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     e.target.value = '' // the same file can be chosen again later

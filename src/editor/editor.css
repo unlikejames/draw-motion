@@ -2677,9 +2677,13 @@
   box-sizing: border-box;
   border-radius: 24px;
   background: #292524;
-  box-shadow: 0 16px 40px 0 rgb(0 0 0 / 45%);
 }
-.dm-cp--floating {
+/* the shadow follows the smoothed outline: a drop-shadow on the wrapper (a box-shadow would be clipped) */
+.dm-cp-wrap {
+  z-index: 7;
+  filter: drop-shadow(0 16px 20px rgb(0 0 0 / 45%));
+}
+.dm-cp-wrap--floating {
   position: fixed;
   zoom: var(--dm-ui-scale);
 }
@@ -2698,10 +2702,13 @@
   display: inline-flex;
   align-items: center;
   border: 0;
-  background: #6366f1;
+  background: #404040;
   color: #ffffff;
   font: 500 13px/16px Inter, system-ui, sans-serif;
   cursor: pointer;
+}
+.dm-cp__done:hover {
+  filter: brightness(1.25);
 }
 .dm-cp__square {
   position: relative;
@@ -6047,6 +6054,7 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   height: 24px;
   padding: 0;
   border: 1px solid rgb(255 255 255 / 12%);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 12%);
   border-radius: 50%;
   cursor: pointer;
 }

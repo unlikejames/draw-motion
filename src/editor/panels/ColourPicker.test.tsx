@@ -7,6 +7,7 @@ import type { MotionObject, Scene } from '../../render/scene'
 import { EditorStoreProvider } from '../../store/StoreContext'
 import { createEditorStore } from '../../store/editorStore'
 import { hexToHsv, hsvToHex, joinColour, parseHex, splitColour, withRecent } from '../colour'
+import editorCss from '../editor.css?raw'
 import { RightPanel } from './RightPanel'
 
 afterEach(cleanup)
@@ -161,5 +162,16 @@ describe('Custom colour picker (Figma 256:5707)', () => {
     fireEvent.pointerDown(document.body)
     expect(screen.queryByRole('dialog', { name: 'Custom colour' })).toBeNull()
     expect(store.getState().undoStack).toHaveLength(1)
+  })
+})
+
+describe('picker look (Figma 469:9272)', () => {
+  it('has no shadow box of its own: the shadow is a drop-shadow on a wrapper, and Done is #404040', () => {
+    setup()
+    openPicker()
+    expect(document.querySelector('.dm-sq-shadow')).toBeNull()
+    expect(document.querySelector('.dm-cp-wrap .dm-cp')).not.toBeNull()
+    expect(editorCss).toMatch(/\.dm-pill\.dm-cp__done\s*{[^}]*background:\s*#404040/)
+    expect(editorCss).toMatch(/\.dm-cp-wrap\s*{[^}]*filter:\s*drop-shadow/)
   })
 })
