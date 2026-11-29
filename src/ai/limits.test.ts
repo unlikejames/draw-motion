@@ -11,9 +11,22 @@ describe('the Describe it limits (R5)', () => {
     expect(cleanPrompt(7)).toBeNull()
   })
 
-  it('5 a day, 2000 tokens, 25 s', () => {
+  it('5 a day, 2000 tokens, 30 s', () => {
     expect(VISITOR_DAILY).toBe(5)
     expect(PLAN_MAX_TOKENS).toBe(2000)
-    expect(TIMEOUT_MS).toBe(25_000)
+    expect(TIMEOUT_MS).toBe(30_000)
+  })
+})
+
+describe('the waiting limits nest: server < browser < Vercel', () => {
+  it('27 s, 30 s, 35 s, and the "longer" line comes at 15 s', async () => {
+    const { PROVIDER_TIMEOUT_MS } = await import('../../api/setup')
+    const { SLOW_AFTER_MS } = await import('./useSlow')
+    const vercel = (await import('../../vercel.json')).default as { functions: Record<string, { maxDuration: number }> }
+    expect(PROVIDER_TIMEOUT_MS).toBe(27_000)
+    expect(PROVIDER_TIMEOUT_MS).toBeLessThan(TIMEOUT_MS)
+    expect(vercel.functions['api/setup.ts']?.maxDuration).toBe(35)
+    expect(vercel.functions['api/setup.ts']!.maxDuration * 1000).toBeGreaterThan(TIMEOUT_MS)
+    expect(SLOW_AFTER_MS).toBe(15_000)
   })
 })

@@ -663,3 +663,8 @@
   - CSS rule `.dm-tip__ghost` in `src/ui/ui.css`
   - the ghost `<img>` in `src/ui/Tooltip.tsx`
   - The tour ghost (`src/app/guide/assets/tour-ghost.svg`) and the slides are not tooltips and stay.
+
+## 2026-11-29: AI waiting times 15 s, 30 s, 27 s, 35 s (changes 3b8d2fb)
+- Options: 10 s / 25 s / 22 s / 30 s (before), or 15 s / 30 s / 27 s / 35 s.
+- Choice: "Taking a little longer…" after 15 s; the browser gives up at 30 s (`TIMEOUT_MS`); the server's provider call at 27 s (`TIMEOUT_MS` minus 3 s, `PROVIDER_TIMEOUT_MS`); `vercel.json` `maxDuration` 35 s for `api/setup.ts`.
+- Why: James: a plan can take 10 to 20 s on a slow model, and 10 s made the "longer" line show on normal waits. 30 s is still short enough that nobody thinks it hung. Each limit is above the one inside it (27 < 30 < 35), so the server answers before the browser gives up, and Vercel never cuts the function off before the server answers.

@@ -523,14 +523,14 @@ describe('Describe it: setting up (Figma 400:13104)', () => {
 })
 
 describe('waiting longer and trying again (fake timers)', () => {
-  it('keeps the first words for 10 s, then says it is taking a little longer, then goes back when it is done', async () => {
+  it('keeps the first words for 15 s, then says it is taking a little longer, then goes back when it is done', async () => {
     const { request, answer } = held()
     setup(request)
     type('shoe')
     fireEvent.click(send())
     await wait(0)
     const status = () => document.querySelector('.dm-describe__chip--status')?.textContent
-    await wait(9_999)
+    await wait(14_999)
     expect(status()).toContain(WAITING_STEP)
     await wait(1)
     expect(status()).toContain('Taking a little longer…')
@@ -539,7 +539,7 @@ describe('waiting longer and trying again (fake timers)', () => {
     expect(status()).not.toContain('Taking a little longer…')
   })
 
-  it('a hung answer ends at 25 s with the kind line and a Try again button, and the prompt stays', async () => {
+  it('a hung answer ends at 30 s with the kind line and a Try again button, and the prompt stays', async () => {
     const hanging: typeof fetch = (_u, init) => new Promise((_r, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))))
     const calls: SetupAsk[] = []
     const request: Request = (ask, opts) => {
@@ -549,7 +549,7 @@ describe('waiting longer and trying again (fake timers)', () => {
     setup(request)
     type('Sneakers 20% off')
     fireEvent.click(send())
-    await wait(24_999)
+    await wait(29_999)
     expect(screen.queryByRole('alert')).toBeNull()
     await wait(1)
     const alert = screen.getByRole('alert')

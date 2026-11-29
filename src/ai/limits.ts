@@ -11,7 +11,7 @@ export const VISITOR_DAILY = 5
 /** The plan's JSON is capped at about this many tokens (docs/design/ai-motion-brain.md: about 1,500; a little spare). */
 export const PLAN_MAX_TOKENS = 2000
 /** The browser gives up after this long; a designed plan is a long answer. */
-export const TIMEOUT_MS = 25_000
+export const TIMEOUT_MS = 30_000
 
 /** A prompt the box may send: spaces folded, trimmed, 1 to PROMPT_MAX (600) characters. Null otherwise. */
 export function cleanPrompt(raw: unknown): string | null {
