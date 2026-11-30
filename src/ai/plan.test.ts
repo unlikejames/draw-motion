@@ -8,7 +8,7 @@ import { ImageStore } from '../render/imageStore'
 import { createFakeCtx } from '../render/testCtx'
 import { FORMAT_SIZES } from '../render/scene'
 import { buildFromPlan } from './buildFromPlan'
-import { LIMITS, OBJECT_SHAPES, conceptProblems, PLAN_FEELS, PLAN_SHAPES, busiestWords, cleanText, holdFor, parsePlan, planSteps, readableOn, repairPlan, safeArea, textExtent } from './plan'
+import { LIMITS, OBJECT_SHAPES, conceptProblems, hasMovingPath, PLAN_FEELS, PLAN_SHAPES, busiestWords, cleanText, holdFor, parsePlan, planSteps, readableOn, repairPlan, safeArea, textExtent } from './plan'
 import type { Frame, Plan, PlanConcept, PlanObject } from './plan'
 
 const reel: Frame = { width: 1080, height: 1920, hasPhoto: true }
@@ -410,6 +410,51 @@ describe('the concept (29 Nov): the idea and the beats the plan follows', () => 
         return true
       }),
       { numRuns: 120 },
+    )
+  })
+})
+
+describe('motion along a path is the point (30 Nov)', () => {
+  const still = (plan: Plan): Plan => ({ ...plan, paths: plan.paths.map((p) => ({ ...p, shape: 'point' as const, box: { ...p.box, w: 0, h: 0 } })) })
+  const frame = { ...FORMAT_SIZES.reel, hasPhoto: true }
+
+  it('a plan whose paths are all points gets its hero (the photo) an arc across the frame', () => {
+    const plan = still(good)
+    expect(hasMovingPath(plan)).toBe(false)
+    const { plan: fixed, fixes } = repairPlan(plan, frame)
+    expect(hasMovingPath(fixed)).toBe(true)
+    expect(fixes).toContain('hero path made to move (an arc across the frame)')
+    const heroPath = fixed.paths.find((p) => p.id === fixed.objects.find((o) => o.kind === 'photo')?.pathId)
+    expect(heroPath?.shape).toBe('arc')
+    expect(heroPath?.turnWithPath).toBe(false)
+    expect(heroPath?.box.w).toBeGreaterThan(0)
+  })
+
+  it('with no photo the biggest text is the hero', () => {
+    const plan = still({ ...good, objects: good.objects.filter((o) => o.kind !== 'photo') })
+    const { plan: fixed } = repairPlan(plan, { ...frame, hasPhoto: false })
+    const biggest = [...fixed.objects].filter((o) => o.kind === 'text').sort((a, b) => (b.style?.size ?? 0) - (a.style?.size ?? 0))[0]
+    expect(fixed.paths.find((p) => p.id === biggest?.pathId)?.shape).toBe('arc')
+  })
+
+  it('a plan that already moves is left alone, and a path with nobody on it does not count', () => {
+    expect(repairPlan(good, frame).fixes).not.toContain('hero path made to move (an arc across the frame)')
+    // the only moving path has no object on it: it does not count
+    const lonely: Plan = { ...good, paths: [...good.paths.map((p) => ({ ...p, shape: 'point' as const })), { ...good.paths[0]!, id: 'empty', shape: 'wave' }] }
+    expect(hasMovingPath(lonely)).toBe(false)
+    expect(hasMovingPath(repairPlan(lonely, frame).plan)).toBe(true)
+  })
+
+  it('[PBT] after the repair every plan has an object on a moving path, and repairing again changes nothing', () => {
+    fc.assert(
+      fc.property(arbPlan, fc.constantFrom(...frames), (plan, f) => {
+        const once = repairPlan(plan, f).plan
+        // an empty plan (nothing left to draw) is refused by the caller, not repaired into a scene
+        if (once.objects.length > 0) expect(hasMovingPath(once)).toBe(true)
+        expect(repairPlan(once, f).plan).toEqual(once)
+        return true
+      }),
+      { numRuns: 150 },
     )
   })
 })

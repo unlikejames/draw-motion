@@ -166,7 +166,19 @@ export function designPlan(req: DesignRequest & { context?: string }): Plan {
   const d = mood.duration
   const style = (size: number, color: string, weight: 700 | 900 = 900) => ({ size, weight, color, maxWidth: wide ? 70 : 80 })
   const rise = wide ? 0.42 : 0.5
+  const r1 = (v: number) => Math.round(v * 10) / 10
+  const first = offers[0]
+  const second = offers[1]
+  // the rhythm follows the mood and the words (not equal thirds): a playful or quick brief has a snappy hook and a long hold on
+  // the offer; a calm one gives the hook more room; more to read on the offer means a longer hold; the call to action is short
+  const calm = mood.feel === 'glide'
+  const hookEnd = r1(d * (calm ? 0.3 : mood.feel === 'bounce' ? 0.17 : 0.22))
+  const offerStart = r1(d * (calm ? 0.5 : 0.4))
+  const ctaStart = r1(d * (second ? 0.8 : 0.84))
+  const hookWords = hook.split(/\s+/).length
+  const hookOut = r1(Math.max(hookEnd + 0.4, Math.min(offerStart, 0.2 + hookWords * 0.5 + 0.6)))
 
+  // the hero always rides a real moving path (an arc for a photo, a wave for a shape); only the price and the call to action hold still
   const paths: PlanPath[] = [
     point('hook', wide ? 0.2 : 0.17),
     { id: 'hero', shape: req.hasPhoto ? 'arc' : 'wave', box: wide ? { x: 0.32, y: 0.46, w: 0.36, h: 0.1 } : { x: 0.31, y: rise - 0.06, w: 0.38, h: 0.1 }, feel: mood.feel, speed: mood.speed, loop: false, backAndForth: false, turnWithPath: false, pauses: [{ at: 0.92, seconds: 0.6 }] },
@@ -175,31 +187,28 @@ export function designPlan(req: DesignRequest & { context?: string }): Plan {
   ]
 
   const objects: PlanObject[] = []
-  // beat 1: the hook, big and short, from the start
-  objects.push(base({ kind: 'text', pathId: 'hook', text: hook.toUpperCase(), style: style(wide ? 11 : 8.5, mood.ink), startAt: 0.2, endAt: Math.min(d * 0.45, 3.2), enter: mood.enter, enterDuration: 0.45, exit: 'fade', exitDuration: 0.3 }))
-  // beat 2: the hero (the seller's photo, or a bold shape standing in for it), arriving staggered after the hook
-  if (req.hasPhoto) objects.push(base({ kind: 'photo', pathId: 'hero', size: wide ? 34 : 56, startAt: 0.5, endAt: d, enter: has(req.prompt.toLowerCase(), /bounc|playful/) ? 'pop' : 'fade', enterDuration: 0.55, scaleFrom: 0.9, scaleTo: 1.05 }))
-  else {
-    objects.push(base({ kind: 'shape', pathId: 'hero', shape: 'burst', color: mood.accent, size: wide ? 26 : 48, startAt: 0.5, endAt: d, enter: 'pop', enterDuration: 0.55, scaleFrom: 0.9, scaleTo: 1.05 }))
-  }
-  // beat 3: the offer, as big as the frame allows
-  const first = offers[0]
-  if (first) objects.push(base({ kind: 'text', pathId: 'offer', text: first.toUpperCase(), style: style(first.length > 9 ? (wide ? 8 : 7) : wide ? 11 : 9, mood.accent), startAt: Math.min(d * 0.4, 2.6), endAt: d * 0.8, enter: 'pop', enterDuration: 0.4, exit: 'fade', exitDuration: 0.3 }))
-  const second = offers[1]
-  if (second) objects.push(base({ kind: 'text', pathId: 'offer', text: second, style: style(wide ? 8 : 7, mood.ink, 700), startAt: Math.min(d * 0.55, 3.6), endAt: d * 0.8, enter: 'fade', enterDuration: 0.4, exit: 'fade', exitDuration: 0.3 }))
-  // beat 4: the call to action, on a pill, last
-  objects.push(base({ kind: 'shape', pathId: 'cta', shape: 'pill', color: mood.accent, size: wide ? 22 : 46, startAt: d * 0.72, endAt: d, enter: 'pop', enterDuration: 0.4 }))
-  objects.push(base({ kind: 'text', pathId: 'cta', text: mood.cta, style: style(wide ? 6 : 5, '#000000', 900), startAt: d * 0.72 + 0.15, endAt: d, enter: 'fade', enterDuration: 0.3 }))
+  // beat 1: the hook, big and short, and gone early
+  objects.push(base({ kind: 'text', pathId: 'hook', text: hook.toUpperCase(), style: style(wide ? 11 : 8.5, mood.ink), startAt: 0.2, endAt: hookOut, enter: mood.enter, enterDuration: 0.45, exit: 'fade', exitDuration: 0.3 }))
+  // beat 2: the hero (the seller's photo, or a bold shape standing in for it) rides its path, arriving just after the hook
+  const heroIn = r1(Math.min(0.5, hookEnd))
+  if (req.hasPhoto) objects.push(base({ kind: 'photo', pathId: 'hero', size: wide ? 34 : 56, startAt: heroIn, endAt: d, enter: has(req.prompt.toLowerCase(), /bounc|playful/) ? 'pop' : 'fade', enterDuration: 0.55, scaleFrom: 0.9, scaleTo: 1.05 }))
+  else objects.push(base({ kind: 'shape', pathId: 'hero', shape: 'burst', color: mood.accent, size: wide ? 26 : 48, startAt: heroIn, endAt: d, enter: 'pop', enterDuration: 0.55, scaleFrom: 0.9, scaleTo: 1.05 }))
+  // beat 3: the offer, as big as the frame allows, with the longest hold
+  const offerEnd = r1(ctaStart + 0.2)
+  if (first) objects.push(base({ kind: 'text', pathId: 'offer', text: first.toUpperCase(), style: style(first.length > 9 ? (wide ? 8 : 7) : wide ? 11 : 9, mood.accent), startAt: offerStart, endAt: offerEnd, enter: 'pop', enterDuration: 0.4, exit: 'fade', exitDuration: 0.3 }))
+  if (second) objects.push(base({ kind: 'text', pathId: 'offer', text: second, style: style(wide ? 8 : 7, mood.ink, 700), startAt: r1(offerStart + 0.6), endAt: offerEnd, enter: 'fade', enterDuration: 0.4, exit: 'fade', exitDuration: 0.3 }))
+  // beat 4: the call to action, on a pill, short and last
+  objects.push(base({ kind: 'shape', pathId: 'cta', shape: 'pill', color: mood.accent, size: wide ? 22 : 46, startAt: ctaStart, endAt: d, enter: 'pop', enterDuration: 0.4 }))
+  objects.push(base({ kind: 'text', pathId: 'cta', text: mood.cta, style: style(wide ? 6 : 5, '#000000', 900), startAt: r1(ctaStart + 0.15), endAt: d, enter: 'fade', enterDuration: 0.3 }))
 
   // the concept the stand-in writes first (fixed words, not thinking): the beats it just built, so plan and concept agree
-  const r = (v: number) => Math.round(v * 10) / 10
   const concept = {
-    idea: `Hook with "${hook}", show the ${req.hasPhoto ? 'product' : 'shape'} as the hero, land the offer, end on a call to action.`,
+    idea: `Hook with "${hook}", show the ${req.hasPhoto ? 'product' : 'shape'} moving as the hero, hold the offer, end on a quick call to action.`,
     beats: [
-      { from: 0, to: r(d * 0.3), what: 'The hook arrives, big and short', why: 'It stops the scroll' },
-      { from: r(d * 0.3), to: r(d * 0.55), what: 'The hero and the offer arrive', why: 'The product and the reason to care' },
-      { from: r(d * 0.55), to: r(d * 0.7), what: 'The offer holds', why: 'Time to read the numbers' },
-      { from: r(d * 0.7), to: d, what: 'The call to action pops in', why: 'Tell them what to do next' },
+      { from: 0, to: hookEnd, what: 'The hook arrives, big and short', why: 'It stops the scroll' },
+      { from: hookEnd, to: offerStart, what: 'The hero rides in along its path', why: 'The product, moving' },
+      { from: offerStart, to: ctaStart, what: 'The offer lands and holds', why: 'Time to read the numbers' },
+      { from: ctaStart, to: d, what: 'The call to action pops in', why: 'Tell them what to do next' },
     ],
   }
   return { concept, duration: d, background: mood.background, paths, objects }

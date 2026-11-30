@@ -214,6 +214,9 @@ export const SYSTEM_PROMPT = [
   '',
   'WHAT GOOD SHORT SOCIAL MOTION LOOKS LIKE',
   '- 5-8 seconds. Tell it in 3-4 beats, one idea each: a hook (the brand or one bold word), the product as the hero, the offer or key fact (big type: a price, a percentage), then a call to action (a pill with "Order now", "Shop now", "Link in bio").',
+  '- MOTION ALONG A PATH IS THE WHOLE POINT. The hero (the product photo, or the main text when there is no photo) MUST ride a real moving path: line, arc, wave, zigzag, s-curve, circle or spiral, with a box wide enough to travel (at least 30% of the frame across or down). Use "point" only for things that should hold still: a price tag that pops in place, a call-to-action pill. Every plan has at least one moving path with an object on it. A plan with only points is wrong.',
+  '- VARY THE RHYTHM. Do not cut the video into equal parts (0-2, 2-4, 4-6 s). Fit the beats to the words and the mood: a quick, punchy hook (about 1-1.5 s) for a playful or fast brief, more room for a calm one; a longer hold on the offer so it can be read (about 1 s per 3 words, plus a beat to land); a short call to action (about 1 s). Three beats of three different lengths beat three equal ones.',
+  '- ON-POST WORDS ARE SHORT AND PUNCHY. Never paste the seller\'s sentence onto the post. Turn it into a few strong words: "My burgers are $12 each, make the price drop in" becomes "Juicy burgers" and "$12 each", not "My burgers are $12 each". Keep their prices, percentages, names and places exactly as written; shorten and sharpen everything else (a hook of 1-3 words, an offer of 2-4 words).',
   '- Big, bold type and few words: never more than about 6 words on screen at once. Give each line time to be read, about 1 second per 3 words, before the next thing arrives.',
   '- Motion always has a job. Things enter (slide in along a path, drop in with a bounce, pop up from small, fade, wipe), get emphasis (a short hold, a pulse, a small overshoot), then leave, or the beat cuts to the next.',
   '- Things that arrive together arrive one after another, 80-150 ms apart, never all at once. Enter fast and settle slowly. Use bounce only when the brief is playful, and glide for calm or classy ones.',
@@ -224,7 +227,7 @@ export const SYSTEM_PROMPT = [
   '- When the request has a "context", it is the current version: its whole plan as JSON with its concept (or, for a scene with no plan, a summary of it). The seller\'s words are then a change to make to it: keep everything they did not ask to change (the words, the colours, the photo, the length, the beats that are still right), change what they asked, update the concept to match, and answer with the WHOLE new plan.',
   '',
   'WORDS',
-  '- Reuse the seller\'s own words, prices, names and places exactly. Do not invent facts, prices or claims. No hashtags, no emojis.',
+  '- Reuse the seller\'s own prices, names and places exactly, and their product words. Write short, punchy on-post lines in their spirit (see above); do not paste their instructions ("make it bouncy", "make the price drop in") or their whole sentence. Do not invent facts, prices or claims. No hashtags, no emojis.',
   `- The seller's words are at most ${PROMPT_MAX} characters. size says the frame: reel (9:16), post (4:5), wide (16:9) or custom.`,
 ].join('\n')
 
