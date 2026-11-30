@@ -8,7 +8,7 @@ import { ImageStore } from '../render/imageStore'
 import { createFakeCtx } from '../render/testCtx'
 import { FORMAT_SIZES } from '../render/scene'
 import { buildFromPlan } from './buildFromPlan'
-import { LIMITS, OBJECT_SHAPES, conceptProblems, hasMovingPath, PLAN_FEELS, PLAN_SHAPES, busiestWords, cleanText, holdFor, parsePlan, planSteps, readableOn, repairPlan, safeArea, textExtent } from './plan'
+import { LIMITS, OBJECT_SHAPES, conceptGaps, conceptProblems, hasMovingPath, motionOf, PLAN_FEELS, PLAN_SHAPES, busiestWords, cleanText, holdFor, parsePlan, planSteps, readableOn, repairPlan, safeArea, textExtent } from './plan'
 import type { Frame, Plan, PlanConcept, PlanObject } from './plan'
 
 const reel: Frame = { width: 1080, height: 1920, hasPhoto: true }
@@ -456,6 +456,31 @@ describe('motion along a path is the point (30 Nov)', () => {
       }),
       { numRuns: 150 },
     )
+  })
+})
+
+describe('the richer concept (30 Nov): personality, feeling, motionIdea', () => {
+  const beats = [
+    { from: 0, to: 2, what: 'Hook', why: 'Stops the scroll' },
+    { from: 2, to: 4, what: 'Offer', why: 'The reason' },
+    { from: 4, to: 6, what: 'CTA', why: 'Next step' },
+  ]
+  const full: Plan = { ...good, concept: { idea: 'An idea.', personality: 'Energy.', feeling: 'A smile.', motionIdea: 'Swoop in: an arc, because it is quick.', beats } }
+
+  it('keeps the three lines through parse and repair, tidied', () => {
+    expect(parsePlan(JSON.parse(JSON.stringify(full)))?.concept).toEqual(full.concept)
+    const messy: Plan = { ...full, concept: { ...full.concept!, feeling: '  A   smile.  ' } }
+    expect(repairPlan(messy, { ...FORMAT_SIZES.reel, hasPhoto: true }).plan.concept?.feeling).toBe('A smile.')
+  })
+
+  it('names what a concept is missing, and motionOf reads the hero\'s path and the beat lengths', () => {
+    expect(conceptGaps(full)).toEqual([])
+    expect(conceptGaps({ ...full, concept: { idea: 'x', beats } })).toEqual(['personality', 'feeling', 'motionIdea'])
+    expect(conceptGaps({ ...full, concept: { ...full.concept!, feeling: ' ' } })).toEqual(['feeling'])
+    const m = motionOf(full)
+    expect(m.motionIdea).toMatch(/Swoop in/)
+    expect(m.beats).toEqual([2, 2, 2])
+    expect(m.mainPath).toBe(good.paths.find((p) => p.id === good.objects.find((o) => o.kind === 'photo')?.pathId)?.shape)
   })
 })
 

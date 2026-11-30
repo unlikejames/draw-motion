@@ -10,7 +10,7 @@
  * Only the prompt, the size and a "has a photo" flag arrive here. The photo itself never leaves the browser.
  */
 import { PLAN_MAX_TOKENS, PROMPT_MAX, TIMEOUT_MS, VISITOR_DAILY, cleanPrompt } from '../src/ai/limits'
-import { OBJECT_KINDS, OBJECT_SHAPES, PLAN_FEELS, PLAN_SHAPES, conceptProblems, parsePlan } from '../src/ai/plan'
+import { OBJECT_KINDS, OBJECT_SHAPES, PLAN_FEELS, PLAN_SHAPES, conceptGaps, conceptProblems, motionOf, parsePlan } from '../src/ai/plan'
 import type { Plan } from '../src/ai/plan'
 import { REVEALS } from '../src/engine'
 import { designPlan } from './mockDesigner'
@@ -212,22 +212,27 @@ export const SYSTEM_PROMPT = [
   '  text: the words (at most 30 characters, at most 6 words), style {size: the text height in percent of the frame height (4-22), weight 400, 700 or 900 (regular, bold, black), color, maxWidth in percent of the frame width (30-84)}.',
   '  shape and photo: size is the width in percent of the frame width.',
   '',
-  'WHAT GOOD SHORT SOCIAL MOTION LOOKS LIKE',
-  '- 5-8 seconds. Tell it in 3-4 beats, one idea each: a hook (the brand or one bold word), the product as the hero, the offer or key fact (big type: a price, a percentage), then a call to action (a pill with "Order now", "Shop now", "Link in bio").',
-  '- MOTION ALONG A PATH IS THE WHOLE POINT. The hero (the product photo, or the main text when there is no photo) MUST ride a real moving path: line, arc, wave, zigzag, s-curve, circle or spiral, with a box wide enough to travel (at least 30% of the frame across or down). Use "point" only for things that should hold still: a price tag that pops in place, a call-to-action pill. Every plan has at least one moving path with an object on it. A plan with only points is wrong.',
-  '- VARY THE RHYTHM. Do not cut the video into equal parts (0-2, 2-4, 4-6 s). Fit the beats to the words and the mood: a quick, punchy hook (about 1-1.5 s) for a playful or fast brief, more room for a calm one; a longer hold on the offer so it can be read (about 1 s per 3 words, plus a beat to land); a short call to action (about 1 s). Three beats of three different lengths beat three equal ones.',
-  '- ON-POST WORDS ARE SHORT AND PUNCHY. Never paste the seller\'s sentence onto the post. Turn it into a few strong words: "My burgers are $12 each, make the price drop in" becomes "Juicy burgers" and "$12 each", not "My burgers are $12 each". Keep their prices, percentages, names and places exactly as written; shorten and sharpen everything else (a hook of 1-3 words, an offer of 2-4 words).',
-  '- Big, bold type and few words: never more than about 6 words on screen at once. Give each line time to be read, about 1 second per 3 words, before the next thing arrives.',
-  '- Motion always has a job. Things enter (slide in along a path, drop in with a bounce, pop up from small, fade, wipe), get emphasis (a short hold, a pulse, a small overshoot), then leave, or the beat cuts to the next.',
-  '- Things that arrive together arrive one after another, 80-150 ms apart, never all at once. Enter fast and settle slowly. Use bounce only when the brief is playful, and glide for calm or classy ones.',
-  '- One hero at a time. Keep the background calm: a solid or a soft gradient. Make the text and the background strongly contrasting.',
-  '- Think before you design. Write the "concept" FIRST: one sentence with the idea, and 3-4 beats. Each beat has from and to (seconds on the scene clock), what happens, and why (the job it does for the viewer). Beats follow each other and together cover the whole duration.',
-  '- Then write the plan so it follows the concept: every object starts (startAt) inside the beat it belongs to, and the duration is where the last beat ends. A plan that does not follow its own concept is wrong.',
-  '- When a photo of the product is attached, look at it. Pick the background and text colours from the product\'s own colours so it stands out, size and place the photo by its shape (a tall bottle, a wide shoe, a round box), and leave the space around it for the words.',
-  '- When the request has a "context", it is the current version: its whole plan as JSON with its concept (or, for a scene with no plan, a summary of it). The seller\'s words are then a change to make to it: keep everything they did not ask to change (the words, the colours, the photo, the length, the beats that are still right), change what they asked, update the concept to match, and answer with the WHOLE new plan.',
+  'HOW TO THINK (write this in the concept, first)',
+  '- personality: one line about the product (a sneaker is energy; a leather bag is calm luxury; a burger is warm and juicy; a phone is precise and modern; a shop opening is a celebration). feeling: the ONE feeling the viewer should have. idea: one sentence. motionIdea: which path idea below (or a new one) carries the hero, and why it fits THIS product. Then beats: 3-4, each {from, to, what, why}, covering the whole duration.',
+  '- The single most important fact (the price, the discount, the date) gets the biggest type and the longest hold. Choose paths because of the product, never by habit.',
+  '- Then write the plan so it follows the concept: every object starts inside the beat it belongs to, the duration is where the last beat ends, and the hero\'s path is the motionIdea. A plan that does not follow its own concept is wrong.',
   '',
-  'WORDS',
-  '- Reuse the seller\'s own prices, names and places exactly, and their product words. Write short, punchy on-post lines in their spirit (see above); do not paste their instructions ("make it bouncy", "make the price drop in") or their whole sentence. Do not invent facts, prices or claims. No hashtags, no emojis.',
+  'PATH IDEAS (inspiration, not templates: mix them, bend them, invent new ones, never copy one whole)',
+  '- Swoop in: an arc from the edge that settles with a small overshoot (energy, arrival). Drop and bounce: a vertical line, bounce feel (prices, tags, playful). Orbit: a circle around the product, then rest (premium, "look at this"). Figure-glide: a slow s-curve, glide, long (calm, classy, handmade). Zigzag hype: zigzag, zip, short burst (sales, urgency). Spiral reveal: out of the centre, growing (launches, "new"). Wave float: a gentle slow wave, loop (food, drinks, soft things). Slide-past: a straight line through the frame while text holds (speed, delivery). Hold point: a point for what must not move (a CTA pill, a price stamp).',
+  '- MOTION ALONG A PATH IS THE WHOLE POINT. The hero (the photo, or the main text when there is no photo) MUST ride a real moving path (line, arc, wave, zigzag, s-curve, circle or spiral) with a box wide enough to travel (at least 30% of the frame). Use "point" only for what should hold still. At least one moving path with an object on it in every plan.',
+  '',
+  'RHYTHM',
+  '- 5-8 seconds. Do not cut it into equal parts. Hook fast (about 0.6-1.5 s), offer longest (a 2-3 s hold: about 1 second per 3 words plus a beat to land), CTA short and last. Calm moods: fewer moves, long glides, fades. Energetic moods: bounce, zip, pops, more beats.',
+  '- Things that arrive together arrive 80-150 ms apart, one after another. Enter fast, settle slow. Never more than about 6 words on screen at once. One hero at a time, a calm solid or soft gradient background, strong contrast between text and background.',
+  '- When a photo of the product is attached, look at it: take the colours from the product, place and size the photo by its shape, leave room around it for the words.',
+  '',
+  'VARIETY',
+  '- When the request has "previousMotion" (the last version\'s motionIdea, main path shape and beat lengths), use a different main path shape and a different rhythm, unless the seller asked to keep the motion.',
+  '- When the request has a "context", it is the current version: its whole plan as JSON with its concept (or a summary of a scene with no plan). The seller\'s words are then a change to make to it: keep what they did not ask to change (the words, colours, photo, length, beats that are still right), change what they asked, update the concept to match, and answer with the WHOLE new plan.',
+  '',
+  'WORDS (write like a copywriter)',
+  '- 2-4 short on-post lines: a hook (1-3 words that sell the feeling: "Fresh kicks", "Hot off the grill", "Made by hand"), the exact offer ("20% OFF", "$12 each", "This Saturday"), a CTA ("Shop now", "Order now", "See you there", "Link in bio").',
+  '- NEVER paste the seller\'s sentence or their instructions ("make it bouncy", "make the price drop in"): "My burgers are $12 each, make the price drop in" becomes "Juicy burgers" and "$12 each". Reuse their prices, percentages, names, places and dates exactly. Do not invent facts, prices or claims. No hashtags, no emojis.',
   `- The seller's words are at most ${PROMPT_MAX} characters. size says the frame: reel (9:16), post (4:5), wide (16:9) or custom.`,
 ].join('\n')
 
@@ -253,6 +258,10 @@ export const PLAN_SCHEMA = {
     concept: {
       type: 'object',
       properties: {
+        // written first, in this order: who the product is, what the viewer should feel, the path idea and why, then the beats
+        personality: { type: 'string', description: 'One line about the product: its personality' },
+        feeling: { type: 'string', description: 'The one feeling the viewer should have' },
+        motionIdea: { type: 'string', description: 'Which path idea (or a new one) carries the hero, and why it fits this product' },
         idea: { type: 'string', description: 'One sentence, at most 200 characters' },
         beats: {
           type: 'array',
@@ -266,7 +275,7 @@ export const PLAN_SCHEMA = {
           },
         },
       },
-      required: ['idea', 'beats'],
+      required: ['personality', 'feeling', 'motionIdea', 'idea', 'beats'],
       additionalProperties: false,
     },
     duration: { type: 'number', description: 'Seconds, 3 to 10' },
@@ -391,11 +400,26 @@ export const geminiUrl = (model: string): string => `https://generativelanguage.
 /** The URL of the default model. */
 export const GEMINI_URL = geminiUrl(GEMINI_MODEL_ID)
 
+/**
+ * What the last version did, for the variety rule: its motionIdea, the shape its hero rides and the length of each beat. Read
+ * from the request's `context` when that is a plan; null for a first set-up or a scene that came from no plan.
+ */
+export function previousMotion(context: string | undefined): ReturnType<typeof motionOf> | null {
+  if (!context) return null
+  try {
+    const plan = parsePlan(stripNulls(JSON.parse(context)))
+    return plan ? motionOf(plan) : null
+  } catch {
+    return null
+  }
+}
+
 /** The generateContent body for a request. */
 export function geminiBody(req: SetupRequest, thinking: ThinkingLevel = GEMINI_THINKING) {
   const { photo, ...ask } = req
   // the words as JSON, then the photo as its own part (never inside the JSON text)
-  const parts: ({ text: string } | { inlineData: { mimeType: 'image/jpeg'; data: string } })[] = [{ text: JSON.stringify(ask) }]
+  const previous = previousMotion(ask.context)
+  const parts: ({ text: string } | { inlineData: { mimeType: 'image/jpeg'; data: string } })[] = [{ text: JSON.stringify(previous ? { ...ask, previousMotion: previous } : ask) }]
   if (photo) parts.push({ inlineData: { mimeType: 'image/jpeg', data: photo } })
   return {
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
@@ -544,7 +568,7 @@ export async function handleSetup(body: unknown, visitor: string, env: SetupEnv,
       // a second slow call would double the wait. Otherwise the answer is taken and the repair stretches the beats to the
       // objects, so a slightly untidy design never becomes an error
       const quick = deps.now() - started < RETRY_WITHIN_MS
-      if (plan && (attempt === 1 || !quick || conceptProblems(plan).length === 0)) return { status: 200, body: deps.standIn ? { plan, standIn: true } : { plan } }
+      if (plan && (attempt === 1 || !quick || (conceptProblems(plan).length === 0 && conceptGaps(plan).length === 0))) return { status: 200, body: deps.standIn ? { plan, standIn: true } : { plan } }
     }
     (deps.log ?? ((line: string) => console.error(line)))('[setup] the provider answered, but not with a usable plan')
     return { status: 502, body: { error: 'invalid' } }

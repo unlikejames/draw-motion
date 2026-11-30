@@ -1,7 +1,7 @@
 import fc from 'fast-check'
 import { describe, expect, it, vi } from 'vitest'
 import { PLAN_MAX_TOKENS, PROMPT_MAX, VISITOR_DAILY } from '../src/ai/limits'
-import { busiestWords, conceptProblems, hasMovingPath, parsePlan, repairPlan } from '../src/ai/plan'
+import { busiestWords, conceptGaps, conceptProblems, hasMovingPath, motionOf, parsePlan, repairPlan } from '../src/ai/plan'
 // (the Gemini key in these tests is the stand-in 'test-key'; real keys live only in the host's environment)
 import {
   BODY_MAX,
@@ -33,6 +33,7 @@ import {
   parseRequest,
   pickProvider,
   planFromText,
+  previousMotion,
   safeProviderDetail,
   stripNulls,
   providerName,
@@ -320,7 +321,7 @@ describe('the instructions are motion principles, not templates (docs/design/ai-
   })
 
   it('carry the principles: beats, big type, about 6 words, staggered arrivals, calm background, contrast, the safe area', () => {
-    for (const part of [/hook/, /hero/, /offer/, /call to action/, /6 words/, /1 second per 3 words/, /80-150 ms/, /bounce only when the brief is playful/, /strongly contrasting/, /8% margin/, /12% at the bottom/, /5-8 seconds/]) {
+    for (const part of [/hook/, /hero/, /offer/, /CTA/, /6 words/, /1 second per 3 words/, /80-150 ms/, /Energetic moods: bounce/, /strong contrast/, /8% margin/, /12% at the bottom/, /5-8 seconds/]) {
       expect(SYSTEM_PROMPT).toMatch(part)
     }
   })
@@ -333,7 +334,7 @@ describe('the instructions are motion principles, not templates (docs/design/ai-
 
   it('dollars only; the seller\'s own words are reused exactly', () => {
     expect((SYSTEM_PROMPT.match(/\p{Sc}/gu) ?? []).every((c) => c === '$')).toBe(true)
-    expect(SYSTEM_PROMPT).toMatch(/Reuse the seller's own prices, names and places exactly/)
+    expect(SYSTEM_PROMPT).toMatch(/Reuse their prices, percentages, names, places and dates exactly/)
   })
 
   it('the schema asks for exactly the plan, no template field, nothing extra', () => {
@@ -404,7 +405,7 @@ describe('thinking, the concept, the photo and the context (29 Nov)', () => {
 
   it('a whole plan with its concept fits the context limit, and the system prompt asks for the concept first', () => {
     expect(JSON.stringify(mockPlan({ ...base, hasPhoto: false })).length).toBeLessThan(CONTEXT_MAX)
-    expect(SYSTEM_PROMPT).toMatch(/concept.*FIRST/)
+    expect(SYSTEM_PROMPT).toMatch(/write this in the concept, first/)
     expect(SYSTEM_PROMPT).toMatch(/WHOLE new plan/)
     expect(SYSTEM_PROMPT).toMatch(/photo.*attached/i)
   })
@@ -625,11 +626,10 @@ describe('motion, rhythm and short words in the instructions and the stand-in (3
   it('the instructions say: the hero rides a moving path, vary the rhythm, short punchy words', () => {
     expect(SYSTEM_PROMPT).toMatch(/MOTION ALONG A PATH IS THE WHOLE POINT/)
     expect(SYSTEM_PROMPT).toMatch(/hero.*MUST ride a real moving path/s)
-    expect(SYSTEM_PROMPT).toMatch(/Use "point" only for things that should hold still/)
+    expect(SYSTEM_PROMPT).toMatch(/Use "point" only for what should hold still/)
     expect(SYSTEM_PROMPT).toMatch(/at least one moving path/i)
-    expect(SYSTEM_PROMPT).toMatch(/VARY THE RHYTHM/)
-    expect(SYSTEM_PROMPT).toMatch(/do not cut the video into equal parts/i)
-    expect(SYSTEM_PROMPT).toMatch(/SHORT AND PUNCHY/)
+    expect(SYSTEM_PROMPT).toMatch(/Do not cut it into equal parts/)
+    expect(SYSTEM_PROMPT).toMatch(/NEVER paste the seller's sentence/)
     expect(SYSTEM_PROMPT).toMatch(/Juicy burgers/)
     expect(SYSTEM_PROMPT).toMatch(/\$12 each/)
   })
@@ -674,6 +674,90 @@ describe('motion, rhythm and short words in the instructions and the stand-in (3
     expect(burgers.join(' | ')).toMatch(/BURGERS/)
     expect(burgers.join(' | ')).toMatch(/\$12 EACH/)
     expect(mockPlan(ask(plans[0]!)).objects.flatMap((o) => (o.text ? [o.text] : [])).join(' ')).toMatch(/20% OFF/)
+  })
+})
+
+describe('the playbook in the prompt, the richer concept and the variety rule (30 Nov)', () => {
+  const base = { prompt: 'sneakers 20% off', size: 'reel', hasPhoto: true } as const
+
+  it('the prompt carries the playbook as inspiration: every path idea, the thinking steps, the copywriting rules', () => {
+    for (const idea of ['Swoop in', 'Drop and bounce', 'Orbit', 'Figure-glide', 'Zigzag hype', 'Spiral reveal', 'Wave float', 'Slide-past', 'Hold point']) expect(SYSTEM_PROMPT).toContain(idea)
+    expect(SYSTEM_PROMPT).toMatch(/inspiration, not templates: mix them, bend them, invent new ones, never copy one whole/)
+    for (const word of ['personality', 'feeling', 'motionIdea']) expect(SYSTEM_PROMPT).toContain(word)
+    expect(SYSTEM_PROMPT).toMatch(/single most important fact/)
+    expect(SYSTEM_PROMPT).toMatch(/like a copywriter/)
+    expect(SYSTEM_PROMPT).toMatch(/2-4 short on-post lines/)
+    expect(SYSTEM_PROMPT).toMatch(/Reuse their prices, percentages, names, places and dates exactly/)
+  })
+
+  it('stays short so answers stay quick: the whole prompt is under 9,000 characters (about 2,000 tokens)', () => {
+    expect(SYSTEM_PROMPT.length).toBeLessThan(9_000)
+  })
+
+  it('the schema writes the concept in order: personality, feeling, motionIdea, idea, then the beats, all required', () => {
+    const concept = JSON.parse(JSON.stringify(PLAN_SCHEMA)).properties.concept as { required: string[]; properties: Record<string, unknown> }
+    expect(Object.keys(concept.properties)).toEqual(['personality', 'feeling', 'motionIdea', 'idea', 'beats'])
+    expect(concept.required).toEqual(['personality', 'feeling', 'motionIdea', 'idea', 'beats'])
+  })
+
+  it('[the stand-in] writes personality, feeling and motionIdea, and the hero path follows the idea', () => {
+    for (const prompt of ['sneakers 20% off, bouncy', 'burgers $12 each', 'handmade leather bags, slow and classy', 'our new shop opens Saturday', 'phone cases 2 for $25']) {
+      const plan = mockPlan({ ...base, prompt })
+      expect(conceptGaps(plan), prompt).toEqual([])
+      const hero = plan.paths.find((p) => p.id === 'hero')
+      expect(motionOf(plan).mainPath, prompt).toBe(hero?.shape)
+      expect(hero?.shape, prompt).not.toBe('point')
+    }
+    const shapes = new Set(['sneakers 20% off, bouncy', 'burgers $12 each', 'handmade leather bags, slow and classy', 'our new shop opens Saturday'].map((prompt) => mockPlan({ ...base, prompt }).paths.find((p) => p.id === 'hero')?.shape))
+    expect(shapes.size).toBeGreaterThanOrEqual(4) // not one habit for every product
+  })
+
+  it('an answer without personality, feeling or a motionIdea is asked for again when quick, and taken when slow', async () => {
+    const full = mockPlan({ ...base, hasPhoto: false })
+    const bare = { ...full, concept: { idea: full.concept!.idea, beats: full.concept!.beats } }
+    expect(conceptGaps(bare as typeof full)).toEqual(['personality', 'feeling', 'motionIdea'])
+    for (const [took, calls] of [[2_000, 2], [9_000, 1]] as const) {
+      let t = 0
+      const answers = [bare, full]
+      const provider = vi.fn<Provider>(async () => {
+        t += took
+        return JSON.stringify(answers.shift() ?? bare)
+      })
+      const answer = await handleSetup({ ...base, hasPhoto: false }, 'v:a', {}, { counts: new DailyCounts(), now: () => t, provider, log: () => undefined })
+      expect(answer.status).toBe(200)
+      expect(provider).toHaveBeenCalledTimes(calls)
+    }
+  })
+
+  it('variety: the previous version\'s motionIdea, main path shape and beat lengths go to the model as previousMotion', () => {
+    const plan = mockPlan({ ...base, prompt: 'burgers $12 each' })
+    const context = JSON.stringify(plan)
+    const prev = previousMotion(context)
+    expect(prev?.mainPath).toBe('wave')
+    expect(prev?.motionIdea).toMatch(/Wave float/)
+    expect(prev?.beats).toHaveLength(4)
+    const body = geminiBody({ ...base, prompt: 'make it different', context })
+    const sent = JSON.parse((body.contents[0]?.parts[0] as { text: string }).text)
+    expect(sent.previousMotion).toEqual(prev)
+    expect(SYSTEM_PROMPT).toMatch(/previousMotion/)
+    expect(SYSTEM_PROMPT).toMatch(/different main path shape and a different rhythm, unless the seller asked to keep the motion/)
+  })
+
+  it('no previousMotion for a first set-up, a scene summary or a bad context', () => {
+    expect(previousMotion(undefined)).toBeNull()
+    expect(previousMotion('The scene is 1080 by 1920 pixels')).toBeNull()
+    expect(previousMotion('{"not":"a plan"}')).toBeNull()
+    const body = geminiBody(base)
+    expect(JSON.parse((body.contents[0]?.parts[0] as { text: string }).text)).not.toHaveProperty('previousMotion')
+  })
+
+  it('the concept parses with and without the new lines, and keeps them', () => {
+    const plan = mockPlan({ ...base, hasPhoto: false })
+    expect(parsePlan(JSON.parse(JSON.stringify(plan)))?.concept?.motionIdea).toBe(plan.concept?.motionIdea)
+    const old = { ...plan, concept: { idea: plan.concept!.idea, beats: plan.concept!.beats } }
+    expect(parsePlan(JSON.parse(JSON.stringify(old)))?.concept).toEqual(old.concept)
+    expect(parsePlan({ ...JSON.parse(JSON.stringify(plan)), concept: { ...plan.concept, feeling: 5 } })).toBeNull()
+    expect(repairPlan(plan, { width: 1080, height: 1920, hasPhoto: false }).plan.concept?.feeling).toBe(plan.concept?.feeling)
   })
 })
 

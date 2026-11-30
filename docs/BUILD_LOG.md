@@ -238,3 +238,4 @@
 - 2026-11-29: Gemini thinking level low (medium took 25 s); concept retry only when the first call took under 8 s; one timing log line per Gemini call.
 - 2026-11-29: Default model back to gemini-3.5-flash-lite with medium thinking; SETUP_MODEL and SETUP_THINKING environment overrides; timeout writes its timing line (aborted).
 - 2026-11-30: Designs less safe: hero must ride a moving path (prompt + repair rule), varied beat rhythm (prompt + stand-in), short punchy on-post words (prompt + stand-in); tests.
+- 2026-11-30: Motion playbook in the system prompt (inspiration), concept gets personality/feeling/motionIdea, variety via previousMotion, copywriter words; stand-in follows; tests.

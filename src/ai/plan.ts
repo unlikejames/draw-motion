@@ -124,6 +124,12 @@ export interface PlanBeat {
  */
 export interface PlanConcept {
   idea: string
+  /** One line about the product: its personality ("a sneaker is energy; a leather bag is calm luxury"). Written first. */
+  personality?: string
+  /** The one feeling the viewer should have. */
+  feeling?: string
+  /** Which path idea (or a new one) carries the hero and why it fits this product (docs/design/motion-playbook.md). */
+  motionIdea?: string
   beats: PlanBeat[]
 }
 
@@ -227,7 +233,8 @@ function parseObject(v: unknown): PlanObject | null {
 }
 
 function parseConcept(v: unknown): PlanConcept | null {
-  if (!isObject(v) || !exactKeys(v, ['idea', 'beats']) || typeof v.idea !== 'string') return null
+  if (!isObject(v) || !exactKeys(v, ['idea', 'beats'], ['personality', 'feeling', 'motionIdea']) || typeof v.idea !== 'string') return null
+  for (const k of ['personality', 'feeling', 'motionIdea'] as const) if (k in v && typeof v[k] !== 'string') return null
   if (!Array.isArray(v.beats) || v.beats.length < 3 || v.beats.length > 4) return null
   const beats: PlanBeat[] = []
   for (const b of v.beats) {
@@ -235,7 +242,8 @@ function parseConcept(v: unknown): PlanConcept | null {
     if (typeof b.what !== 'string' || typeof b.why !== 'string') return null
     beats.push({ from: b.from, to: b.to, what: b.what, why: b.why })
   }
-  return { idea: v.idea, beats }
+  const extra = Object.fromEntries((['personality', 'feeling', 'motionIdea'] as const).filter((k) => typeof v[k] === 'string').map((k) => [k, v[k] as string]))
+  return { idea: v.idea, ...extra, beats }
 }
 
 /**
@@ -294,6 +302,24 @@ export function conceptProblems(plan: Plan): string[] {
 
 const cleanLine = (s: string, max: number): string => s.replace(/\s+/g, ' ').trim().slice(0, max)
 
+/** What a live answer's concept is still missing: the product's personality, the one feeling, the motion idea (empty: complete). */
+export function conceptGaps(plan: Plan): string[] {
+  const c = plan.concept
+  if (!c) return ['personality', 'feeling', 'motionIdea']
+  return (['personality', 'feeling', 'motionIdea'] as const).filter((k) => !c[k]?.trim())
+}
+
+/** The main path of a plan: the shape the hero rides (the photo, else the biggest text, else the first object), and the length of each beat. */
+export function motionOf(plan: Plan): { motionIdea?: string; mainPath: PlanShape; beats: number[] } {
+  const hero = plan.objects.find((o) => o.kind === 'photo') ?? [...plan.objects].filter((o) => o.kind === 'text').sort((a, b) => (b.style?.size ?? 0) - (a.style?.size ?? 0))[0] ?? plan.objects[0]
+  const moving = plan.paths.find((p) => p.id === hero?.pathId && p.shape !== 'point') ?? plan.paths.find((p) => p.shape !== 'point' && plan.objects.some((o) => o.pathId === p.id))
+  return {
+    ...(plan.concept?.motionIdea ? { motionIdea: plan.concept.motionIdea } : {}),
+    mainPath: moving?.shape ?? 'point',
+    beats: (plan.concept?.beats ?? []).map((b) => Math.round((b.to - b.from) * 10) / 10),
+  }
+}
+
 /** The concept brought in line with the repaired plan: tidy words, beats inside the scene in order, and every object inside a beat. */
 function fitConcept(c: PlanConcept, duration: number, objects: readonly PlanObject[], note: (s: string) => void): PlanConcept {
   const beats = c.beats
@@ -311,7 +337,8 @@ function fitConcept(c: PlanConcept, duration: number, objects: readonly PlanObje
     else nearest.to = round3(Math.min(duration, Math.max(nearest.to, o.startAt + 0.3)))
     note('a beat was stretched to cover when an object starts')
   }
-  const next = { idea: cleanLine(c.idea, 200), beats }
+  const extra = Object.fromEntries((['personality', 'feeling', 'motionIdea'] as const).filter((k) => typeof c[k] === 'string').map((k) => [k, cleanLine(c[k] as string, 200)]))
+  const next = { idea: cleanLine(c.idea, 200), ...extra, beats }
   if (JSON.stringify(next) !== JSON.stringify(c)) note('the concept was tidied')
   return next
 }
