@@ -393,6 +393,11 @@ function halfOf(o: PlanObject, frame: Frame): { x: number; y: number } {
   return { x: w / 2, y: (w * frame.width) / frame.height / 2 }
 }
 
+/** True when at least one object rides a path that moves (any shape but a point). */
+export function hasMovingPath(plan: Plan): boolean {
+  return plan.objects.some((o) => plan.paths.some((p) => p.id === o.pathId && p.shape !== 'point'))
+}
+
 /** The default look of the plan's text when the model left a field out of range. */
 const DEFAULT_STYLE: PlanTextStyle = { size: 9, weight: 900, color: '#FFFFFF', maxWidth: 76 }
 
@@ -506,6 +511,19 @@ function repairOnce(input: Plan, frame: Frame): Repaired {
   if (objects.length === 0) {
     // an empty plan is not a scene: the seller's own words could not be used. The caller shows a message and keeps the prompt.
     note('no objects left')
+  }
+
+  // Motion along a path is the point of Draw Motion: at least one object must ride a path that moves. If none does, the hero
+  // (the photo, else the biggest text, else the first object) gets an arc across the frame. The shape is what is tested, not
+  // the box size, so a later pass that shrinks the box for room cannot undo it and make this run again.
+  const moves = (id: string) => paths.some((p) => p.id === id && p.shape !== 'point')
+  if (objects.length > 0 && !objects.some((o) => moves(o.pathId))) {
+    const hero = objects.find((o) => o.kind === 'photo') ?? [...objects].filter((o) => o.kind === 'text').sort((a, b) => (b.style?.size ?? 0) - (a.style?.size ?? 0))[0] ?? objects[0]
+    if (hero) {
+      note('hero path made to move (an arc across the frame)')
+      const wide = area.right - area.left
+      paths = paths.map((p) => (p.id === hero.pathId ? { ...p, shape: 'arc' as const, turnWithPath: false, box: { x: round3(area.left), y: round3(clamp(p.box.y - 0.06, area.top, area.bottom - 0.12)), w: round3(wide), h: 0.12 } } : p))
+    }
   }
 
   // an object never grows past the frame: its scale is capped so half its size, times the scale, fits in half the frame

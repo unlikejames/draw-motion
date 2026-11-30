@@ -1,7 +1,7 @@
 import fc from 'fast-check'
 import { describe, expect, it, vi } from 'vitest'
 import { PLAN_MAX_TOKENS, PROMPT_MAX, VISITOR_DAILY } from '../src/ai/limits'
-import { busiestWords, parsePlan, repairPlan } from '../src/ai/plan'
+import { busiestWords, conceptProblems, hasMovingPath, parsePlan, repairPlan } from '../src/ai/plan'
 // (the Gemini key in these tests is the stand-in 'test-key'; real keys live only in the host's environment)
 import {
   BODY_MAX,
@@ -333,7 +333,7 @@ describe('the instructions are motion principles, not templates (docs/design/ai-
 
   it('dollars only; the seller\'s own words are reused exactly', () => {
     expect((SYSTEM_PROMPT.match(/\p{Sc}/gu) ?? []).every((c) => c === '$')).toBe(true)
-    expect(SYSTEM_PROMPT).toMatch(/Reuse the seller's own words, prices, names and places exactly/)
+    expect(SYSTEM_PROMPT).toMatch(/Reuse the seller's own prices, names and places exactly/)
   })
 
   it('the schema asks for exactly the plan, no template field, nothing extra', () => {
@@ -610,6 +610,70 @@ describe('SETUP_MODEL and SETUP_THINKING, and the timeout line (29 Nov)', () => 
     expect(answer).toEqual({ status: 504, body: { error: 'timeout' } })
     expect(lines).toEqual(['[setup] gemini-3.5-flash-lite thinking medium 30 ms aborted'])
     expect(lines.join('')).not.toMatch(/sneakers/i)
+  })
+})
+
+describe('motion, rhythm and short words in the instructions and the stand-in (30 Nov)', () => {
+  const ask = (prompt: string, hasPhoto = true) => ({ prompt, size: 'reel' as const, hasPhoto })
+  const plans = [
+    'Make a bouncy reel for my new sneakers, 20% off this week',
+    'My burgers are $12 each, make the price drop in',
+    'We\'re opening our new shop this Saturday, make it exciting',
+    'Show off my handmade leather bags, slow and classy',
+  ]
+
+  it('the instructions say: the hero rides a moving path, vary the rhythm, short punchy words', () => {
+    expect(SYSTEM_PROMPT).toMatch(/MOTION ALONG A PATH IS THE WHOLE POINT/)
+    expect(SYSTEM_PROMPT).toMatch(/hero.*MUST ride a real moving path/s)
+    expect(SYSTEM_PROMPT).toMatch(/Use "point" only for things that should hold still/)
+    expect(SYSTEM_PROMPT).toMatch(/at least one moving path/i)
+    expect(SYSTEM_PROMPT).toMatch(/VARY THE RHYTHM/)
+    expect(SYSTEM_PROMPT).toMatch(/do not cut the video into equal parts/i)
+    expect(SYSTEM_PROMPT).toMatch(/SHORT AND PUNCHY/)
+    expect(SYSTEM_PROMPT).toMatch(/Juicy burgers/)
+    expect(SYSTEM_PROMPT).toMatch(/\$12 each/)
+  })
+
+  it('[the stand-in] the hero always rides a moving path, with and without a photo', () => {
+    for (const prompt of plans) for (const hasPhoto of [true, false]) {
+      const plan = mockPlan(ask(prompt, hasPhoto))
+      const hero = plan.objects.find((o) => o.pathId === 'hero')
+      expect(hero, prompt).toBeDefined()
+      expect(plan.paths.find((p) => p.id === 'hero')?.shape, prompt).not.toBe('point')
+      expect(hasMovingPath(plan), prompt).toBe(true)
+    }
+  })
+
+  it('[the stand-in] the beats are not equal parts, and they follow the mood and the words', () => {
+    const lengths = (prompt: string) => mockPlan(ask(prompt)).concept!.beats.map((b) => Math.round((b.to - b.from) * 10) / 10)
+    for (const prompt of plans) {
+      const l = lengths(prompt)
+      expect(new Set(l).size, `${prompt}: ${l}`).toBeGreaterThan(1)
+      // a longer hold on the offer than the call to action
+      expect(l[2]!, prompt).toBeGreaterThan(l[3]!)
+    }
+    // a playful brief has a quicker hook than a calm one, and more than one offer holds the offer line longer
+    expect(mockPlan(ask(plans[0]!)).concept!.beats[0]!.to).toBeLessThan(mockPlan(ask(plans[3]!)).concept!.beats[0]!.to / (mockPlan(ask(plans[3]!)).duration / mockPlan(ask(plans[0]!)).duration))
+    expect(lengths(plans[0]!)).not.toEqual(lengths(plans[3]!))
+  })
+
+  it('[the stand-in] every plan follows its own concept', () => {
+    for (const prompt of plans) for (const hasPhoto of [true, false]) expect(conceptProblems(mockPlan(ask(prompt, hasPhoto))), prompt).toEqual([])
+  })
+
+  it('[the stand-in] on-post words are short: never the seller\'s sentence, prices kept exactly', () => {
+    for (const prompt of plans) {
+      const texts = mockPlan(ask(prompt)).objects.flatMap((o) => (o.kind === 'text' ? [o.text ?? ''] : []))
+      for (const t of texts) {
+        expect(t.split(/\s+/).length, `${prompt} -> ${t}`).toBeLessThanOrEqual(4)
+        expect(t.toLowerCase(), prompt).not.toBe(prompt.toLowerCase())
+        expect(t, prompt).not.toMatch(/make (it|the)|bouncy|price drop in/i)
+      }
+    }
+    const burgers = mockPlan(ask(plans[1]!)).objects.flatMap((o) => (o.kind === 'text' ? [o.text ?? ''] : []))
+    expect(burgers.join(' | ')).toMatch(/BURGERS/)
+    expect(burgers.join(' | ')).toMatch(/\$12 EACH/)
+    expect(mockPlan(ask(plans[0]!)).objects.flatMap((o) => (o.text ? [o.text] : [])).join(' ')).toMatch(/20% OFF/)
   })
 })
 
