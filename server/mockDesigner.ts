@@ -147,6 +147,24 @@ function quotedWords(context: string): string[] {
   return [...context.matchAll(/“([^”]{1,30})”/g)].map((m) => m[1] ?? '').filter(Boolean)
 }
 
+interface Idea {
+  shape: PlanPath['shape']
+  personality: string
+  feeling: string
+  motionIdea: string
+}
+
+/** The path idea for a mood: not one habit for everything (a drop for a playful brief, a long glide for a calm one, a wave for food). */
+export function ideaOf(mood: Mood, prompt: string, hasPhoto: boolean): Idea {
+  const p = prompt.toLowerCase()
+  const thing = hasPhoto ? 'the product' : 'the shape'
+  if (has(p, /burger|pizza|taco|food|restaurant|grill|fries|chicken|coffee|cafe|café|tea\b/)) return { shape: 'wave', personality: 'Warm and juicy.', feeling: 'Hunger, a little comfort.', motionIdea: `Wave float: ${thing} drifts on a slow wave, like steam, because food should feel warm and alive.` }
+  if (mood.feel === 'glide') return { shape: 's-curve', personality: 'Calm and well made.', feeling: 'Quiet confidence.', motionIdea: `Figure-glide: ${thing} glides along a slow s-curve, because calm, handmade things should never rush.` }
+  if (mood.feel === 'bounce') return { shape: 'line', personality: 'Playful and full of energy.', feeling: 'A smile, and a reason to tap.', motionIdea: `Drop and bounce: ${thing} drops in on a vertical line and bounces, because a playful brief should land with a bounce.` }
+  if (has(p, /shop|store|opening|open\b|launch/)) return { shape: 'spiral', personality: 'A celebration.', feeling: 'Excitement: something new is here.', motionIdea: `Spiral reveal: ${thing} comes out of the centre on a spiral, because a launch should feel like a reveal.` }
+  return { shape: 'arc', personality: 'Sharp and modern.', feeling: 'Energy and arrival.', motionIdea: `Swoop in: ${thing} arrives on an arc and settles, because a quick brief wants a confident entrance.` }
+}
+
 /** The plan for a request: the beats of a short social ad told with the engine's parts; with a `context`, a change to it. */
 export function designPlan(req: DesignRequest & { context?: string }): Plan {
   if (req.context) {
@@ -178,10 +196,13 @@ export function designPlan(req: DesignRequest & { context?: string }): Plan {
   const hookWords = hook.split(/\s+/).length
   const hookOut = r1(Math.max(hookEnd + 0.4, Math.min(offerStart, 0.2 + hookWords * 0.5 + 0.6)))
 
-  // the hero always rides a real moving path (an arc for a photo, a wave for a shape); only the price and the call to action hold still
+  // the hero always rides a real moving path chosen for the product's mood (docs/design/motion-playbook.md); only the price and
+  // the call to action hold still
+  const idea = ideaOf(mood, req.prompt, req.hasPhoto)
+  const heroBox = idea.shape === 'line' ? { x: 0.5, y: 0.3, w: 0, h: 0.34 } : wide ? { x: 0.32, y: 0.46, w: 0.36, h: 0.1 } : { x: 0.31, y: rise - 0.06, w: 0.38, h: 0.1 }
   const paths: PlanPath[] = [
     point('hook', wide ? 0.2 : 0.17),
-    { id: 'hero', shape: req.hasPhoto ? 'arc' : 'wave', box: wide ? { x: 0.32, y: 0.46, w: 0.36, h: 0.1 } : { x: 0.31, y: rise - 0.06, w: 0.38, h: 0.1 }, feel: mood.feel, speed: mood.speed, loop: false, backAndForth: false, turnWithPath: false, pauses: [{ at: 0.92, seconds: 0.6 }] },
+    { id: 'hero', shape: idea.shape, box: heroBox, feel: mood.feel, speed: mood.speed, loop: idea.shape === 'wave', backAndForth: false, turnWithPath: false, pauses: [{ at: 0.92, seconds: 0.6 }] },
     point('offer', wide ? 0.78 : 0.76),
     point('cta', wide ? 0.88 : 0.88),
   ]
@@ -203,6 +224,9 @@ export function designPlan(req: DesignRequest & { context?: string }): Plan {
 
   // the concept the stand-in writes first (fixed words, not thinking): the beats it just built, so plan and concept agree
   const concept = {
+    personality: idea.personality,
+    feeling: idea.feeling,
+    motionIdea: idea.motionIdea,
     idea: `Hook with "${hook}", show the ${req.hasPhoto ? 'product' : 'shape'} moving as the hero, hold the offer, end on a quick call to action.`,
     beats: [
       { from: 0, to: hookEnd, what: 'The hook arrives, big and short', why: 'It stops the scroll' },
