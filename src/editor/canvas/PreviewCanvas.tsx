@@ -103,6 +103,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   const scene = useEditor((s) => s.document)
   const hidden = useEditor((s) => s.hiddenPathIds)
   const linesHidden = useEditor((s) => s.linesHidden)
+  const editingTextId = useEditor((s) => s.editingTextId)
   const playing = useIsPlaying()
   const motion = useEditor((s) => hasMotion(s.document))
   const selectedPause = useEditor((s) => s.selectedPause)
@@ -171,7 +172,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
     const ratio = window.devicePixelRatio || 1
-    const { document, hiddenPathIds, draft: drawing, selectedPause: pause, currentSceneId, selectedPathIds, linesHidden } = storeApi.getState()
+    const { document, hiddenPathIds, draft: drawing, selectedPause: pause, currentSceneId, selectedPathIds, linesHidden, editingTextId } = storeApi.getState()
     const v = viewRef.current
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, canvas.width, canvas.height)
@@ -188,7 +189,9 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     }
     // The line being drawn is drawn as a temporary path on top; the other lines fade to 20% (the store never sees it).
     // "Lines" off: no path lines (the one being drawn still shows)
-    const lined = linesHidden ? { ...document, paths: document.paths.map((p) => ({ ...p, showLine: false })) } : document
+    // the text being typed into on the canvas is shown by its editor, not drawn twice
+    const typing = editingTextId ? { ...document, objects: document.objects.filter((o) => o.id !== editingTextId) } : document
+    const lined = linesHidden ? { ...typing, paths: typing.paths.map((p) => ({ ...p, showLine: false })) } : typing
     const scene = drawing ? { ...lined, paths: [draftPath(drawing), ...lined.paths] } : lined
     paintPreview(ctx, {
       scene,
@@ -214,7 +217,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       canvas.height = Math.round(size.height * ratio)
     }
     draw()
-  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion, libraryVersion, fontVersion, draft, selectedPause, selectedPathIds, others, row])
+  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion, libraryVersion, fontVersion, draft, selectedPause, selectedPathIds, others, row, linesHidden, editingTextId])
 
   // Pressing Play on a finished scene starts it again.
   useEffect(() => {

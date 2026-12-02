@@ -61,6 +61,8 @@ export interface ViewState {
   moreOptionsOpen: boolean
   /** "Lines" by the zoom (James, 2 Dec): every path line hidden while editing (they are never in the video). Not saved. */
   linesHidden: boolean
+  /** The text being typed into on the canvas (double-click, James 2 Dec): the canvas leaves it out while the editor shows it. */
+  editingTextId: string | null
   /** The Custom colour picker's recent colours (R7b.6): newest first, at most 6. For the whole project, saved with it; not in undo. */
   recentColours: readonly string[]
 }
@@ -144,6 +146,7 @@ export interface EditorActions {
   setSubTool(id: SubToolId | null): void
   setMoreOptionsOpen(open: boolean): void
   setLinesHidden(hidden: boolean): void
+  setEditingText(id: string | null): void
   /** Puts a colour first in the recent colours (no repeats, at most 6). */
   addRecentColour(hex: string): void
   /**
@@ -293,6 +296,7 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       toast: null,
       moreOptionsOpen: false,
       linesHidden: false,
+      editingTextId: null,
       recentColours: [],
 
       edit: (change) => {
@@ -445,6 +449,7 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       setMoreOptionsOpen: (open) => set({ moreOptionsOpen: open }),
 
       setLinesHidden: (hidden) => set({ linesHidden: hidden }),
+      setEditingText: (id) => set({ editingTextId: id }),
 
       addRecentColour: (hex) => set({ recentColours: withRecent(get().recentColours, hex) }),
 

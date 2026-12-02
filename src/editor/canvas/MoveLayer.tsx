@@ -31,6 +31,7 @@ import { freeObjectId, newImageObject } from '../../store/objectEdits'
 import { addOnTheSpotAt } from '../objectActions'
 import { setSceneFocused } from '../sceneFocus'
 import { childAt, childBox, setChildFocus, useChildFocus } from '../groupFocus'
+import { TextEditor } from './TextEditor'
 
 /** A drag only starts after the pointer moved this far (screen pixels), so a click never moves anything. */
 export const DRAG_START_PX = 3
@@ -431,9 +432,22 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
     }
   }
 
+  // Double-click on a text types into it in place (James, 2 Dec)
+  const [typingId, setTypingId] = useState<string | null>(null)
   // Double-click on a group picks the object under the pointer inside it (Esc or Shift+Enter goes back to the group)
   const onDoubleClick = (e: ReactMouseEvent) => {
     const s = store.getState()
+    {
+      const r = e.currentTarget.getBoundingClientRect()
+      const at = screenToScene(viewRef.current, { x: e.clientX - r.left, y: e.clientY - r.top })
+      const hit = objectAt(s.document, getTime(), at, s.hiddenPathIds)
+      const words = hit ? s.document.objects.find((o) => o.id === hit.objectId) : undefined
+      if (words?.kind === 'text') {
+        if (s.selectedObjectId !== words.id) s.selectObject(words.id)
+        setTypingId(words.id)
+        return
+      }
+    }
     const group = s.document.objects.find((o) => o.id === s.selectedObjectId)
     if (!group || group.kind !== 'group') return
     const r = e.currentTarget.getBoundingClientRect()
@@ -446,6 +460,8 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
   const cbox = focusGroup && focusNow ? childBox(scene, focusGroup, focusNow.childId, getTime()) : null
   const cc = cbox ? sceneToScreen(view, cbox.center) : null
 
+  const typingObject = typingId !== null && typingId === selectedObjectId ? scene.objects.find((o) => o.id === typingId) : undefined
+  const typing = typingObject?.kind === 'text' ? typingObject : undefined
   const first = selected[0]
   const objectName = selectedObjectId !== null ? (objectNames(scene.objects).get(selectedObjectId) ?? 'Object') : ''
   const boxLabel = selectedObjectId !== null
@@ -473,7 +489,8 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
       onDoubleClick={onDoubleClick}
       onContextMenu={onContextMenu}
     >
-      {tl && br && (
+      {typing && c && box ? <TextEditor object={typing} center={c} angle={box.angle} scale={view.scale} onDone={() => setTypingId(null)} /> : null}
+      {tl && br && !typing && (
         <svg className={selectionInk(scene.background) === 'white' ? 'dm-editmarks dm-editmarks--on-dark' : 'dm-editmarks'} width="100%" height="100%" aria-label={selectedObjectId !== null ? 'Selected object' : isGroup ? 'Selected paths' : 'Selected path'}>
           <g data-testid="move-box-frame" transform={boxTurn}>
             <rect

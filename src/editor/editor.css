@@ -6782,3 +6782,25 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 .dm-stage__label .dm-menu {
   pointer-events: auto;
 }
+
+/* typing into a text on the canvas (James, 2 Dec): the words in their own look, a thin purple line round them */
+.dm-texteditor {
+  position: absolute;
+  z-index: 2;
+  box-sizing: content-box;
+  margin: 0;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 4px;
+  outline: 1.5px solid #8b6cf0;
+  background-color: transparent;
+  white-space: pre-wrap;
+  overflow: hidden;
+  resize: none;
+  transform-origin: center;
+}
+.dm-texteditor:focus,
+.dm-texteditor:focus-visible {
+  outline: 1.5px solid #8b6cf0;
+  box-shadow: none;
+}
