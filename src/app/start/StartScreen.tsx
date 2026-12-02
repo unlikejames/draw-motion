@@ -26,7 +26,9 @@ import logo from './assets/logo.svg'
 import web from './assets/web-v8.svg?raw'
 import { ContinuePill } from './ContinuePill'
 import { CustomSizeWindow } from './CustomSizeWindow'
+import { aiEnabled } from '../../config'
 import { DescribeBox } from './DescribeBox'
+import { SizePicker } from './SizePicker'
 import type { SizeChoice } from './DescribeBox'
 import { loadLastCustom, saveLastCustom } from './customSize'
 import type { Size } from './customSize'
@@ -112,6 +114,8 @@ export function StartScreen({
   // the result stage (Figma 06) while a described scene is on it; its box is remade when the stage closes
   const [stage, setStage] = useState<{ scene: Scene; plan: Plan; images: ImageStore; standIn: boolean; open: Pick<Opened, 'library' | 'files'> } | null>(null)
   const [describeKey, setDescribeKey] = useState(0)
+  // the AI setup is hidden unless AI_ENABLED (src/config.ts): then the band holds the size row instead of the prompt box
+  const ai = aiEnabled()
   const opener = useRef<HTMLElement | null>(null)
   const images = useMemo(() => given ?? new ImageStore(), [given])
   const [imageVersion, setImageVersion] = useState(0)
@@ -187,14 +191,18 @@ export function StartScreen({
         <img className="dm-start__logo" src={logo} alt="Draw Motion" width={171} height={51} />
       </header>
       {/* 32 px corners at Figma's 60% smoothing (400:12275) */}
-      <Squircle as="section" className="dm-start__band" radius={32} aria-labelledby="dm-start-title">
+      <Squircle as="section" className={ai ? 'dm-start__band' : 'dm-start__band dm-start__band--plain'} radius={32} aria-labelledby="dm-start-title">
         {/* drawn inline so the pumpkin and the star can bounce on their threads; each copy gets its own ids */}
         <span className="dm-start__web dm-start__web--left" aria-hidden="true" dangerouslySetInnerHTML={{ __html: webMarkup('left') }} />
         <span className="dm-start__web dm-start__web--right" aria-hidden="true" dangerouslySetInnerHTML={{ __html: webMarkup('right') }} />
         <h1 id="dm-start-title" className="dm-start__title">
           What are you making today?
         </h1>
-        <DescribeBox key={describeKey} size={size} onSize={setSize} onCustom={openCustom} onBusy={setBusy} onReady={openPlan} request={request} />
+        {ai ? (
+          <DescribeBox key={describeKey} size={size} onSize={setSize} onCustom={openCustom} onBusy={setBusy} onReady={openPlan} request={request} />
+        ) : (
+          <SizePicker size={size} onSize={setSize} onCustom={openCustom} />
+        )}
       </Squircle>
       <div ref={main} className={busy ? 'dm-start__main dm-start__main--busy' : 'dm-start__main'} aria-busy={busy || undefined}>
         <section className="dm-start__templates" aria-labelledby="dm-start-templates">
@@ -213,7 +221,7 @@ export function StartScreen({
       </div>
       {customOpen ? <CustomSizeWindow initial={lastCustom ?? DEFAULT_CUSTOM} onUse={useCustom} onClose={closeCustom} /> : null}
       {intro ? <IntroGuide onDone={endIntro} /> : null}
-      {stage ? (
+      {ai && stage ? (
         <ResultStage
           scene={stage.scene}
           plan={stage.plan}

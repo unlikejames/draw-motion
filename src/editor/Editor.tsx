@@ -12,6 +12,7 @@ import { ImageLibrary, ImageLibraryProvider } from "./imageLibrary";
 import { FontLibrary } from "./fonts/fonts";
 import { FontLibraryProvider } from "./fonts/FontContext";
 import { RightPanel } from "./panels/RightPanel";
+import { aiEnabled } from "../config";
 import { ResultStage } from "./stage/ResultStage";
 import { useApplyVersion } from "./stage/useVersion";
 import { NightSky } from "./sky/NightSky";
@@ -49,6 +50,8 @@ export function Editor({
   const viewRef = useRef<ViewReport | null>(null);
   // "Edit with AI" (Figma 08): the result stage with this scene as version 1
   const [editing, setEditing] = useState<Scene | null>(null);
+  // Edit with AI is hidden unless AI_ENABLED (src/config.ts)
+  const ai = aiEnabled();
   const applyVersion = useApplyVersion(store);
 
   // The dot grid follows the workspace view: its spacing and positions zoom and move, the 2px dots do not.
@@ -103,17 +106,17 @@ export function Editor({
             aria-hidden="true"
           />
           <LeftPanel onHome={onHome} />
-          <TopBar onEditWithAI={() => setEditing(store.getState().document)} />
+          <TopBar onEditWithAI={ai ? () => setEditing(store.getState().document) : undefined} />
           <main className="dm-main" aria-label="Scene">
             <PreviewCanvas
               loadImages={loadImages}
               onViewChange={onViewChange}
             />
           </main>
-          <RightPanel onEditWithAI={() => setEditing(store.getState().document)} />
+          <RightPanel onEditWithAI={ai ? () => setEditing(store.getState().document) : undefined} />
           <BottomBar />
           <Toasts />
-          {editing ? (
+          {ai && editing ? (
             <ResultStage
               scene={editing}
               images={library.store}
