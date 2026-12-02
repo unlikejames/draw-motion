@@ -5,7 +5,8 @@
  */
 
 /** How an object arrives or leaves. */
-export const REVEALS = ['none', 'fade', 'pop', 'wipe-left', 'wipe-up'] as const
+// blur, type and stamp (James, 2 Dec): what a path cannot do; slides in any direction are paths themselves
+export const REVEALS = ['none', 'fade', 'pop', 'wipe-left', 'wipe-up', 'blur', 'type', 'stamp'] as const
 export type Reveal = (typeof REVEALS)[number]
 
 /** All times in seconds on the scene's clock. Every field is optional: an object with none is always there, as before. */
@@ -41,6 +42,12 @@ export interface AppearanceState {
   /** 0 or more */
   scale: number
   wipe: Wipe
+  /** Blur: how soft it is, in scene pixels (0: sharp). Absent: 0. */
+  blur?: number
+  /** Type: the share of a text's letters shown, 0 to 1. Absent: all. */
+  letters?: number
+  /** Stamp: an extra turn in radians while it lands. Absent: 0. */
+  turn?: number
 }
 
 export const DEFAULT_REVEAL_SECONDS = 0.4
@@ -70,6 +77,20 @@ interface Edge {
   scale: number
   left: number
   up: number
+  blur?: number
+  letters?: number
+  turn?: number
+}
+
+/** Stamp: it comes down big and tilted, lands a touch small (the squash), then settles at its size. 1.8 at 0, 1 at 1. */
+export function stampScale(x: number): number {
+  const e = clamp01(x)
+  const land = 0.55
+  if (e < land) {
+    const k = e / land
+    return 1.8 - 0.9 * k * k
+  }
+  return 0.9 + 0.1 * easeOut((e - land) / (1 - land))
 }
 
 /** The look of one edge (the arrival or the departure) at progress p, 0 (not there) to 1 (all there). */
@@ -84,6 +105,12 @@ function edge(kind: Reveal | undefined, p: number): Edge {
       return { opacity: 1, scale: 1, left: easeOut(e), up: 1 }
     case 'wipe-up':
       return { opacity: 1, scale: 1, left: 1, up: easeOut(e) }
+    case 'blur':
+      return { opacity: easeOut(e), scale: 1, left: 1, up: 1, blur: 24 * (1 - easeOut(e)) }
+    case 'type':
+      return { opacity: e > 0 ? 1 : 0, scale: 1, left: 1, up: 1, letters: e }
+    case 'stamp':
+      return { opacity: clamp01(e * 4), scale: stampScale(e), left: 1, up: 1, turn: (-14 * Math.PI * (1 - clamp01(e / 0.55))) / 180 }
     default:
       return { opacity: 1, scale: 1, left: 1, up: 1 }
   }
@@ -110,7 +137,19 @@ export function appearanceAt(a: Appearance | undefined, tMs: number, sceneMs = I
     opacity: clamp01(lerp(clamp01(num(a.opacityFrom, 1)), clamp01(num(a.opacityTo, 1)), run) * arriving.opacity * leaving.opacity),
     scale: Math.max(0, lerp(num(a.scaleFrom, 1), num(a.scaleTo, 1), run) * arriving.scale * leaving.scale),
     wipe: { left: Math.min(arriving.left, leaving.left), up: Math.min(arriving.up, leaving.up) },
+    ...extras(arriving, leaving),
   }
+}
+
+/** The blur, letters and turn of the two edges together (only the ones in use, so a plain look stays as it was). */
+function extras(a: Edge, b: Edge): Pick<AppearanceState, 'blur' | 'letters' | 'turn'> {
+  const out: Pick<AppearanceState, 'blur' | 'letters' | 'turn'> = {}
+  const blur = (a.blur ?? 0) + (b.blur ?? 0)
+  if (blur > 0) out.blur = blur
+  if (a.letters !== undefined || b.letters !== undefined) out.letters = Math.min(a.letters ?? 1, b.letters ?? 1)
+  const turn = (a.turn ?? 0) + (b.turn ?? 0)
+  if (turn !== 0) out.turn = turn
+  return out
 }
 
 /** True when the object has some timing or look (so a scene without them takes the old, faster path). */

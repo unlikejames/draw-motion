@@ -34,7 +34,7 @@ function starPath(ctx: Ctx2D, size: number): void {
 /** A group child's own loop at this moment (James, 2026-12-02: a sparkle can spin inside a price tag). */
 export type ChildSpot = (child: MotionObject) => SpotState | undefined
 
-function drawBody(ctx: Ctx2D, object: MotionObject, images: ImageStore, childSpot?: ChildSpot): void {
+function drawBody(ctx: Ctx2D, object: MotionObject, images: ImageStore, childSpot?: ChildSpot, letters = 1): void {
   switch (object.kind) {
     case 'image': {
       const entry = images.get(object.imageId)
@@ -100,6 +100,23 @@ function drawBody(ctx: Ctx2D, object: MotionObject, images: ImageStore, childSpo
       ctx.textAlign = align
       const block = Math.max(...lines.map((l) => widthOf(ctx, l, object.fontSize)))
       const x = align === 'left' ? -block / 2 : align === 'right' ? block / 2 : 0
+      if (letters < 1) {
+        // Type: the first letters only, each line where the whole line would sit (nothing shifts as letters arrive)
+        const total = lines.reduce((n, l) => n + [...l].length, 0)
+        let left = Math.round(Math.max(0, letters) * total)
+        const lh = object.fontSize * TEXT_LINE_HEIGHT
+        ctx.textAlign = 'left'
+        lines.forEach((line, k) => {
+          const chars = [...line]
+          const shown = chars.slice(0, Math.max(0, Math.min(chars.length, left))).join('')
+          left -= chars.length
+          if (!shown) return
+          const full = widthOf(ctx, line, object.fontSize)
+          const start = align === 'left' ? x : align === 'right' ? x - full : x - full / 2
+          ctx.fillText(shown, start, (k - (lines.length - 1) / 2) * lh)
+        })
+        return
+      }
       if (lines.length === 1) {
         ctx.fillText(lines[0] ?? '', x, 0)
         return
@@ -185,7 +202,10 @@ export function drawObject(ctx: Ctx2D, object: MotionObject, pose: Pose, images:
     if (spot && spot.scale !== 1) ctx.scale(spot.scale, spot.scale)
     if (look) {
       if (look.opacity !== 1) ctx.globalAlpha = look.opacity
+      if (look.turn) ctx.rotate(look.turn)
       if (look.scale !== 1) ctx.scale(look.scale, look.scale)
+      // Blur: soft as it arrives (a context without filters draws it sharp)
+      if (look.blur && look.blur > 0.2 && 'filter' in ctx) ctx.filter = `blur(${look.blur.toFixed(1)}px)`
       if (look.wipe.left < 1 || look.wipe.up < 1) {
         // a wipe shows part of the object's own box: from its left edge, or from its bottom edge upwards
         const { width, height } = objectSize(ctx, object)
@@ -194,12 +214,61 @@ export function drawObject(ctx: Ctx2D, object: MotionObject, pose: Pose, images:
         ctx.clip()
       }
     }
-    drawBody(ctx, object, images, childSpot)
+    if (spot?.shine !== undefined) drawShining(ctx, object, images, spot.shine, childSpot)
+    else drawBody(ctx, object, images, childSpot, look?.letters ?? 1)
   } catch {
     // A bad object must not stop the rest of the frame.
   } finally {
     ctx.restore()
   }
+}
+
+/**
+ * Shine (a Loop): the object, with a soft band of light crossing it, `at` 0 (left) to 1 (right). Drawn on a canvas of its
+ * own so the light only falls on the object; where there is no such canvas the object is drawn as it is.
+ */
+function drawShining(ctx: Ctx2D, object: MotionObject, images: ImageStore, at: number, childSpot?: ChildSpot): void {
+  const m = typeof ctx.getTransform === 'function' ? ctx.getTransform() : null
+  const scale = m ? Math.hypot(m.a, m.b) : 0
+  const make = (w: number, h: number): OffscreenCanvas | HTMLCanvasElement | null =>
+    typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : typeof document !== 'undefined' ? Object.assign(document.createElement('canvas'), { width: w, height: h }) : null
+  // the box it covers (a group's children may sit off its centre)
+  const b = object.kind === 'group' ? groupBounds(ctx, object.children) : (() => {
+    const { width: w, height: h } = objectSize(ctx, object)
+    return { left: -w / 2, top: -h / 2, right: w / 2, bottom: h / 2 }
+  })()
+  const width = b.right - b.left
+  const height = b.bottom - b.top
+  const ox = (b.left + b.right) / 2
+  const oy = (b.top + b.bottom) / 2
+  const pad = 4
+  const pw = Math.ceil((width + pad * 2) * scale)
+  const ph = Math.ceil((height + pad * 2) * scale)
+  const canvas = scale > 0 && pw > 0 && ph > 0 && pw * ph < 16_000_000 ? make(pw, ph) : null
+  const oc = canvas?.getContext('2d') as Ctx2D | null | undefined
+  if (!canvas || !oc) {
+    drawBody(ctx, object, images, childSpot)
+    return
+  }
+  oc.setTransform(scale, 0, 0, scale, pw / 2 - ox * scale, ph / 2 - oy * scale)
+  drawBody(oc, object, images, childSpot)
+  oc.translate(ox, oy)
+  // the band: a slanted white streak, soft at its edges, from just off the left to just off the right
+  oc.globalCompositeOperation = 'source-atop'
+  const band = Math.max(height * 0.6, width * 0.18)
+  const cx = -width / 2 - band + at * (width + band * 2)
+  const g = oc.createLinearGradient(cx - band / 2, 0, cx + band / 2, 0)
+  g.addColorStop(0, 'rgba(255,255,255,0)')
+  g.addColorStop(0.5, 'rgba(255,255,255,0.75)')
+  g.addColorStop(1, 'rgba(255,255,255,0)')
+  oc.save()
+  oc.translate(cx, 0)
+  oc.transform(1, 0, -0.35, 1, 0, 0)
+  oc.translate(-cx, 0)
+  oc.fillStyle = g
+  oc.fillRect(cx - band / 2, -height / 2 - pad, band, height + pad * 2)
+  oc.restore()
+  ctx.drawImage(canvas as CanvasImageSource, ox - width / 2 - pad, oy - height / 2 - pad, width + pad * 2, height + pad * 2)
 }
 
 /** The box around a group's children, in the group's own units (its centre is 0, 0 when the children are centred). */

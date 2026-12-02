@@ -34,7 +34,8 @@ function problems(scene: Scene): string[] {
     if (!pathIds.has(o.pathId)) out.push(`${o.id}: no path`)
     if (JSON.stringify(clampObject(o)) !== JSON.stringify(o)) out.push(`${o.id}: size out of range`)
     const path = scene.paths.find((p) => p.id === o.pathId)
-    if (!path || path.spot || path.motion.loop) continue
+    // (a text's width here is only a rough guess without a real font, so words sliding in are checked by their place only)
+    if (!path || path.spot || path.motion.loop || o.kind === 'text') continue
     // where it comes to rest (the end of the path), the whole object is in the scene
     const end = pointAt(preparePath(path.points), path.motion.direction === 'backward' ? 0 : 1)
     const { hw, hh } = halfSize(o)
@@ -74,7 +75,7 @@ describe('templates (R2)', () => {
 
   it('the hero path of each template moves at its pace and loops: 2.8 s (in four steps), 1.4 s, 8 s and 2.2 s', () => {
     const lap = (id: TemplateId) => {
-      const p = buildTemplate(id, 'reel').paths.find((q) => !q.spot)
+      const p = buildTemplate(id, 'reel').paths.find((q) => !q.spot && q.motion.loop)
       return p ? { s: movingTimeMs(p.motion.speed) / 1000, loop: p.motion.loop } : null
     }
     expect(lap('carousel')?.s).toBeCloseTo(2.8, 0)
@@ -87,7 +88,7 @@ describe('templates (R2)', () => {
 
   it('the carousel bags all stop together: each a quarter lap apart, holding at every quarter (Figma 506:9277-9279)', () => {
     for (const format of FORMATS) {
-      const path = buildTemplate('carousel', format).paths.find((p) => !p.spot)
+      const path = buildTemplate('carousel', format).paths.find((p) => !p.spot && p.motion.loop)
       if (!path) throw new Error('no bags path')
       const lap = lapLengthMs(path)
       for (const i of [1, 2, 3]) expect(headStartMs(path, i)).toBeCloseTo((i * lap) / 4, -1)

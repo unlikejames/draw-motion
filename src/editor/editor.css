@@ -6455,8 +6455,12 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 /* Loop tiles (Figma 523:9274): five equal tiles, the icon over its name; the chosen one indigo-tinted with an indigo edge */
 .dm-looptiles {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 4px;
+}
+/* In and Out: four to a row */
+.dm-looptiles--four {
+  grid-template-columns: repeat(4, 1fr);
 }
 .dm-looptile {
   display: flex;

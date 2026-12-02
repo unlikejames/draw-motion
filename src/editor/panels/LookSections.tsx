@@ -18,18 +18,14 @@ function Reveal({ object, which, bare = false }: { object: MotionObject; which: 
   const current = look?.[which]
   const choice = choiceOf(current)
   const none = which === 'enter' ? 'None' : 'Stays'
-  const options: { value: RevealChoice; label: string }[] = [
-    { value: 'none', label: none },
-    { value: 'fade', label: 'Fade' },
-    { value: 'pop', label: 'Pop' },
-    { value: 'wipe', label: 'Wipe' },
-  ]
+  // tiles, like Loop (Figma 546:11879): Stamp is an arrival only
+  const options = REVEAL_TILES.filter((o) => which === 'enter' || o.value !== 'stamp').map((o) => (o.value === 'none' ? { ...o, label: none } : o))
   const secondsKey = which === 'enter' ? 'enterDuration' : 'exitDuration'
   const edit = store.getState().edit
   const title = which === 'enter' ? 'In' : 'Out'
   const body = (
     <>
-      <Segmented
+      <PictureTiles
         label={title}
         value={choice}
         options={options}
@@ -49,6 +45,113 @@ function Reveal({ object, which, bare = false }: { object: MotionObject; which: 
     </>
   )
   return bare ? body : <Section title={which === 'enter' ? 'Appear' : 'Leave'}>{body}</Section>
+}
+
+const REVEAL_TILES: readonly { value: RevealChoice; label: string; icon: React.ReactNode }[] = [
+  {
+    value: 'none',
+    label: 'None',
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
+        <path d="M6.5 17.5 17.5 6.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </>
+    ),
+  },
+  {
+    value: 'fade',
+    label: 'Fade',
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="8" fill="currentColor" fillOpacity="0.35" />
+        <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
+      </>
+    ),
+  },
+  {
+    value: 'pop',
+    label: 'Pop',
+    icon: (
+      <>
+        <rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor" />
+        <path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </>
+    ),
+  },
+  {
+    value: 'blur',
+    label: 'Blur',
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="3" fill="currentColor" />
+        <circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" strokeOpacity="0.5" strokeWidth="2" />
+        <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="2" />
+      </>
+    ),
+  },
+  {
+    value: 'type',
+    label: 'Type',
+    icon: (
+      <>
+        <path d="M4 7h8M8 7v11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <path d="M15 6v12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <path d="M18 11h2" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeWidth="2" strokeLinecap="round" />
+      </>
+    ),
+  },
+  {
+    value: 'stamp',
+    label: 'Stamp',
+    icon: (
+      <>
+        <rect x="6" y="9" width="12" height="7" rx="3.5" fill="currentColor" />
+        <path d="M3 20h18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <path d="M12 3v3M7 4l1.5 2.5M17 4l-1.5 2.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </>
+    ),
+  },
+  {
+    value: 'wipe',
+    label: 'Wipe',
+    icon: (
+      <>
+        <rect x="4" y="6" width="9" height="12" rx="2" fill="currentColor" />
+        <rect x="13" y="6" width="7" height="12" rx="2" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeWidth="2" />
+      </>
+    ),
+  },
+]
+
+/** A row of picture tiles (the In and Out looks), one chosen; arrow keys move the choice. */
+function PictureTiles<T extends string>({ label, value, options, onPick }: { label: string; value: T; options: readonly { value: T; label: string; icon: React.ReactNode }[]; onPick: (v: T) => void }) {
+  return (
+    <div className="dm-looptiles dm-looptiles--four" role="radiogroup" aria-label={label}>
+      {options.map((o, i) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={o.value === value}
+          tabIndex={o.value === value ? 0 : -1}
+          className={o.value === value ? 'dm-looptile dm-looptile--on' : 'dm-looptile'}
+          onClick={() => onPick(o.value)}
+          onKeyDown={(e) => {
+            const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
+            if (d === 0) return
+            e.preventDefault()
+            const next = options[(i + d + options.length) % options.length]
+            if (next) onPick(next.value)
+          }}
+        >
+          <svg className="dm-looptile__icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            {o.icon}
+          </svg>
+          <span className="dm-looptile__label">{o.label}</span>
+        </button>
+      ))}
+    </div>
+  )
 }
 
 /** On screen, Appear and Leave: the same on the Image and the Text card. */
@@ -120,6 +223,7 @@ const SPOT_OPTIONS: readonly { value: SpotChoice; label: string }[] = [
   { value: 'breathe', label: 'Breathe' },
   { value: 'bob', label: 'Bob' },
   { value: 'sway', label: 'Sway' },
+  { value: 'shine', label: 'Shine' },
 ]
 const SPEED_OPTIONS: readonly { value: SpotSpeed; label: string }[] = [
   { value: 'slow', label: 'Slow' },
@@ -155,6 +259,12 @@ const LOOP_ICONS: Record<SpotChoice, React.ReactNode> = {
     <>
       <rect x="8" y="8" width="8" height="8" rx="2" fill="currentColor" />
       <path d="M12 2.5v3M10 4l2-1.5L14 4M12 21.5v-3M10 20l2 1.5 2-1.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  shine: (
+    <>
+      <rect x="3" y="8" width="18" height="8" rx="4" fill="currentColor" fillOpacity="0.45" />
+      <path d="M13 5 9 19" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
     </>
   ),
   sway: (
@@ -205,7 +315,7 @@ export function LoopControls({ object, onSet }: { object: MotionObject; onSet?: 
           <Row label="Speed">
             <Segmented fixed label="Loop speed" value={spot.speed ?? 'normal'} options={SPEED_OPTIONS} onPick={(speed) => set({ ...spot, speed })} />
           </Row>
-          {spot.kind === 'spin' ? (
+          {spot.kind === 'shine' ? null : spot.kind === 'spin' ? (
             <Row label="Direction">
               <IconSegmented
                 label="Spin direction"

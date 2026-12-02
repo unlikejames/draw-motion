@@ -19,7 +19,10 @@ const REVEALS = [
 	"fade",
 	"pop",
 	"wipe-left",
-	"wipe-up"
+	"wipe-up",
+	"blur",
+	"type",
+	"stamp"
 ];
 // src/ai/plan.ts
 /**

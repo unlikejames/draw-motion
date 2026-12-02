@@ -72,11 +72,11 @@ export function updateLook(objectId: string, patch: Appearance): SceneEdit {
   }
 }
 
-/** The four choices of Appear and Leave. */
-export const REVEAL_CHOICES = ['none', 'fade', 'pop', 'wipe'] as const
+/** The choices of In and Out (Blur, Type and Stamp, James 2 Dec). */
+export const REVEAL_CHOICES = ['none', 'fade', 'pop', 'blur', 'type', 'stamp', 'wipe'] as const
 export type RevealChoice = (typeof REVEAL_CHOICES)[number]
 
-/** Which of the four choices a stored reveal shows as. */
+/** Which choice a stored reveal shows as. */
 export function choiceOf(reveal: Reveal | undefined): RevealChoice {
   if (reveal === 'wipe-left' || reveal === 'wipe-up') return 'wipe'
   return reveal ?? 'none'

@@ -49,6 +49,15 @@ class Layers {
     this.list.push({ path, objects: objects.map((o, i) => ({ ...o, id: `r${this.n}-${i}`, pathId: id }) as MotionObject) })
   }
 
+  /**
+   * A word that slides into place on a short straight path of its own (James, 2 Dec: text comes in on paths, from either
+   * side), from a whole scene width away, after `delay` seconds; it plays once and stays.
+   */
+  slideIn(to: Point, object: Omit<MotionObject, 'id' | 'pathId'> & { name: string }, from: 'left' | 'right', delay: number, sceneWidth: number): void {
+    const start = { x: to.x + (from === 'left' ? -sceneWidth : sceneWidth), y: to.y }
+    this.ride([start, { ...to }], 'glide', { speed: speedFor(0.9), loop: false }, delay > 0 ? [{ at: 0, seconds: delay }] : [], [object])
+  }
+
   scene(width: number, height: number, background: Scene['background']): Scene {
     const top = [...this.list].reverse()
     return { width, height, background, paths: top.map((l) => l.path), objects: top.flatMap((l) => l.objects) }
@@ -95,6 +104,7 @@ const SLOW_SPIN: SpotMotion = { kind: 'spin', speed: 'slow' }
 const SWAY: SpotMotion = { kind: 'sway', speed: 'slow', strength: 'subtle' }
 const BREATHE: SpotMotion = { kind: 'breathe', speed: 'slow', strength: 'subtle' }
 const BOB: SpotMotion = { kind: 'bob', speed: 'slow', strength: 'subtle' }
+const SHINE: SpotMotion = { kind: 'shine', speed: 'normal' }
 
 /** A starburst sticker: the burst turns slowly, the words sway on it. `s` scales the Reel size. */
 function sticker(L: Layers, at: Point, burst: ImgKey, words: string, wordsColour: string, size: number, rotation: number, s: number, maxWidth: number) {
@@ -136,11 +146,11 @@ function carousel(format: FormatId): Scene {
     'Bags',
   )
   const [ty, ts, newX, weekX] = f.title as [number, number, number, number]
-  L.spot({ x: newX, y: ty }, text('New', ts, ink, { serif: true, name: 'Title' }))
-  L.spot({ x: weekX, y: ty }, text('this week', ts, ink, { serif: true, italic: true, name: 'Title (italic)' }))
+  L.slideIn({ x: newX, y: ty }, text('New', ts, ink, { serif: true, name: 'Title' }), 'left', 0.1, W)
+  L.slideIn({ x: weekX, y: ty }, text('this week', ts, ink, { serif: true, italic: true, name: 'Title (italic)' }), 'right', 0.35, W)
   const soft = mix(ink, '#F7F0E7', 0.6)
-  L.spot({ x: format === 'wide' ? 223 : 235, y: 70 }, text('No. 04 — Leather goods', f.top, soft))
-  L.spot({ x: format === 'wide' ? W - 154 : 919, y: 70 }, text('Made by hand', f.top, soft))
+  L.spot({ x: format === 'wide' ? 223 : 235, y: 70 }, text('No. 04 — Leather goods', f.top, soft), undefined, { startAt: 0.6, enter: 'fade', enterDuration: 0.5 })
+  L.spot({ x: format === 'wide' ? W - 154 : 919, y: 70 }, text('Made by hand', f.top, soft), undefined, { startAt: 0.6, enter: 'fade', enterDuration: 0.5 })
   const [kx, ky, ks, kw] = f.sticker as [number, number, number, number]
   sticker(L, { x: kx, y: ky }, 'burstHandmade', 'HAND MADE', '#F7F0E7', kw, -12, ks, 120)
   const [px, py, ps, pt] = f.pill as [number, number, number, number]
@@ -148,8 +158,9 @@ function carousel(format: FormatId): Scene {
     { ...pic('pill', 'Pill', IMG.pill.width * ps, IMG.pill.height * ps), id: 'pill-bg', pathId: '', at: { x: 0, y: 0 } } as GroupChild,
     { ...text('From $45', pt, '#F7F0E7', { weight: 700, name: 'Price' }), id: 'pill-price', pathId: '', at: { x: 0, y: 0 } } as GroupChild,
   ]
-  L.spot({ x: px, y: py }, { kind: 'group', children, name: 'Price pill' } as Omit<MotionObject, 'id' | 'pathId'> & { name: string }, BOB)
-  if (f.note) L.spot({ x: W / 2, y: f.note[0] as number }, text('Free delivery this week', f.note[1] as number, mix(ink, '#E8D8C3', 0.7)))
+  // the price pill stamps down, then a shine crosses it every few seconds (In: Stamp, Loop: Shine)
+  L.spot({ x: px, y: py }, { kind: 'group', children, name: 'Price pill' } as Omit<MotionObject, 'id' | 'pathId'> & { name: string }, SHINE, { startAt: 1, enter: 'stamp', enterDuration: 0.5 })
+  if (f.note) L.spot({ x: W / 2, y: f.note[0] as number }, text('Free delivery this week', f.note[1] as number, mix(ink, '#E8D8C3', 0.7)), undefined, { startAt: 1.5, enter: 'fade', enterDuration: 0.5 })
   return L.scene(W, H, { kind: 'linear', angle: 180, from: '#F7F0E7', to: '#E8D8C3' })
 }
 
@@ -171,9 +182,9 @@ function drop(format: FormatId): Scene {
   const pattern = format === 'reel' ? 'patternReel' : format === 'post' ? 'patternPost' : 'patternWide'
   L.spot({ x: W / 2, y: H / 2 }, pic(pattern, 'Words pattern', IMG[pattern].width, IMG[pattern].height))
   const [fx, fy, fs] = f.fresh as [number, number, number]
-  L.spot({ x: fx, y: fy }, text('Fresh', fs, cream, { serif: true }))
+  L.slideIn({ x: fx, y: fy }, text('Fresh', fs, cream, { serif: true }), 'left', 0, W)
   const [kx, ky, ks] = f.kicks as [number, number, number]
-  L.spot({ x: kx, y: ky }, text('kicks', ks, cream, { serif: true, italic: true }))
+  L.slideIn({ x: kx, y: ky }, text('kicks', ks, cream, { serif: true, italic: true }), 'right', 0.3, W)
   const [sx, sy, sw] = f.shadow as [number, number, number]
   L.spot({ x: sx, y: sy }, shadow(sw), undefined, { startAt: 1, enter: 'fade', enterDuration: 0.4 })
   const [cx, cy] = f.fall as [number, number]
@@ -181,9 +192,9 @@ function drop(format: FormatId): Scene {
   const [cyy, cs] = f.checker as [number, number]
   L.spot({ x: W / 2, y: cyy }, pic('checker', 'Checker strip', IMG.checker.width * cs, IMG.checker.height * cs))
   const [px, py, ps] = f.price as [number, number, number]
-  L.spot({ x: px, y: py }, text('$60', ps, cream, { serif: true, name: 'Price' }), undefined, { startAt: 1.4, enter: 'pop', enterDuration: 0.35 })
+  L.spot({ x: px, y: py }, text('$60', ps, cream, { serif: true, name: 'Price' }), undefined, { startAt: 1.4, enter: 'stamp', enterDuration: 0.5 })
   const [zx, zy, zs] = f.sizes as [number, number, number]
-  L.spot({ x: zx, y: zy }, text(format === 'wide' ? 'Sizes 36–46 · Free delivery' : 'Sizes 36–46 Free delivery', zs, cream, { maxWidth: format === 'wide' ? undefined : zs * 6.4, align: 'right', name: 'Details' }))
+  L.spot({ x: zx, y: zy }, text(format === 'wide' ? 'Sizes 36–46 · Free delivery' : 'Sizes 36–46 Free delivery', zs, cream, { maxWidth: format === 'wide' ? undefined : zs * 6.4, align: 'right', name: 'Details' }), undefined, { startAt: 1.7, enter: 'type', enterDuration: 0.8 })
   const [tx, ty, ts, tw] = f.sticker as [number, number, number, number]
   sticker(L, { x: tx, y: ty }, 'burstNewdrop', 'NEW DROP', '#1C1917', tw, 12, ts, 150)
   return L.scene(W, H, '#EE4710')
@@ -209,8 +220,8 @@ function orbit(format: FormatId): Scene {
   L.spot({ x: cx, y: cy }, picW('ringInner', 'Inner ring', (ri * IMG.ringInner.width) / 740))
   ;(f.sparkles as number[][]).forEach(([x, y, s], i) => L.spot({ x: x as number, y: y as number }, pic('sparkle', 'Sparkle', s as number), i % 2 === 0 ? { kind: 'breathe', speed: 'normal', strength: 'strong' } : { kind: 'spin', speed: 'slow' }))
   const [gy, sy2, gs] = f.glowTitle as [number, number, number]
-  L.spot({ x: cx, y: gy }, text('Glow', gs, ink, { serif: true, name: 'Name' }))
-  L.spot({ x: cx, y: sy2 }, text('Studio', gs, ink, { serif: true, italic: true, name: 'Name (italic)' }))
+  L.slideIn({ x: cx, y: gy }, text('Glow', gs, ink, { serif: true, name: 'Name' }), 'left', 0.1, W)
+  L.slideIn({ x: cx, y: sy2 }, text('Studio', gs, ink, { serif: true, italic: true, name: 'Name (italic)' }), 'right', 0.35, W)
   // each product carries its own soft shadow, so the shadow travels with it round the circle
   const withShadow = (key: ImgKey, name: string) => ({
     kind: 'group' as const,
@@ -227,8 +238,8 @@ function orbit(format: FormatId): Scene {
   L.ride(circle, 'steady', { speed: speedFor(8), spacing: 33, loop: true }, [], [withShadow('serum', 'Serum'), withShadow('creamJar', 'Cream jar'), withShadow('lipOil', 'Lip oil')] as never, 'Orbit')
   const [kx, ky, ks, kw] = f.sticker as [number, number, number, number]
   sticker(L, { x: kx, y: ky }, 'burstOff', '20% OFF', '#E9F0DF', kw, -10, ks, 120)
-  L.spot({ x: W / 2, y: f.line[0] as number }, text('New skincare range', f.line[1] as number, ink, { serif: true, italic: true }))
-  L.spot({ x: W / 2, y: f.url[0] as number }, text('glowstudio.shop', f.url[1] as number, mix(ink, '#A9B79C', 0.65)))
+  L.spot({ x: W / 2, y: f.line[0] as number }, text('New skincare range', f.line[1] as number, ink, { serif: true, italic: true }), undefined, { startAt: 0.9, enter: 'blur', enterDuration: 0.6 })
+  L.spot({ x: W / 2, y: f.url[0] as number }, text('glowstudio.shop', f.url[1] as number, mix(ink, '#A9B79C', 0.65)), undefined, { startAt: 1.4, enter: 'type', enterDuration: 0.8 })
   return L.scene(W, H, '#B5C2A8')
 }
 
@@ -245,9 +256,9 @@ function windingRise(format: FormatId): Scene {
     wide: { zig: [[540, 897], [1620, 897]], juicy: [358, 357, 220], burgers: [440, 556, 200], end: [1360, 560], left: 1245, right: 1475, bottom: 1250, burger: 600, shadow: [1360, 845.6, 530], sticker: [1687.3, 709.6, 0.889, 42], order: [297, 782, 30], grill: [217, 66, 26] },
   }[format]
   ;(f.zig as number[][]).forEach(([x, y]) => L.spot({ x: x as number, y: y as number }, pic('zigzag', 'Zigzag pattern', IMG.zigzag.width), BOB))
-  L.spot({ x: f.grill[0] as number, y: f.grill[1] as number }, text('Grill house · Since 2019', f.grill[2] as number, mix(ink, '#FFC21F', 0.7)))
-  L.spot({ x: f.juicy[0] as number, y: f.juicy[1] as number }, text('Juicy', f.juicy[2] as number, ink, { serif: true }))
-  L.spot({ x: f.burgers[0] as number, y: f.burgers[1] as number }, text('burgers', f.burgers[2] as number, ink, { serif: true, italic: true }))
+  L.spot({ x: f.grill[0] as number, y: f.grill[1] as number }, text('Grill house · Since 2019', f.grill[2] as number, mix(ink, '#FFC21F', 0.7)), undefined, { startAt: 0.6, enter: 'fade', enterDuration: 0.5 })
+  L.slideIn({ x: f.juicy[0] as number, y: f.juicy[1] as number }, text('Juicy', f.juicy[2] as number, ink, { serif: true }), 'left', 0.1, W)
+  L.slideIn({ x: f.burgers[0] as number, y: f.burgers[1] as number }, text('burgers', f.burgers[2] as number, ink, { serif: true, italic: true }), 'right', 0.35, W)
   const [sx, sy, sw] = f.shadow as [number, number, number]
   L.spot({ x: sx, y: sy }, shadow(sw), undefined, { startAt: 1.8, enter: 'fade', enterDuration: 0.5 })
   const [ex, ey] = f.end as [number, number]
@@ -261,9 +272,9 @@ function windingRise(format: FormatId): Scene {
   ]
   L.ride(curve(keys), 'glide', { speed: speedFor(2.2), loop: true }, [{ at: 1, seconds: 2.3 }], [pic('burger', 'Burger', f.burger)], 'Rise')
   const [kx, ky, ks, kw] = f.sticker as [number, number, number, number]
-  L.spot({ x: kx, y: ky }, pic('burstEach', 'Sticker', Math.max(IMG.burstEach.width, IMG.burstEach.height) * ks), SLOW_SPIN, { startAt: 2, enter: 'pop', enterDuration: 0.35 })
-  L.spot({ x: kx, y: ky }, text('$12 each', kw, '#FFF3E0', { weight: 700, rotation: -10, maxWidth: 130 * ks, name: 'Sticker words' }), SWAY, { startAt: 2, enter: 'pop', enterDuration: 0.35 })
-  L.spot({ x: f.order[0] as number, y: f.order[1] as number }, text('Order now · Open till 11pm', f.order[2] as number, ink))
+  L.spot({ x: kx, y: ky }, pic('burstEach', 'Sticker', Math.max(IMG.burstEach.width, IMG.burstEach.height) * ks), SLOW_SPIN, { startAt: 2, enter: 'stamp', enterDuration: 0.5 })
+  L.spot({ x: kx, y: ky }, text('$12 each', kw, '#FFF3E0', { weight: 700, rotation: -10, maxWidth: 130 * ks, name: 'Sticker words' }), SWAY, { startAt: 2, enter: 'stamp', enterDuration: 0.5 })
+  L.spot({ x: f.order[0] as number, y: f.order[1] as number }, text('Order now · Open till 11pm', f.order[2] as number, ink), undefined, { startAt: 2.4, enter: 'type', enterDuration: 0.9 })
   return L.scene(W, H, { kind: 'linear', angle: 180, from: '#FFC21F', to: '#F2A900' })
 }
 

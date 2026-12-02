@@ -3,7 +3,7 @@
  * of its ride along a path. Pure: the same moment always gives the same answer, so the preview and the export match.
  */
 
-export type SpotKind = 'spin' | 'breathe' | 'bob' | 'sway'
+export type SpotKind = 'spin' | 'breathe' | 'bob' | 'sway' | 'shine'
 export type SpotSpeed = 'slow' | 'normal' | 'fast'
 export type SpotStrength = 'subtle' | 'normal' | 'strong'
 export type SpotDirection = 'right' | 'left'
@@ -18,7 +18,7 @@ export interface SpotMotion {
   direction?: SpotDirection
 }
 
-export const SPOT_KINDS: readonly SpotKind[] = ['spin', 'breathe', 'bob', 'sway']
+export const SPOT_KINDS: readonly SpotKind[] = ['spin', 'breathe', 'bob', 'sway', 'shine']
 
 /** The change on top of the object's pose: a nudge in scene pixels, an extra turn in radians and a size factor. */
 export interface SpotState {
@@ -26,6 +26,8 @@ export interface SpotState {
   dy: number
   angle: number
   scale: number
+  /** Shine: where the light band is across the object, 0 (left edge) to 1 (right edge); absent between sweeps. */
+  shine?: number
 }
 
 export const NO_SPOT: SpotState = { dx: 0, dy: 0, angle: 0, scale: 1 }
@@ -36,10 +38,15 @@ const PERIOD: Record<SpotKind, Record<SpotSpeed, number>> = {
   breathe: { slow: 3, normal: 2, fast: 1.2 },
   bob: { slow: 3, normal: 2, fast: 1.2 },
   sway: { slow: 3, normal: 2, fast: 1.2 },
+  // a sweep, then a rest: the light crosses in the first part of each loop
+  shine: { slow: 4, normal: 3, fast: 2 },
 }
 
+/** Shine: the share of each loop the light takes to cross. */
+const SHINE_SWEEP = 0.3
+
 /** How big the loop is, by strength. Breathe: share of the size; Bob: share of the object's height; Sway: degrees. */
-const AMOUNT: Record<Exclude<SpotKind, 'spin'>, Record<SpotStrength, number>> = {
+const AMOUNT: Record<Exclude<SpotKind, 'spin' | 'shine'>, Record<SpotStrength, number>> = {
   breathe: { subtle: 0.04, normal: 0.08, strong: 0.14 },
   bob: { subtle: 0.06, normal: 0.12, strong: 0.2 },
   sway: { subtle: 4, normal: 8, strong: 14 },
@@ -80,5 +87,7 @@ export function spotAt(spot: SpotMotion | undefined, tMs: number, sceneMs = Infi
     }
     case 'sway':
       return { ...NO_SPOT, angle: (AMOUNT.sway[strength] * Math.PI * wave) / 180 }
+    case 'shine':
+      return phase < SHINE_SWEEP ? { ...NO_SPOT, shine: phase / SHINE_SWEEP } : NO_SPOT
   }
 }
