@@ -332,7 +332,7 @@ describe('the app', () => {
     fireEvent.click(card('Glow Studio'))
     expect(screen.queryByRole('heading', { name: 'What are you making today?' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Undo' }).hasAttribute('disabled')).toBe(true)
-    expect(screen.getByRole('button', { name: /^Orbit$/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Path 1$/ })).toBeTruthy()
   })
 })
 

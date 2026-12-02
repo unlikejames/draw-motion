@@ -63,6 +63,16 @@ export function sizeOfChoice(choice: SizeChoice): Size {
 }
 
 /**
+ * The template pictures, decoded once for the whole visit: coming back to the start screen from the editor shows the tiles
+ * straight away instead of blank screens while the pictures decode again (James, 2 Dec).
+ */
+let sharedTileImages: ImageStore | null = null
+function tileImages(): ImageStore {
+  sharedTileImages ??= new ImageStore()
+  return sharedTileImages
+}
+
+/**
  * The start screen (Figma 360:7525 "Describe it"): the Draw Motion logo; the banner "What are you making today?" with the
  * prompt box (its size chip picks the size for everything, Custom opens the Custom size window 321:6020) and the "Try:"
  * chips; then "Start with a template" with the Continue pill on its right when a project is saved, and the five tiles. A tile
@@ -117,7 +127,7 @@ export function StartScreen({
   // the AI setup is hidden unless AI_ENABLED (src/config.ts): then the band holds the size row instead of the prompt box
   const ai = aiEnabled()
   const opener = useRef<HTMLElement | null>(null)
-  const images = useMemo(() => given ?? new ImageStore(), [given])
+  const images = useMemo(() => given ?? tileImages(), [given])
   const [imageVersion, setImageVersion] = useState(0)
   const [openedAt] = useState(now)
 

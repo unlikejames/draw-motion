@@ -43,7 +43,9 @@ class Layers {
   /** A path with objects riding it, in train order. */
   ride(points: Point[], feel: Feel, m: Partial<MotionSettings>, pauses: PausePoint[], objects: (Omit<MotionObject, 'id' | 'pathId'> & { name: string })[], name?: string): void {
     const id = `p-ride-${++this.n}`
-    const path: Path = { id, points, pauses, feel, motion: motion(m), showLine: true, ...(name ? { name } : {}) }
+    // no name: a template's paths read Path 1, Path 2… like the user's own, until renamed (James, 2 Dec)
+    void name
+    const path: Path = { id, points, pauses, feel, motion: motion(m), showLine: true }
     this.list.push({ path, objects: objects.map((o, i) => ({ ...o, id: `r${this.n}-${i}`, pathId: id }) as MotionObject) })
   }
 
@@ -165,8 +167,9 @@ function drop(format: FormatId): Scene {
   }[format]
   // the radial glow of the background, and the tilted words pattern drifting slowly over it
   L.spot({ x: W / 2, y: H / 2 }, cover('bgDrop', W, H))
-  const patternScale = Math.max(W / IMG.patternWords.width, H / IMG.patternWords.height) * 1.15
-  L.spot({ x: W / 2, y: H / 2 }, picW('patternWords', 'Words pattern', IMG.patternWords.width * patternScale), BOB)
+  // the faded words stay still, exactly as in Figma (James, 2 Dec: the drifting copy looked off)
+  const pattern = format === 'reel' ? 'patternReel' : format === 'post' ? 'patternPost' : 'patternWide'
+  L.spot({ x: W / 2, y: H / 2 }, pic(pattern, 'Words pattern', IMG[pattern].width, IMG[pattern].height))
   const [fx, fy, fs] = f.fresh as [number, number, number]
   L.spot({ x: fx, y: fy }, text('Fresh', fs, cream, { serif: true }))
   const [kx, ky, ks] = f.kicks as [number, number, number]

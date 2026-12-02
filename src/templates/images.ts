@@ -17,7 +17,9 @@ import v2Checker from './assets/v2/checker.png'
 import v2CreamJar from './assets/v2/cream-jar.webp'
 import v2Glow from './assets/v2/glow.webp'
 import v2LipOil from './assets/v2/lip-oil.webp'
-import v2PatternWords from './assets/v2/pattern-words.webp'
+import v2PatternPost from './assets/v2/pattern-post.webp'
+import v2PatternReel from './assets/v2/pattern-reel.webp'
+import v2PatternWide from './assets/v2/pattern-wide.webp'
 import v2Pill from './assets/v2/pill.png'
 import v2RingInner from './assets/v2/ring-inner.png'
 import v2RingOuter from './assets/v2/ring-outer.png'
@@ -55,7 +57,10 @@ export const TEMPLATE_IMAGES_V2 = {
   creamJar: { id: 'tpl2-cream-jar', url: v2CreamJar, width: 720, height: 713 },
   glow: { id: 'tpl2-glow', url: v2Glow, width: 915, height: 915 },
   lipOil: { id: 'tpl2-lip-oil', url: v2LipOil, width: 720, height: 713 },
-  patternWords: { id: 'tpl2-pattern-words', url: v2PatternWords, width: 1080, height: 1920 },
+  // the faded "fresh kicks" words, exported from Figma per format (506:9330, 506:9373, 506:9421), already cut to the scene
+  patternReel: { id: 'tpl2-pattern-reel', url: v2PatternReel, width: 1080, height: 1920 },
+  patternPost: { id: 'tpl2-pattern-post', url: v2PatternPost, width: 1080, height: 1350 },
+  patternWide: { id: 'tpl2-pattern-wide', url: v2PatternWide, width: 1920, height: 1080 },
   pill: { id: 'tpl2-pill', url: v2Pill, width: 286, height: 93 },
   ringInner: { id: 'tpl2-ring-inner', url: v2RingInner, width: 744, height: 744 },
   ringOuter: { id: 'tpl2-ring-outer', url: v2RingOuter, width: 864, height: 864 },

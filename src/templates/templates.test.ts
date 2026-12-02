@@ -87,7 +87,7 @@ describe('templates (R2)', () => {
 
   it('the carousel bags all stop together: each a quarter lap apart, holding at every quarter (Figma 506:9277-9279)', () => {
     for (const format of FORMATS) {
-      const path = buildTemplate('carousel', format).paths.find((p) => p.name === 'Bags')
+      const path = buildTemplate('carousel', format).paths.find((p) => !p.spot)
       if (!path) throw new Error('no bags path')
       const lap = lapLengthMs(path)
       for (const i of [1, 2, 3]) expect(headStartMs(path, i)).toBeCloseTo((i * lap) / 4, -1)
