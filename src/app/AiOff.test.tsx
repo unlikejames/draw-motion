@@ -69,7 +69,7 @@ describe('start screen with the AI off', () => {
     expect(screen.queryByRole('textbox')).toBeNull()
     expect(document.querySelector('.dm-describe, .dm-describe__box, [data-testid="voice-beam"], .dm-diamond')).toBeNull()
     expect(document.body.textContent ?? '').not.toMatch(AI_WORDS)
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('What are you making today?')
+    expect(screen.getByRole('heading', { level: 1, name: 'What are you making today?' }).querySelector('.dm-visually-hidden')?.textContent).toBe('What are you making today?')
   })
 
   it('the size row is part of the band: three formats and Custom size…, Reel picked, as one radio group', () => {

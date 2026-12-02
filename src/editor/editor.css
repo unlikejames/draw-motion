@@ -3294,8 +3294,9 @@
 .dm-start__title {
   position: absolute;
   top: 20px;
-  left: 449.5px;
-  width: 541px;
+  /* centred in the band at any width (James, 2 Dec), as the size pills are */
+  left: 0;
+  width: 100%;
   margin: 0;
   white-space: nowrap;
   font: 800 40px/48px Inter, system-ui, sans-serif;
@@ -6872,4 +6873,25 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   top: 24px;
   left: 50%;
   transform: translateX(-50%);
+}
+/* the typed word in the start title (James, 2 Dec) and its caret: 3 px wide, white, blinking while the word waits */
+.dm-typed__caret {
+  display: inline-block;
+  width: 3px;
+  height: 0.9em;
+  margin-left: 3px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 85%);
+  vertical-align: -0.08em;
+  animation: dm-caret-blink 1s steps(1) infinite;
+}
+@keyframes dm-caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-typed__caret {
+    animation: none;
+  }
 }

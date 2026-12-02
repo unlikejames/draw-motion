@@ -190,7 +190,10 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
       '@keyframes dm-loop-breathe',
       '@keyframes dm-loop-bob',
       '@keyframes dm-loop-sway',
+      // the start title's caret blinks while a word waits (James, 2 Dec), and stops for reduced motion
+      '@keyframes dm-caret-blink',
     ])
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-typed__caret\s*{\s*animation:\s*none/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-looptile:hover \.dm-looptile__icon\s*{\s*animation:\s*none/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-sizemenu-at\s*{\s*animation:\s*dm-sizemenu-fade/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-web-hang,\s*\.dm-web-thread\s*{\s*animation:\s*none !important/)
