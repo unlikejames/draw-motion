@@ -6,6 +6,7 @@ import { IntroGuide } from '../guide/IntroGuide'
 import { browserMemory, devGuideOverride, hasSeen, markSeen } from '../guide/guideMemory'
 import type { GuideMemory } from '../guide/guideMemory'
 import ground from './assets/graveyard/ground.svg'
+import { Haunting } from './Haunting'
 import gravesLeft from './assets/graveyard/left.svg'
 import gravesRight from './assets/graveyard/right.svg'
 import { NightSky } from '../../editor/sky/NightSky'
@@ -229,6 +230,7 @@ export function StartScreen({
       <img className="dm-start__ground" src={ground} alt="" aria-hidden="true" />
       <img className="dm-start__graves dm-start__graves--left" src={gravesLeft} alt="" aria-hidden="true" />
       <img className="dm-start__graves dm-start__graves--right" src={gravesRight} alt="" aria-hidden="true" />
+      <Haunting />
       <header className="dm-start__top">
         <img className="dm-start__logo" src={logo} alt="Draw Motion" width={171} height={51} />
       </header>

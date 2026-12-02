@@ -162,6 +162,13 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
       // "Describe it" (Spec 5, Apple look): the status chip's shimmer, which stops too
       // the shimmering words next to the diamond loader (the loader itself is a canvas that draws one still frame)
       '@keyframes dm-shine',
+      // the start page's haunting: ghosts crossing the sky and the witch gliding between the tombs (James, 2 Dec)
+      '@keyframes dm-ghost-cross',
+      '@keyframes dm-ghost-cross-left',
+      '@keyframes dm-ghost-bob',
+      '@keyframes dm-witch-glide',
+      '@keyframes dm-witch-turn',
+      '@keyframes dm-witch-float',
       '@keyframes dm-guide-in',
       '@keyframes dm-tour-float',
       '@keyframes dm-bubble',
@@ -185,6 +192,7 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-tour__ghost\s*{\s*animation:\s*none !important/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-guide__picture--in\s*{\s*animation:\s*none !important/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-cauldron--bubbling \*\s*{\s*animation:\s*none !important/)
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-haunt__ghost,\s*\.dm-haunt__witch,\s*\.dm-haunt__turn,\s*\.dm-haunt__float\s*{\s*animation:\s*none !important/)
     expect(css).not.toMatch(/prefers-reduced-motion[^{]*{[^}]*\.dm-workspace/) // the scene preview keeps moving
   })
 })
