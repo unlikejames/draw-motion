@@ -29,6 +29,7 @@ import { LABEL_SPACE, ZOOM_STEP, fitView, gridValues, panBy, zoomAt, wheelFactor
 import { sceneToScreen } from './view'
 import type { Box, View } from './view'
 import { setPlayhead } from '../playhead'
+import { hasMotion, useIsPlaying } from '../playback'
 
 export { LABEL_SPACE }
 
@@ -98,7 +99,8 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   const storeApi = useEditorStoreApi()
   const scene = useEditor((s) => s.document)
   const hidden = useEditor((s) => s.hiddenPathIds)
-  const playing = useEditor((s) => s.playing)
+  const playing = useIsPlaying()
+  const motion = useEditor((s) => hasMotion(s.document))
   const selectedPause = useEditor((s) => s.selectedPause)
   // the selected path's line comes on top of the objects, so a new selection redraws the scene
   const selectedPathIds = useEditor((s) => s.selectedPathIds)
@@ -237,6 +239,14 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [playing, draw, showTime])
+  // nothing to animate: the clock rests at 00:00
+  useEffect(() => {
+    if (!motion) {
+      timeRef.current = 0
+      showTime()
+    }
+  }, [motion, showTime])
+
   // a change of speed, feel or pauses (or another scene) shows straight away
   useEffect(() => showTime(), [scene, hidden, showTime])
   const lengthMs = useMemo(() => sceneLengthMs(scene, hidden), [scene, hidden])
