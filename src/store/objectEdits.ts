@@ -10,7 +10,7 @@ export const MAX_OBJECTS_PER_PATH = 12
 export const MIN_SIDE = 8
 export const MAX_SIDE = 4096
 export const MIN_FONT_SIZE = 8
-export const MAX_FONT_SIZE = 400
+export const MAX_FONT_SIZE = 800
 /** A text is one line of at most this many letters (R5.3). */
 export const MAX_TEXT_LENGTH = 40
 /** A new picture's longer side is this share of the scene's shorter side (R3.2). */

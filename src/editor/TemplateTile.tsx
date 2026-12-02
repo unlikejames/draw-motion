@@ -6,6 +6,12 @@ import instagramLogo from './assets/mockup/instagram.svg'
 import roundIcon from './assets/mockup/round-icon.svg'
 import youtubeLogo from './assets/mockup/youtube.svg'
 import { ScenePreview } from './ScenePreview'
+import { FontLibrary } from './fonts/fonts'
+import { useFontVersion, useSceneFonts } from './fonts/FontContext'
+
+/** One font library for every template tile (outside the editor there is no project library yet). */
+const previewFonts = typeof document === 'undefined' ? new FontLibrary(null) : new FontLibrary()
+const EMPTY_SCENE: Scene = { width: 1, height: 1, background: '#000', paths: [], objects: [] }
 import { clipPathOf, ringPath, squirclePath } from '../ui/squirclePath'
 import { Squircle } from '../ui/Squircle'
 
@@ -116,6 +122,9 @@ export function TemplateTile({
   still?: string
 }) {
   const kind = mockupFor(size)
+  // the templates' own fonts (the serif headlines), loaded once for every tile
+  useSceneFonts(previewFonts, scene ?? EMPTY_SCENE)
+  const fontVersion = useFontVersion(previewFonts)
   const outline = blankOutline(size, kind)
   const screen = SCREEN[kind]
   const showStill = Boolean(still) && !playing && kind === 'reel'
@@ -132,7 +141,7 @@ export function TemplateTile({
             {showStill ? (
               <img className="dm-ttile__still" src={still} alt="" width={87} height={154} draggable={false} />
             ) : (
-              <ScenePreview scene={scene} width={screen.width} height={screen.height} images={images} version={version} playing={playing} fit="cover" />
+              <ScenePreview scene={scene} width={screen.width} height={screen.height} images={images} version={version + fontVersion * 1000} playing={playing} fit="cover" />
             )}
           </Mockup>
         ) : (

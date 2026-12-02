@@ -474,7 +474,7 @@ describe('Describe it: setting up (Figma 400:13104)', () => {
       await act(async () => answer({ kind: 'error', line }))
       expect(screen.getByRole('alert').textContent).toBe(line)
       expect(document.querySelector('.dm-start__main--busy')).toBeNull()
-      fireEvent.click(screen.getByRole('button', { name: /^Logo pop$/ }))
+      fireEvent.click(screen.getByRole('button', { name: /^Juicy burgers$/ }))
       expect(onOpen).toHaveBeenCalledTimes(1)
       // typing again takes the line away
       type('shoe 2')

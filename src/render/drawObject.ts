@@ -159,10 +159,10 @@ export function objectSize(ctx: Ctx2D, object: MotionObject): { width: number; h
  * The canvas font for a text: its family first, then Inter (bundled), so a font that has not loaded (or cannot load, offline)
  * is drawn in Inter (R5.10). Quotes and backslashes are dropped from the name so it stays one safe CSS string.
  */
-export function textFont(object: { fontWeight: number; fontSize: number; fontFamily?: string }): string {
+export function textFont(object: { fontWeight: number; fontSize: number; fontFamily?: string; fontStyle?: 'italic' }): string {
   const family = (object.fontFamily ?? '').replace(/["\\]/g, '').trim()
   const stack = family && family !== 'Inter' ? `"${family}", Inter, sans-serif` : 'Inter, sans-serif'
-  return `${object.fontWeight} ${object.fontSize}px ${stack}`
+  return `${object.fontStyle === 'italic' ? 'italic ' : ''}${object.fontWeight} ${object.fontSize}px ${stack}`
 }
 
 /** The object's own extra turn, in radians (0 when it has none or a bad number). */

@@ -40,15 +40,15 @@ describe('New scene window (Figma 05, 90:1120; R8.2)', () => {
     expect(d.getByRole('button', { name: '+ Custom size' })).toBeTruthy()
     expect(within(d.getByRole('radiogroup', { name: 'Templates' })).getAllByRole('radio').map((r) => r.getAttribute('aria-label'))).toEqual([
       'Blank canvas',
-      'Product reveal',
-      'Price-tag drop',
-      'Phone slide-in',
-      'Logo pop',
+      'New this week',
+      'Fresh kicks',
+      'Glow Studio',
+      'Juicy burgers',
     ])
     expect((d.getByRole('textbox') as HTMLInputElement).value).toBe('Scene 2')
-    expect(d.getByRole('radio', { name: 'Product reveal' }).getAttribute('aria-checked')).toBe('true') // as in Figma 05
+    expect(d.getByRole('radio', { name: 'New this week' }).getAttribute('aria-checked')).toBe('true') // as in Figma 05
     expect(d.getByText('1920 × 1080 px')).toBeTruthy()
-    fireEvent.click(d.getByRole('radio', { name: 'Product reveal' }))
+    fireEvent.click(d.getByRole('radio', { name: 'Fresh kicks' }))
     // no line about the template (James, 28 Nov): its name only
     expect(d.queryByText(/Swoops in on a curved path/)).toBeNull()
     expect(dialog().querySelector('.dm-newscene__about')).toBeNull()
@@ -68,7 +68,7 @@ describe('New scene window (Figma 05, 90:1120; R8.2)', () => {
     expect(Number((box.querySelector('.dm-ttile') as HTMLElement).style.zoom) * 188).toBeCloseTo(136, 2)
     expect(box.querySelectorAll('.dm-ttile--glass')).toHaveLength(5)
     // the chosen one has the picked edge
-    expect(d.getByRole('radio', { name: 'Product reveal' }).querySelector('.dm-ttile--picked')).toBeTruthy()
+    expect(d.getByRole('radio', { name: 'New this week' }).querySelector('.dm-ttile--picked')).toBeTruthy()
     expect(box.querySelectorAll('.dm-ttile--picked')).toHaveLength(1)
     fireEvent.click(d.getByRole('radio', { name: 'Post 4:5' }))
     expect(d.getByText('1080 × 1350 px')).toBeTruthy()
@@ -84,13 +84,13 @@ describe('New scene window (Figma 05, 90:1120; R8.2)', () => {
     openWindow()
     const d = within(dialog())
     fireEvent.click(d.getByRole('radio', { name: 'Post 4:5' }))
-    fireEvent.click(d.getByRole('radio', { name: 'Logo pop' }))
+    fireEvent.click(d.getByRole('radio', { name: 'Juicy burgers' }))
     fireEvent.change(d.getByRole('textbox'), { target: { value: 'Ending' } })
     fireEvent.click(d.getByRole('button', { name: 'Create scene' }))
     expect(screen.queryByRole('dialog', { name: 'New scene' })).toBeNull()
     const s = store.getState()
     expect(s.scenes.map((x) => x.name)).toEqual(['Scene 1', 'Ending'])
-    expect(s.document).toEqual(buildTemplate('logo-pop', 'post'))
+    expect(s.document).toEqual(buildTemplate('winding-rise', 'post'))
     expect(s.undoStack).toHaveLength(0)
     expect(screen.getByText('Ending', { selector: '.dm-stage__label--on .dm-stage__name' })).toBeTruthy() // the label above the canvas (R8.4)
     // added to the right of the last scene (Figma 324:6125)

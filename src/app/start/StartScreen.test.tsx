@@ -61,7 +61,7 @@ describe('start screen (Figma 00, R1)', () => {
     expect(screen.queryByText(/Best for/)).toBeNull()
     expect(screen.getByRole('heading', { level: 2, name: 'Start with a template' })).toBeTruthy()
     const cards = screen.getAllByRole('listitem').map((li) => li.textContent)
-    expect(cards).toEqual(['Blank canvas', 'Product reveal', 'Price-tag drop', 'Phone slide-in', 'Logo pop'])
+    expect(cards).toEqual(['Blank canvas', 'New this week', 'Fresh kicks', 'Glow Studio', 'Juicy burgers'])
   })
 
   it('every tile is a 188 square with a flat screen at the picked size; Blank is a dashed outline with a +', () => {
@@ -106,8 +106,8 @@ describe('start screen (Figma 00, R1)', () => {
     expect(screen.getByRole('menuitemradio', { name: 'Wide 16:9' }).getAttribute('aria-checked')).toBe('true')
     expect(screen.getByRole('menuitemradio', { name: 'Reel 9:16' }).getAttribute('aria-checked')).toBe('false')
     fireEvent.click(sizeChip())
-    fireEvent.click(card('Product reveal'))
-    expect(onOpen).toHaveBeenCalledWith({ template: 'product-reveal', scene: buildTemplate('product-reveal', 'wide') })
+    fireEvent.click(card('Fresh kicks'))
+    expect(onOpen).toHaveBeenCalledWith({ template: 'drop', scene: buildTemplate('drop', 'wide') })
     fireEvent.click(card('Blank canvas'))
     expect(onOpen.mock.calls[1]?.[0].scene).toMatchObject({ width: 1920, height: 1080, paths: [], objects: [] })
   })
@@ -146,14 +146,14 @@ describe('start screen (Figma 00, R1)', () => {
 
   it('hovering or focusing a template card shows the purple edge and "Use template"', () => {
     setup()
-    fireEvent.pointerEnter(card('Price-tag drop'))
-    expect(within(card('Price-tag drop')).getByText('Use template')).toBeTruthy()
-    expect(card('Price-tag drop').querySelector('.dm-ttile--hover')).toBeTruthy()
-    fireEvent.pointerLeave(card('Price-tag drop'))
+    fireEvent.pointerEnter(card('New this week'))
+    expect(within(card('New this week')).getByText('Use template')).toBeTruthy()
+    expect(card('New this week').querySelector('.dm-ttile--hover')).toBeTruthy()
+    fireEvent.pointerLeave(card('New this week'))
     expect(screen.queryByText('Use template')).toBeNull()
-    expect(card('Price-tag drop').querySelector('.dm-ttile--hover')).toBeNull()
-    fireEvent.focus(card('Logo pop'))
-    expect(within(card('Logo pop')).getByTestId('template-hover')).toBeTruthy()
+    expect(card('New this week').querySelector('.dm-ttile--hover')).toBeNull()
+    fireEvent.focus(card('Juicy burgers'))
+    expect(within(card('Juicy burgers')).getByTestId('template-hover')).toBeTruthy()
     fireEvent.pointerEnter(card('Blank canvas'))
     expect(within(card('Blank canvas')).getByText('Use template')).toBeTruthy()
   })
@@ -172,7 +172,7 @@ describe('start screen (Figma 00, R1)', () => {
     const onContinue = vi.fn()
     const project = {
       version: 1 as const,
-      scenes: [{ id: 's1', name: "Mary's sneaker reel", scene: buildTemplate('product-reveal', 'reel'), hiddenPathIds: [] }],
+      scenes: [{ id: 's1', name: "Mary's sneaker reel", scene: buildTemplate('drop', 'reel'), hiddenPathIds: [] }],
       currentSceneId: 's1',
       moreOptionsOpen: false,
       recentColours: [],
@@ -329,10 +329,10 @@ describe('the app', () => {
   it('opens on the start screen; a template opens the editor with a fresh history (R2.4)', async () => {
     render(<App storage={new MemoryStorage()} />)
     expect(await screen.findByRole('heading', { name: 'What are you making today?' })).toBeTruthy()
-    fireEvent.click(card('Phone slide-in'))
+    fireEvent.click(card('Glow Studio'))
     expect(screen.queryByRole('heading', { name: 'What are you making today?' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Undo' }).hasAttribute('disabled')).toBe(true)
-    expect(screen.getByRole('button', { name: /^Path 1$/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Orbit$/ })).toBeTruthy()
   })
 })
 

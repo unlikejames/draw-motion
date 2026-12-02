@@ -26,11 +26,11 @@ afterEach(() => {
 })
 
 /**
- * The demo story (product.md): Mary sells sneakers on Instagram. She picks Reel 9:16, opens the Product reveal template, swaps
+ * The demo story (product.md): Mary sells sneakers on Instagram. She picks Reel 9:16, opens the Fresh kicks template, swaps
  * in her shoe photo, and exports an MP4. The export is faked at the encoder (jsdom has no WebCodecs); what it is asked to draw
  * is checked.
  */
-describe('demo story: Reel, Product reveal, swap the shoe, export MP4', () => {
+describe('demo story: Reel, Fresh kicks, swap the shoe, export MP4', () => {
   it('works end to end, and her work is kept', async () => {
     const drawn: Scene[] = []
     vi.spyOn(realDeps, 'detect').mockResolvedValue({ kind: 'mp4', codec: 'avc1.640028', bitrate: 1 })
@@ -43,9 +43,9 @@ describe('demo story: Reel, Product reveal, swap the shoe, export MP4', () => {
     const storage = new MemoryStorage()
     render(<App storage={storage} />)
 
-    // 1. the start screen: Reel 9:16 is already chosen; she opens Product reveal
+    // 1. the start screen: Reel 9:16 is already chosen; she opens Fresh kicks
     expect((await screen.findByRole('button', { name: /^Size: / })).textContent).toBe('Reel 9:16')
-    fireEvent.click(screen.getByRole('button', { name: /^Product reveal$/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Fresh kicks$/ }))
 
     // 2. the editor shows the template; she picks the sneaker and swaps in her photo
     fireEvent.click(await screen.findByRole('button', { name: 'Select Sneaker' }))
@@ -67,12 +67,12 @@ describe('demo story: Reel, Product reveal, swap the shoe, export MP4', () => {
     // what was drawn: her photo, not the template's sneaker, on the reveal path, in a Reel
     const scene = drawn[0]
     expect(scene).toMatchObject({ width: 1080, height: 1920 })
-    const photo = scene?.objects.find((o) => o.kind === 'image')
+    const photo = scene?.objects.find((o) => o.name === 'Marys red sneaker')
     expect(photo?.kind === 'image' && photo.imageId).toBe('picture-1')
     expect(photo?.kind === 'image' && photo.imageId).not.toBe(TEMPLATE_IMAGES.sneaker.id)
 
     // her work and her photo are kept in the browser
     await waitFor(() => expect(storage.images.has('picture-1')).toBe(true))
-    await waitFor(() => expect(storage.project?.scenes[0]?.scene.objects[0]).toMatchObject({ imageId: 'picture-1', name: 'Marys red sneaker' }))
+    await waitFor(() => expect(storage.project?.scenes[0]?.scene.objects.find((o) => o.name === 'Marys red sneaker')).toMatchObject({ imageId: 'picture-1' }))
   })
 })

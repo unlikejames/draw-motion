@@ -163,6 +163,11 @@ export type EditorStore = EditorState & EditorActions
 export type EditorStoreApi = StoreApi<EditorStore>
 
 /** True when two scenes hold the same data. Edit functions return the same object when nothing changed. */
+/** The top path that is a real line (not one made for an object on the spot): what a fresh scene starts with selected. */
+function firstRealPath(paths: readonly { id: string; spot?: boolean }[]): string | null {
+  return paths.find((p) => !p.spot)?.id ?? null
+}
+
 export function sameScene(a: Scene, b: Scene): boolean {
   return a === b || JSON.stringify(a) === JSON.stringify(b)
 }
@@ -194,7 +199,7 @@ function repairSelection(view: ViewState, scene: Scene): SelectionFields {
     if (still.length === 1) return { ...onePath(still[0] as string), selectedPause: null, selectedPauseObjectId: null }
   }
   const keepPath = view.selectedPathId !== null && scene.paths.some((p) => p.id === view.selectedPathId)
-  const pathId = keepPath ? view.selectedPathId : (scene.paths[0]?.id ?? null)
+  const pathId = keepPath ? view.selectedPathId : firstRealPath(scene.paths)
   const pause = view.selectedPause
   const path = pause ? scene.paths.find((p) => p.id === pause.pathId) : undefined
   if (!pause || !path || pause.index >= path.pauses.length) {
@@ -263,7 +268,7 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       undoStack: [],
       redoStack: [],
       gestureStart: null,
-      ...onePath(initial.paths[0]?.id ?? null),
+      ...onePath(firstRealPath(initial.paths)),
       selectedPause: null,
       selectedPauseObjectId: null,
       tool: 'move',
@@ -435,7 +440,7 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
         set({
           scenes: slots,
           ...onCanvas(slot),
-          ...onePath(slot.document.paths[0]?.id ?? null),
+          ...onePath(firstRealPath(slot.document.paths)),
           moreOptionsOpen: project.moreOptionsOpen,
           recentColours: project.recentColours.slice(0, 6),
         })

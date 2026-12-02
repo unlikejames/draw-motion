@@ -43,6 +43,8 @@ export type MotionObject =
       fontWeight: number
       fill: string
       fontFamily?: string
+      /** Italic (the templates' serif headlines). Absent: upright. */
+      fontStyle?: 'italic'
       /** How the lines sit in the text's box. Absent: centre. */
       textAlign?: TextAlign
       /** The text wraps to lines no wider than this, in scene pixels. Absent: one line. */

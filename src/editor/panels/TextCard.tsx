@@ -117,7 +117,7 @@ export function TextCard({ object, name }: { object: TextObject; name: string })
             value={Math.round(object.fontSize)}
             step={2}
             min={12}
-            max={200}
+            max={MAX_FONT_SIZE}
             format={(v) => String(v)}
             wide
             onChange={(fontSize) => edit(updateObject(object.id, { fontSize }))}

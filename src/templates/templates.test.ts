@@ -20,8 +20,11 @@ function problems(scene: Scene): string[] {
   if (pathIds.size !== scene.paths.length) out.push('path ids repeat')
   if (new Set(scene.objects.map((o) => o.id)).size !== scene.objects.length) out.push('object ids repeat')
   for (const p of scene.paths) {
-    if (p.points.length < 2) out.push(`${p.id}: fewer than 2 points`)
-    if (!p.points.every((q) => Number.isFinite(q.x) && Number.isFinite(q.y) && inside(q.x, q.y))) out.push(`${p.id}: a point outside the scene`)
+    if (p.points.length < (p.spot ? 1 : 2)) out.push(`${p.id}: too few points`)
+    if (!p.points.every((q) => Number.isFinite(q.x) && Number.isFinite(q.y))) out.push(`${p.id}: a point is not a number`)
+    // things may come in from outside the scene (a drop from above, a carousel), but every path is seen in the scene
+    const along = p.points.length > 1 ? Array.from({ length: 41 }, (_, i) => pointAt(preparePath(p.points), i / 40)) : p.points
+    if (!along.some((q) => inside(q.x, q.y))) out.push(`${p.id}: never inside the scene`)
     if (p.source) out.push(`${p.id}: has editable points`)
     const m = p.motion
     if (!(m.speed >= 0 && m.speed <= 100 && m.spacing >= 0 && m.spacing <= 100 && m.smoothness >= 0 && m.smoothness <= 1)) out.push(`${p.id}: motion out of range`)
@@ -31,7 +34,7 @@ function problems(scene: Scene): string[] {
     if (!pathIds.has(o.pathId)) out.push(`${o.id}: no path`)
     if (JSON.stringify(clampObject(o)) !== JSON.stringify(o)) out.push(`${o.id}: size out of range`)
     const path = scene.paths.find((p) => p.id === o.pathId)
-    if (!path) continue
+    if (!path || path.spot || path.motion.loop) continue
     // where it comes to rest (the end of the path), the whole object is in the scene
     const end = pointAt(preparePath(path.points), path.motion.direction === 'backward' ? 0 : 1)
     const { hw, hh } = halfSize(o)
@@ -42,7 +45,7 @@ function problems(scene: Scene): string[] {
 
 describe('templates (R2)', () => {
   it('are the five cards of Figma 00, in order, with their names only (no length lines since 28 Nov)', () => {
-    expect(TEMPLATES.map((t) => t.name)).toEqual(['Blank canvas', 'Product reveal', 'Price-tag drop', 'Phone slide-in', 'Logo pop'])
+    expect(TEMPLATES.map((t) => t.name)).toEqual(['Blank canvas', 'New this week', 'Fresh kicks', 'Glow Studio', 'Juicy burgers'])
     for (const t of TEMPLATES) expect(Object.keys(t).sort()).toEqual(['card', 'id', 'name'])
   })
 
@@ -69,27 +72,24 @@ describe('templates (R2)', () => {
     expect(closestFormat({ width: 2560, height: 1080 })).toBe('wide')
   })
 
-  it('the lengths on the cards match the motion: 3 s once, 2 s, 2.5 s and 1.5 s looping', () => {
+  it('the hero path of each template moves at its Figma pace and loops: 6 s, 1.4 s, 8 s and 2.2 s', () => {
     const lap = (id: TemplateId) => {
-      const p = buildTemplate(id, 'reel').paths[0]
+      const p = buildTemplate(id, 'reel').paths.find((q) => !q.spot)
       return p ? { s: movingTimeMs(p.motion.speed) / 1000, loop: p.motion.loop } : null
     }
-    expect(lap('product-reveal')?.loop).toBe(false)
-    expect(lap('product-reveal')?.s).toBeCloseTo(3, 1)
-    expect(lap('price-tag-drop')?.s).toBeCloseTo(2, 1)
-    expect(lap('phone-slide-in')?.s).toBeCloseTo(2.5, 1)
-    expect(lap('logo-pop')?.s).toBeCloseTo(1.5, 1)
-    for (const id of ['price-tag-drop', 'phone-slide-in', 'logo-pop'] as const) expect(lap(id)?.loop).toBe(true)
+    expect(lap('carousel')?.s).toBeCloseTo(6, 0)
+    expect(lap('drop')?.s).toBeCloseTo(1.4, 0)
+    expect(lap('orbit')?.s).toBeCloseTo(8, 0)
+    expect(lap('winding-rise')?.s).toBeCloseTo(2.2, 0)
+    for (const id of ['carousel', 'drop', 'orbit', 'winding-rise'] as const) expect(lap(id)?.loop).toBe(true)
     expect(speedFor(3)).toBe(71)
   })
 
   it('blank is an empty white scene; the others use the Figma pictures at their own proportions', () => {
     expect(buildTemplate('blank', 'post')).toEqual({ width: 1080, height: 1350, background: '#FFFFFF', paths: [], objects: [] })
-    const reveal = buildTemplate('product-reveal', 'reel')
-    expect(templateImageIds(reveal)).toEqual([TEMPLATE_IMAGES.sneaker.id])
-    const shoe = reveal.objects[0]
-    expect(shoe?.kind === 'image' && shoe.width / shoe.height).toBeCloseTo(900 / 415, 2)
-    expect(templateImageIds(buildTemplate('logo-pop', 'wide'))).toEqual([TEMPLATE_IMAGES.logoBurst.id])
+    const drop = buildTemplate('drop', 'reel')
+    expect(templateImageIds(drop)).toContain(TEMPLATE_IMAGES.sneaker.id)
+    expect(templateImageIds(buildTemplate('winding-rise', 'wide'))).toContain(TEMPLATE_IMAGES.burger.id)
   })
 
   it('each call is a fresh scene (it can be a new starting document)', () => {

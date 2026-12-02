@@ -32,12 +32,12 @@ describe('keyboard sizing and turning of an object (James, 2026-11-25; keys wire
     expect(nudged(word, 'bigger')).toMatchObject({ fontSize: 48 * SIZE_STEP })
   })
 
-  it('never below 8 px or above 4096 px (text: 400)', () => {
+  it('never below 8 px or above 4096 px (text: 800)', () => {
     const tiny: MotionObject = { ...photo, width: MIN_OBJECT_SIZE, height: MIN_OBJECT_SIZE }
     expect(nudged(tiny, 'smaller')).toBe(tiny)
     const huge: MotionObject = { ...photo, width: MAX_SIDE, height: 100 }
     expect(nudged(huge, 'bigger')).toBe(huge)
-    const big = nudged({ ...word, fontSize: 390 } as MotionObject, 'bigger')
+    const big = nudged({ ...word, fontSize: 790 } as MotionObject, 'bigger')
     expect(big.kind === 'text' ? big.fontSize : 0).toBeCloseTo(MAX_FONT_SIZE, 9)
   })
 

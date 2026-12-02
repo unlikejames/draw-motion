@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { buildTemplate } from '../templates/templates'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import fc from 'fast-check'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -155,8 +156,8 @@ describe('the app with a saved project (R11.2, R11.4)', () => {
     const storage = new MemoryStorage()
     await storage.saveImage('picture-1', new Blob(['x'], { type: 'image/png' }))
     render(<App storage={storage} />)
-    fireEvent.click(await screen.findByRole('button', { name: /^Logo pop$/ }))
-    await waitFor(() => expect(storage.project?.scenes[0]?.scene.background).toBe('#FEF3C7'))
+    fireEvent.click(await screen.findByRole('button', { name: /^Juicy burgers$/ }))
+    await waitFor(() => expect(storage.project?.scenes[0]?.scene.background).toEqual(buildTemplate('winding-rise', 'reel').background))
     expect(storage.images.size).toBe(0)
   })
 

@@ -27,7 +27,7 @@ function fakeEnv(fails: string[] = []): FontEnv & { urls: string[] } {
   const urls: string[] = []
   return {
     urls,
-    addStylesheet: (url) => urls.push(url),
+    addStylesheet: (url) => void urls.push(url),
     load: (font) => Promise.resolve(!fails.some((f) => font.includes(`"${f}"`))),
   }
 }
@@ -163,7 +163,8 @@ describe('Font menu (Figma 258:5828)', () => {
 
 describe('fonts', () => {
   it('builds the Google Fonts address with every weight the family has', () => {
-    expect(fontCssUrl('Playfair Display', [700, 400])).toBe('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap')
+    expect(fontCssUrl('Poppins', [700, 400])).toBe('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap')
+    expect(fontCssUrl('Playfair Display', [700, 400])).toBe('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap')
     expect(searchFamilies([['Abel', [400]], ['Lobster', [400]]], '  LOB ')).toEqual([['Lobster', [400]]])
   })
 

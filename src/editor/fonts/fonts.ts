@@ -58,28 +58,51 @@ export function weightAfterSwitch(weight: number, weights: readonly number[]): n
 /** The Google Fonts stylesheet for one family, every weight it has, `display=swap`. */
 export function fontCssUrl(family: string, weights: readonly number[]): string {
   const name = encodeURIComponent(family).replace(/%20/g, '+')
-  const list = [...new Set(weights)].sort((a, b) => a - b).join(';')
-  return `https://fonts.googleapis.com/css2?family=${name}:wght@${list}&display=swap`
+  const sorted = [...new Set(weights)].sort((a, b) => a - b)
+  if (ITALIC_FAMILIES.has(family)) {
+    // the upright and the italic faces in one stylesheet (the templates' headlines mix them)
+    const pairs = [...sorted.map((w) => `0,${w}`), ...sorted.map((w) => `1,${w}`)].join(';')
+    return `https://fonts.googleapis.com/css2?family=${name}:ital,wght@${pairs}&display=swap`
+  }
+  return `https://fonts.googleapis.com/css2?family=${name}:wght@${sorted.join(';')}&display=swap`
 }
+
+/** Families whose italic is loaded too (each has an italic for every weight it has): the templates' serifs. */
+export const ITALIC_FAMILIES: ReadonlySet<string> = new Set(['DM Serif Display', 'Playfair Display', 'Instrument Serif'])
 
 /** How long a font may take to load before it counts as missing (offline). */
 export const FONT_TIMEOUT_MS = 8000
 
 export interface FontEnv {
-  /** Adds the stylesheet link once. */
-  addStylesheet(url: string): void
+  /** Adds the stylesheet link once; resolves when its @font-face rules are in (or it failed). */
+  addStylesheet(url: string): void | Promise<void>
   /** Resolves true when a face for this CSS font string is ready. */
   load(font: string): Promise<boolean>
 }
 
+/** The font stylesheets added so far, each with the promise of its rules being in. */
+const stylesheets = new Map<string, Promise<void>>()
+
 const browserEnv = (): FontEnv => ({
   addStylesheet(url) {
-    if (document.querySelector(`link[data-font-url="${CSS.escape(url)}"]`)) return
+    const known = stylesheets.get(url)
+    if (known) return known
     const link = document.createElement('link')
     link.rel = 'stylesheet'
     link.href = url
     link.dataset.fontUrl = url
+    // document.fonts.load finds no face until the @font-face rules have arrived, so the load waits for them
+    // (never longer than the font timeout, and not at all where there is no font loading, as in tests)
+    const ready = !('fonts' in document)
+      ? Promise.resolve()
+      : new Promise<void>((resolve) => {
+          link.onload = () => resolve()
+          link.onerror = () => resolve()
+          setTimeout(resolve, FONT_TIMEOUT_MS)
+        })
+    stylesheets.set(url, ready)
     document.head.appendChild(link)
+    return ready
   },
   async load(font) {
     if (!('fonts' in document)) return false
@@ -242,14 +265,21 @@ export class FontLibrary {
       try {
         const weights = await this.weightsOf(family)
         if (!weights || weights.length === 0) return false
-        env.addStylesheet(fontCssUrl(family, weights))
+        await env.addStylesheet(fontCssUrl(family, weights))
         const timeout = new Promise<boolean>((resolve) => setTimeout(() => resolve(false), FONT_TIMEOUT_MS))
-        const ok = await Promise.race([env.load(`${regularWeight(weights)} 16px "${family}"`), timeout])
-        if (ok) {
+        const faces = [env.load(`${regularWeight(weights)} 16px "${family}"`)]
+        if (ITALIC_FAMILIES.has(family)) faces.push(env.load(`italic ${regularWeight(weights)} 16px "${family}"`))
+        const loaded = Promise.all(faces).then((all) => all[0] === true)
+        const markReady = () => {
+          if (this.ready.has(family)) return
           this.ready.add(family)
           this.current += 1
           for (const l of this.listeners) l()
         }
+        const ok = await Promise.race([loaded, timeout])
+        if (ok) markReady()
+        // too slow for now (drawn in Inter meanwhile), but when it does arrive, everything redraws in it
+        else void loaded.then((late) => late && markReady(), () => undefined)
         return ok
       } catch {
         return false
@@ -263,7 +293,13 @@ export class FontLibrary {
 /** Every text font a scene uses (Inter left out: it is bundled). */
 export function fontsInScene(scene: Scene): string[] {
   const names = new Set<string>()
-  for (const o of scene.objects) if (o.kind === 'text' && o.fontFamily && o.fontFamily !== 'Inter') names.add(o.fontFamily)
+  const walk = (list: readonly Scene['objects'][number][]) => {
+    for (const o of list) {
+      if (o.kind === 'text' && o.fontFamily && o.fontFamily !== 'Inter') names.add(o.fontFamily)
+      else if (o.kind === 'group') walk(o.children)
+    }
+  }
+  walk(scene.objects)
   return [...names].sort()
 }
 

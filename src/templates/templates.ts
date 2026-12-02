@@ -1,14 +1,16 @@
-import { scaledBy } from '../store/objectEdits'
+import { clampObject, scaledBy } from '../store/objectEdits'
 import type { Feel, MotionSettings, Path, PausePoint, Point } from '../engine'
 import { FORMAT_SIZES } from '../render/scene'
 import type { FormatId, MotionObject, Scene } from '../render/scene'
 import { TEMPLATE_IMAGES } from './images'
+import { V2_BUILDERS } from './v2'
+import { imageIdsOf } from '../render/scene'
 
 /**
  * The templates of the start screen (Figma 00 "Start with a template" 78:636), as data only (R2.1): paths are plain point
  * lists (no editable points), with their objects, feel, motion settings and pauses, laid out for each format.
  */
-export type TemplateId = 'blank' | 'product-reveal' | 'price-tag-drop' | 'phone-slide-in' | 'logo-pop'
+export type TemplateId = 'blank' | 'carousel' | 'drop' | 'orbit' | 'winding-rise' | 'product-reveal' | 'price-tag-drop' | 'phone-slide-in' | 'logo-pop'
 
 export interface TemplateInfo {
   id: TemplateId
@@ -22,10 +24,11 @@ export interface TemplateInfo {
 // text); the name says enough, and the tile shows the motion.
 export const TEMPLATES: readonly TemplateInfo[] = [
   { id: 'blank', name: 'Blank canvas', card: '#292524' },
-  { id: 'product-reveal', name: 'Product reveal', card: '#2B2724' },
-  { id: 'price-tag-drop', name: 'Price-tag drop', card: '#EDE7FF' },
-  { id: 'phone-slide-in', name: 'Phone slide-in', card: '#FDE9D7' },
-  { id: 'logo-pop', name: 'Logo pop', card: '#FEF3C7' },
+  // the four of 2 Dec (Figma 506:9269); the first four stay buildable for old links, but are no longer offered
+  { id: 'carousel', name: 'New this week', card: '#F0E4D5' },
+  { id: 'drop', name: 'Fresh kicks', card: '#EE4710' },
+  { id: 'orbit', name: 'Glow Studio', card: '#B5C2A8' },
+  { id: 'winding-rise', name: 'Juicy burgers', card: '#FFC21F' },
 ]
 
 /** The speed for a moving time of `seconds` (tech.md: moving time ms = 10000 − speed × 98), rounded to a whole step. */
@@ -149,10 +152,20 @@ function logoPop({ width: W, height: H }: Size): Scene {
 
 const builders: Record<TemplateId, (size: Size) => Scene> = {
   blank: ({ width, height }) => ({ width, height, background: '#FFFFFF', paths: [], objects: [] }),
+  carousel: ({ width, height }) => V2_BUILDERS.carousel(formatOf(width, height)),
+  drop: ({ width, height }) => V2_BUILDERS.drop(formatOf(width, height)),
+  orbit: ({ width, height }) => V2_BUILDERS.orbit(formatOf(width, height)),
+  'winding-rise': ({ width, height }) => V2_BUILDERS.windingRise(formatOf(width, height)),
   'product-reveal': productReveal,
   'price-tag-drop': priceTagDrop,
   'phone-slide-in': phoneSlideIn,
   'logo-pop': logoPop,
+}
+
+/** The preset format of exactly this size. */
+function formatOf(width: number, height: number): FormatId {
+  const ids: FormatId[] = ['reel', 'post', 'wide']
+  return ids.find((id) => FORMAT_SIZES[id].width === width && FORMAT_SIZES[id].height === height) ?? closestFormat({ width, height })
 }
 
 /** The format whose shape is closest to `size` (by aspect ratio), for Custom (R2.3). */
@@ -172,6 +185,15 @@ export function closestFormat(size: Size): FormatId {
   return best
 }
 
+/** Sizes to 1/100 px, so a size that lands on a limit sits exactly on it. */
+function tidy(o: MotionObject): MotionObject {
+  const r = (n: number) => Math.round(n * 100) / 100
+  if (o.kind === 'image') return { ...o, width: r(o.width), height: r(o.height) }
+  if (o.kind === 'shape') return o.height === undefined ? { ...o, size: r(o.size) } : { ...o, size: r(o.size), height: r(o.height) }
+  if (o.kind === 'text') return { ...o, fontSize: r(o.fontSize) }
+  return { ...o, children: o.children.map((c) => ({ ...(tidy(c) as typeof c), at: c.at })) }
+}
+
 /** The scene scaled by `k` and moved by `offset`, sized `size`. Objects scale with it. */
 function fitInto(scene: Scene, size: Size, k: number, offset: Point): Scene {
   const at = (p: Point): Point => ({ x: round(p.x * k + offset.x), y: round(p.y * k + offset.y) })
@@ -180,12 +202,8 @@ function fitInto(scene: Scene, size: Size, k: number, offset: Point): Scene {
     width: size.width,
     height: size.height,
     paths: scene.paths.map((p) => ({ ...p, points: p.points.map(at) })),
-    objects: scene.objects.map((o): MotionObject => {
-      if (o.kind === 'image') return { ...o, width: round(o.width * k), height: round(o.height * k) }
-      if (o.kind === 'shape') return o.height === undefined ? { ...o, size: round(o.size * k) } : { ...o, size: round(o.size * k), height: round(o.height * k) }
-      if (o.kind === 'group') return scaledBy(o, k)
-      return { ...o, fontSize: Math.max(8, Math.round(o.fontSize * k)) }
-    }),
+    // scaled with the scene, then kept within the sizes the editor allows (a tiny custom size keeps small things readable)
+    objects: scene.objects.map((o): MotionObject => tidy(clampObject(tidy(scaledBy(o, k))))),
   }
 }
 
@@ -204,5 +222,5 @@ export function buildTemplate(id: TemplateId, format: FormatId | Size): Scene {
 /** The picture ids a scene uses that are template pictures (so the editor knows what to load). */
 export function templateImageIds(scene: Scene): string[] {
   const ids = new Set<string>(Object.values(TEMPLATE_IMAGES).map((i) => i.id))
-  return [...new Set(scene.objects.flatMap((o) => (o.kind === 'image' && ids.has(o.imageId) ? [o.imageId] : [])))]
+  return [...new Set(imageIdsOf(scene.objects).filter((id) => ids.has(id)))]
 }

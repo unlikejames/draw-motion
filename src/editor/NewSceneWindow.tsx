@@ -91,7 +91,7 @@ export function NewSceneWindow({ onClose }: { onClose: () => void }) {
     height: current.height,
   });
   // Figma 05 (90:1120) opens with Product reveal chosen and playing
-  const [template, setTemplate] = useState<TemplateId>("product-reveal");
+  const [template, setTemplate] = useState<TemplateId>("carousel");
   const [name, setName] = useState(() => nextSceneName(slots));
   const [paused, setPaused] = useState(prefersReducedMotion());
   const dialog = useRef<HTMLDivElement>(null);

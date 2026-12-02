@@ -15,7 +15,7 @@ export const SIZE_STEP = 1.1
 export const TURN_STEP_DEG = 15
 /** The largest side (px) of a picture or shape, and the largest text size. */
 export const MAX_SIDE = 4096
-export const MAX_FONT_SIZE = 400
+export const MAX_FONT_SIZE = 800
 
 /** The keys and what they do. Cmd or Ctrl with + and - stays the zoom; typing in a field leaves them alone. */
 export function objectKeyFor(e: { key: string; metaKey: boolean; ctrlKey: boolean; altKey?: boolean }): ObjectKey | null {

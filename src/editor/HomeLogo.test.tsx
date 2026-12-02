@@ -9,6 +9,7 @@ import { MemoryStorage } from '../store/projectStorage'
 import logoSvg from './assets/logo-editor.svg?raw'
 import { Editor } from './Editor'
 import { HOME_TIP } from './LeftPanel'
+import { buildTemplate } from '../templates/templates'
 import { makeSampleScene } from './sampleScene'
 
 beforeEach(() => {
@@ -62,14 +63,14 @@ describe('the logo in the editor (Figma 314:5615, hover 314:7530; R11.4)', () =>
   it('goes straight back to the start screen; the work is saved and the Continue pill brings it back', async () => {
     const storage = new MemoryStorage()
     render(<App storage={storage} />)
-    fireEvent.click(await screen.findByRole('button', { name: /^Logo pop$/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Juicy burgers$/ }))
     // a change that is still waiting to be saved
     const undo = screen.getByRole('button', { name: 'Undo' })
     expect(undo.hasAttribute('disabled')).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: HOME_TIP }))
     expect(await screen.findByRole('heading', { name: 'What are you making today?' })).toBeTruthy()
     expect(await screen.findByRole('button', { name: /^Continue / })).toBeTruthy()
-    expect(storage.project?.scenes[0]?.scene.background).toBe('#FEF3C7')
+    expect(storage.project?.scenes[0]?.scene.background).toEqual(buildTemplate('winding-rise', 'reel').background)
     fireEvent.click(screen.getByRole('button', { name: /^Continue / }))
     expect(await screen.findByRole('button', { name: HOME_TIP })).toBeTruthy()
   })
