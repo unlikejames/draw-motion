@@ -36,6 +36,7 @@ import { projectImageIds } from '../../store/projectStorage'
 import type { SavedProject } from '../../store/projectStorage'
 import { TemplateCard } from './TemplateCard'
 import { loadTemplateImages } from '../../editor/templateImages'
+import { PROJECT_FILE_EXT } from '../../store/projectFile'
 
 export type FormatChoice = FormatId
 
@@ -84,6 +85,7 @@ export function StartScreen({
   images: given,
   saved,
   onContinue,
+  onOpenFile,
   now = Date.now,
   initialFormat = 'reel',
   memory,
@@ -95,6 +97,8 @@ export function StartScreen({
   images?: ImageStore
   saved?: { project: SavedProject; images: ImageStore } | null
   onContinue?: () => void
+  /** Open project (James, 2 Dec): a .drawmotion file the user saved. Resolves with an error line when it cannot be opened. */
+  onOpenFile?: (file: File) => Promise<string | null>
   now?: () => number
   initialFormat?: FormatChoice
   /** Where the last custom size is kept (the browser's local storage by default). */
@@ -141,6 +145,34 @@ export function StartScreen({
       alive = false
     }
   }, [images, saved])
+
+  // Open project: the button, or a project file dropped anywhere on the start screen
+  const picker = useRef<HTMLInputElement>(null)
+  const [openError, setOpenError] = useState<string | null>(null)
+  const openFile = async (file: File) => {
+    if (!onOpenFile) return
+    setOpenError(await onOpenFile(file))
+  }
+  useEffect(() => {
+    if (!onOpenFile) return
+    const over = (e: DragEvent) => {
+      if (e.dataTransfer?.types.includes('Files')) e.preventDefault()
+    }
+    const drop = (e: DragEvent) => {
+      const file = e.dataTransfer?.files?.[0]
+      if (!file || !file.name.toLowerCase().endsWith(PROJECT_FILE_EXT)) return
+      e.preventDefault()
+      void openFileRef.current(file)
+    }
+    window.addEventListener('dragover', over)
+    window.addEventListener('drop', drop)
+    return () => {
+      window.removeEventListener('dragover', over)
+      window.removeEventListener('drop', drop)
+    }
+  }, [onOpenFile])
+  const openFileRef = useRef(openFile)
+  openFileRef.current = openFile
 
   const open = (id: TemplateId) => onOpen({ template: id, scene: buildTemplate(id, size.kind === 'custom' ? size.size : size.id) })
   const openCustom = () => {
@@ -220,7 +252,33 @@ export function StartScreen({
             <h2 id="dm-start-templates" className="dm-start__heading">
               Start with a template
             </h2>
-            {saved && onContinue ? <ContinuePill project={saved.project} images={saved.images} imageVersion={imageVersion} now={openedAt} onContinue={onContinue} /> : null}
+            <div className="dm-start__headside">
+              {openError ? (
+                <span className="dm-start__openerror" role="alert">
+                  {openError}
+                </span>
+              ) : null}
+              {onOpenFile ? (
+                <>
+                  <button type="button" className="dm-pill dm-start__open" onClick={() => picker.current?.click()}>
+                    <span className="dm-pill__label">Open project</span>
+                  </button>
+                  <input
+                    ref={picker}
+                    type="file"
+                    accept={`${PROJECT_FILE_EXT},application/json`}
+                    hidden
+                    aria-label="Choose a project file"
+                    onChange={(e) => {
+                      const file = e.currentTarget.files?.[0]
+                      e.currentTarget.value = ''
+                      if (file) void openFile(file)
+                    }}
+                  />
+                </>
+              ) : null}
+              {saved && onContinue ? <ContinuePill project={saved.project} images={saved.images} imageVersion={imageVersion} now={openedAt} onContinue={onContinue} /> : null}
+            </div>
           </div>
           <ul className="dm-start__cards">
             {TEMPLATES.map((t) => (

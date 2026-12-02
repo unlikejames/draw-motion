@@ -130,7 +130,7 @@ describe('editor with the AI off', () => {
     const { fetchSpy } = setup()
     const bar = screen.getByRole('banner', { name: 'Top bar' })
     expect(within(bar).queryByRole('button', { name: 'Edit with AI' })).toBeNull()
-    expect(within(bar).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Undo', 'Redo', 'Add image', 'Add text', 'Add shape', 'Export'])
+    expect(within(bar).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Undo', 'Redo', 'Save project', 'Add image', 'Add text', 'Add shape', 'Export'])
     expect(document.querySelector('.dm-rstage')).toBeNull()
     expect(fetchSpy).not.toHaveBeenCalled()
   })

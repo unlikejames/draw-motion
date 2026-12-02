@@ -40,10 +40,23 @@ export function devWaveScrub(search: string = typeof window === 'undefined' ? ''
   return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : null
 }
 
-/** Plays once each time the number of scenes goes up (Create scene); switching or removing scenes plays nothing. */
+/** Set just before the editor opens a new blank scene from the start screen, so that scene lands with the wave too. */
+let landingNext = false
+export function landNextScene(): void {
+  landingNext = true
+}
+
+/**
+ * Plays once each time the number of scenes goes up (Create scene), and once when a blank scene opens from the start
+ * screen (James, 2 Dec); switching or removing scenes plays nothing.
+ */
 export function SceneWave({ rect, count }: { rect: WaveRect | null; count: number }) {
   const before = useRef(count)
-  const [run, setRun] = useState(0)
+  // read here, cleared after mount (React may run this twice in development)
+  const [run, setRun] = useState(() => (landingNext ? 1 : 0))
+  useEffect(() => {
+    landingNext = false
+  }, [])
   const wave = useRef<DistortionWaveHandle>(null)
 
   useEffect(() => {
@@ -52,11 +65,13 @@ export function SceneWave({ rect, count }: { rect: WaveRect | null; count: numbe
   }, [count])
 
   // played on the next frame: started in the same commit as its mount, the wave does not run (seen in Chrome, 2 Dec)
+  // (and only once the scene has a place on screen: a scene opened from the start screen gets it a moment later)
+  const placed = rect !== null
   useEffect(() => {
-    if (run === 0) return
+    if (run === 0 || !placed) return
     const id = requestAnimationFrame(() => wave.current?.play())
     return () => cancelAnimationFrame(id)
-  }, [run])
+  }, [run, placed])
 
   const held = devWaveScrub()
   // the library needs ResizeObserver (every browser we support has it; the test DOM has not)

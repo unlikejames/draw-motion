@@ -48,9 +48,22 @@ export interface DoneProps {
  * on the right the name, the spec sheet from the real file and Download. "Scene N · fresh out of the cauldron." and the
  * "Ready for" tags were taken out (James, 28 Nov). The x closes it and goes back to editing.
  */
+/** The scene being made, dimmed: what the wave passes over while it renders. */
+function brew(rendering: Rendering, box: { width: number; height: number }, lit = false) {
+  // the side the wave reveals is a little brighter, so each pass reads as light sweeping down the video
+  return (
+    <div className="dm-done__brew" style={{ width: box.width, height: box.height }}>
+      <ScenePreview scene={rendering.scene} width={box.width} height={box.height} images={rendering.images} playing={false} fit="cover" />
+      <div className={lit ? 'dm-done__dim dm-done__dim--lit' : 'dm-done__dim'} />
+    </div>
+  )
+}
+
 export function ExportDone({ files, rendering, kind, title, loops, note, onDownload, onClose }: DoneProps) {
   const first = files[0]
-  const plan = first?.plan ?? rendering?.plan
+  const lastPlan = useRef(rendering?.plan)
+  if (rendering) lastPlan.current = rendering.plan
+  const plan = first?.plan ?? rendering?.plan ?? lastPlan.current
   const url = useMemo(() => (first && typeof URL.createObjectURL === 'function' ? URL.createObjectURL(first.blob) : ''), [first])
   useEffect(() => () => {
     if (url && typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(url)
@@ -58,22 +71,36 @@ export function ExportDone({ files, rendering, kind, title, loops, note, onDownl
   const video = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(true)
   const [time, setTime] = useState({ now: 0, total: (plan?.durationMs ?? 0) / 1000 })
-  // the finished video lands with the wave from top to bottom (effect 3, as a new AI version arrives; James, 2 Dec)
-  const [landing, setLanding] = useState(!rendering)
-  // the wave plays as the window turns from rendering to done
+  // the wave from top to bottom (effect 3) runs again and again over the brewing video while the percent counts, so the
+  // wait builds up to the result (James, 2 Dec); it stops when the video is ready
+  // when the file is ready mid-pass, the brewing view stays (at 100%) until that pass ends, so the video arrives as the
+  // wave clears instead of cutting it off
+  const wave = useRef<DistortionWaveHandle>(null)
+  const last = useRef<Rendering | undefined>(rendering)
+  if (rendering) last.current = rendering
+  const [finishing, setFinishing] = useState(false)
   const wasRendering = useRef(Boolean(rendering))
   useEffect(() => {
-    if (wasRendering.current && !rendering) setLanding(true)
+    const running = (wave.current?.controller as { debug?: { running?: boolean } } | null | undefined)?.debug?.running === true
+    if (wasRendering.current && !rendering && running) setFinishing(true)
     wasRendering.current = Boolean(rendering)
   }, [rendering])
+  // never longer than one pass, whatever happens to the wave
+  useEffect(() => {
+    if (!finishing) return
+    const id = setTimeout(() => setFinishing(false), 3500)
+    return () => clearTimeout(id)
+  }, [finishing])
+  const showing = rendering ?? (finishing ? last.current : undefined)
+  const [pass, setPass] = useState(0)
   const held = devWaveScrub(undefined, 'donewave')
-  const wave = useRef<DistortionWaveHandle>(null)
   // played on the next frame: started in the same commit as its mount, the wave does not run (seen in Chrome, 2 Dec)
   useEffect(() => {
-    if (!landing) return
+    if (!rendering) return
     const id = requestAnimationFrame(() => wave.current?.play())
     return () => cancelAnimationFrame(id)
-  }, [landing])
+  }, [rendering ? 1 : 0, pass])
+  const passEnded = () => (rendering ? setPass((n) => n + 1) : setFinishing(false))
 
   const toggle = () => {
     const v = video.current
@@ -90,22 +117,41 @@ export function ExportDone({ files, rendering, kind, title, loops, note, onDownl
         ['Size', `${plan.width} × ${plan.height}`],
         ['Length', lengthText(plan, loops)],
         ['Frame rate', `${plan.fps} fps`],
-        ...(first && !rendering ? ([['File size', fileSizeText(files.reduce((n, f) => n + f.blob.size, 0))]] as [string, string][]) : []),
+        ...(first && !showing ? ([['File size', fileSizeText(files.reduce((n, f) => n + f.blob.size, 0))]] as [string, string][]) : []),
       ]
     : []
-  const share = rendering && rendering.total ? rendering.done / rendering.total : 0
+  const share = rendering ? (rendering.total ? rendering.done / rendering.total : 0) : showing ? 1 : 0
 
   return (
     <div className="dm-done">
       <div className="dm-done__stage">
       <div className="dm-done__video" style={{ width: box.width, height: box.height }}>
-        {rendering ? (
+        {showing ? (
           <>
-            <ScenePreview className="dm-done__media" scene={rendering.scene} width={box.width} height={box.height} images={rendering.images} playing={false} fit="cover" />
-            <div className="dm-done__dim" aria-hidden="true" />
+            {typeof ResizeObserver !== 'undefined' ? (
+              // the wave from top to bottom (effect 3) passes over the brewing video again and again while it renders
+              <DistortionWave
+                className="dm-done__wave"
+                data-testid="done-wave"
+                aria-hidden="true"
+                type="vertical"
+                palette={WAVE_PALETTE}
+                ref={wave}
+                reducedMotion="system"
+                scrub={held}
+                revealedContent={brew(showing, box, true)}
+                onFinish={passEnded}
+                waveStyle={{ anticipation: 0.3, travel: 1.8, rimFade: 1.6 }}
+                style={{ width: box.width, height: box.height }}
+              >
+                {brew(showing, box)}
+              </DistortionWave>
+            ) : (
+              brew(showing, box)
+            )}
             <div className="dm-done__making" role="status">
               <span className="dm-done__percent">{Math.round(share * 100)}%</span>
-              <span className="dm-done__bar" role="progressbar" aria-label="Export progress" aria-valuemin={0} aria-valuemax={rendering.total || 1} aria-valuenow={rendering.done}>
+              <span className="dm-done__bar" role="progressbar" aria-label="Export progress" aria-valuemin={0} aria-valuemax={showing.total || 1} aria-valuenow={rendering ? showing.done : showing.total || 1}>
                 <span style={{ width: `${share * 100}%` }} />
               </span>
             </div>
@@ -125,7 +171,7 @@ export function ExportDone({ files, rendering, kind, title, loops, note, onDownl
         ) : (
           <img className="dm-done__media" src={url} alt={`Your GIF, ${title}`} />
         )}
-        {kind === 'MP4' && !rendering ? (
+        {kind === 'MP4' && !showing ? (
           <div className="dm-done__controls">
             <button type="button" className="dm-done__play" aria-label={playing ? 'Pause the video' : 'Play the video'} onClick={toggle}>
               <img src={playing ? pauseIcon : playIcon} alt="" width={28} height={28} />
@@ -137,20 +183,6 @@ export function ExportDone({ files, rendering, kind, title, loops, note, onDownl
               {clock(time.now)} / {clock(time.total)}
             </span>
           </div>
-        ) : null}
-        {!rendering && (landing || held !== null) && typeof ResizeObserver !== 'undefined' ? (
-          <DistortionWave
-            className="dm-done__wave"
-            data-testid="done-wave"
-            aria-hidden="true"
-            type="vertical"
-            palette={WAVE_PALETTE}
-            capture={false}
-            ref={wave}
-            reducedMotion="system"
-            scrub={held}
-            onFinish={() => setLanding(false)}
-          />
         ) : null}
       </div>
       </div>

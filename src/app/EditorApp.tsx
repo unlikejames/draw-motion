@@ -19,6 +19,8 @@ import { browserMemory, devGuideOverride, hasSeen, markSeen } from './guide/guid
 import type { GuideMemory } from './guide/guideMemory'
 import { MIN_EDITOR_WIDTH } from './routes'
 import { StartScreen } from './start/StartScreen'
+import { readProjectFile } from '../store/projectFile'
+import { landNextScene } from '../editor/canvas/SceneWave'
 import type { Opened } from './start/StartScreen'
 import type { SetupAsk, SetupOptions, SetupResult } from '../ai/setupClient'
 
@@ -226,6 +228,26 @@ export async function loadSaved(storage: ProjectStorage): Promise<{ project: Sav
 }
 
 /**
+ * Open project (James, 2 Dec): reads a saved .drawmotion file, puts its pictures back and keeps it as the saved project (so
+ * it is also what Continue brings back). Null when the file is not a project.
+ */
+export async function openProjectFile(file: Blob, storage: ProjectStorage): Promise<Saved | null> {
+  const read = await readProjectFile(file)
+  if (!read) return null
+  const { project, pictures } = read
+  const library = newLibrary()
+  await Promise.all([...pictures].map(([id, blob]) => library.restoreFile(id, blob)))
+  try {
+    await storage.clear()
+    await storage.saveProject(project)
+    await Promise.all([...pictures].map(([id, blob]) => storage.saveImage(id, blob)))
+  } catch {
+    // it still opens; autosave reports trouble saving as usual
+  }
+  return { project, library: withTemplateUrls(library) }
+}
+
+/**
  * The app: always the start screen first (R11.2, v8), with "Pick up where you left off" when a project is saved; then the
  * editor with the chosen template or the saved project. The editor's logo comes back here (R11.4).
  */
@@ -271,7 +293,17 @@ export function App({ storage: given }: { storage?: ProjectStorage }) {
       request={devHoldRequest()}
       saved={saved ? { project: saved.project, images: saved.library.store } : null}
       onContinue={saved ? () => setBoot({ kind: 'saved', ...saved }) : undefined}
-      onOpen={(opened) => setBoot({ kind: 'new', opened: opened.library ? { ...opened, library: withTemplateUrls(opened.library) } : opened, n: Date.now() })}
+      onOpenFile={async (file) => {
+        const opened = await openProjectFile(file, storage)
+        if (!opened) return "That file isn't a Draw Motion project"
+        setBoot({ kind: 'saved', ...opened })
+        return null
+      }}
+      onOpen={(opened) => {
+        // a blank scene (any size) lands with the new-scene wave, as Create scene does (James, 2 Dec)
+        if (opened.template === 'blank') landNextScene()
+        setBoot({ kind: 'new', opened: opened.library ? { ...opened, library: withTemplateUrls(opened.library) } : opened, n: Date.now() })
+      }}
     />
   )
 }

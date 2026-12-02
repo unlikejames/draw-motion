@@ -42,7 +42,7 @@ describe('top bar', () => {
   it('shows Undo, Redo, a line, Add image, Add text, Add shape, a line, Edit with AI, then Export; no scene picker (Figma 287:4718, 525:9269)', () => {
     renderEditor()
     const names = within(screen.getByRole('banner')).map((el) => el.getAttribute('aria-label') ?? el.textContent?.trim())
-    expect(names).toEqual(['Undo', 'Redo', 'Add image', 'Add text', 'Add shape', 'Edit with AI', 'Export'])
+    expect(names).toEqual(['Undo', 'Redo', 'Save project', 'Add image', 'Add text', 'Add shape', 'Edit with AI', 'Export'])
     const bar = screen.getByRole('banner')
     const parts = Array.from(bar.children).map((el) => el.className)
     // the first child is the bar's smoothed fill (Squircle), under everything
@@ -52,8 +52,8 @@ describe('top bar', () => {
   it('Undo and Redo have tooltips with their shortcuts', () => {
     renderEditor()
     // written as in Figma 338:8100 ("Undo ⌘Z"), Ctrl+Z off a Mac
-    expect(historyTips('Cmd')).toEqual({ undo: '⌘Z', redo: '⇧⌘Z' })
-    expect(historyTips('Ctrl')).toEqual({ undo: 'Ctrl+Z', redo: 'Shift+Ctrl+Z' })
+    expect(historyTips('Cmd')).toEqual({ undo: '⌘Z', redo: '⇧⌘Z', save: '⌘S' })
+    expect(historyTips('Ctrl')).toEqual({ undo: 'Ctrl+Z', redo: 'Shift+Ctrl+Z', save: 'Ctrl+S' })
     expect(modKey('MacIntel')).toBe('Cmd')
     expect(modKey('Win32')).toBe('Ctrl')
     for (const name of ['Undo', 'Redo']) {

@@ -3751,9 +3751,36 @@ button.dm-describe__chip:hover {
   font: 600 18px/20px Inter, system-ui, sans-serif;
 }
 /* The Continue pill (361:7552): white at 6%, 1 px white at 8%, 12 px corners, padding 6, 12 apart */
-.dm-cpill {
-  /* 400:12643: x 943, 256.8 wide, so it ends at 1199.8, 22.2 inside the cards' right edge (1222) */
+/* the right of the heading row: Open project, then the Continue pill (James, 2 Dec) */
+.dm-start__headside {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* 400:12643: the pill ends 22.2 inside the cards' right edge (1222) */
   margin-right: 22.2px;
+}
+.dm-start__open {
+  --h: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--dm-pill);
+  background: rgb(255 255 255 / 8%);
+  color: var(--dm-white);
+  font: 600 13px/16px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-start__open:hover {
+  background: rgb(255 255 255 / 14%);
+}
+.dm-start__open:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+.dm-start__openerror {
+  color: #fca5a5;
+  font: 500 12px/15px Inter, system-ui, sans-serif;
+}
+.dm-cpill {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -4991,11 +5018,10 @@ button.dm-describe__chip:hover {
   background: var(--dm-panel);
 }
 /* The exported video at its real shape (363:9393): 14 px corners, a dark gradient behind it while it loads */
-/* the wave over the finished video as it lands (effect 3), colour only, then gone */
+/* the wave passing over the brewing video (effect 3) */
 .dm-done__wave {
   position: absolute;
   inset: 0;
-  z-index: 3;
   pointer-events: none;
 }
 .dm-done__video {
@@ -5135,16 +5161,26 @@ button.dm-describe__chip:hover {
   cursor: pointer;
 }
 /* While it renders (Figma 540:11616): the scene dimmed and softened, the percent and a thin bar over it, Cancel export */
+.dm-done__brew {
+  position: relative;
+  overflow: hidden;
+  background: #0e0c0b;
+}
+.dm-done__brew canvas {
+  display: block;
+}
 .dm-done__dim {
   position: absolute;
   inset: 0;
-  background: rgb(14 12 11 / 60%);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgb(14 12 11 / 55%);
+}
+.dm-done__dim--lit {
+  background: rgb(14 12 11 / 25%);
 }
 .dm-done__making {
   position: absolute;
   inset: 0;
+  z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -5155,6 +5191,7 @@ button.dm-describe__chip:hover {
   color: var(--dm-white);
   font: 600 44px/1 Inter, sans-serif;
   font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 16px rgb(0 0 0 / 55%);
 }
 .dm-done__bar {
   position: relative;
@@ -6414,54 +6451,6 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 }
 .dm-shapemenu__icon {
   filter: brightness(0);
-}
-/* A blank scene: how to start (Figma 523:9626), in the middle of the scene */
-.dm-starthere {
-  position: absolute;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  transform: translate(-50%, -50%);
-}
-.dm-starthere__title {
-  margin: 0 0 4px;
-  color: #1c1917;
-  font: 600 14px/18px Inter, system-ui, sans-serif;
-  white-space: nowrap;
-}
-.dm-starthere__row {
-  display: flex;
-  gap: 6px;
-}
-.dm-starthere__btn {
-  height: 32px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 16px;
-  background: rgb(28 25 23 / 7%);
-  color: #1c1917;
-  font: 500 13px/16px Inter, system-ui, sans-serif;
-  cursor: pointer;
-}
-.dm-starthere__btn:hover {
-  background: rgb(28 25 23 / 12%);
-}
-.dm-starthere__btn:active {
-  background: rgb(28 25 23 / 18%);
-}
-.dm-starthere__btn--main,
-.dm-starthere__btn--main:hover {
-  background: #6b3fd8;
-  color: #fff;
-}
-.dm-starthere__btn--main:active {
-  background: #5a32bd;
-}
-.dm-starthere__btn:focus-visible {
-  outline: 2px solid #6b3fd8;
-  outline-offset: 2px;
 }
 /* Loop tiles (Figma 523:9274): five equal tiles, the icon over its name; the chosen one indigo-tinted with an indigo edge */
 .dm-looptiles {

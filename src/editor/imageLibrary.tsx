@@ -11,6 +11,8 @@ type BitmapMaker = (blob: Blob) => Promise<{ width: number; height: number } & C
 export class ImageLibrary {
   readonly store = new ImageStore()
   private readonly urls = new Map<string, string>()
+  /** The files the user's pictures came from, so a project file can carry them (Save project). */
+  private readonly files = new Map<string, Blob>()
   private readonly listeners = new Set<() => void>()
   private counter = 0
   private current = 0
@@ -24,6 +26,11 @@ export class ImageLibrary {
   }
 
   readonly version = (): number => this.current
+
+  /** The file a picture of the user's came from, if it is in this library. */
+  fileFor(imageId: string): Blob | null {
+    return this.files.get(imageId) ?? null
+  }
 
   urlFor(imageId: string): string | undefined {
     return this.urls.get(imageId)
@@ -51,6 +58,7 @@ export class ImageLibrary {
     const id = this.nextId()
     this.store.set(id, entry)
     this.urls.set(id, objectUrl(file))
+    this.files.set(id, file)
     this.bump()
     this.onAdded?.(id, file)
     return id
@@ -66,6 +74,7 @@ export class ImageLibrary {
     try {
       this.store.set(id, await loadImageEntry(file, this.make))
       this.urls.set(id, objectUrl(file))
+      this.files.set(id, file)
       this.bump()
     } catch {
       // left out
