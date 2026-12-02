@@ -2,6 +2,7 @@ import type { AppearanceState, Pose, SpotState } from '../engine'
 import type { ImageStore } from './imageStore'
 import type { GroupChild, MotionObject } from './scene'
 import { isOutline, traceOutline } from './shapes'
+import { objectPaint } from './fill'
 
 /** Works with both a normal canvas and an OffscreenCanvas (used for export). */
 export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
@@ -51,9 +52,9 @@ function drawBody(ctx: Ctx2D, object: MotionObject, images: ImageStore, childSpo
       return
     }
     case 'shape': {
-      ctx.fillStyle = object.fill
       const w = object.size
       const h = object.height ?? object.size
+      ctx.fillStyle = objectPaint(ctx, object.fill, w, h)
       if (object.shape === 'circle') {
         ctx.beginPath()
         // a circle as before; another height makes an oval
@@ -96,13 +97,13 @@ function drawBody(ctx: Ctx2D, object: MotionObject, images: ImageStore, childSpo
       return
     }
     case 'text': {
-      ctx.fillStyle = object.fill
       ctx.font = textFont(object)
       ctx.textBaseline = 'middle'
       const lines = textLines(ctx, object)
       const align = object.textAlign ?? 'center'
       ctx.textAlign = align
       const block = Math.max(...lines.map((l) => widthOf(ctx, l, object.fontSize)))
+      ctx.fillStyle = objectPaint(ctx, object.fill, block, lines.length * object.fontSize * TEXT_LINE_HEIGHT)
       const x = align === 'left' ? -block / 2 : align === 'right' ? block / 2 : 0
       if (letters < 1) {
         // Type: the first letters only, each line where the whole line would sit (nothing shifts as letters arrive)

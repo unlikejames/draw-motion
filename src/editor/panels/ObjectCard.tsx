@@ -22,6 +22,7 @@ import { LoopControls } from './LookSections'
 import { Row, Section } from './Controls'
 import { ColourRow } from './ColourRow'
 import type { GroupChild } from '../../render/scene'
+import { firstFillColour } from '../../render/fill'
 
 /** The longest object name. */
 export const MAX_OBJECT_NAME = 40
@@ -288,7 +289,7 @@ function ChildCard({ group, groupName, child }: { group: MotionObject; groupName
                 <input className="dm-childcard__words" aria-label="Words" value={child.text} maxLength={200} onChange={(e) => set({ text: e.target.value })} />
               </Row>
             ) : null}
-            {child.kind === 'shape' || child.kind === 'text' ? <ColourRow label="Colour" value={child.fill} onPick={(fill) => set({ fill })} /> : null}
+            {child.kind === 'shape' || child.kind === 'text' ? <ColourRow label="Colour" value={firstFillColour(child.fill)} onPick={(fill) => set({ fill })} /> : null}
             <Section title="Loop">
               <LoopControls object={child} onSet={(spot) => set({ spot })} />
             </Section>

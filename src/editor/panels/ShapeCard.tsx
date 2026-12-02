@@ -9,6 +9,8 @@ import { CardShell } from './ObjectCard'
 import { OnTheSpot } from './LookSections'
 import { Swatches } from './Swatches'
 import { OUTLINES, OUTLINE_KINDS, outlineIcon } from '../../render/shapes'
+import { FillControls } from './FillControls'
+import { firstFillColour } from '../../render/fill'
 
 /** The four shapes, in the card's order (Figma 269:2817). */
 export const SHAPES: readonly { kind: ShapeKind; name: string; icon: string }[] = [
@@ -49,7 +51,9 @@ export function ShapeCard({ object, name }: { object: Extract<MotionObject, { ki
           ))}
         </div>
       </div>
-      <Swatches value={object.fill} onPick={(fill) => edit({ fill })} />
+      <div className="dm-objcard__group">
+        <FillControls name="Shape" value={object.fill} onChange={(fill) => edit({ fill })} colour={<Swatches value={firstFillColour(object.fill)} onPick={(fill) => edit({ fill })} />} />
+      </div>
       <OnTheSpot object={object} />
     </CardShell>
   )

@@ -36,14 +36,15 @@ export type ShapeKind = 'circle' | 'square' | 'star' | 'triangle' | OutlineKind
 export type MotionObject =
   | (ObjectBase & { kind: 'image'; imageId: string; width: number; height: number })
   /** `size` is the width; `height` absent means as high as wide. A circle with another height is an oval. */
-  | (ObjectBase & { kind: 'shape'; shape: ShapeKind; size: number; height?: number; fill: string })
+  | (ObjectBase & { kind: 'shape'; shape: ShapeKind; size: number; height?: number; fill: Fill })
   /** `fontFamily`: a Google Fonts family (Spec 4 task 9); absent means Inter (older scenes). */
   | (ObjectBase & {
       kind: 'text'
       text: string
       fontSize: number
       fontWeight: number
-      fill: string
+      /** A colour, or a linear gradient across the words (James, 2 Dec). */
+      fill: Fill
       fontFamily?: string
       /** Italic (the templates' serif headlines). Absent: upright. */
       fontStyle?: 'italic'

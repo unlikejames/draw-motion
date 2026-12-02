@@ -15,7 +15,7 @@ const fillWords = (fill: Scene['background']): string => (typeof fill === 'strin
 export function describeScene(scene: Scene): string {
   const texts = scene.objects.flatMap((o) => (o.kind === 'text' ? [`“${o.text}”`] : []))
   const images = scene.objects.filter((o) => o.kind === 'image').length
-  const shapes = scene.objects.flatMap((o) => (o.kind === 'shape' ? [`${o.shape} ${o.fill}`] : []))
+  const shapes = scene.objects.flatMap((o) => (o.kind === 'shape' ? [`${o.shape} ${typeof o.fill === 'string' ? o.fill : `gradient ${o.fill.from} to ${o.fill.to}`}`] : []))
   const lines = [
     `The scene is ${scene.width} by ${scene.height} pixels${scene.duration ? `, ${scene.duration} seconds long` : ''}, on ${fillWords(scene.background)}.`,
     texts.length ? `Words: ${texts.join(' ')}.` : 'It has no words.',

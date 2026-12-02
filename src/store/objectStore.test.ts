@@ -180,7 +180,7 @@ describe('a new text can be read on its scene', () => {
         const bg = `#${n.toString(16).padStart(6, '0')}`
         const t = newTextObject('a', 't', bg)
         if (t.kind !== 'text') return false
-        return contrast(luminance(t.fill), luminance(bg)) >= 4.5
+        return contrast(luminance(t.fill as string), luminance(bg)) >= 4.5
       }),
     )
   })

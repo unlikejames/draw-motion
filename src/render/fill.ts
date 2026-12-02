@@ -68,3 +68,21 @@ export function sameFill(a: Fill, b: Fill): boolean {
   if (typeof a === 'string' || typeof b === 'string') return typeof a === typeof b && String(a).toLowerCase() === String(b).toLowerCase()
   return a.angle === b.angle && a.from.toLowerCase() === b.from.toLowerCase() && a.to.toLowerCase() === b.to.toLowerCase()
 }
+
+/**
+ * The paint for a shape or a text (James, 2 Dec: gradients on objects too): a colour as it is, or a gradient across the
+ * `w` x `h` box centred on 0, 0 (the object's own box), so the gradient turns and moves with the object.
+ */
+export function objectPaint(ctx: Ctx2D, fill: Fill, w: number, h: number): string | CanvasGradient {
+  if (typeof fill === 'string') return fill
+  if (typeof ctx.createLinearGradient !== 'function' || !(w > 0) || !(h > 0)) return fill.from
+  const { x0, y0, x1, y1 } = gradientLine(fill.angle, w, h)
+  const g = ctx.createLinearGradient(x0 - w / 2, y0 - h / 2, x1 - w / 2, y1 - h / 2)
+  if (!g) return fill.from
+  g.addColorStop(0, fill.from)
+  g.addColorStop(1, fill.to)
+  return g
+}
+
+/** The first colour of any fill (a swatch ring, a contrast check). */
+export const firstFillColour = (fill: Fill): string => (typeof fill === 'string' ? fill : fill.from)

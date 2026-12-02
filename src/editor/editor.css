@@ -6809,3 +6809,9 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   outline: 1.5px solid #8b6cf0;
   box-shadow: none;
 }
+/* the seven ready gradients for a shape or a text (James, 2 Dec) */
+.dm-gradswatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

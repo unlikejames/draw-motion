@@ -16,7 +16,7 @@ const star: MotionObject = { id: 'st', pathId: 'a', kind: 'shape', shape: 'star'
 const base: Scene = { width: 1080, height: 1920, background: '#fff', paths: [makePath({ id: 'a' })], objects: [star] }
 const fill = (store: ReturnType<typeof createEditorStore>) => {
   const o = store.getState().document.objects[0]
-  return o?.kind === 'shape' ? o.fill : ''
+  return o?.kind === 'shape' && typeof o.fill === 'string' ? o.fill : ''
 }
 
 function setup() {
