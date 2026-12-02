@@ -155,3 +155,13 @@ export function ungroup(groupId: string, at: Point, newPathIds: readonly string[
     return dropEmptySpots({ ...scene, paths, objects })
   }
 }
+
+/** Changes one object inside a group (its colour, words, shape or loop). Same scene when either is missing. */
+export function updateChild(groupId: string, childId: string, patch: { text?: string; fill?: string; spot?: GroupChild['spot']; name?: string }): SceneEdit {
+  return (scene) => {
+    const group = scene.objects.find((o) => o.id === groupId)
+    if (!group || group.kind !== 'group' || !group.children.some((c) => c.id === childId)) return scene
+    const children = group.children.map((c) => (c.id === childId ? ({ ...c, ...patch } as GroupChild) : c))
+    return { ...scene, objects: scene.objects.map((o) => (o.id === groupId ? { ...group, children } : o)) }
+  }
+}

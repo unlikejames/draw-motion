@@ -6,7 +6,7 @@ import { PATH_LINE_COLOR, pathLineColour } from './lineColour'
 import type { Ctx2D } from './drawObject'
 import type { ImageStore } from './imageStore'
 import { objectsOnPath, withoutHidden } from './scene'
-import type { Scene } from './scene'
+import type { MotionObject, Scene } from './scene'
 
 export interface RenderOptions {
   /** Canvas pixels per scene pixel. 1 for export, below 1 for a scaled-down preview. */
@@ -148,7 +148,11 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
       const pose: Pose = cache ? cache.smoothedPose(facingPath, prepared, slot, ownT, object.id) : smoothedPose(facingPath, prepared, slot, ownT, object.id)
       // on the spot runs on the scene's clock, so a whole number of loops fits a looping scene
       const spot = object.spot ? spotAt(object.spot, sceneT, sceneMs, object.spot.kind === 'bob' ? objectSize(ctx, object).height : 0) : undefined
-      drawObject(ctx, object, pose, images, object.faceDirection ?? path.motion.faceDirection, look, spot)
+      const childSpot =
+        object.kind === 'group' && object.children.some((c) => c.spot)
+          ? (c: MotionObject) => (c.spot ? spotAt(c.spot, sceneT, sceneMs, c.spot.kind === 'bob' ? objectSize(ctx, c).height : 0) : undefined)
+          : undefined
+      drawObject(ctx, object, pose, images, object.faceDirection ?? path.motion.faceDirection, look, spot, childSpot)
     })
   }
   // The selected path's line on top of every object; then every pause marker, on top as before (James, 2026-11-26), so a

@@ -15,7 +15,13 @@ import { TimingSections, WhileItMoves } from './LookSections'
 import { useReplacePicture } from './useReplacePicture'
 import { ContextMenu } from '../canvas/ContextMenu'
 import type { MenuItem } from '../canvas/ContextMenu'
-import { pathChoices, putObjectOnPath, ungroupSelection } from '../objectActions'
+import { drawPathFor, pathChoices, putObjectOnPath, ungroupSelection } from '../objectActions'
+import { setChildFocus, useChildFocus } from '../groupFocus'
+import { updateChild } from '../../store/spotEdits'
+import { LoopControls } from './LookSections'
+import { Row, Section } from './Controls'
+import { ColourRow } from './ColourRow'
+import type { GroupChild } from '../../render/scene'
 
 /** The longest object name. */
 export const MAX_OBJECT_NAME = 40
@@ -201,10 +207,12 @@ function ImageCard({ object, name }: { object: MotionObject; name: string }) {
 export function PutOnPathButton({ object }: { object: MotionObject }) {
   const store = useEditorStoreApi()
   const spot = useOnTheSpot(object)
-  const count = useEditor((s) => s.document.paths.filter((p) => !p.spot).length)
   const [open, setOpen] = useState(false)
-  if (!spot || count === 0) return null
-  const items: MenuItem[] = pathChoices(store).map((p) => ({ label: p.name, onSelect: () => putObjectOnPath(store, object.id, p.id) }))
+  if (!spot) return null
+  const items: MenuItem[] = [
+    ...pathChoices(store).map((p) => ({ label: p.name, onSelect: () => putObjectOnPath(store, object.id, p.id) })),
+    { label: 'Draw a new path', separated: true, onSelect: () => drawPathFor(store, object.id) },
+  ]
   return (
     <span className="dm-objcard__putwrap">
       <button type="button" className="dm-objcard__replace" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(true)}>
@@ -237,8 +245,11 @@ function GroupCard({ object, name }: { object: MotionObject; name: string }) {
 export function ObjectPanel({ objectId }: { objectId: string }) {
   const object = useEditor((s) => s.document.objects.find((o) => o.id === objectId))
   const objects = useEditor((s) => s.document.objects)
+  const focus = useChildFocus()
   if (!object) return null
   const name = objectNames(objects).get(object.id) ?? objectLabel(object)
+  const child = object.kind === 'group' && focus?.groupId === object.id ? object.children.find((c) => c.id === focus.childId) : undefined
+  if (child) return <ChildCard group={object} groupName={name} child={child} />
   return (
     <div className="dm-objpanel">
       <BackToPath pathId={object.pathId} />
@@ -246,6 +257,44 @@ export function ObjectPanel({ objectId }: { objectId: string }) {
       {object.kind === 'shape' ? <ShapeCard object={object} name={name} /> : null}
       {object.kind === 'text' ? <TextCard object={object} name={name} /> : null}
       {object.kind === 'group' ? <GroupCard object={object} name={name} /> : null}
+    </div>
+  )
+}
+
+/**
+ * One object inside a group (James, 2026-12-02; Figma 523:9498): "‹ <group>" goes back to the group; its own colour (and
+ * words, for a text) and its own Loop. How it comes in and goes out belongs to the group.
+ */
+function ChildCard({ group, groupName, child }: { group: MotionObject; groupName: string; child: GroupChild }) {
+  const store = useEditorStoreApi()
+  const set = (patch: Parameters<typeof updateChild>[2]) => store.getState().edit(updateChild(group.id, child.id, patch))
+  const name = child.name ?? objectLabel(child)
+  return (
+    <div className="dm-objpanel">
+      <button type="button" className="dm-backbtn" aria-label={`Back to ${groupName}`} onClick={() => setChildFocus(null)}>
+        <img src={backIcon} alt="" width={16} height={16} />
+        {groupName}
+      </button>
+      <section className="dm-objcard dm-objcard--manual" aria-labelledby="dm-childcard-title">
+        <div className="dm-objcard__body">
+          <div className="dm-objcard__head">
+            <h2 id="dm-childcard-title" className="dm-objcard__title">
+              {name}
+            </h2>
+          </div>
+          <div className="dm-objcard__content">
+            {child.kind === 'text' ? (
+              <Row label="Words">
+                <input className="dm-childcard__words" aria-label="Words" value={child.text} maxLength={200} onChange={(e) => set({ text: e.target.value })} />
+              </Row>
+            ) : null}
+            {child.kind === 'shape' || child.kind === 'text' ? <ColourRow label="Colour" value={child.fill} onPick={(fill) => set({ fill })} /> : null}
+            <Section title="Loop">
+              <LoopControls object={child} onSet={(spot) => set({ spot })} />
+            </Section>
+          </div>
+        </div>
+      </section>
     </div>
   )
 }

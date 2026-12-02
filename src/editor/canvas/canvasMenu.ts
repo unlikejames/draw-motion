@@ -14,6 +14,7 @@ import {
   putObjectOnPath,
   putSelectionOnPath,
   ungroupSelection,
+  drawPathFor,
 } from '../objectActions'
 import type { MenuItem } from './ContextMenu'
 
@@ -33,7 +34,10 @@ export function canvasMenu(api: Api, at: Point, addImage: (at: Point) => void): 
 
   if (object) {
     const spot = isOnTheSpot(api, object.id)
-    const paths = pathChoices(api, object.pathId).map((p) => ({ label: p.name, onSelect: () => putObjectOnPath(api, object.id, p.id) }))
+    const paths: MenuItem[] = [
+      ...pathChoices(api, object.pathId).map((p) => ({ label: p.name, onSelect: () => putObjectOnPath(api, object.id, p.id) })),
+      { label: 'Draw a new path', separated: true, onSelect: () => drawPathFor(api, object.id) },
+    ]
     const items: MenuItem[] = []
     if (object.kind === 'group') items.push({ label: 'Ungroup', onSelect: () => ungroupSelection(api, object.id) })
     if (paths.length > 0) items.push({ label: spot ? 'Put on a path' : 'Move to another path', submenu: paths })

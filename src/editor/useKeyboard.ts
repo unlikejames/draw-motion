@@ -5,8 +5,10 @@ import { removePause, removePaths } from '../store/documentEdits'
 import { nudgeObject, objectKeyFor } from './draw/objectKeys'
 import type { ObjectKey } from './draw/objectKeys'
 import { groupSelection, isOnTheSpot, ungroupSelection } from './objectActions'
+import { childFocus, setChildFocus } from './groupFocus'
+import { forgetWaitingObject } from './objectActions'
 
-export type KeyAction = 'undo' | 'redo' | 'escape' | 'toolMove' | 'toolDraw' | 'delete' | 'selectAll' | 'group' | 'ungroup' | ObjectKey | null
+export type KeyAction = 'undo' | 'redo' | 'escape' | 'toolMove' | 'toolDraw' | 'delete' | 'selectAll' | 'group' | 'ungroup' | 'enterGroup' | 'exitGroup' | ObjectKey | null
 
 export interface KeyInfo {
   key: string
@@ -42,6 +44,8 @@ export function keyAction(e: KeyInfo): KeyAction {
   if (mod && key === 'g' && !e.altKey) return e.shiftKey ? 'ungroup' : 'group'
   if (mod) return null
   if (key === 'escape') return 'escape'
+  // Enter goes into the selected group, Shift+Enter back out (Figma)
+  if (key === 'enter' && !['BUTTON', 'A', 'SELECT'].includes((e.target?.tagName ?? '').toUpperCase())) return e.shiftKey ? 'exitGroup' : 'enterGroup'
   if (key === 'delete' || key === 'backspace') return 'delete'
   // + - [ ] size and turn the selected object (R4.8); Shift is needed for + on most keyboards
   const objectKey = objectKeyFor({ key: e.key, metaKey: e.metaKey, ctrlKey: e.ctrlKey, altKey: e.altKey })
@@ -67,10 +71,12 @@ export function runKeyAction(action: KeyAction, store: EditorStoreApi): boolean 
   if (action === 'undo') state.undo()
   else if (action === 'redo') state.redo()
   else if (action === 'escape') {
+    if (state.tool === 'freehand') forgetWaitingObject()
     if (state.draft) state.setDraft(null)
     else if (state.selectedPause) state.selectPause(null)
     else if (state.subTool) state.setSubTool(null)
     else if (state.toast) state.dismissToast(state.toast.id)
+    else if (childFocus() && childFocus()?.groupId === state.selectedObjectId) setChildFocus(null)
     else if (state.selectedObjectId !== null && !somethingDragged(store)) {
       // an object on the spot has no path to go back to: back to the scene
       if (isOnTheSpot(store, state.selectedObjectId)) state.selectPath(null)
@@ -94,6 +100,17 @@ export function runKeyAction(action: KeyAction, store: EditorStoreApi): boolean 
   } else if (action === 'bigger' || action === 'smaller' || action === 'turnLeft' || action === 'turnRight') {
     if (state.selectedObjectId === null || somethingDragged(store)) return false
     state.edit(nudgeObject(state.selectedObjectId, action))
+  } else if (action === 'enterGroup' || action === 'exitGroup') {
+    const group = state.document.objects.find((o) => o.id === state.selectedObjectId)
+    if (!group || group.kind !== 'group') return false
+    if (action === 'exitGroup') {
+      if (!childFocus()) return false
+      setChildFocus(null)
+    } else {
+      const first = group.children[group.children.length - 1]
+      if (!first || childFocus()?.groupId === group.id) return false
+      setChildFocus({ groupId: group.id, childId: first.id })
+    }
   } else if (action === 'group' || action === 'ungroup') {
     if (somethingDragged(store)) return false
     return action === 'group' ? groupSelection(store) : ungroupSelection(store)

@@ -166,11 +166,11 @@ const LOOP_ICONS: Record<SpotChoice, React.ReactNode> = {
 }
 
 /** Loop (James, 2026-12-02): the five loops as picture tiles (each plays its loop on hover), then Speed, and Direction or Strength. */
-export function LoopControls({ object }: { object: MotionObject }) {
+export function LoopControls({ object, onSet }: { object: MotionObject; onSet?: (next: SpotMotion | undefined) => void }) {
   const store = useEditorStoreApi()
   const spot = object.spot
   const value: SpotChoice = spot?.kind ?? 'none'
-  const set = (next: SpotMotion | undefined) => store.getState().edit(updateObject(object.id, { spot: next }))
+  const set = onSet ?? ((next: SpotMotion | undefined) => store.getState().edit(updateObject(object.id, { spot: next })))
   const pick = (kind: SpotChoice) => set(kind === 'none' ? undefined : { ...spot, kind })
   const move = (e: React.KeyboardEvent, i: number) => {
     const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0

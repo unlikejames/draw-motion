@@ -6246,9 +6246,10 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 .dm-groupcard__group {
   margin-bottom: 8px;
 }
-.dm-menu:focus,
-.dm-menu:focus-visible {
+.dm-editor .dm-menu:focus,
+.dm-editor .dm-menu:focus-visible {
   outline: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
 /* Text card: font and size share one row */
@@ -6487,4 +6488,32 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   .dm-looptile:hover .dm-looptile__icon {
     animation: none;
   }
+}
+/* One object picked inside a group: a thin indigo outline round it, no handles */
+.dm-childbox {
+  fill: none;
+  stroke: #000000;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.dm-editmarks--on-dark .dm-childbox {
+  stroke: #ffffff;
+}
+/* the words of a text inside a group */
+.dm-childcard__words {
+  width: 176px;
+  height: 32px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 16px;
+  background: #404040;
+  color: var(--dm-white);
+  font: 500 13px/16px Inter, system-ui, sans-serif;
+}
+.dm-childcard__words:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 1px;
 }

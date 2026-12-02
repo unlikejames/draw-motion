@@ -15,6 +15,7 @@ export function hasMotion(scene: Pick<Scene, 'paths' | 'objects'>): boolean {
 /** True when an object on the spot animates: a loop, or a way in or out, or a size or opacity change. */
 function changesOverTime(o: Scene['objects'][number]): boolean {
   if (o.spot) return true
+  if (o.kind === 'group' && o.children.some((c) => c.spot)) return true
   const look = o.look
   if (!look) return false
   const moved = (v: number | undefined) => v !== undefined && v !== 1

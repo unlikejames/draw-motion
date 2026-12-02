@@ -8,6 +8,8 @@ export interface MenuItem {
   submenu?: MenuItem[]
   /** Delete: red, after a divider. */
   danger?: boolean
+  /** A line above it (sets a different kind of choice apart, e.g. "Draw a new path" under the paths). */
+  separated?: boolean
   /** A picture that stands for it: a submenu whose rows all have one is shown as a grid of pictures (the name on hover). */
   icon?: string
 }
@@ -71,7 +73,7 @@ export function ContextMenu({ at, items, onClose }: { at: { x: number; y: number
   const rows = (list: MenuItem[], current: number, onHover: (i: number) => void, onPick: (item: MenuItem, i: number) => void, openIndex: number | null) =>
     list.map((item, i) => (
       <div key={item.label} role="none">
-        {item.danger && i > 0 ? <div className="dm-menu__divider" role="separator" /> : null}
+        {(item.danger || item.separated) && i > 0 ? <div className="dm-menu__divider" role="separator" /> : null}
         <div
           role="menuitem"
           aria-haspopup={item.submenu ? 'menu' : undefined}

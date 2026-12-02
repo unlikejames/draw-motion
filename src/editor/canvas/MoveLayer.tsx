@@ -30,6 +30,7 @@ import { IMAGE_TYPES, WRONG_FILE, fileProblem } from '../panels/AddTiles'
 import { freeObjectId, newImageObject } from '../../store/objectEdits'
 import { addOnTheSpotAt } from '../objectActions'
 import { setSceneFocused } from '../sceneFocus'
+import { childAt, childBox, setChildFocus, useChildFocus } from '../groupFocus'
 
 /** A drag only starts after the pointer moved this far (screen pixels), so a click never moves anything. */
 export const DRAG_START_PX = 3
@@ -215,6 +216,8 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
     if ((hit.kind === 'empty' || hit.kind === 'line' || hit.kind === 'box') && s.subTool === null) {
       const object = objectAt(s.document, getTime(), at, s.hiddenPathIds)
       if (object) {
+        // a single press picks the whole group again (double-click goes inside)
+        setChildFocus(null)
         if (e.shiftKey) s.toggleSelectPath(object.pathId)
         else {
           s.selectObject(object.objectId)
@@ -428,6 +431,21 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
     }
   }
 
+  // Double-click on a group picks the object under the pointer inside it (Esc or Shift+Enter goes back to the group)
+  const onDoubleClick = (e: ReactMouseEvent) => {
+    const s = store.getState()
+    const group = s.document.objects.find((o) => o.id === s.selectedObjectId)
+    if (!group || group.kind !== 'group') return
+    const r = e.currentTarget.getBoundingClientRect()
+    const at = screenToScene(viewRef.current, { x: e.clientX - r.left, y: e.clientY - r.top })
+    const child = childAt(s.document, group, getTime(), at)
+    if (child) setChildFocus({ groupId: group.id, childId: child.id })
+  }
+  const focusNow = useChildFocus()
+  const focusGroup = focusNow && focusNow.groupId === selectedObjectId ? scene.objects.find((o) => o.id === focusNow.groupId) : undefined
+  const cbox = focusGroup && focusNow ? childBox(scene, focusGroup, focusNow.childId, getTime()) : null
+  const cc = cbox ? sceneToScreen(view, cbox.center) : null
+
   const first = selected[0]
   const objectName = selectedObjectId !== null ? (objectNames(scene.objects).get(selectedObjectId) ?? 'Object') : ''
   const boxLabel = selectedObjectId !== null
@@ -452,6 +470,7 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
       onPointerUp={end}
       onPointerCancel={end}
       onClick={(e) => e.stopPropagation()}
+      onDoubleClick={onDoubleClick}
       onContextMenu={onContextMenu}
     >
       {tl && br && (
@@ -494,6 +513,18 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
       )}
       {band ? <div className="dm-marquee" data-testid="marquee" style={band} /> : null}
       {pauseMode && ghost ? <PauseGhost at={sceneToScreen(view, ghost)} /> : null}
+      {cbox && cc ? (
+        <svg className={selectionInk(scene.background) === 'white' ? 'dm-editmarks dm-editmarks--on-dark' : 'dm-editmarks'} width="100%" height="100%" aria-hidden="true">
+          <rect
+            className="dm-childbox"
+            x={cc.x - cbox.hw * view.scale}
+            y={cc.y - cbox.hh * view.scale}
+            width={cbox.hw * 2 * view.scale}
+            height={cbox.hh * 2 * view.scale}
+            transform={cbox.angle !== 0 ? `rotate(${(cbox.angle * 180) / Math.PI} ${cc.x} ${cc.y})` : undefined}
+          />
+        </svg>
+      ) : null}
       {menu ? <ContextMenu at={menu.screen} items={menu.items} onClose={closeMenu} /> : null}
       <input ref={imageInput} className="dm-visually-hidden" type="file" accept={IMAGE_TYPES.join(',')} tabIndex={-1} aria-label="Choose a picture to put on the canvas" onChange={onImageFile} />
     </div>

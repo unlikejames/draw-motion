@@ -31,7 +31,10 @@ function starPath(ctx: Ctx2D, size: number): void {
   ctx.closePath()
 }
 
-function drawBody(ctx: Ctx2D, object: MotionObject, images: ImageStore): void {
+/** A group child's own loop at this moment (James, 2026-12-02: a sparkle can spin inside a price tag). */
+export type ChildSpot = (child: MotionObject) => SpotState | undefined
+
+function drawBody(ctx: Ctx2D, object: MotionObject, images: ImageStore, childSpot?: ChildSpot): void {
   switch (object.kind) {
     case 'image': {
       const entry = images.get(object.imageId)
@@ -77,8 +80,10 @@ function drawBody(ctx: Ctx2D, object: MotionObject, images: ImageStore): void {
       for (const child of object.children) {
         ctx.save()
         try {
-          ctx.translate(child.at.x, child.at.y)
-          ctx.rotate(objectTurn(child))
+          const s = childSpot?.(child)
+          ctx.translate(child.at.x + (s?.dx ?? 0), child.at.y + (s?.dy ?? 0))
+          ctx.rotate(objectTurn(child) + (s?.angle ?? 0))
+          if (s && s.scale !== 1) ctx.scale(s.scale, s.scale)
           drawBody(ctx, child, images)
         } finally {
           ctx.restore()
@@ -170,7 +175,7 @@ export function objectTurn(object: MotionObject): number {
  * Draws one object, centred on its pose. It turns along the path when it faces its direction (its own setting, or the
  * path's when it has none: `facing`), plus its own Rotate. `look`: its opacity, scale and wipe at this moment. Never throws.
  */
-export function drawObject(ctx: Ctx2D, object: MotionObject, pose: Pose, images: ImageStore, facing = true, look?: AppearanceState, spot?: SpotState): void {
+export function drawObject(ctx: Ctx2D, object: MotionObject, pose: Pose, images: ImageStore, facing = true, look?: AppearanceState, spot?: SpotState, childSpot?: ChildSpot): void {
   ctx.save()
   try {
     // on the spot: a nudge on screen (Bob), then an extra turn (Spin, Sway) and size (Breathe) around its own centre
@@ -189,7 +194,7 @@ export function drawObject(ctx: Ctx2D, object: MotionObject, pose: Pose, images:
         ctx.clip()
       }
     }
-    drawBody(ctx, object, images)
+    drawBody(ctx, object, images, childSpot)
   } catch {
     // A bad object must not stop the rest of the frame.
   } finally {

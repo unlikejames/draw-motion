@@ -3,6 +3,7 @@ import type { PointerEvent as ReactPointerEvent } from 'react'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { TOAST_OUTSIDE, TOAST_SHIFT } from '../Toasts'
 import { extendDraft, finishDraft, startDraft } from '../tools/freehandTool'
+import { takeWaitingObject } from '../objectActions'
 import { MoveLayer } from './MoveLayer'
 import { screenToScene } from './view'
 import type { View } from './view'
@@ -103,7 +104,10 @@ function FreehandLayer({ view, spaceDown }: { view: View; spaceDown: boolean }) 
     state.setDraft(null)
     if (!keep || !draft) return
     const path = finishDraft(draft, viewRef.current.scale, state.document)
-    if (path) state.addFinishedPath(path)
+    if (path) {
+      state.addFinishedPath(path)
+      takeWaitingObject(store, path.id)
+    }
   }
 
   return (

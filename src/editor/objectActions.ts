@@ -120,3 +120,26 @@ export function putSelectionOnPath(api: Api, pathId: string): void {
   api.getState().endGesture()
   api.getState().selectPath(pathId)
 }
+
+/** The object waiting for the next drawn path ("Draw a new path"), or null. */
+let waitingForPath: string | null = null
+
+/** "Put on a path › Draw a new path" (James, 2026-12-02): switches to Draw; the next line drawn takes this object. */
+export function drawPathFor(api: Api, objectId: string): void {
+  waitingForPath = objectId
+  api.getState().setTool('freehand')
+}
+
+/** Called when a path has just been drawn: the waiting object (if any) goes onto it and is selected. */
+export function takeWaitingObject(api: Api, pathId: string): void {
+  const objectId = waitingForPath
+  waitingForPath = null
+  if (!objectId || !api.getState().document.objects.some((o) => o.id === objectId)) return
+  api.getState().edit(putOnPath(objectId, pathId))
+  api.getState().selectObject(objectId)
+}
+
+/** Drawing was given up (another tool picked): nothing is waiting any more. */
+export function forgetWaitingObject(): void {
+  waitingForPath = null
+}
