@@ -1,12 +1,14 @@
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { ImageStore } from '../render/imageStore'
 import type { FormatId, Scene } from '../render/scene'
+import { imageIdsOf } from '../render/scene'
 import { closestFormat } from '../templates/templates'
 import instagramLogo from './assets/mockup/instagram.svg'
 import roundIcon from './assets/mockup/round-icon.svg'
 import youtubeLogo from './assets/mockup/youtube.svg'
 import { ScenePreview } from './ScenePreview'
-import { FontLibrary } from './fonts/fonts'
+import { FontLibrary, fontsInScene } from './fonts/fonts'
 import { useFontVersion, useSceneFonts } from './fonts/FontContext'
 
 /** One font library for every template tile (outside the editor there is no project library yet). */
@@ -57,7 +59,12 @@ export function blankOutline(size: { width: number; height: number }, kind: Form
 }
 
 /** A flat white screen with skeleton lines, the way each format looks where it is posted (Figma "Mockup/..." frames). */
-function Mockup({ kind, children }: { kind: FormatId; children: ReactNode }) {
+function Mockup({ kind, ready = true, children: art }: { kind: FormatId; ready?: boolean; children: ReactNode }) {
+  const children = (
+    <span className="dm-ttile__art" data-ready={ready ? 'true' : 'false'}>
+      {art}
+    </span>
+  )
   if (kind === 'reel') {
     return (
       <Squircle as="span" className="dm-ttile__reel" radius={11} shadows={MOCKUP_SHADOW}>
@@ -125,6 +132,9 @@ export function TemplateTile({
   // the templates' own fonts (the serif headlines), loaded once for every tile
   useSceneFonts(previewFonts, scene ?? EMPTY_SCENE)
   const fontVersion = useFontVersion(previewFonts)
+  // Drawn only once its pictures and fonts are in (James, 2 Dec: no grey boxes and stand-in letters while they load); it
+  // fades in then. A picture or font that never comes is waited for at most READY_WAIT_MS.
+  const ready = useTileReady(scene, images, version, fontVersion)
   const outline = blankOutline(size, kind)
   const screen = SCREEN[kind]
   const showStill = Boolean(still) && !playing && kind === 'reel'
@@ -137,7 +147,7 @@ export function TemplateTile({
       </svg>
       <span className="dm-ttile__inner" style={{ clipPath: clipPathOf(TILE_PATH) }}>
         {scene ? (
-          <Mockup kind={kind}>
+          <Mockup kind={kind} ready={ready || showStill}>
             {showStill ? (
               <img className="dm-ttile__still" src={still} alt="" width={87} height={154} draggable={false} />
             ) : (
@@ -161,4 +171,24 @@ export function TemplateTile({
       </span>
     </span>
   )
+}
+
+/** The longest a tile waits for its pictures and fonts before it is drawn anyway. */
+export const READY_WAIT_MS = 4000
+
+/** True when every picture and font the scene uses is ready to draw (or the wait is over). */
+export function tileReady(scene: Scene, images: ImageStore, fonts: { isReady(family: string): boolean }): boolean {
+  return imageIdsOf(scene.objects).every((id) => images.has(id)) && fontsInScene(scene).every((f) => f === 'Inter' || fonts.isReady(f))
+}
+
+function useTileReady(scene: Scene | null, images: ImageStore, version: number, fontVersion: number): boolean {
+  const [waited, setWaited] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setWaited(true), READY_WAIT_MS)
+    return () => clearTimeout(t)
+  }, [])
+  // version and fontVersion change when a picture or a font arrives: read again then
+  void version
+  void fontVersion
+  return waited || !scene || tileReady(scene, images, previewFonts)
 }

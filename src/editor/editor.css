@@ -1414,7 +1414,10 @@
   flex-direction: column;
   gap: 12px;
   overflow-y: auto;
-  scrollbar-width: none;
+  /* a long card scrolls inside the window with a thin bar, like the left list (James, 2 Dec) */
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 22%) transparent;
 }
 .dm-card {
   display: flex;
@@ -6815,17 +6818,58 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   flex-wrap: wrap;
   gap: 8px;
 }
-/* "Your projects" above the templates (James, 2 Dec; Figma 559:12129): the page grows and scrolls, the graveyard stays at
-   its foot, under the last row */
-.dm-start--projects {
-  height: auto;
-  min-height: 100vh;
-  padding-bottom: 150px;
-}
-.dm-start__projects + .dm-start__templates {
-  padding-top: calc(24px * var(--dm-start-gap, 1));
-}
 .dm-pcard__line {
   color: var(--dm-panel-muted);
   font: 400 12px/18px Inter, system-ui, sans-serif;
+}
+/* a tile's scene waits for its pictures and fonts, then fades in (James, 2 Dec: no grey stand-ins while they load) */
+.dm-ttile__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.25s ease-out;
+}
+.dm-ttile__art[data-ready='false'] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-ttile__art {
+    transition: none;
+  }
+}
+/* Your projects | Templates (James, 2 Dec): two words as tabs in the heading's place, the chosen one white */
+.dm-start__tabs {
+  display: flex;
+  gap: 20px;
+}
+.dm-start__tab {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dm-panel-muted);
+  font: 600 18px/20px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-start__tab:hover {
+  color: rgb(255 255 255 / 80%);
+}
+.dm-start__tab--on,
+.dm-start__tab--on:hover {
+  color: var(--dm-white);
+}
+.dm-start__tab:focus-visible {
+  outline: 2px solid var(--dm-accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.dm-pcard {
+  position: relative;
+}
+/* "Untitled deleted · Undo" on the start screen, at the top centre like the editor's messages */
+.dm-start__toasts {
+  position: fixed;
+  z-index: 20;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
 }

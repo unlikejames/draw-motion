@@ -165,9 +165,9 @@ describe('start screen (Figma 00, R1)', () => {
     expect(logoSvg).toMatch(/id="Draw Motion" d="M/)
   })
 
-  it('"Your projects" (Figma 559:12129) sits above the templates only when projects are kept, with Open file… on its line; a card opens its project', () => {
+  it('with projects kept, the row is two tabs, Your projects (first, with a blank tile) and Templates, with Open file… on its line; a card opens its project', () => {
     setup()
-    expect(screen.queryByRole('heading', { name: 'Your projects' })).toBeNull()
+    expect(screen.queryByRole('tab', { name: 'Your projects' })).toBeNull()
     cleanup()
     const onOpenProject = vi.fn()
     const project = {
@@ -181,12 +181,17 @@ describe('start screen (Figma 00, R1)', () => {
     render(
       <StartScreen onOpen={vi.fn()} images={new ImageStore()} projects={[{ id: 'p1', project, images: new ImageStore() }]} onOpenProject={onOpenProject} onOpenFile={async () => null} now={() => 1_000_000} />,
     )
-    const section = screen.getByRole('heading', { name: 'Your projects' }).closest('section') as HTMLElement
+    expect(screen.getByRole('tab', { name: 'Your projects' }).getAttribute('aria-selected')).toBe('true')
+    const section = screen.getByRole('tab', { name: 'Your projects' }).closest('section') as HTMLElement
+    expect(within(section).getByRole('button', { name: 'Blank canvas' })).toBeTruthy()
     expect(within(section).getByText("Mary's sneaker reel")).toBeTruthy()
     expect(within(section).getByText('Edited 5 min ago')).toBeTruthy()
     expect(within(section).getByRole('button', { name: 'Open file…' })).toBeTruthy()
     fireEvent.click(within(section).getByRole('button', { name: "Mary's sneaker reel, edited 5 min ago" }))
     expect(onOpenProject).toHaveBeenCalledWith('p1')
+    fireEvent.click(screen.getByRole('tab', { name: 'Templates' }))
+    expect(within(section).getByRole('button', { name: 'Juicy burgers' })).toBeTruthy()
+    expect(within(section).queryByText("Mary's sneaker reel")).toBeNull()
   })
 
   it('a still card shows where the motion comes to rest', () => {

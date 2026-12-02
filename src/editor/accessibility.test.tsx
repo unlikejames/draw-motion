@@ -148,7 +148,11 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
       '@media (prefers-reduced-motion: reduce)',
       '.dm-start__main',
       '@media (prefers-reduced-motion: reduce)',
+      // a template tile fades in once its pictures and fonts are in (James, 2 Dec), and stops too
+      '.dm-ttile__art',
+      '@media (prefers-reduced-motion: reduce)',
     ])
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-ttile__art\s*{\s*transition:\s*none/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-start__main\s*{\s*transition:\s*none/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-stack__list--dragging \.dm-row,\s*\.dm-lifted--settling\s*{\s*transition:\s*none/)
     // the animations: the export cauldron's bubbles (design.md) and the intro guide's slide-in; both stop for reduced motion

@@ -19,6 +19,8 @@ import { browserMemory, devGuideOverride, hasSeen, markSeen } from './guide/guid
 import type { GuideMemory } from './guide/guideMemory'
 import { MIN_EDITOR_WIDTH } from './routes'
 import { StartScreen } from './start/StartScreen'
+import { projectName } from './start/ProjectCard'
+import { TOAST_ACTION_MS } from '../editor/Toasts'
 import { readProjectFile } from '../store/projectFile'
 import { landNextScene } from '../editor/canvas/SceneWave'
 import type { Opened } from './start/StartScreen'
@@ -296,6 +298,41 @@ export function App({ storage: given, shelf: givenShelf }: { storage?: ProjectSt
     }
   }, [shelf, sample, visit])
 
+  // a deleted project, kept here a few seconds so Undo can put it back (James, 2 Dec)
+  const [removed, setRemoved] = useState<{ kept: Kept; n: number } | null>(null)
+  useEffect(() => {
+    if (!removed) return
+    const t = setTimeout(() => setRemoved((r) => (r === removed ? null : r)), TOAST_ACTION_MS)
+    return () => clearTimeout(t)
+  }, [removed])
+  const deleteProject = (id: string) => {
+    if (boot.kind !== 'start') return
+    const kept = boot.projects.find((p) => p.id === id)
+    if (!kept) return
+    setBoot({ kind: 'start', projects: boot.projects.filter((p) => p.id !== id) })
+    setRemoved({ kept, n: Date.now() })
+    void shelf.remove(id).catch(() => undefined)
+  }
+  const undoDelete = () => {
+    const r = removed
+    if (!r) return
+    setRemoved(null)
+    const { kept: k } = r
+    const storage = shelf.storage(k.id)
+    void (async () => {
+      try {
+        await storage.saveProject(k.project)
+        await Promise.all(projectImageIds(k.project).map(async (imageId) => {
+          const file = k.library.fileFor(imageId)
+          if (file) await storage.saveImage(imageId, file)
+        }))
+      } catch {
+        // it still comes back on the page; a later save tries again
+      }
+    })()
+    setBoot((b) => (b.kind === 'start' ? { kind: 'start', projects: [...b.projects, k].sort((a, z) => (z.project.savedAt ?? 0) - (a.project.savedAt ?? 0)) } : b))
+  }
+
   const kept = boot.kind === 'start' ? boot.projects : null
   const cards = useMemo(() => (kept ?? []).map((p) => ({ id: p.id, project: p.project, images: p.library.store })), [kept])
 
@@ -311,10 +348,12 @@ export function App({ storage: given, shelf: givenShelf }: { storage?: ProjectSt
   }
   // the start screen first (v8, 310:598); kept projects show as "Your projects" above the templates
   return (
+    <>
     <StartScreen
       initialFormat={devStartFormat()}
       request={devHoldRequest()}
       projects={cards}
+      onDeleteProject={deleteProject}
       onOpenProject={(id) => {
         const kept = boot.projects.find((p) => p.id === id)
         if (kept) setBoot({ kind: 'saved', ...kept })
@@ -332,5 +371,16 @@ export function App({ storage: given, shelf: givenShelf }: { storage?: ProjectSt
         setBoot({ kind: 'new', opened: opened.library ? { ...opened, library: withTemplateUrls(opened.library) } : opened, n: Date.now(), id: shelf.newId() })
       }}
     />
+    {removed ? (
+      <div className="dm-start__toasts" role="status" aria-live="polite">
+        <div className="dm-toast dm-toast--hint">
+          <span>{projectName(removed.kept.project)} deleted</span>
+          <button type="button" className="dm-toast__action dm-hit" onClick={undoDelete}>
+            Undo
+          </button>
+        </div>
+      </div>
+    ) : null}
+    </>
   )
 }

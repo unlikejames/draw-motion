@@ -76,6 +76,9 @@ function tileImages(): ImageStore {
 
 /** No projects yet: one shared empty list, so the start screen does not reload its pictures on every render. */
 const NO_PROJECTS: readonly never[] = []
+/** At most this many projects show, after the blank tile: one row, like the templates. */
+const PROJECT_CARDS = 4
+const BLANK_INFO = TEMPLATES.find((t) => t.id === 'blank') as (typeof TEMPLATES)[number]
 
 /**
  * The start screen (Figma 360:7525 "Describe it"): the Draw Motion logo; the banner "What are you making today?" with the
@@ -89,6 +92,7 @@ export function StartScreen({
   images: given,
   projects = NO_PROJECTS,
   onOpenProject,
+  onDeleteProject,
   onOpenFile,
   now = Date.now,
   initialFormat = 'reel',
@@ -102,6 +106,8 @@ export function StartScreen({
   /** The projects kept in this browser, latest first ("Your projects", James 2 Dec). */
   projects?: readonly { id: string; project: SavedProject; images: ImageStore }[]
   onOpenProject?: (id: string) => void
+  /** Right-click Delete project on a card (James, 2 Dec); the app offers Undo. */
+  onDeleteProject?: (id: string) => void
   /** Open file (James, 2 Dec): a .drawmotion file the user saved. Resolves with an error line when it cannot be opened. */
   onOpenFile?: (file: File) => Promise<string | null>
   now?: () => number
@@ -139,6 +145,9 @@ export function StartScreen({
   const images = useMemo(() => given ?? tileImages(), [given])
   const [imageVersion, setImageVersion] = useState(0)
   const [openedAt] = useState(now)
+  // Your projects | Templates: projects first when there are any (to carry on), else just the templates
+  const shelfTab = projects.length > 0
+  const [tab, setTab] = useState<'projects' | 'templates'>('projects')
 
   useEffect(() => {
     let alive = true
@@ -255,7 +264,7 @@ export function StartScreen({
   ) : null
 
   return (
-    <main className={projects.length > 0 ? "dm-start dm-start--projects" : "dm-start"} aria-label="Start" style={fitStyle}>
+    <main className="dm-start" aria-label="Start" style={fitStyle}>
       {/* a few shooting stars at a time, behind the banner and the cards; none with reduced motion */}
       <NightSky shower />
       {/* the start screen's own graveyard (Figma 333:6305): the ground strip and two small groups at the far edges */}
@@ -281,34 +290,44 @@ export function StartScreen({
         )}
       </Squircle>
       <div ref={main} className={busy ? 'dm-start__main dm-start__main--busy' : 'dm-start__main'} aria-busy={busy || undefined}>
-        {projects.length > 0 ? (
-          <section className="dm-start__templates dm-start__projects" aria-labelledby="dm-start-projects">
-            <div className="dm-start__headrow">
-              <h2 id="dm-start-projects" className="dm-start__heading">
-                Your projects
-              </h2>
-              <div className="dm-start__headside">{openButton}</div>
-            </div>
-            <ul className="dm-start__cards">
-              {projects.map((p) => (
-                <ProjectCard key={p.id} project={p.project} images={p.images} imageVersion={imageVersion} now={openedAt} onOpen={() => onOpenProject?.(p.id)} />
-              ))}
-            </ul>
-          </section>
-        ) : null}
-        <section className="dm-start__templates" aria-labelledby="dm-start-templates">
+        <section className="dm-start__templates" aria-labelledby={shelfTab ? 'dm-start-tab-' + tab : 'dm-start-templates'}>
           <div className="dm-start__headrow">
-            <h2 id="dm-start-templates" className="dm-start__heading">
-              Start with a template
-            </h2>
-            <div className="dm-start__headside">
-              {projects.length === 0 ? openButton : null}
-            </div>
+            {shelfTab ? (
+              // with projects kept, the row is two tabs (James, 2 Dec, after Canva and Coda): the page still fits one screen
+              <div className="dm-start__tabs" role="tablist" aria-label="Start">
+                {(['projects', 'templates'] as const).map((t) => (
+                  <button
+                    key={t}
+                    id={'dm-start-tab-' + t}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === t}
+                    className={tab === t ? 'dm-start__tab dm-start__tab--on' : 'dm-start__tab'}
+                    onClick={() => setTab(t)}
+                  >
+                    {t === 'projects' ? 'Your projects' : 'Templates'}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <h2 id="dm-start-templates" className="dm-start__heading">
+                Start with a template
+              </h2>
+            )}
+            <div className="dm-start__headside">{openButton}</div>
           </div>
-          <ul className="dm-start__cards">
-            {TEMPLATES.map((t) => (
-              <TemplateCard key={t.id} info={t} size={tileSize} images={images} imageVersion={imageVersion} onOpen={() => open(t.id)} />
-            ))}
+          <ul className="dm-start__cards" role={shelfTab ? 'tabpanel' : undefined} aria-labelledby={shelfTab ? 'dm-start-tab-' + tab : undefined}>
+            {shelfTab && tab === 'projects' ? (
+              <>
+                {/* a new one first, so even one project fills the row with something to do (Recraft, MagicPath) */}
+                <TemplateCard key="blank" info={BLANK_INFO} size={tileSize} images={images} imageVersion={imageVersion} onOpen={() => open('blank')} />
+                {projects.slice(0, PROJECT_CARDS).map((p) => (
+                  <ProjectCard key={p.id} project={p.project} images={p.images} imageVersion={imageVersion} now={openedAt} onOpen={() => onOpenProject?.(p.id)} onDelete={onDeleteProject ? () => onDeleteProject(p.id) : undefined} />
+                ))}
+              </>
+            ) : (
+              TEMPLATES.map((t) => <TemplateCard key={t.id} info={t} size={tileSize} images={images} imageVersion={imageVersion} onOpen={() => open(t.id)} />)
+            )}
           </ul>
         </section>
       </div>
