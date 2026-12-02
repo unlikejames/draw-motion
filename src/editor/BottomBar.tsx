@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import type { RefObject } from "react";
-import { useEditor, useEditorStoreApi } from "../store/StoreContext";
+import { useEditorStoreApi } from "../store/StoreContext";
+import { useIsPlaying } from "./playback";
 import { PauseIcon } from "./icons";
 import { figma } from "./figma";
 import { NewSceneWindow } from "./NewSceneWindow";
@@ -46,7 +47,8 @@ function WebReel({
  */
 export function BottomBar() {
   const store = useEditorStoreApi();
-  const playing = useEditor((s) => s.playing);
+  // idle (Play, still webs) until an object rides a path
+  const playing = useIsPlaying();
   const leftWeb = useRef<HTMLSpanElement>(null);
   const rightWeb = useRef<HTMLSpanElement>(null);
   useReelSpin(playing, [leftWeb, rightWeb]);

@@ -13,6 +13,7 @@ import { FontLibrary } from "./fonts/fonts";
 import { FontLibraryProvider } from "./fonts/FontContext";
 import { RightPanel } from "./panels/RightPanel";
 import { aiEnabled } from "../config";
+import { usePlaybackFollowsMotion } from "./playback";
 import { ResultStage } from "./stage/ResultStage";
 import { useApplyVersion } from "./stage/useVersion";
 import { NightSky } from "./sky/NightSky";
@@ -52,6 +53,7 @@ export function Editor({
   const [editing, setEditing] = useState<Scene | null>(null);
   // Edit with AI is hidden unless AI_ENABLED (src/config.ts)
   const ai = aiEnabled();
+  usePlaybackFollowsMotion();
   const applyVersion = useApplyVersion(store);
 
   // The dot grid follows the workspace view: its spacing and positions zoom and move, the 2px dots do not.
