@@ -6276,3 +6276,133 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   height: 40px;
   border-radius: 6px;
 }
+
+/* Paths | Layers (Figma 529:9269, option A): the tool switch's track, the chosen side a soft grey pill (indigo stays with
+   the tools and the selection) */
+.dm-stack__head {
+  display: block;
+}
+.dm-stackswitch {
+  display: flex;
+  gap: var(--dm-seg-inset);
+  height: 34px;
+  padding: var(--dm-seg-inset);
+  box-sizing: border-box;
+  border-radius: 17px;
+  background: rgb(255 255 255 / 6%);
+}
+.dm-stackswitch__tab {
+  flex: 1 0 0;
+  min-width: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: rgb(255 255 255 / 60%);
+  font: 500 13px/16px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-stackswitch__tab:hover {
+  color: rgb(255 255 255 / 85%);
+}
+.dm-stackswitch__tab:active {
+  background: rgb(255 255 255 / 10%);
+}
+.dm-stackswitch__tab--on,
+.dm-stackswitch__tab--on:hover {
+  background: rgb(255 255 255 / 16%);
+  color: var(--dm-white);
+}
+.dm-stackswitch__tab:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 1px;
+}
+/* A layer's picture: the path thumbnail's cream tile with the object in it */
+.dm-layer-pic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--dm-cream);
+}
+.dm-layer-pic--faded {
+  opacity: 0.4;
+}
+.dm-layer-pic .dm-tile__picture {
+  object-fit: contain;
+}
+.dm-layer-pic .dm-tile__text {
+  max-width: 40px;
+  overflow: hidden;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+/* Add shape: the four shapes in a 2 x 2 menu under the button, the panel's dark with the cream buttons */
+.dm-shapemenu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(2, 40px);
+  gap: 6px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--dm-panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+  transform: translateX(-50%);
+}
+.dm-shapemenu__icon {
+  filter: brightness(0);
+}
+/* A blank scene: how to start (Figma 523:9626), in the middle of the scene */
+.dm-starthere {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: translate(-50%, -50%);
+}
+.dm-starthere__title {
+  margin: 0 0 4px;
+  color: #1c1917;
+  font: 600 14px/18px Inter, system-ui, sans-serif;
+  white-space: nowrap;
+}
+.dm-starthere__row {
+  display: flex;
+  gap: 6px;
+}
+.dm-starthere__btn {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 16px;
+  background: rgb(28 25 23 / 7%);
+  color: #1c1917;
+  font: 500 13px/16px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-starthere__btn:hover {
+  background: rgb(28 25 23 / 12%);
+}
+.dm-starthere__btn:active {
+  background: rgb(28 25 23 / 18%);
+}
+.dm-starthere__btn--main,
+.dm-starthere__btn--main:hover {
+  background: #6b3fd8;
+  color: #fff;
+}
+.dm-starthere__btn--main:active {
+  background: #5a32bd;
+}
+.dm-starthere__btn:focus-visible {
+  outline: 2px solid #6b3fd8;
+  outline-offset: 2px;
+}

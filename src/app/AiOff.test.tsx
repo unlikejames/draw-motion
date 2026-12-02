@@ -126,11 +126,11 @@ describe('editor with the AI off', () => {
     return { store, fetchSpy }
   }
 
-  it('the top bar is Undo, Redo, a line, Export: no Edit with AI, and no stage', () => {
+  it('the top bar is Undo, Redo, a line, Add image, Add text, Add shape, a line, Export: no Edit with AI, and no stage', () => {
     const { fetchSpy } = setup()
     const bar = screen.getByRole('banner', { name: 'Top bar' })
     expect(within(bar).queryByRole('button', { name: 'Edit with AI' })).toBeNull()
-    expect(within(bar).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Undo', 'Redo', 'Export'])
+    expect(within(bar).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Undo', 'Redo', 'Add image', 'Add text', 'Add shape', 'Export'])
     expect(document.querySelector('.dm-rstage')).toBeNull()
     expect(fetchSpy).not.toHaveBeenCalled()
   })

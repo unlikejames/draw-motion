@@ -166,3 +166,18 @@ export function scaledBy(o: MotionObject, s: number): MotionObject {
   if (o.kind === 'text') return { ...o, fontSize: o.fontSize * s, ...(o.maxWidth !== undefined ? { maxWidth: o.maxWidth * s } : {}) }
   return { ...o, children: o.children.map((c) => ({ ...(scaledBy(c, s) as typeof c), at: { x: c.at.x * s, y: c.at.y * s } })) }
 }
+
+/**
+ * Moves an object next to another on the same path (the Layers list): above it in the layer order (`up`: later in the
+ * train, so it draws over it) or below it. Same scene when they are not on the same path.
+ */
+export function moveInTrain(objectId: string, targetId: string, up: boolean): SceneEdit {
+  return (scene) => {
+    const object = scene.objects.find((o) => o.id === objectId)
+    const target = scene.objects.find((o) => o.id === targetId)
+    if (!object || !target || object === target || object.pathId !== target.pathId) return scene
+    const rest = scene.objects.filter((o) => o.id !== objectId)
+    const at = rest.indexOf(target) + (up ? 1 : 0)
+    return { ...scene, objects: [...rest.slice(0, at), object, ...rest.slice(at)] }
+  }
+}

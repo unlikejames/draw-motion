@@ -1,39 +1,49 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { KeyboardEvent, MouseEvent as ReactMouseEvent } from 'react'
-import type { Path } from '../engine'
+import type { KeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from 'react'
 import { MAX_PATH_NAME, gapForPointer, movePath, pathName, pathNumberIndex, renamePath, targetIndexForGap } from '../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../store/StoreContext'
 import { figma } from './figma'
 import { PathPreviewIcon } from './PathPreviewIcon'
 import dragDots from './assets/figma/drag-dots-muted.svg'
+import { ObjectPicture } from './panels/ObjectPicture'
+import { objectLabel, objectNames } from './objectLabel'
+import { moveInTrain, updateObject } from '../store/objectEdits'
 
-interface RowProps {
-  path: Path
-  number: number
-  /** Its index for the "Path n" name (objects on the spot are not counted); `number - 1` when left out. */
-  nameIndex?: number
-  count: number
+/** One row of either list: what it shows and what it does. */
+export interface StackItem {
+  /** The row's own id (a path's or an object's). */
+  id: string
+  /** The path it moves with in the layer order. */
+  pathId: string
+  name: string
+  picture: (state: { selected: boolean; hidden: boolean }) => ReactNode
   selected: boolean
   hidden: boolean
-  dragging: boolean
-  /** How far the row slides (list units) to open the slot for a dragged row. */
-  slide?: number
-  /** `additive`: Shift was held, so the path is added to (or taken out of) the selection. */
+  eyeLabel: { hide: string; show: string }
   onSelect: (additive: boolean) => void
   onToggleEye: () => void
-  onGrab: (event: ReactMouseEvent) => void
-  onKeyMove: (step: -1 | 1) => void
   onRename: (name: string) => void
 }
 
+interface RowProps {
+  item: StackItem
+  number: number
+  count: number
+  dragging: boolean
+  /** How far the row slides (list units) to open the slot for a dragged row. */
+  slide?: number
+  onGrab: (event: ReactMouseEvent) => void
+  onKeyMove: (step: -1 | 1) => void
+}
+
 /**
- * One path in the Paths list (Figma 271:2637): the drag dots, a small picture of the line and the name, and the eye.
- * The dots and the eye show on hover or keyboard focus; a hidden path keeps its closed eye showing. Double-click the name
+ * One row in the Paths or Layers list (Figma 271:2637, 527:9502): the drag dots, a small picture and the name, and the eye.
+ * The dots and the eye show on hover or keyboard focus; a hidden row keeps its closed eye showing. Double-click the name
  * (or press F2) to rename it: Enter or leaving the field keeps the name, Escape cancels.
  */
-export function MotionRow({ path, number, nameIndex, count, selected, hidden, dragging, slide = 0, onSelect, onToggleEye, onGrab, onKeyMove, onRename }: RowProps) {
-  const name = pathName(path, nameIndex ?? number - 1)
+export function MotionRow({ item, number, count, dragging, slide = 0, onGrab, onKeyMove }: RowProps) {
+  const { name, selected, hidden } = item
   const [renaming, setRenaming] = useState(false)
   const onHandleKey = (e: KeyboardEvent) => {
     if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
@@ -42,12 +52,13 @@ export function MotionRow({ path, number, nameIndex, count, selected, hidden, dr
   }
   const finish = (value: string | null) => {
     setRenaming(false)
-    if (value !== null) onRename(value)
+    if (value !== null) item.onRename(value)
   }
   return (
     <li
       className={['dm-row', selected ? 'dm-row--selected' : '', hidden ? 'dm-row--hidden' : '', dragging ? 'dm-row--dragging' : ''].filter(Boolean).join(' ')}
-      data-path-id={path.id}
+      data-path-id={item.pathId}
+      data-row-id={item.id}
       style={slide ? { transform: `translateY(${slide}px)` } : undefined}
     >
       <button
@@ -61,7 +72,7 @@ export function MotionRow({ path, number, nameIndex, count, selected, hidden, dr
       </button>
       {renaming ? (
         <span className="dm-row__select dm-row__select--renaming">
-          <PathPreviewIcon points={path.points} faded={hidden} selected={selected} />
+          {item.picture({ selected, hidden })}
           <input
             className="dm-row__rename"
             aria-label={`New name for ${name}`}
@@ -89,7 +100,7 @@ export function MotionRow({ path, number, nameIndex, count, selected, hidden, dr
           aria-label={name}
           aria-current={selected ? 'true' : undefined}
           aria-description="Double-click or press F2 to rename"
-          onClick={(e) => onSelect(e.shiftKey)}
+          onClick={(e) => item.onSelect(e.shiftKey)}
           onDoubleClick={() => setRenaming(true)}
           onKeyDown={(e) => {
             if (e.key === 'F2') {
@@ -98,13 +109,13 @@ export function MotionRow({ path, number, nameIndex, count, selected, hidden, dr
             }
           }}
         >
-          <PathPreviewIcon points={path.points} faded={hidden} selected={selected} />
+          {item.picture({ selected, hidden })}
           <span className="dm-row__text">
             <span className="dm-row__name">{name}</span>
           </span>
         </button>
       )}
-      <button type="button" className="dm-eye" aria-label={hidden ? 'Show path' : 'Hide path'} aria-pressed={hidden} onClick={onToggleEye}>
+      <button type="button" className="dm-eye" aria-label={hidden ? item.eyeLabel.show : item.eyeLabel.hide} aria-pressed={hidden} onClick={item.onToggleEye}>
         <img src={hidden ? figma.eye.closedMuted : figma.eye.openMuted} alt="" width={20} height={20} />
       </button>
     </li>
@@ -112,13 +123,13 @@ export function MotionRow({ path, number, nameIndex, count, selected, hidden, dr
 }
 
 /** The card shown when the scene has no paths yet (Figma 273:5764). */
-function EmptyStack() {
+function EmptyStack({ layers = false }: { layers?: boolean }) {
   return (
     <div className="dm-empty-wrap">
       <div className="dm-empty" style={{ backgroundImage: `url(${figma.emptyPathsBg})` }}>
         <img className="dm-empty__sticker" src={figma.spookySticker} alt="" width={82} height={82} />
-        <strong className="dm-empty__title">No paths yet</strong>
-        <p className="dm-empty__text">Pick “Draw a path”, then drag across the scene. Your paths will show up here.</p>
+        <strong className="dm-empty__title">{layers ? 'Nothing here yet' : 'No paths yet'}</strong>
+        <p className="dm-empty__text">{layers ? 'Add an image, text or shape from the top bar.' : 'Pick “Draw a path”, then drag across the scene. Your paths will show up here.'}</p>
       </div>
     </div>
   )
@@ -176,7 +187,8 @@ export function slideFor(index: number, from: number, to: number): number {
 }
 
 /** The floating copy of a row: drawn above everything at the pointer, lifted (scale and tilt), with a deep shadow. */
-function LiftedRow({ path, name, selected, hidden, box, lifted, settling }: { path: Path; name: string; selected: boolean; hidden: boolean; box: Box; lifted: boolean; settling: boolean }) {
+function LiftedRow({ item, box, lifted, settling }: { item: StackItem; box: Box; lifted: boolean; settling: boolean }) {
+  const { name, selected, hidden } = item
   const transform = lifted ? `scale(${LIFT_SCALE}) rotate(${LIFT_TILT_DEG}deg)` : 'none'
   const root = (typeof document !== 'undefined' && document.querySelector('.dm-editor')) || document.body
   return createPortal(
@@ -191,7 +203,7 @@ function LiftedRow({ path, name, selected, hidden, box, lifted, settling }: { pa
           <img src={dragDots} alt="" width={6} height={14} />
         </span>
         <span className="dm-row__select">
-          <PathPreviewIcon points={path.points} faded={hidden} selected={selected} />
+          {item.picture({ selected, hidden })}
           <span className="dm-row__name">{name}</span>
         </span>
         <span className="dm-eye">
@@ -203,12 +215,100 @@ function LiftedRow({ path, name, selected, hidden, box, lifted, settling }: { pa
   )
 }
 
-/** The Paths list (was the Motion Stack): every path of the scene, in layer order (the top row draws on top). */
+/** The two lists of the left panel (James, 2026-12-02; Figma 529:9269 option A). */
+export type StackTab = 'paths' | 'layers'
+
+/**
+ * The left panel's list: a segmented switch (Paths | Layers, the chosen side a soft grey pill so indigo stays with the
+ * tools and the selection), then the list. Paths: the lines, in layer order. Layers: every object of the scene, the one
+ * drawn on top first. Both lists reorder by dragging the dots (or Alt + arrow keys) and hide with the eye.
+ */
 export function MotionStack() {
   const store = useEditorStoreApi()
   const paths = useEditor((s) => s.document.paths)
+  const objects = useEditor((s) => s.document.objects)
   const selectedPathIds = useEditor((s) => s.selectedPathIds)
+  const selectedObjectId = useEditor((s) => s.selectedObjectId)
   const hiddenPathIds = useEditor((s) => s.hiddenPathIds)
+  const [tab, setTab] = useState<StackTab>('paths')
+
+  const pathItems: StackItem[] = paths
+    .filter((p) => !p.spot)
+    .map((path) => ({
+      id: path.id,
+      pathId: path.id,
+      name: pathName(path, pathNumberIndex(paths, path)),
+      picture: ({ selected, hidden }) => <PathPreviewIcon points={path.points} faded={hidden} selected={selected} />,
+      selected: selectedPathIds.includes(path.id),
+      hidden: hiddenPathIds.has(path.id),
+      eyeLabel: { hide: 'Hide path', show: 'Show path' },
+      onSelect: (additive) => (additive ? store.getState().toggleSelectPath(path.id) : store.getState().selectPath(path.id)),
+      onToggleEye: () => store.getState().toggleHidden(path.id),
+      onRename: (name) => store.getState().edit(renamePath(path.id, name)),
+    }))
+
+  const names = objectNames(objects)
+  // the first row draws on top: paths in order, and on a path the later objects draw over the earlier ones
+  const layerObjects = paths.flatMap((p) => objects.filter((o) => o.pathId === p.id).reverse())
+  const layerItems: StackItem[] = layerObjects.map((object) => ({
+    id: object.id,
+    pathId: object.pathId,
+    name: names.get(object.id) ?? objectLabel(object),
+    picture: ({ hidden }) => (
+      <span className={hidden ? 'dm-layer-pic dm-layer-pic--faded' : 'dm-layer-pic'}>
+        <ObjectPicture object={object} size={26} />
+      </span>
+    ),
+    selected: selectedObjectId === object.id,
+    hidden: hiddenPathIds.has(object.pathId),
+    eyeLabel: { hide: 'Hide', show: 'Show' },
+    onSelect: () => store.getState().selectObject(object.id),
+    onToggleEye: () => store.getState().toggleHidden(object.pathId),
+    onRename: (name) => {
+      const clean = name.trim().slice(0, MAX_PATH_NAME)
+      if (clean) store.getState().edit(updateObject(object.id, { name: clean }))
+    },
+  }))
+
+  const items = tab === 'paths' ? pathItems : layerItems
+  // a row moves to another row's place: its path takes that row's path's place, or on the same path the object moves in the train
+  const moveItem = (from: number, to: number) => {
+    const item = items[from]
+    const target = items[to]
+    if (!item || !target || from === to) return
+    if (tab === 'layers' && item.pathId === target.pathId) {
+      store.getState().edit(moveInTrain(item.id, target.id, to < from))
+      return
+    }
+    const index = store.getState().document.paths.findIndex((p) => p.id === target.pathId)
+    if (index >= 0) store.getState().edit(movePath(item.pathId, index))
+  }
+
+  return (
+    <section className="dm-stack" aria-label={tab === 'paths' ? 'Paths' : 'Layers'}>
+      <div className="dm-stack__head">
+        <div className="dm-stackswitch" role="tablist" aria-label="Show">
+          {(['paths', 'layers'] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={tab === t}
+              className={tab === t ? 'dm-stackswitch__tab dm-stackswitch__tab--on' : 'dm-stackswitch__tab'}
+              onClick={() => setTab(t)}
+            >
+              {t === 'paths' ? 'Paths' : 'Layers'}
+            </button>
+          ))}
+        </div>
+      </div>
+      {items.length === 0 ? <EmptyStack layers={tab === 'layers'} /> : <SortableList key={tab} items={items} onMove={moveItem} />}
+    </section>
+  )
+}
+
+/** A list whose rows reorder by dragging their dots: the copy follows the pointer, the other rows slide to open a slot. */
+function SortableList({ items, onMove }: { items: StackItem[]; onMove: (from: number, to: number) => void }) {
   const listRef = useRef<HTMLUListElement>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
   const [settle, setSettle] = useState<Settle | null>(null)
@@ -228,8 +328,8 @@ export function MotionStack() {
       setDrag(null)
       // The order changes the moment the row lands (the canvas draws in the new order at once); the copy then settles.
       if (to !== drag.from) {
-        store.getState().edit(movePath(drag.id, to))
-        setAnnouncement(`Moved to place ${to + 1} of ${paths.length}`)
+        onMoveRef.current(drag.from, to)
+        setAnnouncement(`Moved to place ${to + 1} of ${items.length}`)
       }
       const slot = drag.rects[to] ?? drag.rects[drag.from]
       if (slot && !prefersReducedMotion()) setSettle({ id: drag.id, at: { x: drag.rects[drag.from]?.left ?? slot.left, y: slot.top }, width: slot.width, height: slot.height })
@@ -246,7 +346,9 @@ export function MotionStack() {
       window.removeEventListener('keydown', onKey)
     }
     // the drag object carries everything the handlers need
-  }, [drag, paths.length, store])
+  }, [drag, items.length])
+  const onMoveRef = useRef(onMove)
+  onMoveRef.current = onMove
 
   // The settle ends after SETTLE_MS: the copy goes and the real row shows in its new place.
   useEffect(() => {
@@ -255,10 +357,10 @@ export function MotionStack() {
     return () => window.clearTimeout(timer)
   }, [settle])
 
-  const grab = (path: Path, index: number, e: ReactMouseEvent) => {
+  const grab = (item: StackItem, index: number, e: ReactMouseEvent) => {
     if (e.button !== 0) return
     e.preventDefault()
-    store.getState().selectPath(path.id) // the dragged row stays selected
+    item.onSelect(false) // the dragged row stays selected
     setSettle(null)
     const elements = rowElements()
     const rects = elements.map((el) => {
@@ -272,7 +374,7 @@ export function MotionStack() {
     const pitch = second && first ? second.offsetTop - first.offsetTop : 0
     const fallbackPitch = rects[1] && rects[0] ? rects[1].top - rects[0].top : own.height
     setDrag({
-      id: path.id,
+      id: item.id,
       from: index,
       gap: gapForPointer(e.clientY, rects),
       rects,
@@ -282,17 +384,17 @@ export function MotionStack() {
     })
   }
 
-  const keyMove = (path: Path, index: number, step: -1 | 1) => {
+  const keyMove = (item: StackItem, index: number, step: -1 | 1) => {
     const to = index + step
-    if (to < 0 || to >= paths.length) return
-    store.getState().selectPath(path.id)
-    store.getState().edit(movePath(path.id, to))
-    setAnnouncement(`Moved to place ${to + 1} of ${paths.length}`)
+    if (to < 0 || to >= items.length) return
+    item.onSelect(false)
+    onMove(index, to)
+    setAnnouncement(`Moved to place ${to + 1} of ${items.length}`)
   }
 
   const to = drag ? targetIndexForGap(drag.from, drag.gap) : 0
   const reduced = prefersReducedMotion()
-  const liftedPath = drag ? paths.find((p) => p.id === drag.id) : settle ? paths.find((p) => p.id === settle.id) : undefined
+  const liftedItem = drag ? items.find((p) => p.id === drag.id) : settle ? items.find((p) => p.id === settle.id) : undefined
   const liftedBox: Box | null = drag
     ? { left: drag.at.x, top: drag.at.y, width: drag.rects[drag.from]?.width ?? 0, height: drag.rects[drag.from]?.height ?? 0 }
     : settle
@@ -300,43 +402,25 @@ export function MotionStack() {
       : null
 
   return (
-    <section className="dm-stack" aria-labelledby="dm-stack-title">
-      {/* Figma 417:11917: "Paths" Bold 16, no count */}
-      <div className="dm-stack__head">
-        <h2 id="dm-stack-title" className="dm-stack__title">
-          Paths
-        </h2>
-      </div>
-      {paths.length === 0 ? (
-        <EmptyStack />
-      ) : (
-        <ul className={drag ? 'dm-stack__list dm-stack__list--dragging' : 'dm-stack__list'} ref={listRef}>
-          {paths.map((path, index) => (
-            <MotionRow
-              key={path.id}
-              path={path}
-              number={index + 1}
-              nameIndex={pathNumberIndex(paths, path)}
-              count={paths.length}
-              selected={selectedPathIds.includes(path.id)}
-              hidden={hiddenPathIds.has(path.id)}
-              dragging={drag?.id === path.id || settle?.id === path.id}
-              slide={drag ? slideFor(index, drag.from, to) * drag.pitch : 0}
-              onSelect={(additive) => (additive ? store.getState().toggleSelectPath(path.id) : store.getState().selectPath(path.id))}
-              onToggleEye={() => store.getState().toggleHidden(path.id)}
-              onGrab={(e) => grab(path, index, e)}
-              onKeyMove={(step) => keyMove(path, index, step)}
-              onRename={(name) => store.getState().edit(renamePath(path.id, name))}
-            />
-          ))}
-        </ul>
-      )}
-      {liftedPath && liftedBox ? (
-        <LiftedRow path={liftedPath} name={pathName(liftedPath, pathNumberIndex(paths, liftedPath))} selected={selectedPathIds.includes(liftedPath.id)} hidden={hiddenPathIds.has(liftedPath.id)} box={liftedBox} lifted={drag !== null && !reduced} settling={settle !== null} />
-      ) : null}
+    <>
+      <ul className={drag ? 'dm-stack__list dm-stack__list--dragging' : 'dm-stack__list'} ref={listRef}>
+        {items.map((item, index) => (
+          <MotionRow
+            key={item.id}
+            item={item}
+            number={index + 1}
+            count={items.length}
+            dragging={drag?.id === item.id || settle?.id === item.id}
+            slide={drag ? slideFor(index, drag.from, to) * drag.pitch : 0}
+            onGrab={(e) => grab(item, index, e)}
+            onKeyMove={(step) => keyMove(item, index, step)}
+          />
+        ))}
+      </ul>
+      {liftedItem && liftedBox ? <LiftedRow item={liftedItem} box={liftedBox} lifted={drag !== null && !reduced} settling={settle !== null} /> : null}
       <div role="status" aria-live="polite" className="dm-visually-hidden">
         {announcement}
       </div>
-    </section>
+    </>
   )
 }

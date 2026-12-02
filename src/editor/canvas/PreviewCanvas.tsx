@@ -30,6 +30,7 @@ import { sceneToScreen } from './view'
 import type { Box, View } from './view'
 import { setPlayhead } from '../playhead'
 import { objectAt } from '../draw/objectHit'
+import { StartHere } from './StartHere'
 import { setSceneFocused, useSceneFocused } from '../sceneFocus'
 import { hasMotion, useIsPlaying } from '../playback'
 
@@ -372,6 +373,8 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   const activeRect = sceneRect(row, activeId, view, activeId)
   // anything selected in the scene selects the scene too (the Paths list, a shortcut, the menus)
   const sceneFocused = useSceneFocused()
+  // a blank scene, in the Move tool and not drawing: how to start shows on it
+  const blank = useEditor((s) => s.tool === 'move' && s.draft === null && s.document.paths.length === 0 && s.document.objects.length === 0)
   const anythingSelected = useEditor((s) => s.selectedPathId !== null || s.selectedObjectId !== null || s.selectedPathIds.length > 0)
   useEffect(() => {
     if (anythingSelected) setSceneFocused(true)
@@ -431,6 +434,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
         </div>
       ) : null}
       <DrawLayer view={view} spaceDown={spaceDown} getTime={getTime} />
+      {activeRect && blank ? <StartHere style={{ left: activeRect.left + activeRect.width / 2, top: activeRect.top + activeRect.height / 2 }} /> : null}
       <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} onRemove={onRemove} />
       {popover ? (
         <PausePopover

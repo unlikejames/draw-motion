@@ -41,7 +41,7 @@ const eye = (n: number) => within(rowOf(n)).getByRole('button', { name: /path$/ 
 describe('Paths list (Figma 271:2636)', () => {
   it('is headed "Paths" with no count (Figma 417:11917); each row has a thumbnail and the name on one line, no objects', () => {
     setupStack()
-    expect(screen.getByRole('heading', { name: 'Paths' }).textContent).toBe('Paths')
+    expect(screen.getByRole('tab', { name: 'Paths' }).getAttribute('aria-selected')).toBe('true')
     expect(document.querySelector('.dm-stack__count')).toBeNull()
     expect(screen.queryByLabelText('3 paths')).toBeNull()
     expect(screen.queryByRole('heading', { name: 'Motion Stack' })).toBeNull()

@@ -39,14 +39,14 @@ function renderEditor(scene: Scene = makeSampleScene()) {
 }
 
 describe('top bar', () => {
-  it('shows Undo, Redo, a thin line, Edit with AI, then Export; no scene picker (Figma 287:4718, 08 400:19832)', () => {
+  it('shows Undo, Redo, a line, Add image, Add text, Add shape, a line, Edit with AI, then Export; no scene picker (Figma 287:4718, 525:9269)', () => {
     renderEditor()
     const names = within(screen.getByRole('banner')).map((el) => el.getAttribute('aria-label') ?? el.textContent?.trim())
-    expect(names).toEqual(['Undo', 'Redo', 'Edit with AI', 'Export'])
+    expect(names).toEqual(['Undo', 'Redo', 'Add image', 'Add text', 'Add shape', 'Edit with AI', 'Export'])
     const bar = screen.getByRole('banner')
     const parts = Array.from(bar.children).map((el) => el.className)
     // the first child is the bar's smoothed fill (Squircle), under everything
-    expect(parts).toEqual(['dm-topbar__bg', 'dm-topbar__actions', 'dm-topbar__divider', 'dm-pill dm-edit-ai dm-hit', 'dm-pill dm-export dm-hit'])
+    expect(parts).toEqual(['dm-topbar__bg', 'dm-topbar__actions', 'dm-topbar__divider', 'dm-topbar__actions', 'dm-topbar__divider', 'dm-pill dm-edit-ai dm-hit', 'dm-pill dm-export dm-hit'])
   })
 
   it('Undo and Redo have tooltips with their shortcuts', () => {

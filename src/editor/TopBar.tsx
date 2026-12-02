@@ -6,6 +6,7 @@ import { figma } from './figma'
 import sparkle from './assets/figma/ai-sparkle.svg'
 import { Tooltip } from '../ui/Tooltip'
 import { Squircle } from '../ui/Squircle'
+import { AddButtons } from './AddButtons'
 
 export const COMING_SOON = 'Coming soon'
 
@@ -63,6 +64,9 @@ export function TopBar({ onExport, onEditWithAI }: { onExport?: (sceneIds: strin
         <HistoryButton label="Undo" tip={tips.undo} icon={figma.top.undo} disabled={!canUndo} onClick={() => store.getState().undo()} />
         <HistoryButton label="Redo" tip={tips.redo} icon={figma.top.redo} disabled={!canRedo} onClick={() => store.getState().redo()} />
       </div>
+      <span className="dm-topbar__divider" aria-hidden="true" />
+      {/* Image, Text and Shape (James, 2026-12-02; Figma 525:9269) */}
+      <AddButtons />
       <span className="dm-topbar__divider" aria-hidden="true" />
       {/* Figma "Apple look" 08 (400:19832): next to Export, opens the result stage with this scene as version 1 */}
       {onEditWithAI ? (
