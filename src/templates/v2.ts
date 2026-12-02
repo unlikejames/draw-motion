@@ -53,6 +53,13 @@ class Layers {
   }
 }
 
+/** A background picture covering the whole scene (cut at the sides or top, never short of an edge). */
+function cover(key: ImgKey, W: number, H: number) {
+  const img = IMG[key]
+  const k = Math.max(W / img.width, H / img.height) * 1.02
+  return pic(key, 'Background glow', img.width * k, img.height * k)
+}
+
 /** An image whose longer side is `long` (or exactly `w` × `h` when both are given). */
 function pic(key: ImgKey, name: string, long: number, h?: number) {
   const img = IMG[key]
@@ -101,9 +108,9 @@ function carousel(format: FormatId): Scene {
   const ink = '#1C1917'
   const L = new Layers()
   const f = {
-    reel: { word: [540, 998, 620], arch: [540, 1005.8, 755.2, 928], shadow: [540, 1361.6, 512], line: 1080, bag: 500, title: [261, 150, 232.5, 704], top: 28, sticker: [877.6, 772.8, 1, 34], pill: [540, 1606, 1, 44], note: [1682, 30] },
-    post: { word: [540, 718, 620], arch: [540, 739.7, 613.6, 754], shadow: [540, 1028.8, 416], line: 800, bag: 410, title: [166, 120, 294, 671.5], top: 28, sticker: [822.4, 550.4, 1, 34], pill: [540, 1186, 1, 44], note: null },
-    wide: { word: [960, 564, 560], arch: [960, 582, 590, 725], shadow: [960, 860, 400], line: 640, bag: 420, title: [146, 120, 714, 1091.5], top: 26, sticker: [1228.3, 400, 0.885, 30], pill: [960, 968, 0.818, 36], note: [1029, 26] },
+    reel: { word: [540, 998, 620], arch: [540, 1005.8, 755.2, 928], shadow: [540, 1361.6, 512], line: 1080, bag: 560, step: 636, title: [261, 150, 232.5, 704], top: 28, sticker: [877.6, 772.8, 1, 34], pill: [540, 1606, 1, 44], note: [1682, 30] },
+    post: { word: [540, 718, 620], arch: [540, 739.7, 613.6, 754], shadow: [540, 1028.8, 416], line: 800, bag: 460, step: 618, title: [166, 120, 294, 671.5], top: 28, sticker: [822.4, 550.4, 1, 34], pill: [540, 1186, 1, 44], note: null },
+    wide: { word: [960, 564, 560], arch: [960, 582, 590, 725], shadow: [960, 860, 400], line: 640, bag: 450, step: 625, title: [146, 120, 714, 1091.5], top: 26, sticker: [1228.3, 400, 0.885, 30], pill: [960, 968, 0.818, 36], note: [1029, 26] },
   }[format]
   const [wx, wy, wsize] = f.word as [number, number, number]
   L.spot({ x: wx, y: wy }, text('BAGS', wsize, '#E2CFB8', { serif: true, name: 'Big word' }), BREATHE)
@@ -111,14 +118,19 @@ function carousel(format: FormatId): Scene {
   L.spot({ x: ax, y: ay }, pic('arch', 'Arch', aw, ah))
   const [sx, sy, sw] = f.shadow as [number, number, number]
   L.spot({ x: sx, y: sy }, shadow(sw))
-  // the bags: a line from beyond the left edge to beyond the right, evenly spaced, gliding past the arch one after another
-  // (a hold in the middle would let the next bag run into the one waiting, so they keep moving)
+  // the bags step along like a carousel (Figma 506:9277-9279): one waits in the arch, one each side, then all glide one
+  // place on together. Four stops a quarter of the line apart (left, centre, right, off the right edge, which wraps to off
+  // the left), the same hold at each, and four bags each a quarter of a lap apart, so they all stop at once.
+  const step = f.step as number
+  const speed = speedFor(2.8)
+  const moving = 10000 - speed * 98
+  const hold = 1.2
   L.ride(
-    [{ x: -f.bag, y: f.line }, { x: W + f.bag, y: f.line }],
-    'steady',
-    { speed: speedFor(6), spacing: 33, loop: true },
-    [],
-    [pic('bagBlack', 'Black bag', f.bag), pic('bagTan', 'Tan bag', f.bag), pic('bagOlive', 'Olive bag', f.bag)],
+    [{ x: W / 2 - 2 * step, y: f.line }, { x: W / 2 + 2 * step, y: f.line }],
+    'glide',
+    { speed, spacing: Math.round((0.25 + (hold * 1000) / moving) * 10000) / 100, loop: true },
+    [0.25, 0.5, 0.75, 1].map((at) => ({ at, seconds: hold })),
+    [pic('bagOlive', 'Olive bag', f.bag), pic('bagBlack', 'Black bag', f.bag), pic('bagTan', 'Tan bag', f.bag), pic('bagOlive', 'Olive bag', f.bag)],
     'Bags',
   )
   const [ty, ts, newX, weekX] = f.title as [number, number, number, number]
@@ -147,14 +159,14 @@ function drop(format: FormatId): Scene {
   const cream = '#FFF3E8'
   const L = new Layers()
   const f = {
-    reel: { fresh: [540, 430, 300], kicks: [546, 1430, 300], fall: [540, 980], shoe: 820, shadow: [540, 1223, 675], sticker: [175, 233.2, 1, 46], checker: [1660, 1], price: [148, 1785, 110], sizes: [922, 1798, 32] },
-    post: { fresh: [540, 218, 230], kicks: [544, 978, 230], fall: [540, 660], shoe: 660, shadow: [540, 860, 555], sticker: [140, 199.9, 0.857, 40], checker: [1214, 0.85], price: [124, 1080, 80], sizes: [934, 1093, 28] },
-    wide: { fresh: [355, 417, 250], kicks: [1613, 417, 250], fall: [960, 560], shoe: 540, shadow: [960, 722, 450], sticker: [1680, 239.9, 0.857, 40], checker: [964, 0.85], price: [132, 785, 90], sizes: [1667, 802, 30] },
+    reel: { fresh: [540, 430, 300], kicks: [546, 1430, 300], fall: [540, 995], shoe: 893, shadow: [540, 1223, 675], sticker: [175, 233.2, 1, 46], checker: [1660, 1], price: [148, 1785, 110], sizes: [922, 1798, 32] },
+    post: { fresh: [540, 218, 230], kicks: [544, 978, 230], fall: [540, 675], shoe: 711, shadow: [540, 860, 555], sticker: [140, 199.9, 0.857, 40], checker: [1214, 0.85], price: [124, 1080, 80], sizes: [934, 1093, 28] },
+    wide: { fresh: [355, 417, 250], kicks: [1613, 417, 250], fall: [960, 570], shoe: 596, shadow: [960, 722, 450], sticker: [1680, 239.9, 0.857, 40], checker: [964, 0.85], price: [132, 785, 90], sizes: [1667, 802, 30] },
   }[format]
   // the radial glow of the background, and the tilted words pattern drifting slowly over it
-  L.spot({ x: W / 2, y: H / 2 }, pic('bgDrop', 'Background glow', Math.max(W, H) * 1.02, undefined))
-  const cover = Math.max(W / IMG.patternWords.width, H / IMG.patternWords.height) * 1.15
-  L.spot({ x: W / 2, y: H / 2 }, picW('patternWords', 'Words pattern', IMG.patternWords.width * cover), BOB)
+  L.spot({ x: W / 2, y: H / 2 }, cover('bgDrop', W, H))
+  const patternScale = Math.max(W / IMG.patternWords.width, H / IMG.patternWords.height) * 1.15
+  L.spot({ x: W / 2, y: H / 2 }, picW('patternWords', 'Words pattern', IMG.patternWords.width * patternScale), BOB)
   const [fx, fy, fs] = f.fresh as [number, number, number]
   L.spot({ x: fx, y: fy }, text('Fresh', fs, cream, { serif: true }))
   const [kx, ky, ks] = f.kicks as [number, number, number]
@@ -182,12 +194,12 @@ function orbit(format: FormatId): Scene {
   const ink = '#1F2A1F'
   const L = new Layers()
   const f = {
-    reel: { c: [540, 900], glow: 555, r: 370, ring: [740, 860], product: 250, drop: 122, shadow: 174, glowTitle: [847, 955, 132], sticker: [925.1, 250, 1, 48], line: [1537, 64], url: [1617, 30], sparkles: [[162, 230.4, 60], [918, 384, 44], [108, 1152, 40], [972, 1305.6, 64], [324, 1689.6, 36]] },
-    post: { c: [540, 630], glow: 495, r: 330, ring: [660, 780], product: 215, drop: 105, shadow: 150, glowTitle: [585, 677, 112], sticker: [918.2, 190, 0.846, 40], line: [1180, 52], url: [1239, 26], sparkles: [[162, 162, 60], [918, 270, 44], [108, 810, 40], [972, 918, 64], [324, 1188, 36]] },
-    wide: { c: [960, 520], glow: 465, r: 310, ring: [620, 740], product: 205, drop: 101, shadow: 144, glowTitle: [477, 563, 104], sticker: [1698.2, 200, 0.846, 40], line: [978, 48], url: [1039, 26], sparkles: [[288, 129.6, 54], [1632, 216, 39.6], [192, 648, 36], [1728, 734.4, 57.6], [576, 950.4, 32.4]] },
+    reel: { c: [540, 900], glow: 555, r: 370, ring: [740, 860], product: 281, drop: 122, shadow: 174, glowTitle: [847, 955, 132], sticker: [925.1, 250, 1, 48], line: [1537, 64], url: [1617, 30], sparkles: [[162, 230.4, 60], [918, 384, 44], [108, 1152, 40], [972, 1305.6, 64], [324, 1689.6, 36]] },
+    post: { c: [540, 630], glow: 495, r: 330, ring: [660, 780], product: 242, drop: 105, shadow: 150, glowTitle: [585, 677, 112], sticker: [918.2, 190, 0.846, 40], line: [1180, 52], url: [1239, 26], sparkles: [[162, 162, 60], [918, 270, 44], [108, 810, 40], [972, 918, 64], [324, 1188, 36]] },
+    wide: { c: [960, 520], glow: 465, r: 310, ring: [620, 740], product: 231, drop: 101, shadow: 144, glowTitle: [477, 563, 104], sticker: [1698.2, 200, 0.846, 40], line: [978, 48], url: [1039, 26], sparkles: [[288, 129.6, 54], [1632, 216, 39.6], [192, 648, 36], [1728, 734.4, 57.6], [576, 950.4, 32.4]] },
   }[format]
   const [cx, cy] = f.c as [number, number]
-  L.spot({ x: W / 2, y: H / 2 }, pic('bgOrbit', 'Background glow', Math.max(W, H) * 1.02))
+  L.spot({ x: W / 2, y: H / 2 }, cover('bgOrbit', W, H))
   L.spot({ x: cx, y: cy }, picW('glow', 'Glow', (f.glow * IMG.glow.width) / 555), BREATHE)
   const [ri, ro] = f.ring as [number, number]
   L.spot({ x: cx, y: cy }, picW('ringOuter', 'Outer ring', (ro * IMG.ringOuter.width) / 860), { kind: 'breathe', speed: 'slow', strength: 'subtle' })
@@ -244,7 +256,7 @@ function windingRise(format: FormatId): Scene {
     { x: ex + (f.right - ex) * 0.5, y: rise(0.18) },
     { x: ex, y: ey },
   ]
-  L.ride(curve(keys), 'glide', { speed: speedFor(2.2), loop: true }, [{ at: 1, seconds: 2.3 }], [{ ...pic('burger', 'Burger', f.burger), look: { scaleFrom: 0.6, scaleTo: 1 } } as never], 'Rise')
+  L.ride(curve(keys), 'glide', { speed: speedFor(2.2), loop: true }, [{ at: 1, seconds: 2.3 }], [pic('burger', 'Burger', f.burger)], 'Rise')
   const [kx, ky, ks, kw] = f.sticker as [number, number, number, number]
   L.spot({ x: kx, y: ky }, pic('burstEach', 'Sticker', Math.max(IMG.burstEach.width, IMG.burstEach.height) * ks), SLOW_SPIN, { startAt: 2, enter: 'pop', enterDuration: 0.35 })
   L.spot({ x: kx, y: ky }, text('$12 each', kw, '#FFF3E0', { weight: 700, rotation: -10, maxWidth: 130 * ks, name: 'Sticker words' }), SWAY, { startAt: 2, enter: 'pop', enterDuration: 0.35 })

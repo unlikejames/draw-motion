@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
-import { movingTimeMs, pointAt, preparePath } from '../engine'
+import { headStartMs, lapLengthMs, movingTimeMs, pointAt, preparePath } from '../engine'
 import { halfSize } from '../editor/draw/objectHit'
 import { FORMAT_SIZES } from '../render/scene'
 import type { FormatId, Scene } from '../render/scene'
@@ -72,17 +72,27 @@ describe('templates (R2)', () => {
     expect(closestFormat({ width: 2560, height: 1080 })).toBe('wide')
   })
 
-  it('the hero path of each template moves at its Figma pace and loops: 6 s, 1.4 s, 8 s and 2.2 s', () => {
+  it('the hero path of each template moves at its pace and loops: 2.8 s (in four steps), 1.4 s, 8 s and 2.2 s', () => {
     const lap = (id: TemplateId) => {
       const p = buildTemplate(id, 'reel').paths.find((q) => !q.spot)
       return p ? { s: movingTimeMs(p.motion.speed) / 1000, loop: p.motion.loop } : null
     }
-    expect(lap('carousel')?.s).toBeCloseTo(6, 0)
+    expect(lap('carousel')?.s).toBeCloseTo(2.8, 0)
     expect(lap('drop')?.s).toBeCloseTo(1.4, 0)
     expect(lap('orbit')?.s).toBeCloseTo(8, 0)
     expect(lap('winding-rise')?.s).toBeCloseTo(2.2, 0)
     for (const id of ['carousel', 'drop', 'orbit', 'winding-rise'] as const) expect(lap(id)?.loop).toBe(true)
     expect(speedFor(3)).toBe(71)
+  })
+
+  it('the carousel bags all stop together: each a quarter lap apart, holding at every quarter (Figma 506:9277-9279)', () => {
+    for (const format of FORMATS) {
+      const path = buildTemplate('carousel', format).paths.find((p) => p.name === 'Bags')
+      if (!path) throw new Error('no bags path')
+      const lap = lapLengthMs(path)
+      for (const i of [1, 2, 3]) expect(headStartMs(path, i)).toBeCloseTo((i * lap) / 4, -1)
+      expect(path.pauses.map((q) => q.at)).toEqual([0.25, 0.5, 0.75, 1])
+    }
   })
 
   it('blank is an empty white scene; the others use the Figma pictures at their own proportions', () => {
