@@ -5,7 +5,7 @@ import type { Scene } from '../../render/scene'
  * Every number here is read from those frames, in Figma units (the editor's chrome is drawn at UI_SCALE, so the tour is too).
  */
 
-export type TourTarget = 'draw' | 'image' | 'feel' | 'pause' | 'export'
+export type TourTarget = 'draw' | 'add' | 'image' | 'feel' | 'pause' | 'export'
 
 export interface TourStep {
   target: TourTarget
@@ -39,9 +39,20 @@ export const TOUR_STEPS: readonly TourStep[] = [
     ghost: { left: 220.4, top: -30, flip: true },
   },
   {
+    // the Image, Text and Shape buttons in the top bar (James, 2 Dec): placed like the Export step, below its target
+    target: 'add',
+    title: 'Add text, shapes and pictures',
+    text: 'Put a picture, words or a shape in the scene. Right-click one to put it on a path.',
+    side: 'below',
+    gap: 22,
+    offset: 0,
+    tip: 0,
+    ghost: { left: 217.14, top: -32, flip: true },
+  },
+  {
     target: 'image',
     title: 'Add your product',
-    text: 'Click Image and choose your photo. It rides along the path. Shape and Text work the same way.',
+    text: 'Click Image and choose your photo. It rides along this path.',
     side: 'left',
     gap: 28,
     offset: 41,
@@ -121,6 +132,7 @@ export function bubbleAt(step: TourStep, ring: Box): { x: number; y: number } {
 export interface TourProgress {
   paths: number
   images: number
+  objects: number
   pauses: number
   feels: Readonly<Record<string, string>>
 }
@@ -129,6 +141,7 @@ export function progressOf(scene: Scene): TourProgress {
   return {
     paths: scene.paths.length,
     images: scene.objects.filter((o) => o.kind === 'image').length,
+    objects: scene.objects.length,
     pauses: scene.paths.reduce((n, p) => n + p.pauses.length, 0),
     feels: Object.fromEntries(scene.paths.map((p) => [p.id, p.feel])),
   }
@@ -137,6 +150,7 @@ export function progressOf(scene: Scene): TourProgress {
 /** True when the user has done the step's action since `start`. Export is watched by its click, not the scene. */
 export function stepDone(target: TourTarget, start: TourProgress, now: TourProgress): boolean {
   if (target === 'draw') return now.paths > start.paths
+  if (target === 'add') return now.objects > start.objects
   if (target === 'image') return now.images > start.images
   if (target === 'pause') return now.pauses > start.pauses
   if (target === 'feel') return Object.entries(now.feels).some(([id, feel]) => id in start.feels && start.feels[id] !== feel)

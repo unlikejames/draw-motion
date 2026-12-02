@@ -4,6 +4,8 @@ import { figma } from './figma'
 
 /** How long a toast stays before it goes away by itself. */
 export const TOAST_MS = 3000
+/** A toast with a button (Undo) stays longer, so there is time to press it. */
+export const TOAST_ACTION_MS = 6000
 
 export const TOAST_OUTSIDE = 'You can only draw inside a scene'
 export const TOAST_SHIFT = "Hold 'SHIFT' to draw straight lines"
@@ -19,7 +21,7 @@ export function Toasts() {
 
   useEffect(() => {
     if (!toast) return
-    const timer = window.setTimeout(() => store.getState().dismissToast(toast.id), TOAST_MS)
+    const timer = window.setTimeout(() => store.getState().dismissToast(toast.id), toast.action ? TOAST_ACTION_MS : TOAST_MS)
     return () => window.clearTimeout(timer)
   }, [toast, store])
 
@@ -28,6 +30,18 @@ export function Toasts() {
       {toast && (
         <div className={`dm-toast dm-toast--${toast.kind}`} key={toast.id}>
           <span>{toast.text}</span>
+          {toast.action ? (
+            <button
+              type="button"
+              className="dm-toast__action dm-hit"
+              onClick={() => {
+                toast.action?.run()
+                store.getState().dismissToast(toast.id)
+              }}
+            >
+              {toast.action.label}
+            </button>
+          ) : null}
           <button type="button" className="dm-toast__close dm-hit" aria-label="Close" onClick={() => store.getState().dismissToast(toast.id)}>
             <img src={figma.tileCancel} alt="" width={16} height={16} />
           </button>

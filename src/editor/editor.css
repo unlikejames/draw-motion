@@ -1192,6 +1192,8 @@
 }
 .dm-stage__label {
   position: absolute;
+  /* above the drawing layer, so the name takes its clicks (pick, rename, right-click) */
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1945,6 +1947,17 @@
   background: transparent;
   cursor: pointer;
 }
+.dm-toast__action {
+  --dm-hit-x: -8px;
+  --dm-hit-y: -10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dm-accent);
+  font: 600 13px/normal Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-toast__action:focus-visible,
 .dm-toast__close:focus-visible {
   outline: 2px solid var(--dm-accent);
   outline-offset: 2px;
@@ -6764,4 +6777,8 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 .dm-childcard__words:focus-visible {
   outline: 2px solid var(--dm-white);
   outline-offset: 1px;
+}
+/* the scene name's right-click menu (Rename, Delete scene) takes clicks though the label does not */
+.dm-stage__label .dm-menu {
+  pointer-events: auto;
 }

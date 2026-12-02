@@ -10,6 +10,7 @@ import { addOnTheSpotAt } from './objectActions'
 import { nextShapeName } from './objectLabel'
 import { IMAGE_TYPES, WRONG_FILE, fileProblem } from './panels/AddTiles'
 import { SHAPES } from './panels/ShapeCard'
+import { TOAST_PUT_ON_PATH, needsPathHint } from './pathHint'
 
 type Api = { getState: () => EditorStore }
 
@@ -33,6 +34,7 @@ export function addNewObject(api: Api, make: (pathId: string, id: string) => Mot
     return
   }
   addOnTheSpotAt(api, clampObject(object), { x: s.document.width / 2, y: s.document.height / 2 })
+  if (needsPathHint()) api.getState().showToast('hint', TOAST_PUT_ON_PATH)
 }
 
 const ICON = { stroke: '#000', strokeWidth: 18, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
@@ -126,7 +128,7 @@ export function AddButtons() {
   }
 
   return (
-    <div className="dm-topbar__actions" role="group" aria-label="Add">
+    <div className="dm-topbar__actions" role="group" aria-label="Add" data-tour="add">
       <input ref={input} className="dm-visually-hidden" type="file" accept={IMAGE_TYPES.join(',')} tabIndex={-1} aria-label="Choose a picture to add to the scene" onChange={onFile} />
       <AddButton label="Add image" onClick={() => input.current?.click()}>
         <ImageIcon />

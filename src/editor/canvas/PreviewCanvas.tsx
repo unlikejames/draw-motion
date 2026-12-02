@@ -5,6 +5,7 @@ import { renderScene } from '../../render/renderScene'
 import { activeViewFromRow, offsetFrom, rowSize, sceneAt, sceneRect, sceneRow } from '../../store/sceneRow'
 import { restTime } from '../ScenePreview'
 import { SceneLabel } from './SceneLabel'
+import { deleteSceneWithUndo } from '../sceneActions'
 import { SceneWave } from './SceneWave'
 import { clock, readoutTime, sceneLengthMs } from './timeReadout'
 import { PoseCache, pointAt, preparePath } from '../../engine'
@@ -422,7 +423,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
         return <SceneLabel key={s.id} id={s.id} name={sceneDisplayName(s.name, i)} active={s.id === activeId && sceneFocused} style={unscaled(r.left, r.top - LABEL_SPACE * UI_SCALE)} onPick={() => {
           storeApi.getState().switchScene(s.id)
           setSceneFocused(true)
-        }} onRename={(name) => storeApi.getState().renameScene(s.id, name)} />
+        }} onRename={(name) => storeApi.getState().renameScene(s.id, name)} onDelete={slots.length > 1 ? () => deleteSceneWithUndo(storeApi, s.id, sceneDisplayName(s.name, i)) : undefined} />
       })}
       {/* "● 00:03 / 00:08" above the active scene's top-right corner, on its name's line (Figma 317:9603); never in an export */}
       {activeRect ? (

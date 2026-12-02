@@ -6,6 +6,7 @@ import { addOnTheSpot, freeObjectIds, freePathIds, groupObjects, keepOnTheSpot, 
 import { objectBox } from './draw/objectBox'
 import { objectLabel, objectNames, GROUP_NAME } from './objectLabel'
 import { getPlayhead } from './playhead'
+import { learnedPutOnPath } from './pathHint'
 
 /**
  * What the right-click menus, the cards and ⌘G / ⇧⌘G do (James, 2026-12-02; Figma 510:9269). Each is one undo step and
@@ -33,6 +34,7 @@ export function pathChoices(api: Api, except?: string): { id: string; name: stri
 }
 
 export function putObjectOnPath(api: Api, objectId: string, pathId: string): void {
+  learnedPutOnPath()
   const s = api.getState()
   s.edit(putOnPath(objectId, pathId))
   s.selectObject(objectId)
@@ -113,6 +115,7 @@ export function addOnTheSpotAt(api: Api, object: MotionObject, at: Point): boole
 
 /** "Put on a path" with several selected: each one joins the end of that path's train, in one undo step. */
 export function putSelectionOnPath(api: Api, pathId: string): void {
+  learnedPutOnPath()
   const list = selectedObjects(api)
   const s = api.getState()
   s.beginGesture()
@@ -126,6 +129,7 @@ let waitingForPath: string | null = null
 
 /** "Put on a path › Draw a new path" (James, 2026-12-02): switches to Draw; the next line drawn takes this object. */
 export function drawPathFor(api: Api, objectId: string): void {
+  learnedPutOnPath()
   waitingForPath = objectId
   api.getState().setTool('freehand')
 }

@@ -26,6 +26,8 @@ export interface Toast {
   id: number
   kind: 'error' | 'hint'
   text: string
+  /** A button in the toast, e.g. Undo after a scene is deleted. */
+  action?: { label: string; run: () => void }
 }
 
 /** A pause point on a path. `index` is its place in `path.pauses`. */
@@ -150,7 +152,7 @@ export interface EditorActions {
    */
   restoreProject(project: RestoredProject): void
   /** Shows a toast in place of any other one. Returns its id. */
-  showToast(kind: Toast['kind'], text: string): number
+  showToast(kind: Toast['kind'], text: string, action?: Toast['action']): number
   /** Closes the toast with this id (a later toast is left alone). */
   dismissToast(id: number): void
   /** Adds a scene after the one on the canvas and puts it on the canvas. Returns its id. Not an undo step. */
@@ -158,6 +160,13 @@ export interface EditorActions {
   /** Puts another scene on the canvas: its own history, nothing selected, Fit. Not an undo step. */
   switchScene(id: string): void
   renameScene(id: string, name: string): void
+  /**
+   * Takes a scene out of the project (James, 2 Dec); never the last one. If it was on the canvas, the scene before it (or
+   * after, for the first) takes its place. Not an undo step: `restoreScene` puts it back where it was, history and all.
+   */
+  deleteScene(id: string): boolean
+  /** Puts the last deleted scene back in its place and on the canvas. False when there is none. */
+  restoreScene(): boolean
   /** Every scene with its latest data (the one on the canvas included), for autosave and the scene picker. */
   projectScenes(): ProjectScene[]
 }
@@ -237,6 +246,7 @@ export function nextSceneName(slots: readonly { name: string }[]): string {
 export function createEditorStore(initial: Scene, options: { sceneId?: string; sceneName?: string } = {}): EditorStoreApi {
   let toastCount = 0
   let sceneCount = 1
+  let deleted: { slot: SceneSlot; index: number } | null = null
   const firstId = options.sceneId ?? 'scene-1'
   return createStore<EditorStore>()((set, get) => {
     /** Ends a drag first, so undo and redo never act in the middle of one. */
@@ -457,9 +467,9 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
         set({ subTool: next })
       },
 
-      showToast: (kind, text) => {
+      showToast: (kind, text, action) => {
         toastCount += 1
-        set({ toast: { id: toastCount, kind, text } })
+        set({ toast: action ? { id: toastCount, kind, text, action } : { id: toastCount, kind, text } })
         return toastCount
       },
 
@@ -500,6 +510,35 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
         const clean = name.trim().slice(0, 40)
         if (!clean) return
         set({ scenes: get().scenes.map((s) => (s.id === id ? { ...s, name: clean } : s)) })
+      },
+
+      deleteScene: (id) => {
+        settle()
+        const slots = syncedSlots()
+        const index = slots.findIndex((s) => s.id === id)
+        const slot = slots[index]
+        if (!slot || slots.length < 2) return false
+        deleted = { slot, index }
+        const rest = slots.filter((s) => s.id !== id)
+        if (get().currentSceneId !== id) {
+          set({ scenes: rest })
+          return true
+        }
+        const next = rest[Math.max(0, index - 1)] ?? rest[0]
+        if (!next) return false
+        set({ scenes: rest, ...onCanvas(next) })
+        return true
+      },
+
+      restoreScene: () => {
+        if (!deleted) return false
+        settle()
+        const { slot, index } = deleted
+        deleted = null
+        const slots = syncedSlots().filter((s) => s.id !== slot.id)
+        slots.splice(Math.min(index, slots.length), 0, slot)
+        set({ scenes: slots, ...onCanvas(slot) })
+        return true
       },
 
       projectScenes: () => syncedSlots().map((s) => ({ id: s.id, name: s.name, scene: s.document })),

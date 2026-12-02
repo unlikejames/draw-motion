@@ -13,6 +13,7 @@ import { addShapePath } from '../../editor/ToolsPanel'
 import { buildTemplate } from '../../templates/templates'
 import { makePath } from '../../engine/testHelpers'
 import { GUIDE_KEY } from './guideMemory'
+import { newTextObject } from '../../store/objectEdits'
 
 function memory(seen: Record<string, string> = {}) {
   const data = new Map(Object.entries(seen))
@@ -48,7 +49,7 @@ describe('when the step tour runs', () => {
     vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440)
     const fresh = memory({ [GUIDE_KEY.intro]: '1' })
     const { unmount } = render(<EditorApp guideMemory={fresh} />)
-    expect(count()).toBe('1 of 5')
+    expect(count()).toBe('1 of 6')
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
     expect(document.querySelector('.dm-tour')).toBeNull()
     expect(fresh.data.get(GUIDE_KEY.tour)).toBe('1')
@@ -63,40 +64,45 @@ describe('when the step tour runs', () => {
   })
 })
 
-describe('the five steps', () => {
-  it('each step spotlights its target: Draw a path, Image, the first feel, Add a pause, Export', () => {
+describe('the six steps', () => {
+  it('each step spotlights its target: Draw a path, the Add buttons, Image, the first feel, Add a pause, Export', () => {
     const { onDone } = tour()
-    const expected = ['draw', 'image', 'feel', 'pause', 'export']
+    const expected = ['draw', 'add', 'image', 'feel', 'pause', 'export']
     expected.forEach((target, i) => {
-      expect(count()).toBe(`${i + 1} of 5`)
+      expect(count()).toBe(`${i + 1} of 6`)
       expect(document.querySelector(`[data-tour="${target}"]`)).not.toBeNull()
-      fireEvent.click(screen.getByRole('button', { name: i === 4 ? 'Done' : 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: i === 5 ? 'Done' : 'Next' }))
     })
     expect(onDone).toHaveBeenCalledTimes(1)
   })
 
-  it('moves on by itself: a path drawn, an image added, a feel picked, a pause added, Export opened', async () => {
+  it('moves on by itself: a path drawn, something added, an image added, a feel picked, a pause added, Export opened', async () => {
     const { store, onDone } = tour()
     const first = store.getState().document.paths[0]
     if (!first) throw new Error('sample has paths')
     act(() => store.getState().addFinishedPath({ ...first, id: 'new-path', pauses: [] }))
-    expect(count()).toBe('2 of 5')
+    expect(count()).toBe('2 of 6')
+    // step 2: anything added from the top bar moves it on
+    act(() => {
+      store.getState().addObject(newTextObject('new-path', 'new-text', store.getState().document.background))
+    })
+    await waitFor(() => expect(count()).toBe('3 of 6'))
     act(() => {
       store.getState().addObject({ id: 'new-image', pathId: 'new-path', kind: 'image', imageId: 'shoe', width: 200, height: 120 })
     })
     // the tour finds the feel once the Path panel is back (it watches the page)
-    await waitFor(() => expect(count()).toBe('3 of 5'))
-    // step 3 points into the Path panel: the object card closes so the feels show
+    await waitFor(() => expect(count()).toBe('4 of 6'))
+    // step 4 points into the Path panel: the object card closes so the feels show
     expect(document.querySelector('[data-tour="feel"]')).not.toBeNull()
     fireEvent.click(document.querySelector('[data-tour="feel"]') as Element)
-    expect(count()).toBe('4 of 5')
+    expect(count()).toBe('5 of 6')
     act(() => store.getState().edit((s) => ({ ...s, paths: s.paths.map((p, i) => (i === 0 ? { ...p, pauses: [...p.pauses, { at: 0.42, seconds: 1 }] } : p)) })))
-    expect(count()).toBe('5 of 5')
+    expect(count()).toBe('6 of 6')
     fireEvent.click(document.querySelector('[data-tour="export"]') as Element)
     expect(onDone).toHaveBeenCalledTimes(1)
   })
 
-  it('a brand-new blank project walks through all 5 steps: Next on step 1 adds the starter Arc, selected (James, 27 Nov)', async () => {
+  it('a brand-new blank project walks through all 6 steps: Next to the Image step adds the starter Arc, selected (James, 27 Nov)', async () => {
     const store = createEditorStore(buildTemplate('blank', 'reel'))
     expect(store.getState().document.paths).toHaveLength(0)
     const onDone = vi.fn()
@@ -108,12 +114,13 @@ describe('the five steps', () => {
       </EditorStoreProvider>,
     )
     const seen: string[] = []
-    for (let i = 0; i < 5; i++) {
-      await waitFor(() => expect(count()).toBe(`${i + 1} of 5`))
+    for (let i = 0; i < 6; i++) {
+      await waitFor(() => expect(count()).toBe(`${i + 1} of 6`))
       seen.push(count() as string)
-      const target = ['draw', 'image', 'feel', 'pause', 'export'][i] as string
+      const target = ['draw', 'add', 'image', 'feel', 'pause', 'export'][i] as string
       await waitFor(() => expect(document.querySelector(`[data-tour="${target}"]`)).not.toBeNull())
-      if (i === 1) {
+      if (i === 1) expect(store.getState().document.paths).toHaveLength(0) // the Add step needs no path
+      if (i === 2) {
         // the starter path is the Arc preset's, in the middle of the scene, selected
         const { document: scene, selectedPathId } = store.getState()
         expect(scene.paths).toHaveLength(1)
@@ -122,9 +129,9 @@ describe('the five steps', () => {
         expect(scene.paths[0]?.points).toEqual(viaPreset.getState().document.paths[0]?.points)
         expect(selectedPathId).toBe(scene.paths[0]?.id)
       }
-      fireEvent.click(screen.getByRole('button', { name: i === 4 ? 'Done' : 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: i === 5 ? 'Done' : 'Next' }))
     }
-    expect(seen).toEqual(['1 of 5', '2 of 5', '3 of 5', '4 of 5', '5 of 5'])
+    expect(seen).toEqual(['1 of 6', '2 of 6', '3 of 6', '4 of 6', '5 of 6', '6 of 6'])
     expect(onDone).toHaveBeenCalledTimes(1)
     // Done takes the starter Arc back out (James, 27 Nov): a blank project is blank again
     expect(store.getState().document.paths).toHaveLength(0)
@@ -143,12 +150,13 @@ describe('the five steps', () => {
     return { store, onDone }
   }
 
-  it('blank project, Next to step 2 (starter Arc), Skip: the scene is blank and white again, and undo cannot bring the Arc back', async () => {
+  it('blank project, Next to step 3 (starter Arc), Skip: the scene is blank and white again, and undo cannot bring the Arc back', async () => {
     const { store, onDone } = blankTour()
     const white = store.getState().document.background
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     await waitFor(() => expect(store.getState().document.paths).toHaveLength(1))
-    expect(count()).toBe('2 of 5')
+    expect(count()).toBe('3 of 6')
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
     expect(onDone).toHaveBeenCalledTimes(1)
     const s = store.getState()
@@ -165,13 +173,14 @@ describe('the five steps', () => {
   it('the user\'s own path stays when the tour ends; only the starter Arc goes, and undo still undoes the user\'s path', async () => {
     const { store, onDone } = blankTour()
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     await waitFor(() => expect(store.getState().document.paths).toHaveLength(1))
     const starterId = store.getState().document.paths[0]?.id
     // the user draws their own path
     const mine = makePath({ id: 'mine', points: [{ x: 100, y: 100 }, { x: 500, y: 700 }] })
     act(() => store.getState().addFinishedPath(mine))
     // and finishes the tour with Done
-    for (let i = 0; i < 5 && onDone.mock.calls.length === 0; i++) {
+    for (let i = 0; i < 6 && onDone.mock.calls.length === 0; i++) {
       const button = screen.queryByRole('button', { name: 'Done' }) ?? screen.queryByRole('button', { name: 'Next' })
       if (button) fireEvent.click(button)
       await new Promise((r) => setTimeout(r, 0))
@@ -187,12 +196,13 @@ describe('the five steps', () => {
   it('a starter Arc the user put a picture on has become theirs: it stays', async () => {
     const { store } = blankTour()
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     await waitFor(() => expect(store.getState().document.paths).toHaveLength(1))
     const arc = store.getState().document.paths[0]?.id as string
     act(() => {
       store.getState().addObject({ id: 'pic', pathId: arc, kind: 'image', imageId: 'shoe', width: 200, height: 120 })
     })
-    // adding the picture moves the tour on to step 3, which brings the Path panel back
+    // adding the picture moves the tour on to step 4, which brings the Path panel back
     fireEvent.click(await screen.findByRole('button', { name: 'Skip' }))
     expect(store.getState().document.paths.map((p) => p.id)).toEqual([arc])
     expect(store.getState().document.objects.map((o) => o.id)).toEqual(['pic'])
@@ -205,7 +215,7 @@ describe('the five steps', () => {
     // Export again closes the popover
     fireEvent.click(document.querySelector('[data-tour="export"]') as Element)
     await waitFor(() => expect(document.querySelector('.dm-exportpop')).toBeNull())
-    await waitFor(() => expect(count()).toBe('1 of 5'))
+    await waitFor(() => expect(count()).toBe('1 of 6'))
   })
 
   it('the bubble is not modal: focus stays where the user is, and the dim lets clicks through', () => {

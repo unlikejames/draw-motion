@@ -8,6 +8,8 @@ import { BUBBLE_WIDTH, TOUR_STEPS, bubbleAt, dimBoxes, progressOf, ringBox, step
 const FIGMA = [
   // step 1 from "Apple look" 11 (400:23896): the bubble 26 right of the ring, 11 down
   { target: { x: 22, y: 126, w: 216, h: 40 }, ring: { x: 16, y: 120, w: 228, h: 52 }, bubble: { x: 270, y: 131 } },
+  // the Image, Text and Shape buttons (James, 2 Dec; no Figma frame): centred below, like Export
+  { target: { x: 560, y: 23, w: 140, h: 42 }, ring: { x: 554, y: 17, w: 152, h: 54 }, bubble: { x: 480, y: 93 } },
   { target: { x: 1128, y: 91, w: 66, h: 66 }, ring: { x: 1122, y: 85, w: 78, h: 78 }, bubble: { x: 794, y: 126 } },
   { target: { x: 1122, y: 348, w: 68, h: 61.2 }, ring: { x: 1116, y: 342, w: 80, h: 73.2 }, bubble: { x: 788, y: 338.6 } },
   { target: { x: 1122, y: 479.2, w: 296, h: 40 }, ring: { x: 1116, y: 473.2, w: 308, h: 52 }, bubble: { x: 788, y: 459.2 } },
@@ -15,9 +17,9 @@ const FIGMA = [
 ]
 
 describe('the step tour layout matches the five Figma frames', () => {
-  it('targets in order: Draw a path, Image, the feel, Add a pause, Export; the texts from Figma', () => {
-    expect(TOUR_STEPS.map((s) => s.target)).toEqual(['draw', 'image', 'feel', 'pause', 'export'])
-    expect(TOUR_STEPS.map((s) => s.title)).toEqual(['Draw how it moves', 'Add your product', 'Pick a feel', 'Add a pause', 'Play, then export'])
+  it('targets in order: Draw a path, the Add buttons, Image, the feel, Add a pause, Export; the texts from Figma', () => {
+    expect(TOUR_STEPS.map((s) => s.target)).toEqual(['draw', 'add', 'image', 'feel', 'pause', 'export'])
+    expect(TOUR_STEPS.map((s) => s.title)).toEqual(['Draw how it moves', 'Add text, shapes and pictures', 'Add your product', 'Pick a feel', 'Add a pause', 'Play, then export'])
   })
 
   it('ring 6 px around the target, bubble where each frame has it', () => {
@@ -32,8 +34,8 @@ describe('the step tour layout matches the five Figma frames', () => {
     })
   })
 
-  it('the ghost: over the top-right corner, mirrored on steps 1 and 5, facing the other way on steps 2 to 4', () => {
-    expect(TOUR_STEPS.map((s) => s.ghost.flip)).toEqual([true, false, false, false, true])
+  it('the ghost: over the top-right corner, mirrored on the steps whose bubble sits right or below, facing the other way on the Path panel steps', () => {
+    expect(TOUR_STEPS.map((s) => s.ghost.flip)).toEqual([true, true, false, false, false, true])
     // inside the bubble's width, over its right part, half above its top edge
     for (const s of TOUR_STEPS) {
       expect(s.ghost.left).toBeGreaterThan(BUBBLE_WIDTH / 2)
@@ -62,7 +64,7 @@ describe('the step tour layout matches the five Figma frames', () => {
 
   it('[PBT] the bubble never covers its ring', () => {
     fc.assert(
-      fc.property(fc.integer({ min: 0, max: 4 }), fc.integer({ min: 0, max: 1300 }), fc.integer({ min: 0, max: 900 }), fc.integer({ min: 1, max: 300 }), fc.integer({ min: 1, max: 200 }), (i, x, y, w, h) => {
+      fc.property(fc.integer({ min: 0, max: TOUR_STEPS.length - 1 }), fc.integer({ min: 0, max: 1300 }), fc.integer({ min: 0, max: 900 }), fc.integer({ min: 1, max: 300 }), fc.integer({ min: 1, max: 200 }), (i, x, y, w, h) => {
         const step = TOUR_STEPS[i]
         if (!step) return
         const ring = { x, y, w, h }
@@ -85,6 +87,10 @@ describe('a step moves on when the user does it', () => {
     expect(stepDone('draw', before, progressOf(scene([a])))).toBe(false)
     const image = { id: 'o', pathId: 'a', kind: 'image' as const, imageId: 'i', width: 100, height: 100 }
     expect(stepDone('image', before, progressOf(scene([a], [image as unknown as Scene['objects'][number]])))).toBe(true)
+    // add: any new object, a free text counts
+    const text = { id: 't', pathId: '', kind: 'text' as const }
+    expect(stepDone('add', before, progressOf(scene([a], [text as unknown as Scene['objects'][number]])))).toBe(true)
+    expect(stepDone('add', before, progressOf(scene([a, b])))).toBe(false)
     expect(stepDone('pause', before, progressOf(scene([{ ...a, pauses: [{ at: 0.5, seconds: 1 }] }])))).toBe(true)
     const other = a.feel === 'zip' ? 'glide' : 'zip'
     expect(stepDone('feel', before, progressOf(scene([{ ...a, feel: other }])))).toBe(true)

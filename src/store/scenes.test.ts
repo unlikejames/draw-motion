@@ -141,3 +141,32 @@ describe('scenes like slides (Spec 4)', () => {
     )
   })
 })
+
+describe('deleting a scene (James, 2 Dec)', () => {
+  it('never the last one; the one on the canvas hands over to the scene before it; Undo puts it back with its history', () => {
+    const store = createEditorStore(makeTestScene())
+    expect(store.getState().deleteScene('scene-1')).toBe(false)
+    const two = store.getState().addScene(blank(), 'Two')
+    store.getState().edit(withBackground('#222222'))
+    const three = store.getState().addScene(blank(), 'Three')
+    store.getState().switchScene(two)
+    expect(store.getState().deleteScene(two)).toBe(true)
+    expect(store.getState().scenes.map((s) => s.id)).toEqual(['scene-1', three])
+    expect(store.getState().currentSceneId).toBe('scene-1')
+    expect(store.getState().restoreScene()).toBe(true)
+    expect(store.getState().scenes.map((s) => s.id)).toEqual(['scene-1', two, three])
+    expect(store.getState().currentSceneId).toBe(two)
+    expect(store.getState().document.background).toBe('#222222')
+    expect(store.getState().undoStack).toHaveLength(1)
+    expect(store.getState().restoreScene()).toBe(false)
+  })
+
+  it('deleting another scene leaves the canvas where it is', () => {
+    const store = createEditorStore(makeTestScene())
+    const two = store.getState().addScene(blank(), 'Two')
+    store.getState().switchScene('scene-1')
+    store.getState().deleteScene(two)
+    expect(store.getState().currentSceneId).toBe('scene-1')
+    expect(store.getState().scenes).toHaveLength(1)
+  })
+})
