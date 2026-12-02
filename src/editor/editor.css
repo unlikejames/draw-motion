@@ -6140,3 +6140,48 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   color: #17121f;
   font: 600 12px/16px Inter, system-ui, sans-serif;
 }
+
+/* ---------- AI off (AI_ENABLED): the plain start band, 2 Dec ----------
+   The band keeps its 276 px (so the start layout maths is unchanged). Title and the size row sit together in the middle of it. */
+.dm-start__band--plain .dm-start__title {
+  top: 82px;
+}
+.dm-sizepicker {
+  position: absolute;
+  top: 158px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: 10px;
+  transform: translateX(-50%);
+}
+.dm-sizepicker__pill {
+  --h: 40px;
+  --icon: 16px;
+  --bd: 1px;
+  border: 1px solid rgb(255 255 255 / 24%);
+  background: rgb(255 255 255 / 12%);
+  color: var(--dm-white);
+  font: 500 14px/20px Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dm-sizepicker__pill img {
+  display: block;
+  flex: none;
+}
+.dm-sizepicker__pill:hover {
+  background: rgb(255 255 255 / 20%);
+}
+.dm-sizepicker__pill--on {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #1c1917;
+}
+.dm-sizepicker__pill--on img {
+  filter: brightness(0);
+}
+.dm-sizepicker__pill:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
