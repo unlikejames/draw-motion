@@ -6815,3 +6815,17 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   flex-wrap: wrap;
   gap: 8px;
 }
+/* "Your projects" above the templates (James, 2 Dec; Figma 559:12129): the page grows and scrolls, the graveyard stays at
+   its foot, under the last row */
+.dm-start--projects {
+  height: auto;
+  min-height: 100vh;
+  padding-bottom: 150px;
+}
+.dm-start__projects + .dm-start__templates {
+  padding-top: calc(24px * var(--dm-start-gap, 1));
+}
+.dm-pcard__line {
+  color: var(--dm-panel-muted);
+  font: 400 12px/18px Inter, system-ui, sans-serif;
+}

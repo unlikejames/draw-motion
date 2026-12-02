@@ -26,6 +26,8 @@ export interface PauseMarkersProps {
   width: number
   height: number
   selected: PauseSelection | null
+  /** Only these paths' pauses take clicks (the selected ones). Absent: every path's. */
+  onlyPathIds?: ReadonlySet<string>
   /** Called when the user clicks or presses Enter or Space on a marker: it selects it. */
   onActivate: (selection: PauseSelection) => void
   /** Called when the user clicks the x badge (or presses Enter or Space on it): it removes that pause point. */
@@ -46,9 +48,9 @@ const keyPress = (run: () => void) => (e: KeyboardEvent) => {
  * removes that pause. The marker itself, dark when selected, is drawn on the canvas. Everything here is in screen pixels, so
  * the targets keep their size at every zoom.
  */
-export function PauseMarkers({ scene, hiddenPathIds, view, width, height, selected, onActivate, onRemove }: PauseMarkersProps) {
+export function PauseMarkers({ scene, hiddenPathIds, view, width, height, selected, onActivate, onRemove, onlyPathIds }: PauseMarkersProps) {
   const marks = scene.paths.flatMap((path, pathNumber) => {
-    if (hiddenPathIds.has(path.id) || path.showLine === false || path.points.length < 2) return []
+    if (hiddenPathIds.has(path.id) || path.showLine === false || path.points.length < 2 || (onlyPathIds && !onlyPathIds.has(path.id))) return []
     const prepared = preparePath(path.points)
     return path.pauses.map((pause, index) => {
       const { x, y } = sceneToScreen(view, pointAt(prepared, pause.at))

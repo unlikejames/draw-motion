@@ -9,6 +9,8 @@ import { objectsOnPath, withoutHidden } from './scene'
 import type { MotionObject, Scene } from './scene'
 
 export interface RenderOptions {
+  /** Only these paths show their pause markers (the editor: the selected ones, James 2 Dec). Absent: every path's. */
+  pausesFor?: ReadonlySet<string>
   /** Canvas pixels per scene pixel. 1 for export, below 1 for a scaled-down preview. */
   scale: number
   /** True on the dev page preview, false in export. */
@@ -108,7 +110,7 @@ export function facingVersion(path: Path): Path {
  * Never throws: a missing image becomes a placeholder.
  */
 export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: RenderOptions): void {
-  const { scale, showPaths, images, cache, hiddenPathIds, guideScale, focusPathId, origin, selectedPause, raisedPathIds } = options
+  const { scale, showPaths, images, cache, hiddenPathIds, guideScale, focusPathId, origin, selectedPause, raisedPathIds, pausesFor } = options
   // A hidden layer is left out completely: its line, its pause markers and its objects.
   const scene = withoutHidden(fullScene, hiddenPathIds)
   // A scene with a duration (the AI's) has one clock that repeats: everything on screen is the same on every lap.
@@ -158,6 +160,6 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
   // The selected path's line on top of every object; then every pause marker, on top as before (James, 2026-11-26), so a
   // big picture never covers a marker and a click on one always picks it. "Show line" off hides a path's line and markers.
   for (const { path } of shown) if (raised(path)) drawPathLine(ctx, path, unit, fade(path), lineColour)
-  for (const { path, prepared } of shown) drawPauseMarkers(ctx, path, prepared, unit, fade(path), selectedPause?.pathId === path.id ? selectedPause.index : null)
+  for (const { path, prepared } of shown) if (!pausesFor || pausesFor.has(path.id)) drawPauseMarkers(ctx, path, prepared, unit, fade(path), selectedPause?.pathId === path.id ? selectedPause.index : null)
   ctx.restore()
 }

@@ -165,11 +165,11 @@ describe('start screen (Figma 00, R1)', () => {
     expect(logoSvg).toMatch(/id="Draw Motion" d="M/)
   })
 
-  it('the Continue pill (Figma 361:7552) sits right of "Start with a template", only with a saved project; Continue reopens it', () => {
+  it('"Your projects" (Figma 559:12129) sits above the templates only when projects are kept, with Open file… on its line; a card opens its project', () => {
     setup()
-    expect(document.querySelector('.dm-cpill')).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Your projects' })).toBeNull()
     cleanup()
-    const onContinue = vi.fn()
+    const onOpenProject = vi.fn()
     const project = {
       version: 1 as const,
       scenes: [{ id: 's1', name: "Mary's sneaker reel", scene: buildTemplate('drop', 'reel'), hiddenPathIds: [] }],
@@ -178,14 +178,15 @@ describe('start screen (Figma 00, R1)', () => {
       recentColours: [],
       savedAt: 1_000_000 - 5 * 60_000,
     }
-    render(<StartScreen onOpen={vi.fn()} images={new ImageStore()} saved={{ project, images: new ImageStore() }} onContinue={onContinue} now={() => 1_000_000} />)
-    expect(screen.queryByText('Pick up where you left off')).toBeNull()
-    const row = document.querySelector('.dm-start__headrow') as HTMLElement
-    expect(within(row).getByRole('heading', { level: 2, name: 'Start with a template' })).toBeTruthy()
-    expect(within(row).getByText("Mary's sneaker reel")).toBeTruthy()
-    expect(within(row).getByText('Edited 5 min ago')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: "Continue Mary's sneaker reel" }))
-    expect(onContinue).toHaveBeenCalledTimes(1)
+    render(
+      <StartScreen onOpen={vi.fn()} images={new ImageStore()} projects={[{ id: 'p1', project, images: new ImageStore() }]} onOpenProject={onOpenProject} onOpenFile={async () => null} now={() => 1_000_000} />,
+    )
+    const section = screen.getByRole('heading', { name: 'Your projects' }).closest('section') as HTMLElement
+    expect(within(section).getByText("Mary's sneaker reel")).toBeTruthy()
+    expect(within(section).getByText('Edited 5 min ago')).toBeTruthy()
+    expect(within(section).getByRole('button', { name: 'Open file…' })).toBeTruthy()
+    fireEvent.click(within(section).getByRole('button', { name: "Mary's sneaker reel, edited 5 min ago" }))
+    expect(onOpenProject).toHaveBeenCalledWith('p1')
   })
 
   it('a still card shows where the motion comes to rest', () => {
@@ -201,13 +202,6 @@ describe('start screen (Figma 00, R1)', () => {
     // the prompt box (360:7868) sits above the spider webs: it has its own layer, the webs none
     expect(rule('.dm-describe')).toMatch(/z-index:\s*1/)
     expect(rule('.dm-start__web')).not.toMatch(/z-index/)
-    // the Continue pill (361:7552) and the 41 px to the tiles
-    expect(rule('.dm-cpill')).toMatch(/border-radius:\s*12px/)
-    // the 1 px white 8% edge is drawn on the smoothed outline (ContinuePill CPILL_STROKE), so the padding is 6 + 1
-    expect(rule('.dm-cpill')).toMatch(/padding:\s*7px/)
-    expect(rule('.dm-cpill')).not.toMatch(/border:/)
-    // Continue is a 32 px .dm-pill (400:12660: 16.4 in, 8 down)
-    expect(rule('.dm-cpill__go')).toMatch(/--h:\s*32px/)
     // the cards are 41 under the heading's text and the tile 12 above its name at every window height
     expect(rule('.dm-start__headrow')).toMatch(/height:\s*47px[\s\S]*margin-bottom:\s*27\.5px/)
     expect(rule('.dm-tcard__button')).toMatch(/gap:\s*12px/)

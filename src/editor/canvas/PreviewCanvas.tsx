@@ -24,7 +24,7 @@ import { DrawLayer } from './DrawLayer'
 import { PauseMarkers } from './PauseMarkers'
 import { PausePopover } from '../panels/PauseCard'
 import { DRAFT_ID, draftPath } from '../tools/freehandTool'
-import { paintPreview } from './paintPreview'
+import { paintPreview, pausePaths } from './paintPreview'
 import { LABEL_SPACE, ZOOM_STEP, fitView, gridValues, panBy, zoomAt, wheelFactor } from './view'
 import { sceneToScreen } from './view'
 import type { Box, View } from './view'
@@ -440,7 +440,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
         </div>
       ) : null}
       <DrawLayer view={view} spaceDown={spaceDown} getTime={getTime} />
-      {linesHidden ? null : <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} onRemove={onRemove} />}
+      {linesHidden ? null : <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} onRemove={onRemove} onlyPathIds={pausePaths(selectedPathIds, selectedPause)} />}
       {popover ? (
         <PausePopover
           key={`${popover.pathId}:${popover.index}`}

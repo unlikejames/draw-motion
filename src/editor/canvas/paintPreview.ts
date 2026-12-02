@@ -44,5 +44,16 @@ export function paintPreview(ctx: Ctx2D, p: PreviewPaint): void {
     focusPathId: p.focusPathId,
     selectedPause: p.selectedPause,
     raisedPathIds: p.selectedPathIds ? new Set(p.selectedPathIds) : undefined,
+    pausesFor: p.selectedPathIds ? pausePaths(p.selectedPathIds, p.selectedPause) : undefined,
   })
+}
+
+/**
+ * The paths whose pause points show (James, 2 Dec): like a path's line coming forward, its pauses show only while it (or an
+ * object on it) is selected, or one of its pauses is.
+ */
+export function pausePaths(selectedPathIds: readonly string[], selectedPause?: { pathId: string } | null): Set<string> {
+  const ids = new Set(selectedPathIds)
+  if (selectedPause) ids.add(selectedPause.pathId)
+  return ids
 }

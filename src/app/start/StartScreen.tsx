@@ -25,7 +25,7 @@ import type { Plan } from '../../ai/plan'
 import type { SetupAsk, SetupOptions, SetupResult } from '../../ai/setupClient'
 import logo from './assets/logo.svg'
 import web from './assets/web-v8.svg?raw'
-import { ContinuePill } from './ContinuePill'
+import { ProjectCard } from './ProjectCard'
 import { CustomSizeWindow } from './CustomSizeWindow'
 import { aiEnabled } from '../../config'
 import { DescribeBox } from './DescribeBox'
@@ -74,6 +74,9 @@ function tileImages(): ImageStore {
   return sharedTileImages
 }
 
+/** No projects yet: one shared empty list, so the start screen does not reload its pictures on every render. */
+const NO_PROJECTS: readonly never[] = []
+
 /**
  * The start screen (Figma 360:7525 "Describe it"): the Draw Motion logo; the banner "What are you making today?" with the
  * prompt box (its size chip picks the size for everything, Custom opens the Custom size window 321:6020) and the "Try:"
@@ -84,8 +87,8 @@ function tileImages(): ImageStore {
 export function StartScreen({
   onOpen,
   images: given,
-  saved,
-  onContinue,
+  projects = NO_PROJECTS,
+  onOpenProject,
   onOpenFile,
   now = Date.now,
   initialFormat = 'reel',
@@ -96,9 +99,10 @@ export function StartScreen({
 }: {
   onOpen: (opened: Opened) => void
   images?: ImageStore
-  saved?: { project: SavedProject; images: ImageStore } | null
-  onContinue?: () => void
-  /** Open project (James, 2 Dec): a .drawmotion file the user saved. Resolves with an error line when it cannot be opened. */
+  /** The projects kept in this browser, latest first ("Your projects", James 2 Dec). */
+  projects?: readonly { id: string; project: SavedProject; images: ImageStore }[]
+  onOpenProject?: (id: string) => void
+  /** Open file (James, 2 Dec): a .drawmotion file the user saved. Resolves with an error line when it cannot be opened. */
   onOpenFile?: (file: File) => Promise<string | null>
   now?: () => number
   initialFormat?: FormatChoice
@@ -138,14 +142,16 @@ export function StartScreen({
 
   useEffect(() => {
     let alive = true
-    const savedIds = saved ? projectImageIds(saved.project) : []
     const loads = [loadTemplateImages(images)]
-    if (saved && savedIds.length) loads.push(loadTemplateImages(saved.images, savedIds))
+    for (const p of projects) {
+      const ids = projectImageIds(p.project)
+      if (ids.length) loads.push(loadTemplateImages(p.images, ids))
+    }
     void Promise.all(loads).then(() => alive && setImageVersion((v) => v + 1))
     return () => {
       alive = false
     }
-  }, [images, saved])
+  }, [images, projects])
 
   // Open project: the button, or a project file dropped anywhere on the start screen
   const picker = useRef<HTMLInputElement>(null)
@@ -222,8 +228,34 @@ export function StartScreen({
   const fitStyle = { '--dm-start-gap': String(layout.gap), '--dm-start-k': String(layout.scale), '--dm-start-offset': `${layout.offset}px` } as CSSProperties
   const tileSize: FormatId = size.kind === 'custom' ? closestFormat(size.size) : size.id
 
+  // Open file…: on the "Your projects" heading when there are projects, else on the templates' (James, 2 Dec; 559:12129)
+  const openButton = onOpenFile ? (
+    <>
+      {openError ? (
+        <span className="dm-start__openerror" role="alert">
+          {openError}
+        </span>
+      ) : null}
+      <button type="button" className="dm-pill dm-start__open" onClick={() => picker.current?.click()}>
+        <span className="dm-pill__label">Open file…</span>
+      </button>
+      <input
+        ref={picker}
+        type="file"
+        accept={`${PROJECT_FILE_EXT},application/json`}
+        hidden
+        aria-label="Choose a project file"
+        onChange={(e) => {
+          const file = e.currentTarget.files?.[0]
+          e.currentTarget.value = ''
+          if (file) void openFile(file)
+        }}
+      />
+    </>
+  ) : null
+
   return (
-    <main className="dm-start" aria-label="Start" style={fitStyle}>
+    <main className={projects.length > 0 ? "dm-start dm-start--projects" : "dm-start"} aria-label="Start" style={fitStyle}>
       {/* a few shooting stars at a time, behind the banner and the cards; none with reduced motion */}
       <NightSky shower />
       {/* the start screen's own graveyard (Figma 333:6305): the ground strip and two small groups at the far edges */}
@@ -249,37 +281,28 @@ export function StartScreen({
         )}
       </Squircle>
       <div ref={main} className={busy ? 'dm-start__main dm-start__main--busy' : 'dm-start__main'} aria-busy={busy || undefined}>
+        {projects.length > 0 ? (
+          <section className="dm-start__templates dm-start__projects" aria-labelledby="dm-start-projects">
+            <div className="dm-start__headrow">
+              <h2 id="dm-start-projects" className="dm-start__heading">
+                Your projects
+              </h2>
+              <div className="dm-start__headside">{openButton}</div>
+            </div>
+            <ul className="dm-start__cards">
+              {projects.map((p) => (
+                <ProjectCard key={p.id} project={p.project} images={p.images} imageVersion={imageVersion} now={openedAt} onOpen={() => onOpenProject?.(p.id)} />
+              ))}
+            </ul>
+          </section>
+        ) : null}
         <section className="dm-start__templates" aria-labelledby="dm-start-templates">
           <div className="dm-start__headrow">
             <h2 id="dm-start-templates" className="dm-start__heading">
               Start with a template
             </h2>
             <div className="dm-start__headside">
-              {openError ? (
-                <span className="dm-start__openerror" role="alert">
-                  {openError}
-                </span>
-              ) : null}
-              {onOpenFile ? (
-                <>
-                  <button type="button" className="dm-pill dm-start__open" onClick={() => picker.current?.click()}>
-                    <span className="dm-pill__label">Open project</span>
-                  </button>
-                  <input
-                    ref={picker}
-                    type="file"
-                    accept={`${PROJECT_FILE_EXT},application/json`}
-                    hidden
-                    aria-label="Choose a project file"
-                    onChange={(e) => {
-                      const file = e.currentTarget.files?.[0]
-                      e.currentTarget.value = ''
-                      if (file) void openFile(file)
-                    }}
-                  />
-                </>
-              ) : null}
-              {saved && onContinue ? <ContinuePill project={saved.project} images={saved.images} imageVersion={imageVersion} now={openedAt} onContinue={onContinue} /> : null}
+              {projects.length === 0 ? openButton : null}
             </div>
           </div>
           <ul className="dm-start__cards">

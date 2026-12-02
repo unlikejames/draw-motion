@@ -52,7 +52,12 @@ describe('PreviewCanvas', () => {
 
   it('clicking a marker selects that pause point; clicking it again keeps it (James, 2026-11-25)', () => {
     const store = setup()
+    // pause points show only on the selected path (James, 2 Dec): another path selected, none of this one's
     act(() => store.getState().selectPath('sample-wave'))
+    expect(marker()).toBeNull()
+    act(() => store.getState().selectPath(null))
+    expect(marker()).toBeNull()
+    act(() => store.getState().selectPath('dev-path'))
     fireEvent.click(marker() as Element)
     expect(store.getState().selectedPause).toEqual({ pathId: 'dev-path', index: 0 })
     expect(store.getState().selectedPathId).toBe('dev-path')

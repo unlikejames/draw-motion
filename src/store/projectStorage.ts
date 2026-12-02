@@ -168,6 +168,26 @@ export class IndexedDbStorage implements ProjectStorage {
     await request((await this.store(PROJECT, 'readwrite')).clear())
     await request((await this.store(IMAGES, 'readwrite')).clear())
   }
+  /** Every saved project, by key (the shelf). */
+  async allProjects(): Promise<{ keys: IDBValidKey[]; values: unknown[] }> {
+    const s = await this.store(PROJECT, 'readonly')
+    const keys = await request(s.getAllKeys())
+    const values = await request((await this.store(PROJECT, 'readonly')).getAll())
+    return { keys, values }
+  }
+  async getProject(key: string): Promise<unknown> {
+    return request((await this.store(PROJECT, 'readonly')).get(key))
+  }
+  async putProject(key: string, project: SavedProject): Promise<void> {
+    await request((await this.store(PROJECT, 'readwrite')).put(project, key))
+  }
+  /** Takes one project out, and the pictures whose keys `mine` picks. */
+  async removeProject(key: string, mine: (imageKey: string) => boolean): Promise<void> {
+    await request((await this.store(PROJECT, 'readwrite')).delete(key))
+    const images = await this.store(IMAGES, 'readwrite')
+    const keys = await request(images.getAllKeys())
+    for (const k of keys) if (typeof k === 'string' && mine(k)) await request((await this.store(IMAGES, 'readwrite')).delete(k))
+  }
 }
 
 /** The app's storage: IndexedDB when the browser has it, else memory (work is then kept only until the tab closes). */
@@ -178,4 +198,122 @@ export function appStorage(): { storage: ProjectStorage; persistent: boolean } {
     // some private modes throw on access
   }
   return { storage: new MemoryStorage(), persistent: false }
+}
+
+/**
+ * Every project kept in this browser (James, 2 Dec: "Your projects" on the start page). Each project has its own saved data
+ * and pictures, behind the same ProjectStorage the editor already saves through, so starting a new project never erases
+ * another one. The project saved before this ("current") is kept as one of them.
+ */
+export interface ProjectShelf {
+  /** The saved projects, most recently edited first. A broken one is left out. */
+  list(): Promise<{ id: string; project: SavedProject }[]>
+  /** The storage of one project (its data and its own pictures). */
+  storage(id: string): ProjectStorage
+  /** An id no project has yet. */
+  newId(): string
+  /** Forgets one project and its pictures. */
+  remove(id: string): Promise<void>
+}
+
+/** The project from before projects had ids keeps this one; its pictures keep their old keys. */
+export const LEGACY_ID = 'current'
+
+const imageKey = (projectId: string, imageId: string) => (projectId === LEGACY_ID ? imageId : `${projectId}/${imageId}`)
+
+let shelfCount = 0
+const freshId = () => `project-${Date.now().toString(36)}-${(shelfCount += 1)}`
+
+const newestFirst = (a: { project: SavedProject }, b: { project: SavedProject }) => (b.project.savedAt ?? 0) - (a.project.savedAt ?? 0)
+
+/** A shelf in memory (tests, and browsers without IndexedDB). */
+export class MemoryShelf implements ProjectShelf {
+  readonly projects = new Map<string, SavedProject>()
+  readonly images = new Map<string, Blob>()
+  async list() {
+    const out: { id: string; project: SavedProject }[] = []
+    for (const [id, raw] of this.projects) {
+      const project = readProject(JSON.parse(JSON.stringify(raw)))
+      if (project) out.push({ id, project })
+    }
+    return out.sort(newestFirst)
+  }
+  newId() {
+    return freshId()
+  }
+  async remove(id: string) {
+    this.projects.delete(id)
+    for (const key of [...this.images.keys()]) if (id === LEGACY_ID ? !key.includes('/') : key.startsWith(`${id}/`)) this.images.delete(key)
+  }
+  storage(id: string): ProjectStorage {
+    return {
+      loadProject: async () => {
+        const p = this.projects.get(id)
+        return p ? readProject(JSON.parse(JSON.stringify(p))) : null
+      },
+      saveProject: async (project) => {
+        this.projects.set(id, JSON.parse(JSON.stringify(project)) as SavedProject)
+      },
+      loadImage: async (imageId) => this.images.get(imageKey(id, imageId)) ?? null,
+      saveImage: async (imageId, blob) => {
+        this.images.set(imageKey(id, imageId), blob)
+      },
+      clear: () => this.remove(id),
+    }
+  }
+}
+
+/** The shelf in the browser's own storage (IndexedDB): the same database as before, one entry per project. */
+export class IndexedDbShelf implements ProjectShelf {
+  private readonly db: IndexedDbStorage
+  constructor(factory: IDBFactory = indexedDB) {
+    this.db = new IndexedDbStorage(factory)
+  }
+  async list() {
+    const { keys, values } = await this.db.allProjects()
+    const out: { id: string; project: SavedProject }[] = []
+    keys.forEach((key, i) => {
+      const project = readProject(values[i])
+      if (typeof key === 'string' && project) out.push({ id: key, project })
+    })
+    return out.sort(newestFirst)
+  }
+  newId() {
+    return freshId()
+  }
+  async remove(id: string) {
+    await this.db.removeProject(id, id === LEGACY_ID ? (key) => !key.includes('/') : (key) => key.startsWith(`${id}/`))
+  }
+  storage(id: string): ProjectStorage {
+    return {
+      loadProject: async () => readProject(await this.db.getProject(id)),
+      saveProject: (project) => this.db.putProject(id, project),
+      loadImage: (imageId) => this.db.loadImage(imageKey(id, imageId)),
+      saveImage: (imageId, blob) => this.db.saveImage(imageKey(id, imageId), blob),
+      clear: () => this.remove(id),
+    }
+  }
+}
+
+/** The app's shelf: IndexedDB when the browser has it, else memory (work is then kept only until the tab closes). */
+export function appShelf(): ProjectShelf {
+  try {
+    if (typeof indexedDB !== 'undefined') return new IndexedDbShelf(indexedDB)
+  } catch {
+    // some private modes throw on access
+  }
+  return new MemoryShelf()
+}
+
+/** One storage seen as a shelf of at most one project (older callers and tests): a new project replaces it, as before. */
+export function singleShelf(storage: ProjectStorage): ProjectShelf {
+  return {
+    list: async () => {
+      const project = await storage.loadProject()
+      return project ? [{ id: LEGACY_ID, project }] : []
+    },
+    storage: () => storage,
+    newId: () => LEGACY_ID,
+    remove: () => storage.clear(),
+  }
 }
