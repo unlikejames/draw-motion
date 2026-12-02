@@ -1,6 +1,7 @@
 import { SAMPLE_IMAGE_URL } from '../../app/dev/devScene'
 import { useImageLibrary, useLibraryVersion } from '../imageLibrary'
 import type { MotionObject, ShapeKind } from '../../render/scene'
+import { OUTLINES, isOutline, outlineTransform } from '../../render/shapes'
 
 function ShapeDrawing({ shape, fill, size }: { shape: ShapeKind; fill: string; size: number }) {
   return (
@@ -9,6 +10,11 @@ function ShapeDrawing({ shape, fill, size }: { shape: ShapeKind; fill: string; s
       {shape === 'square' ? <rect x="3" y="3" width="18" height="18" rx="2" fill={fill} /> : null}
       {shape === 'star' ? <path d="m12 2 3 6.3 6.9.9-5 4.8 1.3 6.8L12 17.4l-6.2 3.4L7.1 14l-5-4.8 6.9-.9Z" fill={fill} /> : null}
       {shape === 'triangle' ? <path d="M12 3 21.5 20h-19Z" fill={fill} /> : null}
+      {isOutline(shape) ? (
+        <g transform="translate(2 2) scale(0.2)">
+          <path transform={outlineTransform(shape)} d={OUTLINES[shape].d} fill={fill} />
+        </g>
+      ) : null}
     </svg>
   )
 }

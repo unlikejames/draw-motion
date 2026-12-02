@@ -168,12 +168,13 @@ function buildObject(o: PlanObject, id: string, frame: { width: number; height: 
   const fill = o.color ?? '#6366F1'
   switch (o.shape ?? 'circle') {
     case 'star':
+      return { id, pathId: o.pathId, kind: 'shape', shape: 'star', size: width, fill, name: 'Star', look }
     case 'burst':
-      return { id, pathId: o.pathId, kind: 'shape', shape: 'star', size: width, fill, name: o.shape === 'burst' ? 'Burst' : 'Star', look }
+      return { id, pathId: o.pathId, kind: 'shape', shape: 'burst', size: width, fill, name: 'Burst', look }
     case 'rect':
       return { id, pathId: o.pathId, kind: 'shape', shape: 'square', size: width, fill, name: 'Rectangle', look }
     case 'pill':
-      return { id, pathId: o.pathId, kind: 'shape', shape: 'circle', size: width, height: width * 0.4, fill, name: 'Pill', look }
+      return { id, pathId: o.pathId, kind: 'shape', shape: 'pill', size: width, height: width * 0.4, fill, name: 'Pill', look }
     default:
       return { id, pathId: o.pathId, kind: 'shape', shape: 'circle', size: width, fill, name: 'Circle', look }
   }

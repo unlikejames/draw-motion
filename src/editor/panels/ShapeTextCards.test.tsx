@@ -48,10 +48,13 @@ function setup(select: string, env = fakeEnv()) {
 const obj = (store: ReturnType<typeof createEditorStore>, id: string) => store.getState().document.objects.find((o) => o.id === id) as MotionObject
 
 describe('Shape card (Figma 272:2512)', () => {
-  it('shows the four shapes (the chosen one on), the swatches, Turn with the path and Remove; no size or rotate fields', () => {
+  it('shows the 20 shapes (the first four, then the 16 more; the chosen one on), the swatches, Turn with the path and Remove; no size or rotate fields', () => {
     setup('st')
     const shapes = within(screen.getByRole('radiogroup', { name: 'Shape' })).getAllByRole('radio')
-    expect(shapes.map((r) => r.getAttribute('aria-label'))).toEqual(['Square', 'Circle', 'Star', 'Triangle'])
+    expect(shapes.map((r) => r.getAttribute('aria-label'))).toEqual([
+      'Square', 'Circle', 'Star', 'Triangle', 'Heart', 'Diamond', 'Pentagon', 'Hexagon', 'Octagon', 'Rounded square',
+      'Pill', 'Arrow', 'Chevron', 'Plus', 'Burst', 'Sparkle', 'Bolt', 'Drop', 'Speech bubble', 'Moon',
+    ])
     expect(screen.getByRole('radio', { name: 'Star' }).getAttribute('aria-checked')).toBe('true')
     const swatches = within(screen.getByRole('radiogroup', { name: 'Color' })).getAllByRole('radio')
     expect(swatches.map((r) => r.getAttribute('aria-label'))).toEqual(['White', 'Black', 'Blue', 'Golden Yellow', 'Pink', 'Green', 'Custom colour'])

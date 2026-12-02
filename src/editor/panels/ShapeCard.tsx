@@ -8,6 +8,7 @@ import triangleIcon from '../assets/figma/card-shape-triangle.svg'
 import { CardShell } from './ObjectCard'
 import { OnTheSpot } from './LookSections'
 import { Swatches } from './Swatches'
+import { OUTLINES, OUTLINE_KINDS, outlineIcon } from '../../render/shapes'
 
 /** The four shapes, in the card's order (Figma 269:2817). */
 export const SHAPES: readonly { kind: ShapeKind; name: string; icon: string }[] = [
@@ -15,6 +16,8 @@ export const SHAPES: readonly { kind: ShapeKind; name: string; icon: string }[] 
   { kind: 'circle', name: 'Circle', icon: circleIcon },
   { kind: 'star', name: 'Star', icon: starIcon },
   { kind: 'triangle', name: 'Triangle', icon: triangleIcon },
+  // the 16 more (James, 2 Dec)
+  ...OUTLINE_KINDS.map((kind) => ({ kind, name: OUTLINES[kind].name, icon: outlineIcon(kind) })),
 ]
 
 /**
@@ -30,7 +33,7 @@ export function ShapeCard({ object, name }: { object: Extract<MotionObject, { ki
         <span id="dm-shape-label" className="dm-objcard__label">
           Shape
         </span>
-        <div className="dm-shapes" role="radiogroup" aria-labelledby="dm-shape-label">
+        <div className="dm-shapegrid" role="radiogroup" aria-labelledby="dm-shape-label">
           {SHAPES.map((s) => (
             <button
               key={s.kind}

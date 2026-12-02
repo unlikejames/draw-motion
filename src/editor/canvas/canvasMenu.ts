@@ -1,7 +1,7 @@
 import type { Point } from '../../engine'
 import { SHAPES } from '../panels/ShapeCard'
 import type { EditorStore } from '../../store/editorStore'
-import { clampObject, freeObjectId, newShapeObject, newTextObject } from '../../store/objectEdits'
+import { clampObject, freeObjectId, newShapeObject, newTextObject, shapedAs } from '../../store/objectEdits'
 import { nextShapeName } from '../objectLabel'
 import {
   addOnTheSpotAt,
@@ -66,7 +66,7 @@ export function canvasMenu(api: Api, at: Point, addImage: (at: Point) => void): 
         onSelect: () => {
           const scene = api.getState().document
           const square = newShapeObject(scene, '', id())
-          const made = square.kind === 'shape' ? clampObject({ ...square, shape: shape.kind, name: nextShapeName(scene.objects, shape.kind) }) : square
+          const made = clampObject(shapedAs(square, shape.kind, nextShapeName(scene.objects, shape.kind)))
           addOnTheSpotAt(api, made, at)
         },
       })),

@@ -1,4 +1,5 @@
 import type { MotionObject, ShapeKind } from '../render/scene'
+import { OUTLINES, isOutline } from '../render/shapes'
 
 /** A name that cannot be read (an empty file name, say) becomes this. */
 export const PICTURE_NAME = 'Photo'
@@ -7,7 +8,7 @@ const capital = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s)
 
 /** "Star", "Circle": a shape's type in plain words. */
 export function shapeName(shape: ShapeKind): string {
-  return capital(shape)
+  return isOutline(shape) ? OUTLINES[shape].name : capital(shape)
 }
 
 /**

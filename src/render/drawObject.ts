@@ -1,6 +1,7 @@
 import type { AppearanceState, Pose, SpotState } from '../engine'
 import type { ImageStore } from './imageStore'
 import type { GroupChild, MotionObject } from './scene'
+import { isOutline, traceOutline } from './shapes'
 
 /** Works with both a normal canvas and an OffscreenCanvas (used for export). */
 export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
@@ -67,6 +68,9 @@ function drawBody(ctx: Ctx2D, object: MotionObject, images: ImageStore, childSpo
         ctx.lineTo(w / 2, h / 2)
         ctx.lineTo(-w / 2, h / 2)
         ctx.closePath()
+        ctx.fill()
+      } else if (isOutline(object.shape)) {
+        traceOutline(ctx, object.shape, w, h)
         ctx.fill()
       } else {
         if (h !== w) ctx.scale(1, h / w)

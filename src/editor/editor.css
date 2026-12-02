@@ -2643,13 +2643,18 @@
   display: flex;
   gap: 8px;
 }
+/* the Shape card's 20 shapes (James, 2 Dec): five to a row */
+.dm-shapegrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
 .dm-shapepick {
   display: flex;
-  flex: 1 0 0;
   align-items: center;
   justify-content: center;
   min-width: 0;
-  height: 44px;
+  height: 40px;
   padding: 0;
   border: 0;
   border-radius: 8px;
@@ -6572,7 +6577,7 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 /* Add shape: the four shapes as a 2 x 2 grid of pictures */
 .dm-menu--grid {
   display: grid;
-  grid-template-columns: repeat(2, 40px);
+  grid-template-columns: repeat(5, 40px);
   gap: 4px;
 }
 .dm-menu__tile {
@@ -6653,7 +6658,7 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   left: 50%;
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(2, 40px);
+  grid-template-columns: repeat(5, 40px);
   gap: 6px;
   padding: 8px;
   border-radius: 16px;

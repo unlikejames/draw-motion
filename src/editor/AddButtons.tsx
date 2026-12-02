@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import type { MotionObject } from '../render/scene'
-import { canAddObject, clampObject, freeObjectId, newImageObject, newShapeObject, newTextObject } from '../store/objectEdits'
+import { canAddObject, clampObject, freeObjectId, newImageObject, newShapeObject, newTextObject, shapedAs } from '../store/objectEdits'
 import { useEditorStoreApi } from '../store/StoreContext'
 import type { EditorStore } from '../store/editorStore'
 import { Tooltip } from '../ui/Tooltip'
@@ -155,7 +155,7 @@ export function AddButtons() {
                   addNewObject(store, (pathId, id) => {
                     const scene = store.getState().document
                     const square = newShapeObject(scene, pathId, id)
-                    return square.kind === 'shape' ? { ...square, shape: shape.kind, name: nextShapeName(scene.objects, shape.kind) } : square
+                    return shapedAs(square, shape.kind, nextShapeName(scene.objects, shape.kind))
                   })
                 }}
               >

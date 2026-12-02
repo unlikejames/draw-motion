@@ -1,8 +1,9 @@
 import { readableOn } from '../ai/plan'
 import type { Fill } from '../render/fill'
-import type { MotionObject, Scene } from '../render/scene'
+import type { MotionObject, Scene, ShapeKind } from '../render/scene'
 import { nameFromFileName, nextShapeName } from '../editor/objectLabel'
 import type { SceneEdit } from './documentEdits'
+import { shapeAspect } from '../render/shapes'
 
 /** A path carries at most this many objects (R3.7: rows of four, up to 12). */
 export const MAX_OBJECTS_PER_PATH = 12
@@ -180,4 +181,13 @@ export function moveInTrain(objectId: string, targetId: string, up: boolean): Sc
     const at = rest.indexOf(target) + (up ? 1 : 0)
     return { ...scene, objects: [...rest.slice(0, at), object, ...rest.slice(at)] }
   }
+}
+
+/** A new shape made into `kind`: its name, and its own proportions (a pill starts wide, a drop tall). */
+export function shapedAs(o: MotionObject, kind: ShapeKind, name: string): MotionObject {
+  if (o.kind !== 'shape') return o
+  const aspect = shapeAspect(kind)
+  const rest = { ...o }
+  delete rest.height
+  return aspect === 1 ? { ...rest, shape: kind, name } : { ...rest, shape: kind, name, height: Math.round(o.size * aspect) }
 }

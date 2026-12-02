@@ -1,5 +1,6 @@
 import type { Appearance, Path, Point, SpotMotion } from '../engine'
 import type { Fill } from './fill'
+import type { OutlineKind } from './shapes'
 
 interface ObjectBase {
   id: string
@@ -28,7 +29,8 @@ interface ObjectBase {
 
 export type TextAlign = 'left' | 'center' | 'right'
 
-export type ShapeKind = 'circle' | 'square' | 'star' | 'triangle'
+/** The first four, then the 16 outlines of render/shapes.ts (James, 2 Dec). */
+export type ShapeKind = 'circle' | 'square' | 'star' | 'triangle' | OutlineKind
 
 /** What moves along a path. Its order among the objects of one path is its slot in the train. */
 export type MotionObject =
