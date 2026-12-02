@@ -33,12 +33,14 @@ interface Box {
   readonly bx: number
   readonly by: number
   readonly z: string
+  /** The box's own CSS zoom (the UI scale): its offsets are in zoomed units, so the shadow takes the same zoom. */
+  readonly zoom: number
   readonly r: readonly [number, number, number, number]
   readonly css: readonly SquircleShadow[]
 }
 
 const sameBox = (a: Box, b: Box) =>
-  a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h && a.bx === b.bx && a.by === b.by && a.z === b.z && a.r.join() === b.r.join() && JSON.stringify(a.css) === JSON.stringify(b.css)
+  a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h && a.bx === b.bx && a.by === b.by && a.z === b.z && a.zoom === b.zoom && a.r.join() === b.r.join() && JSON.stringify(a.css) === JSON.stringify(b.css)
 
 function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
   if (typeof ref === 'function') ref(value)
@@ -76,7 +78,7 @@ export const Squircle = forwardRef<HTMLElement, SquircleProps>(function Squircle
     }
     const px = (v: string) => parseFloat(v) || 0
     const r = [px(cs.borderTopLeftRadius), px(cs.borderTopRightRadius), px(cs.borderBottomRightRadius), px(cs.borderBottomLeftRadius)] as const
-    const next: Box = { x: node.offsetLeft, y: node.offsetTop, w: node.offsetWidth, h: node.offsetHeight, bx: node.clientLeft, by: node.clientTop, z: cs.zIndex, r, css }
+    const next: Box = { x: node.offsetLeft, y: node.offsetTop, w: node.offsetWidth, h: node.offsetHeight, bx: node.clientLeft, by: node.clientTop, z: cs.zIndex, zoom: parseFloat((cs as CSSStyleDeclaration & { zoom?: string }).zoom ?? '1') || 1, r, css }
     setBox((b) => (b && sameBox(b, next) ? b : next))
   }, [fromCss])
 
@@ -104,7 +106,7 @@ export const Squircle = forwardRef<HTMLElement, SquircleProps>(function Squircle
           aria-hidden="true"
           width={box.w}
           height={box.h}
-          style={{ position: 'absolute', left: box.x, top: box.y, overflow: 'visible', pointerEvents: 'none', zIndex: box.z === 'auto' ? undefined : box.z }}
+          style={{ position: 'absolute', left: box.x, top: box.y, overflow: 'visible', pointerEvents: 'none', zIndex: box.z === 'auto' ? undefined : box.z, ...(box.zoom !== 1 ? { zoom: box.zoom } : {}) }}
         >
           <defs>
             <filter id={`${id}-f`} filterUnits="userSpaceOnUse" x={-reach} y={-reach} width={box.w + reach * 2} height={box.h + reach * 2} colorInterpolationFilters="sRGB">
