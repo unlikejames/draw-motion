@@ -51,8 +51,11 @@ export function SceneWave({ rect, count }: { rect: WaveRect | null; count: numbe
     before.current = count
   }, [count])
 
+  // played on the next frame: started in the same commit as its mount, the wave does not run (seen in Chrome, 2 Dec)
   useEffect(() => {
-    if (run > 0) wave.current?.play()
+    if (run === 0) return
+    const id = requestAnimationFrame(() => wave.current?.play())
+    return () => cancelAnimationFrame(id)
   }, [run])
 
   const held = devWaveScrub()

@@ -60,7 +60,7 @@ describe('demo story: Reel, Fresh kicks, swap the shoe, export MP4', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
     // the done window: her video and its spec sheet
     expect(await screen.findByRole('button', { name: 'Download MP4' })).toBeTruthy()
-    expect([...document.querySelectorAll('.dm-done__row dd')][1]?.textContent).toBe('1080 × 1920')
+    expect([...document.querySelectorAll('.dm-done__row dd')][0]?.textContent).toBe('1080 × 1920')
     fireEvent.click(screen.getByRole('button', { name: 'Download MP4' }))
     expect(saved).toHaveBeenCalledWith(expect.any(Blob), 'draw-motion-1080x1920-30fps.mp4')
 

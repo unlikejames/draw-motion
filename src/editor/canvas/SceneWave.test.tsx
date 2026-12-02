@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { forwardRef, useImperativeHandle } from 'react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -36,12 +36,12 @@ afterEach(() => {
 const rect = { left: 100, top: 50, width: 400, height: 225 }
 
 describe('the new-scene wave (ai-effects-reference §3)', () => {
-  it('plays once, type center from the middle of the new scene, in the reference palette, colour only, with the system reduced-motion crossfade', () => {
+  it('plays once (on the next frame), type center from the middle of the new scene, in the reference palette, colour only, with the system reduced-motion crossfade', async () => {
     const { rerender } = render(<SceneWave rect={rect} count={1} />)
     expect(screen.queryByTestId('scene-wave')).toBeNull()
     rerender(<SceneWave rect={rect} count={2} />)
     expect(screen.getByTestId('scene-wave')).toBeTruthy()
-    expect(plays).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(plays).toHaveBeenCalledTimes(1))
     const p = waves.at(-1) ?? {}
     expect(p.type).toBe('center')
     expect(p.palette).toBe(WAVE_PALETTE)

@@ -5134,6 +5134,55 @@ button.dm-describe__chip:hover {
   font: var(--dm-btn-main-font);
   cursor: pointer;
 }
+/* While it renders (Figma 540:11616): the scene dimmed and softened, the percent and a thin bar over it, Cancel export */
+.dm-done__dim {
+  position: absolute;
+  inset: 0;
+  background: rgb(14 12 11 / 60%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.dm-done__making {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.dm-done__percent {
+  color: var(--dm-white);
+  font: 600 44px/1 Inter, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.dm-done__bar {
+  position: relative;
+  width: calc(100% - 48px);
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 18%);
+}
+.dm-done__bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 2px;
+  background: #8b6cf0;
+}
+.dm-done__cancel {
+  width: 100%;
+  height: var(--dm-btn-main-h);
+  border: 0;
+  border-radius: var(--dm-pill);
+  background: #3a3634;
+  color: var(--dm-white);
+  font: var(--dm-btn-main-font);
+  cursor: pointer;
+}
+.dm-done__cancel:hover {
+  background: #45403d;
+}
 /* Close (363:9413): 28 x 28, #36312F, 8 px corners, 20 from the top and the right (James, 27 Nov) */
 .dm-done__close {
   position: absolute;

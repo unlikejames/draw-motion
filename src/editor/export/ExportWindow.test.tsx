@@ -122,21 +122,24 @@ describe('the cauldron glow breathes while it renders (James, 27 Nov)', () => {
 })
 
 describe('rendering and done (Figma 09b, 09c; R9.3, R9.4)', () => {
-  it('renders with the cauldron and progress, then "Your MP4 is ready" and Download saves the file', async () => {
+  it('renders in the done window itself (Figma 540:11616): the scene dimmed, the percent and bar, the known rows, Cancel export; then Download', async () => {
     const { save } = setup([{ scene: once, name: 'Intro' }], fakeDeps({ hold: true }))
     fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
-    expect(await screen.findByText(/^Rendering frame \d+ of \d+$/)).toBeTruthy()
-    expect(screen.getByRole('progressbar', { name: 'Export progress' })).toBeTruthy()
-    expect(screen.getByText(/MP4 · 1080 × 1920 · 30 fps · .*Keep this tab open\./)).toBeTruthy()
-    expect(document.querySelector('.dm-cauldron svg')).toBeTruthy()
-    // the glow the breathing moves: the path filled with paint0_radial_0_4, inside the bubbling cauldron
-    expect(document.querySelector('.dm-cauldron--bubbling #Vector')?.getAttribute('fill')).toBe('url(#paint0_radial_0_4)')
+    const bar = await screen.findByRole('progressbar', { name: 'Export progress' })
+    expect(bar).toBeTruthy()
+    expect(screen.getByText(/^\d+%$/)).toBeTruthy()
+    expect(screen.getByRole('dialog').className).toBe('dm-exportwin dm-exportwin--done dm-window')
+    // no extra words while it renders: no frame count, no "Keep this tab open", no file size yet, no cauldron
+    expect(screen.queryByText(/Rendering frame|Keep this tab open|Brewing/)).toBeNull()
+    expect([...document.querySelectorAll('.dm-done__row dt')].map((d) => d.textContent)).toEqual(['Size', 'Length', 'Frame rate'])
+    expect(document.querySelector('.dm-cauldron')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Cancel export' })).toBeTruthy()
     // the done window, v3 (Figma 363:9392): the project name as the title, the scene line, the spec sheet
     expect(await screen.findByRole('heading', { name: 'Intro' })).toBeTruthy()
     // no filler line under it (James, 28 Nov)
     expect(screen.queryByText(/fresh out of the cauldron/)).toBeNull()
     expect(save).not.toHaveBeenCalled() // nothing is saved until Download
-    fireEvent.click(screen.getByRole('button', { name: 'Download MP4' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Download MP4' }))
     expect(save).toHaveBeenCalledWith(expect.any(Blob), 'draw-motion-1080x1920-30fps.mp4')
   })
 
@@ -163,12 +166,12 @@ describe('rendering and done (Figma 09b, 09c; R9.3, R9.4)', () => {
     expect(screen.getByText('0:01 / 0:03')).toBeTruthy()
     // the spec sheet, from the export itself
     const rows = [...win.querySelectorAll('.dm-done__row')].map((r) => [r.querySelector('dt')?.textContent, r.querySelector('dd')?.textContent])
-    expect(rows.map((r) => r[0])).toEqual(['File', 'Size', 'Length', 'Frame rate', 'File size'])
-    expect(rows[0]?.[1]).toBe('draw-motion-1080x1920-30fps.mp4')
-    expect(rows[1]?.[1]).toBe('1080 × 1920')
-    expect(rows[2]?.[1]).toMatch(/^\d+\.\d s · (loops|plays once)$/)
-    expect(rows[3]?.[1]).toBe('30 fps')
-    expect(rows[4]?.[1]).toBe('1 KB')
+    // the name once, as the title: no file name row (James, 2 Dec)
+    expect(rows.map((r) => r[0])).toEqual(['Size', 'Length', 'Frame rate', 'File size'])
+    expect(rows[0]?.[1]).toBe('1080 × 1920')
+    expect(rows[1]?.[1]).toMatch(/^\d+\.\d s · (loops|plays once)$/)
+    expect(rows[2]?.[1]).toBe('30 fps')
+    expect(rows[3]?.[1]).toBe('1 KB')
     expect(win.querySelectorAll('.dm-done__tag')).toHaveLength(0)
     expect(screen.queryByText('Ready for')).toBeNull()
     // no ghost, no sparkles, no "Back to editing", no "Exported just now", no old "is ready" line

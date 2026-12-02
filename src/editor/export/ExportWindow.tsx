@@ -9,14 +9,12 @@ import { withoutHidden } from '../../render/scene'
 import { useEditorStoreApi } from '../../store/StoreContext'
 import { sceneDisplayName } from '../../store/editorStore'
 import { templateImageIds } from '../../templates/templates'
-import cauldronSvg from '../assets/figma/export-cauldron.svg?raw'
 import { ExportDone } from './ExportDone'
 import { useFontLibrary } from '../fonts/FontContext'
 import { waitForFonts } from '../fonts/fonts'
 import { useImageLibrary } from '../imageLibrary'
-import { prefersReducedMotion } from '../ScenePreview'
 import { loadTemplateImages } from '../templateImages'
-import { expectedBytes, planFor, runExportJob, sizeLabel, sizeName, timeLeftLabel } from './exportJob'
+import { expectedBytes, planFor, runExportJob, sizeLabel, sizeName } from './exportJob'
 import type { ExportDeps, ExportFormat, ExportScene, ExportSettings, Quality, Rendered } from './exportJob'
 import { realDeps } from './exportJob'
 
@@ -52,10 +50,6 @@ function Segmented<T extends string | number>({ label, value, options, onChange 
   )
 }
 
-/** The bubbling cauldron (Figma 09b, 91:1878): the Figma drawing, with its bubbles rising while it renders (not with reduced motion). */
-function Cauldron() {
-  return <div className={prefersReducedMotion() ? 'dm-cauldron' : 'dm-cauldron dm-cauldron--bubbling'} aria-hidden="true" dangerouslySetInnerHTML={{ __html: cauldronSvg }} />
-}
 
 /**
  * The Export window (Figma 09 89:2443, 09b 89:3962, 09c 89:5450): settings, rendering with the cauldron, then done with
@@ -171,7 +165,9 @@ export function ExportWindow({ sceneIds, onClose, deps = realDeps, save = saveBl
 
   const root = (typeof document !== 'undefined' && document.querySelector('.dm-editor')) || document.body
   // the done window (v3, Figma 363:9392) has its own layout, with no header: the x sits in its top-right corner
-  if (view.kind === 'done') {
+  // rendering and done share one window (Figma 540:11616 to 540:11736, James 2 Dec): the scene brews in place, then the
+  // finished video lands in the same spot with the wave
+  if (view.kind === 'done' || (view.kind === 'rendering' && first)) {
     const all = store.getState().projectScenes()
     const place = first ? all.findIndex((s) => s.id === first.id) : -1
     const number = `Scene ${place + 1}`
@@ -180,13 +176,25 @@ export function ExportWindow({ sceneIds, onClose, deps = realDeps, save = saveBl
       <div className="dm-dim dm-dim--scrim" onKeyDown={onKey}>
         <Squircle className="dm-exportwin dm-exportwin--done dm-window" ref={box} shadows="css" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-export-title">
           <ExportDone
-            files={view.files}
+            files={view.kind === 'done' ? view.files : []}
+            rendering={
+              view.kind === 'rendering' && first
+                ? {
+                    done: view.done,
+                    total: view.total,
+                    scene: first.scene,
+                    plan: { ...planFor(first.scene, settings), ...(settings.format === 'gif' ? { fps: Math.min(15, settings.fps) } : {}) },
+                    images: library.store,
+                    onCancel: cancel,
+                  }
+                : undefined
+            }
             kind={kind}
             title={own}
             sceneLabel={scenes.length > 1 ? `${scenes.length} scenes` : number}
             loops={first ? first.scene.paths.some((p) => p.motion.loop) : false}
             note={fallbackNote}
-            onDownload={() => view.files.forEach((f) => save(f.blob, f.fileName))}
+            onDownload={() => (view.kind === 'done' ? view.files : []).forEach((f) => save(f.blob, f.fileName))}
             onClose={close}
           />
         </Squircle>
@@ -260,30 +268,6 @@ export function ExportWindow({ sceneIds, onClose, deps = realDeps, save = saveBl
             </div>
           </div>
         ) : null}
-        {view.kind === 'rendering' ? (
-          <div className="dm-exportwin__body">
-            <div className="dm-exportwin__preview">
-              <Cauldron />
-            </div>
-            <div className="dm-exportwin__status" role="status">
-              <span>{view.total ? `Rendering frame ${view.done} of ${view.total}` : 'Getting ready…'}</span>
-              <span className="dm-exportwin__percent">{view.total ? Math.round((view.done / view.total) * 100) : 0}%</span>
-            </div>
-            <div className="dm-exportwin__bar" role="progressbar" aria-label="Export progress" aria-valuemin={0} aria-valuemax={view.total || 1} aria-valuenow={view.done}>
-              <span style={{ width: `${view.total ? (view.done / view.total) * 100 : 0}%` }} />
-            </div>
-            <p className="dm-exportwin__hint dm-exportwin__hint--line">
-              {kind} · {sizes.join(', ')} · {settings.format === 'gif' ? Math.min(15, settings.fps) : settings.fps} fps · {timeLeftLabel(view.now - view.startedAt, view.done, view.total)}. Keep this tab open.
-            </p>
-            {fallbackNote ? <p className="dm-exportwin__note">{fallbackNote}</p> : null}
-            <div className="dm-exportwin__footer dm-exportwin__footer--end">
-              <button type="button" className="dm-exportwin__cancel dm-exportwin__cancel--grey" onClick={cancel}>
-                Cancel export
-              </button>
-            </div>
-          </div>
-        ) : null}
-
         {view.kind === 'error' ? (
           <div className="dm-exportwin__body">
             <p className="dm-exportwin__note" role="alert">
