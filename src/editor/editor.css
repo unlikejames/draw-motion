@@ -3793,16 +3793,26 @@ button.dm-describe__chip:hover {
   animation-iteration-count: infinite, infinite;
   animation-direction: normal, alternate;
 }
-.dm-haunt__ghost img {
+.dm-haunt__sheet {
   display: block;
-  width: 100%;
-  height: 100%;
+  overflow: visible;
+}
+.dm-haunt__ghost--left .dm-haunt__sheet {
+  transform: scaleX(-1);
 }
 .dm-haunt__ghost--left {
   animation-name: dm-ghost-cross-left, dm-ghost-bob;
 }
-.dm-haunt__ghost--left img {
-  transform: scaleX(-1);
+/* the sheet hangs from the head: as the ghost bobs, the body swings back and the tail trails a beat behind */
+.dm-haunt__body {
+  transform-box: fill-box;
+  transform-origin: 72% 8%;
+  animation: dm-ghost-sway 3.2s ease-in-out infinite;
+}
+.dm-haunt__eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: dm-ghost-blink 4.6s ease-in-out infinite;
 }
 @keyframes dm-ghost-cross {
   from {
@@ -3818,6 +3828,25 @@ button.dm-describe__chip:hover {
   }
   to {
     translate: -120px 0;
+  }
+}
+@keyframes dm-ghost-sway {
+  0%,
+  100% {
+    transform: skewX(-7deg) rotate(3deg);
+  }
+  50% {
+    transform: skewX(5deg) rotate(-2deg);
+  }
+}
+@keyframes dm-ghost-blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.08);
   }
 }
 @keyframes dm-ghost-bob {
@@ -3842,7 +3871,6 @@ button.dm-describe__chip:hover {
 }
 .dm-haunt__float {
   display: block;
-  filter: drop-shadow(0 0 10px rgb(139 108 240 / 45%));
   animation: dm-witch-float 2.6s ease-in-out infinite alternate;
 }
 .dm-haunt__float img {
@@ -3855,7 +3883,7 @@ button.dm-describe__chip:hover {
   }
   44%,
   54% {
-    translate: calc(100vw - 150px - 170px - 64px - 16px) 0;
+    translate: calc(100vw - 150px - 170px - 96px - 16px) 0;
   }
   94%,
   100% {
@@ -3889,7 +3917,9 @@ button.dm-describe__chip:hover {
   .dm-haunt__ghost,
   .dm-haunt__witch,
   .dm-haunt__turn,
-  .dm-haunt__float {
+  .dm-haunt__float,
+  .dm-haunt__body,
+  .dm-haunt__eyes {
     animation: none !important;
   }
 }
