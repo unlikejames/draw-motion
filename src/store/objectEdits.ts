@@ -43,6 +43,9 @@ export function clampObject(o: MotionObject): MotionObject {
     const short = Math.min(w, h)
     const f = long > MAX_SIDE ? MAX_SIDE / long : short < MIN_SIDE ? Math.min(MIN_SIDE / short, MAX_SIDE / long) : 1
     next = { ...o, width: w * f, height: h * f }
+  } else if (o.kind === 'group') {
+    const children = o.children.map((c) => ({ ...(clampObject(c) as typeof c), at: c.at }))
+    next = children.every((c, k) => c === o.children[k]) ? o : { ...o, children }
   } else if (o.kind === 'shape') {
     next = { ...o, size: clamp(o.size, MIN_SIDE, MAX_SIDE) }
     if (o.height !== undefined) next = { ...next, height: clamp(o.height, MIN_SIDE, MAX_SIDE) }
@@ -97,7 +100,9 @@ export function removeObject(objectId: string): SceneEdit {
         }),
       }
     })
-    return { ...scene, paths, objects }
+    // an object on the spot takes its one-point path with it
+    const used = new Set(objects.map((o) => o.pathId))
+    return { ...scene, paths: paths.filter((p) => !p.spot || used.has(p.id)), objects }
   }
 }
 
@@ -147,8 +152,17 @@ export function newImageObject(scene: Scene, pathId: string, id: string, image: 
 
 /** An object id not used in the scene: "obj-1", "obj-2"... */
 export function freeObjectId(scene: Scene): string {
-  const used = new Set(scene.objects.map((o) => o.id))
+  // a group's children keep their ids, so they count as used too
+  const used = new Set(scene.objects.flatMap((o) => (o.kind === 'group' ? [o.id, ...o.children.map((c) => c.id)] : [o.id])))
   let n = scene.objects.length + 1
   while (used.has(`obj-${n}`)) n++
   return `obj-${n}`
+}
+
+/** The object made `s` times bigger (a group: every child and its place). Used where the kind does not matter. */
+export function scaledBy(o: MotionObject, s: number): MotionObject {
+  if (o.kind === 'image') return { ...o, width: o.width * s, height: o.height * s }
+  if (o.kind === 'shape') return o.height === undefined ? { ...o, size: o.size * s } : { ...o, size: o.size * s, height: o.height * s }
+  if (o.kind === 'text') return { ...o, fontSize: o.fontSize * s, ...(o.maxWidth !== undefined ? { maxWidth: o.maxWidth * s } : {}) }
+  return { ...o, children: o.children.map((c) => ({ ...(scaledBy(c, s) as typeof c), at: { x: c.at.x * s, y: c.at.y * s } })) }
 }

@@ -64,6 +64,11 @@ export function setDirection(pathId: string, direction: 'forward' | 'backward'):
 export const MAX_PATH_NAME = 40
 
 /** "Path 3" for the third row, or the name the user gave it. */
+/** A path's place for its "Path n" number: objects on the spot have their own named rows and are not counted. */
+export function pathNumberIndex(paths: readonly Path[], path: Path): number {
+  return paths.filter((p) => !p.spot).indexOf(path)
+}
+
 export function pathName(path: Pick<Path, 'name'>, index: number): string {
   return path.name?.trim() || `Path ${index + 1}`
 }

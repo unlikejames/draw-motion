@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import type { MotionObject } from '../../render/scene'
 import { ShapeCard } from './ShapeCard'
 import { TextCard } from './TextCard'
-import { pathName } from '../../store/documentEdits'
+import { pathName, pathNumberIndex } from '../../store/documentEdits'
 import { updateObject } from '../../store/objectEdits'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import backIcon from '../assets/figma/card-back.svg'
@@ -11,22 +11,36 @@ import switchOn from '../assets/figma/card-switch-on.svg'
 import trashIcon from '../assets/figma/card-trash.svg'
 import { figma } from '../figma'
 import { objectLabel, objectNames } from '../objectLabel'
-import { TimingSections, WhileItMoves } from './LookSections'
+import { OnTheSpot, TimingSections, WhileItMoves } from './LookSections'
 import { useReplacePicture } from './useReplacePicture'
+import { ContextMenu } from '../canvas/ContextMenu'
+import type { MenuItem } from '../canvas/ContextMenu'
+import { pathChoices, putObjectOnPath, ungroupSelection } from '../objectActions'
 
 /** The longest object name. */
 export const MAX_OBJECT_NAME = 40
 
-/** "‹ Path n" (Figma 269:2547), 8 px above the card: back to the path's panel (R13.5). */
+/** True when the object stays on the spot (its path is a one-point path made for it). */
+export function useOnTheSpot(object: MotionObject): boolean {
+  return useEditor((s) => s.document.paths.find((p) => p.id === object.pathId)?.spot === true)
+}
+
+/**
+ * "‹ Path n" (Figma 269:2547), 8 px above the card: back to the path's panel (R13.5). An object on the spot has no path, so it
+ * reads "‹ Scene n" and goes back to the Scene card (Figma 510:9269).
+ */
 function BackToPath({ pathId }: { pathId: string }) {
   const store = useEditorStoreApi()
+  const spot = useEditor((s) => s.document.paths.find((p) => p.id === pathId)?.spot === true)
   const label = useEditor((s) => {
+    if (spot) return s.scenes.find((slot) => slot.id === s.currentSceneId)?.name ?? 'Scene'
     const index = s.document.paths.findIndex((p) => p.id === pathId)
     const path = s.document.paths[index]
-    return path ? pathName(path, index) : ''
+    return path ? pathName(path, pathNumberIndex(s.document.paths, path)) : ''
   })
+  const back = () => (spot ? store.getState().selectPath(null) : store.getState().selectObject(null))
   return (
-    <button type="button" className="dm-backbtn" aria-label={`Back to ${label}`} onClick={() => store.getState().selectObject(null)}>
+    <button type="button" className="dm-backbtn" aria-label={`Back to ${label}`} onClick={back}>
       <img src={backIcon} alt="" width={16} height={16} />
       {label}
     </button>
@@ -89,7 +103,10 @@ function ObjectTitle({ object, name }: { object: MotionObject; name: string }) {
 export function TurnWithPath({ object, hint = true }: { object: MotionObject; hint?: boolean }) {
   const store = useEditorStoreApi()
   const pathFacing = useEditor((s) => s.document.paths.find((p) => p.id === object.pathId)?.motion.faceDirection ?? true)
+  const spot = useOnTheSpot(object)
   const on = object.faceDirection ?? pathFacing
+  // on the spot there is no path to turn with
+  if (spot) return null
   return (
     <div className="dm-objcard__switch">
       <span className="dm-switch-row__text">
@@ -123,10 +140,18 @@ export function TurnWithPath({ object, hint = true }: { object: MotionObject; hi
  */
 export function CardShell({ object, name, children, manual = false }: { object: MotionObject; name: string; children: ReactNode; manual?: boolean }) {
   const store = useEditorStoreApi()
+  const spot = useOnTheSpot(object)
   const remove = (
-    <button type="button" className="dm-objcard__remove" onClick={() => store.getState().removeObject(object.id)}>
+    <button
+      type="button"
+      className="dm-objcard__remove"
+      onClick={() => {
+        store.getState().removeObject(object.id)
+        if (spot) store.getState().selectPath(null)
+      }}
+    >
       {manual ? null : <img src={trashIcon} alt="" width={24} height={24} />}
-      Remove from path
+      {spot ? 'Delete' : 'Remove from path'}
     </button>
   )
   return (
@@ -136,6 +161,7 @@ export function CardShell({ object, name, children, manual = false }: { object: 
           <ObjectTitle object={object} name={name} />
         </div>
         <div className="dm-objcard__content">
+          {manual ? null : <PutOnPathButton object={object} />}
           {children}
           {manual ? null : <TurnWithPath object={object} />}
         </div>
@@ -151,9 +177,12 @@ function ImageCard({ object, name }: { object: MotionObject; name: string }) {
   const replace = useReplacePicture(object.id, name)
   return (
     <CardShell object={object} name={name} manual>
-      <button type="button" className="dm-objcard__replace" onClick={replace.open}>
-        Replace image
-      </button>
+      <div className="dm-objcard__actions">
+        <button type="button" className="dm-objcard__replace" onClick={replace.open}>
+          Replace image
+        </button>
+        <PutOnPathButton object={object} />
+      </div>
       <TurnWithPath object={object} hint={false} />
       <input ref={replace.input} className="dm-visually-hidden" type="file" accept="image/*" tabIndex={-1} aria-label={`Choose a new picture for ${name}`} onChange={replace.onFile} />
       <span role="status" className="dm-visually-hidden">
@@ -161,6 +190,47 @@ function ImageCard({ object, name }: { object: MotionObject; name: string }) {
       </span>
       <TimingSections object={object} />
       <WhileItMoves object={object} />
+      <OnTheSpot object={object} />
+    </CardShell>
+  )
+}
+
+/**
+ * "Put on a path" (Figma 510:9269): on the card of an object on the spot, next to its first button. It lists the paths to put
+ * it on, like the right-click menu. Not there when the object rides a path or there is no path yet.
+ */
+export function PutOnPathButton({ object }: { object: MotionObject }) {
+  const store = useEditorStoreApi()
+  const spot = useOnTheSpot(object)
+  const count = useEditor((s) => s.document.paths.filter((p) => !p.spot).length)
+  const [open, setOpen] = useState(false)
+  if (!spot || count === 0) return null
+  const items: MenuItem[] = pathChoices(store).map((p) => ({ label: p.name, onSelect: () => putObjectOnPath(store, object.id, p.id) }))
+  return (
+    <span className="dm-objcard__putwrap">
+      <button type="button" className="dm-objcard__replace" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(true)}>
+        Put on a path
+      </button>
+      {open ? <ContextMenu at={{ x: 0, y: 44 }} items={items} onClose={() => setOpen(false)} /> : null}
+    </span>
+  )
+}
+
+/** A group's card (Figma 510:9269 "Price tag"): Ungroup, then the same timing and motion sections as any object. */
+function GroupCard({ object, name }: { object: MotionObject; name: string }) {
+  const store = useEditorStoreApi()
+  return (
+    <CardShell object={object} name={name} manual>
+      <div className="dm-objcard__actions">
+        <button type="button" className="dm-objcard__replace" onClick={() => ungroupSelection(store, object.id)}>
+          Ungroup
+        </button>
+        <PutOnPathButton object={object} />
+      </div>
+      <TurnWithPath object={object} hint={false} />
+      <TimingSections object={object} />
+      <WhileItMoves object={object} />
+      <OnTheSpot object={object} />
     </CardShell>
   )
 }
@@ -177,6 +247,7 @@ export function ObjectPanel({ objectId }: { objectId: string }) {
       {object.kind === 'image' ? <ImageCard object={object} name={name} /> : null}
       {object.kind === 'shape' ? <ShapeCard object={object} name={name} /> : null}
       {object.kind === 'text' ? <TextCard object={object} name={name} /> : null}
+      {object.kind === 'group' ? <GroupCard object={object} name={name} /> : null}
     </div>
   )
 }

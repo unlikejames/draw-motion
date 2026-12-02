@@ -109,6 +109,8 @@ export function hitTest(p: Point, ctx: HitContext): Hit {
     if (!inside && boxCorners(grab).some((c) => dist(p, c) <= ring)) return { kind: 'rotate', pathId: selected.id }
   }
   for (const path of visible) {
+    // an object on the spot has no line to grab
+    if (path.spot) continue
     const near = nearestOnPolyline(path.points, p)
     if (near && near.distance <= r) return { kind: 'line', pathId: path.id, at: near.at }
   }

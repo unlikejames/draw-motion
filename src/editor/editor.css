@@ -6185,3 +6185,67 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   outline: 2px solid var(--dm-white);
   outline-offset: 2px;
 }
+
+/* Right-click menu (Figma 510:9269): dark, one accent row, Delete in red after a divider */
+.dm-menu {
+  position: absolute;
+  z-index: 40;
+  box-sizing: border-box;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--dm-panel);
+  color: var(--dm-panel-text);
+  font: 500 13px/1 Inter, system-ui, sans-serif;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  outline: none;
+  cursor: default;
+}
+.dm-menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.dm-menu__item--active {
+  background: var(--dm-accent);
+}
+.dm-menu__item--danger {
+  color: #f87171;
+}
+.dm-menu__item--danger.dm-menu__item--active {
+  background: #7f1d1d;
+  color: #ffffff;
+}
+.dm-menu__chevron {
+  color: var(--dm-panel-muted);
+}
+.dm-menu__divider {
+  height: 1px;
+  margin: 4px 8px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.dm-objcard__actions {
+  display: flex;
+  gap: 8px;
+  position: relative;
+}
+.dm-objcard__actions > .dm-objcard__replace,
+.dm-objcard__putwrap {
+  flex: 1;
+}
+.dm-objcard__putwrap {
+  position: relative;
+}
+.dm-objcard__putwrap > .dm-objcard__replace {
+  width: 100%;
+}
+.dm-groupcard__group {
+  margin-bottom: 8px;
+}
+.dm-menu:focus,
+.dm-menu:focus-visible {
+  outline: none;
+}

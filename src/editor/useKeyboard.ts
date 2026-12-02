@@ -4,8 +4,9 @@ import { useEditorStoreApi } from '../store/StoreContext'
 import { removePause, removePaths } from '../store/documentEdits'
 import { nudgeObject, objectKeyFor } from './draw/objectKeys'
 import type { ObjectKey } from './draw/objectKeys'
+import { groupSelection, isOnTheSpot, ungroupSelection } from './objectActions'
 
-export type KeyAction = 'undo' | 'redo' | 'escape' | 'toolMove' | 'toolDraw' | 'delete' | 'selectAll' | ObjectKey | null
+export type KeyAction = 'undo' | 'redo' | 'escape' | 'toolMove' | 'toolDraw' | 'delete' | 'selectAll' | 'group' | 'ungroup' | ObjectKey | null
 
 export interface KeyInfo {
   key: string
@@ -37,6 +38,8 @@ export function keyAction(e: KeyInfo): KeyAction {
   if (mod && key === 'z') return e.shiftKey ? 'redo' : 'undo'
   if (mod && key === 'y') return 'redo'
   if (mod && key === 'a' && !e.shiftKey) return 'selectAll'
+  // ⌘G groups the selected objects, ⇧⌘G ungroups (James, 2026-12-02)
+  if (mod && key === 'g' && !e.altKey) return e.shiftKey ? 'ungroup' : 'group'
   if (mod) return null
   if (key === 'escape') return 'escape'
   if (key === 'delete' || key === 'backspace') return 'delete'
@@ -68,7 +71,11 @@ export function runKeyAction(action: KeyAction, store: EditorStoreApi): boolean 
     else if (state.selectedPause) state.selectPause(null)
     else if (state.subTool) state.setSubTool(null)
     else if (state.toast) state.dismissToast(state.toast.id)
-    else if (state.selectedObjectId !== null && !somethingDragged(store)) state.selectObject(null)
+    else if (state.selectedObjectId !== null && !somethingDragged(store)) {
+      // an object on the spot has no path to go back to: back to the scene
+      if (isOnTheSpot(store, state.selectedObjectId)) state.selectPath(null)
+      else state.selectObject(null)
+    }
     else if (state.selectedPathIds.length > 0 && !somethingDragged(store)) state.selectPath(null)
     else return false
   } else if (action === 'delete') {
@@ -77,7 +84,9 @@ export function runKeyAction(action: KeyAction, store: EditorStoreApi): boolean 
       state.edit(removePause(state.selectedPause.pathId, state.selectedPause.index))
       state.selectPause(null)
     } else if (state.selectedObjectId !== null) {
+      const spot = isOnTheSpot(store, state.selectedObjectId)
       state.removeObject(state.selectedObjectId)
+      if (spot) store.getState().selectPath(null)
     } else if (state.selectedPathIds.length > 0) {
       state.edit(removePaths(state.selectedPathIds))
       state.selectPath(null)
@@ -85,6 +94,9 @@ export function runKeyAction(action: KeyAction, store: EditorStoreApi): boolean 
   } else if (action === 'bigger' || action === 'smaller' || action === 'turnLeft' || action === 'turnRight') {
     if (state.selectedObjectId === null || somethingDragged(store)) return false
     state.edit(nudgeObject(state.selectedObjectId, action))
+  } else if (action === 'group' || action === 'ungroup') {
+    if (somethingDragged(store)) return false
+    return action === 'group' ? groupSelection(store) : ungroupSelection(store)
   } else if (action === 'selectAll') {
     if (somethingDragged(store)) return false
     state.selectAllPaths()

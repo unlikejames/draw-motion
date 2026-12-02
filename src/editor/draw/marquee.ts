@@ -44,5 +44,5 @@ export function lineTouches(points: readonly Point[], r: Bounds): boolean {
 
 /** The selection rectangle (James, 2026-11-25): the ids of every visible path whose line it touches, in layer order. */
 export function pathsInRect(scene: Scene, r: Bounds, hidden: ReadonlySet<string>): string[] {
-  return scene.paths.filter((p) => !hidden.has(p.id) && lineTouches(p.points, r)).map((p) => p.id)
+  return scene.paths.filter((p) => !hidden.has(p.id) && (p.spot ? inside(p.points[0] as Point, r) : lineTouches(p.points, r))).map((p) => p.id)
 }

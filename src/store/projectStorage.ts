@@ -1,3 +1,4 @@
+import { imageIdsOf } from '../render/scene'
 import type { Scene } from '../render/scene'
 import type { EditorState, RestoredProject } from './editorStore'
 
@@ -83,7 +84,7 @@ export function toRestored(p: SavedProject): RestoredProject {
 
 /** The picture ids a project uses. */
 export function projectImageIds(p: SavedProject): string[] {
-  return [...new Set(p.scenes.flatMap((s) => s.scene.objects.flatMap((o) => (o.kind === 'image' ? [o.imageId] : []))))]
+  return [...new Set(p.scenes.flatMap((s) => imageIdsOf(s.scene.objects)))]
 }
 
 /** A storage that lives in memory (tests, and the fallback when the browser has no IndexedDB). */

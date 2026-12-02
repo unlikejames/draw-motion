@@ -17,6 +17,11 @@ function ShapeDrawing({ shape, fill, size }: { shape: ShapeKind; fill: string; s
 export function ObjectPicture({ object, size = 34 }: { object: MotionObject; size?: number }) {
   if (object.kind === 'image') return <ObjectPhoto imageId={object.imageId} size={size} />
   if (object.kind === 'shape') return <ShapeDrawing shape={object.shape} fill={object.fill} size={size} />
+  if (object.kind === 'group') {
+    // a group shows its first child
+    const first = object.children[0]
+    return first ? <ObjectPicture object={first} size={size} /> : null
+  }
   return (
     <span className="dm-tile__text" style={{ color: object.fill, fontSize: Math.max(7, Math.round(size / 3)) }} aria-hidden="true">
       {object.text}

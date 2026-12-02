@@ -1,3 +1,4 @@
+import { halfSize } from './objectHit'
 import type { MotionObject } from '../../render/scene'
 import type { SceneEdit } from '../../store/documentEdits'
 import { scaleObject } from './transformPath'
@@ -43,6 +44,10 @@ function wrapDegrees(d: number): number {
 function largestSide(o: MotionObject): number {
   if (o.kind === 'image') return Math.max(o.width, o.height)
   if (o.kind === 'shape') return Math.max(o.size, o.height ?? o.size)
+  if (o.kind === 'group') {
+    const h = halfSize(o)
+    return 2 * Math.max(h.hw, h.hh)
+  }
   return o.fontSize
 }
 

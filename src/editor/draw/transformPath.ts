@@ -1,3 +1,4 @@
+import { scaledBy } from '../../store/objectEdits'
 import type { Anchor, Path, Point } from '../../engine'
 import type { MotionObject, Scene } from '../../render/scene'
 import { updatePath } from '../../store/documentEdits'
@@ -117,6 +118,7 @@ export function scaleObject(o: MotionObject, s: number): MotionObject {
     const f = k(Math.min(o.size, o.height ?? o.size))
     return o.height === undefined ? { ...o, size: o.size * f } : { ...o, size: o.size * f, height: o.height * f }
   }
+  if (o.kind === 'group') return scaledBy(o, s)
   return { ...o, fontSize: o.fontSize * k(o.fontSize) }
 }
 

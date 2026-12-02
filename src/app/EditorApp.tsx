@@ -1,3 +1,4 @@
+import { imageIdsOf } from '../render/scene'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Editor } from '../editor/Editor'
 import { loadSampleImages } from '../editor/canvas/PreviewCanvas'
@@ -170,7 +171,7 @@ export function EditorApp({
 
   const loadImages = useMemo<LoadImages>(() => {
     const scenes = restored ? restored.scenes.map((s) => s.scene) : [store.getState().document]
-    const ids = [...new Set(scenes.flatMap((sc) => sc.objects.flatMap((o) => (o.kind === 'image' ? [o.imageId] : []))))]
+    const ids = [...new Set(scenes.flatMap((sc) => imageIdsOf(sc.objects)))]
     return async (images) => {
       await Promise.all([loadSampleImages(images), loadTemplateImages(images, ids)])
     }

@@ -1,3 +1,4 @@
+import { scaledBy } from '../store/objectEdits'
 import type { Feel, MotionSettings, Path, PausePoint, Point } from '../engine'
 import { FORMAT_SIZES } from '../render/scene'
 import type { FormatId, MotionObject, Scene } from '../render/scene'
@@ -182,6 +183,7 @@ function fitInto(scene: Scene, size: Size, k: number, offset: Point): Scene {
     objects: scene.objects.map((o): MotionObject => {
       if (o.kind === 'image') return { ...o, width: round(o.width * k), height: round(o.height * k) }
       if (o.kind === 'shape') return o.height === undefined ? { ...o, size: round(o.size * k) } : { ...o, size: round(o.size * k), height: round(o.height * k) }
+      if (o.kind === 'group') return scaledBy(o, k)
       return { ...o, fontSize: Math.max(8, Math.round(o.fontSize * k)) }
     }),
   }

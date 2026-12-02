@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { KeyboardEvent, MouseEvent as ReactMouseEvent } from 'react'
 import type { Path } from '../engine'
-import { MAX_PATH_NAME, gapForPointer, movePath, pathName, renamePath, targetIndexForGap } from '../store/documentEdits'
+import { MAX_PATH_NAME, gapForPointer, movePath, pathName, pathNumberIndex, renamePath, targetIndexForGap } from '../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../store/StoreContext'
 import { figma } from './figma'
 import { PathPreviewIcon } from './PathPreviewIcon'
@@ -11,6 +11,8 @@ import dragDots from './assets/figma/drag-dots-muted.svg'
 interface RowProps {
   path: Path
   number: number
+  /** Its index for the "Path n" name (objects on the spot are not counted); `number - 1` when left out. */
+  nameIndex?: number
   count: number
   selected: boolean
   hidden: boolean
@@ -30,8 +32,8 @@ interface RowProps {
  * The dots and the eye show on hover or keyboard focus; a hidden path keeps its closed eye showing. Double-click the name
  * (or press F2) to rename it: Enter or leaving the field keeps the name, Escape cancels.
  */
-export function MotionRow({ path, number, count, selected, hidden, dragging, slide = 0, onSelect, onToggleEye, onGrab, onKeyMove, onRename }: RowProps) {
-  const name = pathName(path, number - 1)
+export function MotionRow({ path, number, nameIndex, count, selected, hidden, dragging, slide = 0, onSelect, onToggleEye, onGrab, onKeyMove, onRename }: RowProps) {
+  const name = pathName(path, nameIndex ?? number - 1)
   const [renaming, setRenaming] = useState(false)
   const onHandleKey = (e: KeyboardEvent) => {
     if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
@@ -314,6 +316,7 @@ export function MotionStack() {
               key={path.id}
               path={path}
               number={index + 1}
+              nameIndex={pathNumberIndex(paths, path)}
               count={paths.length}
               selected={selectedPathIds.includes(path.id)}
               hidden={hiddenPathIds.has(path.id)}
@@ -329,7 +332,7 @@ export function MotionStack() {
         </ul>
       )}
       {liftedPath && liftedBox ? (
-        <LiftedRow path={liftedPath} name={pathName(liftedPath, paths.indexOf(liftedPath))} selected={selectedPathIds.includes(liftedPath.id)} hidden={hiddenPathIds.has(liftedPath.id)} box={liftedBox} lifted={drag !== null && !reduced} settling={settle !== null} />
+        <LiftedRow path={liftedPath} name={pathName(liftedPath, pathNumberIndex(paths, liftedPath))} selected={selectedPathIds.includes(liftedPath.id)} hidden={hiddenPathIds.has(liftedPath.id)} box={liftedBox} lifted={drag !== null && !reduced} settling={settle !== null} />
       ) : null}
       <div role="status" aria-live="polite" className="dm-visually-hidden">
         {announcement}

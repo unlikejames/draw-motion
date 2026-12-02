@@ -1,3 +1,4 @@
+import { scaledBy } from '../../store/objectEdits'
 import { preparePath, smoothedPose } from '../../engine'
 import type { Point } from '../../engine'
 import { objectTurn } from '../../render/drawObject'
@@ -7,7 +8,7 @@ import type { MotionObject, Scene } from '../../render/scene'
 import { updateObject } from '../../store/objectEdits'
 import type { SceneEdit } from '../../store/documentEdits'
 import { BOX_PAD_PX, GRAB_PAD_PX, HIT_PX, ROTATE_RING_PX, grownBox } from './hitTest'
-import { halfSize } from './objectHit'
+import { objectInk } from './objectHit'
 import { SNAP_DEG, boxCorners, toBoxFrame } from './transformPath'
 import type { BoxCorner, OrientedBox } from './transformPath'
 
@@ -24,8 +25,13 @@ export function objectBox(scene: Scene, objectId: string, t: number, zoom: numbe
   const pose = smoothedPose(facingVersion(path), preparePath(path.points), slot, t, objectId)
   const facing = object.faceDirection ?? path.motion.faceDirection
   const pad = BOX_PAD_PX / (zoom > 0 ? zoom : 1)
-  const { hw, hh } = halfSize(object)
-  return { center: { x: pose.x, y: pose.y }, hw: hw + pad, hh: hh + pad, angle: (facing ? pose.angle : 0) + objectTurn(object) }
+  // the box hugs the paint exactly (a text's letters, not its line box); its middle may sit off the pose, turned with it
+  const ink = objectInk(object)
+  const angle = (facing ? pose.angle : 0) + objectTurn(object)
+  const mx = (ink.left + ink.right) / 2
+  const my = (ink.top + ink.bottom) / 2
+  const center = { x: pose.x + mx * Math.cos(angle) - my * Math.sin(angle), y: pose.y + mx * Math.sin(angle) + my * Math.cos(angle) }
+  return { center, hw: (ink.right - ink.left) / 2 + pad, hh: (ink.bottom - ink.top) / 2 + pad, angle }
 }
 
 export type ObjectHit = { kind: 'corner'; corner: BoxCorner } | { kind: 'rotate' } | { kind: 'inside' }
@@ -60,12 +66,15 @@ export function objectBoxHit(p: Point, box: OrientedBox, zoom: number): ObjectHi
  */
 export function resizedObject(original: MotionObject, box: OrientedBox, p: Point, pad: number): MotionObject {
   const local = toBoxFrame(box, p)
-  const { hw, hh } = halfSize(original)
+  // measured against the box as drawn (it hugs the paint)
+  const hw = Math.max(0, box.hw - pad)
+  const hh = Math.max(0, box.hh - pad)
   const nw = Math.max(0, Math.abs(local.x) - pad)
   const nh = Math.max(0, Math.abs(local.y) - pad)
   if (original.kind === 'shape') return { ...original, size: nw * 2, height: nh * 2 }
   const s = Math.max(hw > 0 ? nw / hw : 1, hh > 0 ? nh / hh : 1)
   if (original.kind === 'image') return { ...original, width: original.width * s, height: original.height * s }
+  if (original.kind === 'group') return scaledBy(original, s)
   return { ...original, fontSize: original.fontSize * s }
 }
 
@@ -73,7 +82,8 @@ export function resizedObject(original: MotionObject, box: OrientedBox, p: Point
 export function resizeObjectFrom(original: MotionObject, box: OrientedBox, p: Point, pad: number): SceneEdit {
   if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return (scene) => scene
   const next = resizedObject(original, box, p, pad)
-  const patch = next.kind === 'shape' ? { size: next.size, height: next.height } : next.kind === 'image' ? { width: next.width, height: next.height } : { fontSize: next.fontSize }
+  const patch =
+    next.kind === 'shape' ? { size: next.size, height: next.height } : next.kind === 'image' ? { width: next.width, height: next.height } : next.kind === 'group' ? { children: next.children } : { fontSize: next.fontSize }
   return updateObject(original.id, patch)
 }
 

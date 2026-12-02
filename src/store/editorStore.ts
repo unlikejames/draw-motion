@@ -328,6 +328,12 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       },
 
       selectPath: (id) => {
+        // a path made for one object on the spot stands for that object: selecting it selects the object
+        const spotObject = id === null || !get().document.paths.find((p) => p.id === id)?.spot ? undefined : get().document.objects.find((o) => o.pathId === id)
+        if (spotObject) {
+          set({ ...onePath(id), selectedObjectId: spotObject.id, selectedPause: null, selectedPauseObjectId: null, subTool: null })
+          return
+        }
         if (id === get().selectedPathId && get().selectedPathIds.length <= 1) {
           set({ selectedPause: null, selectedPauseObjectId: null, selectedObjectId: null })
           return

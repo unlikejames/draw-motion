@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { objectsOnPath } from '../../render/scene'
-import { pathName, setSpeed } from '../../store/documentEdits'
+import { pathName, pathNumberIndex, setSpeed } from '../../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { Slider } from '../../ui'
 import { figma } from '../figma'
@@ -38,7 +38,7 @@ export function PathPanel({ pathId }: { pathId: string }) {
     <Squircle as="section" className="dm-panel dm-pathpanel" aria-labelledby="dm-path-title">
       <div className="dm-pathpanel__header">
         <h2 id="dm-path-title" className="dm-pathpanel__title">
-          {pathName(path, index)}
+          {pathName(path, pathNumberIndex(scene.paths, path))}
         </h2>
       </div>
 

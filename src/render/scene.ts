@@ -1,4 +1,4 @@
-import type { Appearance, Path } from '../engine'
+import type { Appearance, Path, Point, SpotMotion } from '../engine'
 import type { Fill } from './fill'
 
 interface ObjectBase {
@@ -10,6 +10,11 @@ interface ObjectBase {
    * card's Appear / Leave section). Absent: always there, as in every older scene. Its ride along the path starts at `startAt`.
    */
   look?: Appearance
+  /**
+   * "On the spot" (James, 2026-12-02): a small loop it plays where it is (Spin, Breathe, Bob, Sway), alone or on top of its
+   * ride along the path. Absent: none.
+   */
+  spot?: SpotMotion
   /** Extra turn in degrees, on top of the motion (Image, Shape and Text cards). Absent means 0. */
   rotation?: number
   /** True: turns along the path as it moves; false: stays upright. Absent: the path's own setting (older scenes). */
@@ -43,6 +48,14 @@ export type MotionObject =
       /** The text wraps to lines no wider than this, in scene pixels. Absent: one line. */
       maxWidth?: number
     })
+  /**
+   * A group (James, 2026-12-02): several objects that move, appear and loop as one. Each child sits at `at`, its centre's offset
+   * from the group's centre in scene pixels. The children's own timing, path and on-the-spot settings are not used.
+   */
+  | (ObjectBase & { kind: 'group'; children: GroupChild[] })
+
+/** An object inside a group, placed at `at` from the group's centre. */
+export type GroupChild = Exclude<MotionObject, { kind: 'group' }> & { at: Point }
 
 /** Scene size is the real pixel size of the exported video. */
 export interface Scene {
@@ -82,4 +95,14 @@ export function withoutHidden(scene: Scene, hiddenPathIds: ReadonlySet<string> |
     paths: scene.paths.filter((p) => !hiddenPathIds.has(p.id)),
     objects: scene.objects.filter((o) => !hiddenPathIds.has(o.pathId)),
   }
+}
+
+/** Every picture an object list uses, groups included. */
+export function imageIdsOf(objects: readonly MotionObject[]): string[] {
+  const ids: string[] = []
+  for (const o of objects) {
+    if (o.kind === 'image') ids.push(o.imageId)
+    else if (o.kind === 'group') ids.push(...imageIdsOf(o.children))
+  }
+  return ids
 }

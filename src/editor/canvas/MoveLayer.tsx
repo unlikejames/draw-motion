@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
+import type { ChangeEvent, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react'
 import type { Path, Point } from '../../engine'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { HIT_PX, hitTest, selectionBox } from '../draw/hitTest'
@@ -22,6 +22,13 @@ import { sceneToScreen, screenToScene } from './view'
 import pauseMarker from '../assets/figma/pause-marker.svg'
 import { UI_SCALE } from '../uiScale'
 import type { View } from './view'
+import { ContextMenu } from './ContextMenu'
+import type { MenuItem } from './ContextMenu'
+import { canvasMenu } from './canvasMenu'
+import { useImageLibrary } from '../imageLibrary'
+import { IMAGE_TYPES, WRONG_FILE, fileProblem } from '../panels/AddTiles'
+import { freeObjectId, newImageObject } from '../../store/objectEdits'
+import { addOnTheSpotAt } from '../objectActions'
 
 /** A drag only starts after the pointer moved this far (screen pixels), so a click never moves anything. */
 export const DRAG_START_PX = 3
@@ -171,7 +178,12 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
     const b = id ? objectBox(s.document, id, getTime(), zoom) : null
     const hit = b ? objectBoxHit(at, b, zoom) : null
     if (!original || !b || !hit) return false
-    if (hit.kind === 'inside') return true
+    if (hit.kind === 'inside') {
+      // an object on the spot is moved by dragging it (its one-point path goes with it)
+      const path = s.document.paths.find((p) => p.id === original.pathId)
+      if (path?.spot) startSpotMove(e, path, at)
+      return true
+    }
     const resume = s.playing
     if (resume) s.setPlaying(false)
     const startScreen = local(e)
@@ -181,6 +193,12 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
         : { kind: 'objectRotate', original, center: b.center, startAngle: Math.atan2(at.y - b.center.y, at.x - b.center.x), resume, startScreen, started: false }
     e.currentTarget.setPointerCapture?.(e.pointerId)
     return true
+  }
+
+  /** A drag that moves an object on the spot: the same move as a path's, on its one-point path. */
+  const startSpotMove = (e: ReactPointerEvent, path: Path, at: Point) => {
+    drag.current = { kind: 'move', originals: [path], group: false, start: at, startScreen: local(e), started: false }
+    e.currentTarget.setPointerCapture?.(e.pointerId)
   }
 
   const onPointerDown = (e: ReactPointerEvent) => {
@@ -197,7 +215,11 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
       const object = objectAt(s.document, getTime(), at, s.hiddenPathIds)
       if (object) {
         if (e.shiftKey) s.toggleSelectPath(object.pathId)
-        else s.selectObject(object.objectId)
+        else {
+          s.selectObject(object.objectId)
+          const path = s.document.paths.find((p) => p.id === object.pathId)
+          if (path?.spot) startSpotMove(e, path, at)
+        }
         return
       }
     }
@@ -349,6 +371,57 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
     store.getState().edit(isGroup ? moveGroupFrom(selected, d) : movePathFrom(one, d))
   }
 
+  // The right-click menu (Figma 510:9269), at the pointer, for what is under it
+  const library = useImageLibrary()
+  const [menu, setMenu] = useState<{ screen: Point; items: MenuItem[] } | null>(null)
+  const imageInput = useRef<HTMLInputElement>(null)
+  const imageAt = useRef<Point>({ x: 0, y: 0 })
+  const closeMenu = useRef(() => setMenu(null)).current
+  const onContextMenu = (e: ReactMouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (spaceDown || drag.current) return
+    const r = e.currentTarget.getBoundingClientRect()
+    const screen = { x: e.clientX - r.left, y: e.clientY - r.top }
+    const at = screenToScene(viewRef.current, screen)
+    const s = store.getState()
+    if (s.subTool !== null) s.setSubTool(null)
+    const object = objectAt(s.document, getTime(), at, s.hiddenPathIds)
+    if (object) {
+      const inSelection = s.selectedPathIds.length > 1 && s.selectedPathIds.includes(object.pathId)
+      if (!inSelection && s.selectedObjectId !== object.objectId) s.selectObject(object.objectId)
+    } else {
+      const hit = hitAt(screen)
+      if (hit.kind === 'line' || hit.kind === 'corner' || hit.kind === 'edge' || hit.kind === 'rotate') return
+      if (!(hit.kind === 'box' && s.selectedPathIds.length > 1)) s.selectPath(null)
+    }
+    setMenu({
+      screen,
+      items: canvasMenu(store, at, (p) => {
+        imageAt.current = p
+        imageInput.current?.click()
+      }),
+    })
+  }
+  const onImageFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    const problem = fileProblem(file)
+    if (problem) {
+      store.getState().showToast('error', problem)
+      return
+    }
+    try {
+      const imageId = await library.addFile(file)
+      const entry = library.store.get(imageId)
+      const scene = store.getState().document
+      addOnTheSpotAt(store, newImageObject(scene, '', freeObjectId(scene), { imageId, width: entry?.width ?? 1, height: entry?.height ?? 1, fileName: file.name }), imageAt.current)
+    } catch {
+      store.getState().showToast('error', WRONG_FILE)
+    }
+  }
+
   const first = selected[0]
   const objectName = selectedObjectId !== null ? (objectNames(scene.objects).get(selectedObjectId) ?? 'Object') : ''
   const boxLabel = selectedObjectId !== null
@@ -373,6 +446,7 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
       onPointerUp={end}
       onPointerCancel={end}
       onClick={(e) => e.stopPropagation()}
+      onContextMenu={onContextMenu}
     >
       {tl && br && (
         <svg className={selectionInk(scene.background) === 'white' ? 'dm-editmarks dm-editmarks--on-dark' : 'dm-editmarks'} width="100%" height="100%" aria-label={selectedObjectId !== null ? 'Selected object' : isGroup ? 'Selected paths' : 'Selected path'}>
@@ -414,6 +488,8 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
       )}
       {band ? <div className="dm-marquee" data-testid="marquee" style={band} /> : null}
       {pauseMode && ghost ? <PauseGhost at={sceneToScreen(view, ghost)} /> : null}
+      {menu ? <ContextMenu at={menu.screen} items={menu.items} onClose={closeMenu} /> : null}
+      <input ref={imageInput} className="dm-visually-hidden" type="file" accept={IMAGE_TYPES.join(',')} tabIndex={-1} aria-label="Choose a picture to put on the canvas" onChange={onImageFile} />
     </div>
   )
 }

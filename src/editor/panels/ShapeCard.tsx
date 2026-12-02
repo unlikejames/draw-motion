@@ -6,6 +6,7 @@ import squareIcon from '../assets/figma/card-shape-square.svg'
 import starIcon from '../assets/figma/card-shape-star.svg'
 import triangleIcon from '../assets/figma/card-shape-triangle.svg'
 import { CardShell } from './ObjectCard'
+import { OnTheSpot } from './LookSections'
 import { Swatches } from './Swatches'
 
 /** The four shapes, in the card's order (Figma 269:2817). */
@@ -46,6 +47,7 @@ export function ShapeCard({ object, name }: { object: Extract<MotionObject, { ki
         </div>
       </div>
       <Swatches value={object.fill} onPick={(fill) => edit({ fill })} />
+      <OnTheSpot object={object} />
     </CardShell>
   )
 }

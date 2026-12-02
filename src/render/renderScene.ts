@@ -1,6 +1,6 @@
-import { appearanceAt, hasAppearance, normalizePauses, pointAt, preparePath, smoothedPose } from '../engine'
+import { appearanceAt, hasAppearance, normalizePauses, pointAt, preparePath, smoothedPose, spotAt } from '../engine'
 import type { Path, Pose, PoseCache, PreparedPath } from '../engine'
-import { drawObject } from './drawObject'
+import { drawObject, objectSize } from './drawObject'
 import { fillBackground } from './fill'
 import { PATH_LINE_COLOR, pathLineColour } from './lineColour'
 import type { Ctx2D } from './drawObject'
@@ -134,7 +134,7 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
   const lineColour = pathLineColour(scene.background)
   const fade = (path: Path) => (focusPathId === undefined || focusPathId === path.id ? 1 : GUIDE_FADE)
   const raised = (path: Path) => path.id === focusPathId || (raisedPathIds?.has(path.id) ?? false)
-  const shown = showPaths ? layers.filter(({ path }) => path.showLine !== false) : []
+  const shown = showPaths ? layers.filter(({ path }) => path.showLine !== false && !path.spot) : []
   for (const { path } of shown) if (!raised(path)) drawPathLine(ctx, path, unit, fade(path), lineColour)
   for (const { path, prepared } of layers) {
     // Face direction is per object (Spec 4). The pose is always worked out facing the path (the same path object every
@@ -146,7 +146,9 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
       if (look && !look.visible) return
       const ownT = look ? Math.max(0, sceneT - Math.max(0, object.look?.startAt ?? 0) * 1000) : sceneT
       const pose: Pose = cache ? cache.smoothedPose(facingPath, prepared, slot, ownT, object.id) : smoothedPose(facingPath, prepared, slot, ownT, object.id)
-      drawObject(ctx, object, pose, images, object.faceDirection ?? path.motion.faceDirection, look)
+      // on the spot runs on the scene's clock, so a whole number of loops fits a looping scene
+      const spot = object.spot ? spotAt(object.spot, sceneT, sceneMs, object.spot.kind === 'bob' ? objectSize(ctx, object).height : 0) : undefined
+      drawObject(ctx, object, pose, images, object.faceDirection ?? path.motion.faceDirection, look, spot)
     })
   }
   // The selected path's line on top of every object; then every pause marker, on top as before (James, 2026-11-26), so a

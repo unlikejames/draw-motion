@@ -1,6 +1,6 @@
-import type { AppearanceState, Pose } from '../engine'
+import type { AppearanceState, Pose, SpotState } from '../engine'
 import type { ImageStore } from './imageStore'
-import type { MotionObject } from './scene'
+import type { GroupChild, MotionObject } from './scene'
 
 /** Works with both a normal canvas and an OffscreenCanvas (used for export). */
 export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
@@ -72,6 +72,20 @@ function drawBody(ctx: Ctx2D, object: MotionObject, images: ImageStore): void {
       }
       return
     }
+    case 'group': {
+      // each child at its own place and turn, in order (a later child draws on top)
+      for (const child of object.children) {
+        ctx.save()
+        try {
+          ctx.translate(child.at.x, child.at.y)
+          ctx.rotate(objectTurn(child))
+          drawBody(ctx, child, images)
+        } finally {
+          ctx.restore()
+        }
+      }
+      return
+    }
     case 'text': {
       ctx.fillStyle = object.fill
       ctx.font = textFont(object)
@@ -124,6 +138,10 @@ export function textLines(ctx: Ctx2D, object: { text: string; fontSize: number; 
 
 /** The box an object fills, centred on its pose, in scene pixels (a wipe reveals this box). */
 export function objectSize(ctx: Ctx2D, object: MotionObject): { width: number; height: number } {
+  if (object.kind === 'group') {
+    const b = groupBounds(ctx, object.children)
+    return { width: b.right - b.left, height: b.bottom - b.top }
+  }
   if (object.kind === 'image') return { width: object.width, height: object.height }
   if (object.kind === 'shape') return { width: object.size, height: object.height ?? object.size }
   ctx.font = textFont(object)
@@ -152,12 +170,14 @@ export function objectTurn(object: MotionObject): number {
  * Draws one object, centred on its pose. It turns along the path when it faces its direction (its own setting, or the
  * path's when it has none: `facing`), plus its own Rotate. `look`: its opacity, scale and wipe at this moment. Never throws.
  */
-export function drawObject(ctx: Ctx2D, object: MotionObject, pose: Pose, images: ImageStore, facing = true, look?: AppearanceState): void {
+export function drawObject(ctx: Ctx2D, object: MotionObject, pose: Pose, images: ImageStore, facing = true, look?: AppearanceState, spot?: SpotState): void {
   ctx.save()
   try {
-    ctx.translate(pose.x, pose.y)
-    const turn = (facing ? pose.angle : 0) + objectTurn(object)
+    // on the spot: a nudge on screen (Bob), then an extra turn (Spin, Sway) and size (Breathe) around its own centre
+    ctx.translate(pose.x + (spot?.dx ?? 0), pose.y + (spot?.dy ?? 0))
+    const turn = (facing ? pose.angle : 0) + objectTurn(object) + (spot?.angle ?? 0)
     ctx.rotate(turn)
+    if (spot && spot.scale !== 1) ctx.scale(spot.scale, spot.scale)
     if (look) {
       if (look.opacity !== 1) ctx.globalAlpha = look.opacity
       if (look.scale !== 1) ctx.scale(look.scale, look.scale)
@@ -172,6 +192,100 @@ export function drawObject(ctx: Ctx2D, object: MotionObject, pose: Pose, images:
     drawBody(ctx, object, images)
   } catch {
     // A bad object must not stop the rest of the frame.
+  } finally {
+    ctx.restore()
+  }
+}
+
+/** The box around a group's children, in the group's own units (its centre is 0, 0 when the children are centred). */
+export function groupBounds(ctx: Ctx2D, children: readonly GroupChild[]): { left: number; top: number; right: number; bottom: number } {
+  if (children.length === 0) return { left: 0, top: 0, right: 0, bottom: 0 }
+  let left = Infinity
+  let top = Infinity
+  let right = -Infinity
+  let bottom = -Infinity
+  for (const c of children) {
+    const { width, height } = objectSize(ctx, c)
+    // a turned child takes the box around its turned corners
+    const a = objectTurn(c)
+    const w = Math.abs(width * Math.cos(a)) + Math.abs(height * Math.sin(a))
+    const h = Math.abs(width * Math.sin(a)) + Math.abs(height * Math.cos(a))
+    left = Math.min(left, c.at.x - w / 2)
+    right = Math.max(right, c.at.x + w / 2)
+    top = Math.min(top, c.at.y - h / 2)
+    bottom = Math.max(bottom, c.at.y + h / 2)
+  }
+  return { left, top, right, bottom }
+}
+
+/** The exact box of what is painted, around the object's centre (its pose), before any turn: no padding (James, 2026-12-02). */
+export interface InkBounds {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+
+type Measured = { width?: number; actualBoundingBoxLeft?: number; actualBoundingBoxRight?: number; actualBoundingBoxAscent?: number; actualBoundingBoxDescent?: number }
+
+/**
+ * The tight box of an object's paint: a picture or shape its own size; a text the ink of its letters (measured, so the box is
+ * never bigger than the words); a group the box around its children's. A context that cannot measure gets the object's size.
+ */
+export function inkBounds(ctx: Ctx2D, object: MotionObject): InkBounds {
+  if (object.kind === 'group') {
+    if (object.children.length === 0) return { left: 0, top: 0, right: 0, bottom: 0 }
+    const b = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity }
+    for (const c of object.children) {
+      const k = inkBounds(ctx, c)
+      const a = objectTurn(c)
+      const cos = Math.cos(a)
+      const sin = Math.sin(a)
+      for (const [x, y] of [[k.left, k.top], [k.right, k.top], [k.right, k.bottom], [k.left, k.bottom]] as const) {
+        const px = c.at.x + x * cos - y * sin
+        const py = c.at.y + x * sin + y * cos
+        b.left = Math.min(b.left, px)
+        b.right = Math.max(b.right, px)
+        b.top = Math.min(b.top, py)
+        b.bottom = Math.max(b.bottom, py)
+      }
+    }
+    return b
+  }
+  if (object.kind !== 'text') {
+    const { width, height } = objectSize(ctx, object)
+    return { left: -width / 2, top: -height / 2, right: width / 2, bottom: height / 2 }
+  }
+  ctx.save()
+  try {
+    ctx.font = textFont(object)
+    ctx.textBaseline = 'middle'
+    const align = object.textAlign ?? 'center'
+    ctx.textAlign = align
+    const lines = textLines(ctx, object)
+    const block = Math.max(...lines.map((l) => widthOf(ctx, l, object.fontSize)))
+    const x = align === 'left' ? -block / 2 : align === 'right' ? block / 2 : 0
+    const lh = object.fontSize * TEXT_LINE_HEIGHT
+    const b = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity }
+    lines.forEach((line, k) => {
+      const y = lines.length === 1 ? 0 : (k - (lines.length - 1) / 2) * lh
+      const m = (ctx.measureText?.(line) ?? {}) as Measured
+      const ok = [m.actualBoundingBoxLeft, m.actualBoundingBoxRight, m.actualBoundingBoxAscent, m.actualBoundingBoxDescent].every((v) => typeof v === 'number' && Number.isFinite(v))
+      if (ok && line.trim() !== '') {
+        b.left = Math.min(b.left, x - (m.actualBoundingBoxLeft as number))
+        b.right = Math.max(b.right, x + (m.actualBoundingBoxRight as number))
+        b.top = Math.min(b.top, y - (m.actualBoundingBoxAscent as number))
+        b.bottom = Math.max(b.bottom, y + (m.actualBoundingBoxDescent as number))
+      } else {
+        const w = widthOf(ctx, line, object.fontSize)
+        const left = align === 'left' ? x : align === 'right' ? x - w : x - w / 2
+        b.left = Math.min(b.left, left)
+        b.right = Math.max(b.right, left + w)
+        b.top = Math.min(b.top, y - object.fontSize / 2)
+        b.bottom = Math.max(b.bottom, y + object.fontSize / 2)
+      }
+    })
+    return b
   } finally {
     ctx.restore()
   }

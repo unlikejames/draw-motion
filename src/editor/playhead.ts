@@ -19,3 +19,8 @@ export function usePlayhead(): number {
     () => now,
   )
 }
+
+/** The preview's current time in ms, read once (menus and cards that act on where things are drawn now). */
+export function getPlayhead(): number {
+  return now
+}
