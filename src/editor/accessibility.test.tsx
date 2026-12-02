@@ -171,7 +171,13 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
       // the size menu opens with a fade and a small grow (449:9269); with reduced motion it only fades
       '@keyframes dm-sizemenu-in',
       '@keyframes dm-sizemenu-fade',
+      // the Loop tiles play their loop on hover (James, 2026-12-02), and stop for reduced motion
+      '@keyframes dm-loop-spin',
+      '@keyframes dm-loop-breathe',
+      '@keyframes dm-loop-bob',
+      '@keyframes dm-loop-sway',
     ])
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-looptile:hover \.dm-looptile__icon\s*{\s*animation:\s*none/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-sizemenu-at\s*{\s*animation:\s*dm-sizemenu-fade/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-web-hang,\s*\.dm-web-thread\s*{\s*animation:\s*none !important/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-shimmer\s*{\s*animation:\s*none/)

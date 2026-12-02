@@ -11,7 +11,7 @@ import switchOn from '../assets/figma/card-switch-on.svg'
 import trashIcon from '../assets/figma/card-trash.svg'
 import { figma } from '../figma'
 import { objectLabel, objectNames } from '../objectLabel'
-import { OnTheSpot, TimingSections, WhileItMoves } from './LookSections'
+import { TimingSections, WhileItMoves } from './LookSections'
 import { useReplacePicture } from './useReplacePicture'
 import { ContextMenu } from '../canvas/ContextMenu'
 import type { MenuItem } from '../canvas/ContextMenu'
@@ -190,7 +190,6 @@ function ImageCard({ object, name }: { object: MotionObject; name: string }) {
       </span>
       <TimingSections object={object} />
       <WhileItMoves object={object} />
-      <OnTheSpot object={object} />
     </CardShell>
   )
 }
@@ -230,7 +229,6 @@ function GroupCard({ object, name }: { object: MotionObject; name: string }) {
       <TurnWithPath object={object} hint={false} />
       <TimingSections object={object} />
       <WhileItMoves object={object} />
-      <OnTheSpot object={object} />
     </CardShell>
   )
 }

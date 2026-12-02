@@ -6406,3 +6406,85 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   outline: 2px solid #6b3fd8;
   outline-offset: 2px;
 }
+/* Loop tiles (Figma 523:9274): five equal tiles, the icon over its name; the chosen one indigo-tinted with an indigo edge */
+.dm-looptiles {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+.dm-looptile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 12px;
+  background: #404040;
+  color: rgb(255 255 255 / 75%);
+  font: 500 11px/14px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-looptile:hover {
+  background: #4a4a4a;
+  color: var(--dm-white);
+}
+.dm-looptile:active {
+  background: #555;
+}
+.dm-looptile--on,
+.dm-looptile--on:hover {
+  background: rgb(99 102 241 / 22%);
+  box-shadow: inset 0 0 0 2px #6366f1;
+  color: var(--dm-white);
+}
+.dm-looptile:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 1px;
+}
+.dm-looptile__icon {
+  display: block;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* each tile plays its own loop on hover, so the choice can be seen before it is made */
+.dm-looptile:hover .dm-looptile__icon--spin {
+  animation: dm-loop-spin 1.2s linear infinite;
+}
+.dm-looptile:hover .dm-looptile__icon--breathe {
+  animation: dm-loop-breathe 1.2s ease-in-out infinite;
+}
+.dm-looptile:hover .dm-looptile__icon--bob {
+  animation: dm-loop-bob 1s ease-in-out infinite;
+}
+.dm-looptile:hover .dm-looptile__icon--sway {
+  animation: dm-loop-sway 1.2s ease-in-out infinite;
+}
+@keyframes dm-loop-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes dm-loop-breathe {
+  50% {
+    transform: scale(0.82);
+  }
+}
+@keyframes dm-loop-bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes dm-loop-sway {
+  25% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: rotate(12deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-looptile:hover .dm-looptile__icon {
+    animation: none;
+  }
+}

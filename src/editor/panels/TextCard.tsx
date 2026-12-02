@@ -9,7 +9,7 @@ import { FontMenu } from './FontMenu'
 import { CardShell } from './ObjectCard'
 import { ColourRow } from './ColourRow'
 import { Row, Section, Segmented, Stepper } from './Controls'
-import { OnTheSpot, TimingSections } from './LookSections'
+import { TimingSections } from './LookSections'
 
 type TextObject = Extract<MotionObject, { kind: 'text' }>
 
@@ -132,7 +132,6 @@ export function TextCard({ object, name }: { object: TextObject; name: string })
         </Row>
       </Section>
       <TimingSections object={object} />
-      <OnTheSpot object={object} />
     </CardShell>
   )
 }

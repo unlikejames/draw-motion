@@ -33,6 +33,8 @@ describe('Image card: On screen, Appear, Leave, While it moves', () => {
     expect(screen.getByText('0.4s – 2.6s')).toBeTruthy()
     expect(screen.getByRole('radio', { name: 'Wipe', checked: true })).toBeTruthy()
     expect(screen.getByRole('radio', { name: 'Smooth', checked: true })).toBeTruthy() // 0.35 shows as Smooth
+    // Out is its own tab of Animation (James, 2026-12-02)
+    fireEvent.click(screen.getByRole('radio', { name: 'Out' }))
     expect(screen.getByRole('radio', { name: 'Stays', checked: true })).toBeTruthy()
   })
 
@@ -50,9 +52,10 @@ describe('Image card: On screen, Appear, Leave, While it moves', () => {
 
   it('Takes is hidden for Stays, and Leave can be set', () => {
     setup()
-    expect(screen.queryByRole('radiogroup', { name: 'Leave takes' })).toBeNull()
-    fireEvent.click(screen.getAllByRole('radio', { name: 'Fade' })[1]!)
-    expect(screen.getByRole('radiogroup', { name: 'Leave takes' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('radio', { name: 'Out' }))
+    expect(screen.queryByRole('radiogroup', { name: 'Out takes' })).toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: 'Fade' }))
+    expect(screen.getByRole('radiogroup', { name: 'Out takes' })).toBeTruthy()
   })
 
   it('steppers change size and opacity in 5% steps', () => {
