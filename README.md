@@ -1,23 +1,75 @@
 # Draw Motion
 
-Draw how it moves, drop in your product, post it. No timeline, no keyframes, no fear.
+Remember Adobe Flash? Sentenced to death in 2017, gone by 2020. Its draw-a-path trick is back, made for sellers.
 
-A desktop web app (Vite + React + TypeScript) built for Kiroween 2026: draw a path, put a product photo, shape or text on
-it, pick a feel, and export a short MP4 (or GIF) in the browser. "Describe it" on the start screen sets a post up from a
-sentence.
+With Draw Motion, you can create animated product posts that stop the scroll! You draw a path, drop in your product and
+text, and export a video ready to post. No timeline, no keyframes, no fear.
 
-## Run it
+**Live app:** https://trydrawmotion.vercel.app (desktop browser; Chrome, Edge or Safari for MP4, Firefox exports a GIF)
+
+Built for [Kiroween 2026](https://kiroween.devpost.com/), Resurrection category.
+
+## What it does
+
+- Pick a size: Reel 9:16, Post 4:5, Wide 16:9 or a custom size.
+- Start from a template (Product reveal, Price-tag drop, Phone slide-in, Logo pop) or a blank scene.
+- Draw a path by hand, or add a preset (line, arc, circle, spiral). The path you draw is the animation.
+- Put a product photo, text or shapes on it. Several objects can ride one path.
+- Pick a feel (Glide, Bounce, Zip, Steady), speed and direction, and add pauses where objects should stop.
+- Make several scenes, like slides.
+- Export an MP4 right in the browser (WebCodecs, no upload, no server), or a GIF.
+
+Projects autosave in the browser. There is no account and nothing is uploaded.
+
+## Run it locally
+
+You need Node.js 22 or newer.
 
 ```bash
+git clone https://github.com/unlikejames/draw-motion.git
+cd draw-motion
 npm install
-npm run dev      # http://localhost:5173
-npm run check    # lint, tests, build
+npm run dev      # opens on http://localhost:5173
 ```
+
+Other commands:
+
+```bash
+npm run check    # lint, all tests, and a production build
+npm test         # tests only
+npm run build    # production build into dist/
+```
+
+## How it was built
+
+Every screen was designed in Figma first, then the whole app was built in Kiro Crew, one spec at a time.
+
+- **Specs** (`.kiro/specs/`): motion engine and export, editor UI, drawing tools, objects, scenes and export, AI setup.
+- **Steering** (`.kiro/steering/`): product, tech, design ("Figma is the source of truth"), safety, docs, AI setup, plus
+  `/end-of-day` and `/release-check`.
+- **Hooks** (`.kiro/hooks/`, `scripts/kiro-hooks/`): tests after each write, a build log at the end of each turn, a UI words
+  and colours check, an accessibility check, and a secrets check on every commit.
+- **MCP:** the Figma server, used to read exact sizes, colours and fonts and to export icons.
+- **Tests:** 1,400+ Vitest tests, including fast-check property tests on the motion maths and export.
+
+The full story is in `docs/`: `KIRO_USAGE.md`, `KIRO_SURPRISES.md`, `CHALLENGES.md`, `DECISIONS.md` and `BUILD_LOG.md`.
+
+**Stack:** Vite, React, TypeScript, Zustand, Canvas 2D, WebCodecs + mp4-muxer, gifenc, Vitest + fast-check, Vercel.
+
+### The AI setup is switched off
+
+The repo includes an AI setup (describe a post in a sentence and get a scene). It is held back from this submission
+because its designs weren't good enough to post. The code stays in `api/`, `server/` and `src/ai/`, behind one switch:
+set `VITE_AI_ENABLED=true` (and a `GEMINI_API_KEY` on the server) to turn it on.
 
 ## Credits
 
-- **voice-glow** and **distortion-waves** by Jakub Antalik, [libraries.dev](https://libraries.dev) (MIT): the prompt-box glow
-  while the AI works, and the wave when a new scene arrives.
+- **voice-glow** and **distortion-waves** by Jakub Antalik, [libraries.dev](https://libraries.dev) (MIT), used by the AI
+  setup (switched off in this build).
 - The pill spacing follows Haz's optical recipe (Ariakit).
 - Corner smoothing: [figma-squircle](https://github.com/phamfoo/figma-squircle) (MIT).
 - Inter, by Rasmus Andersson (SIL Open Font License).
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
