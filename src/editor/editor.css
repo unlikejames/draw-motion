@@ -246,6 +246,8 @@
 }
 /* The dark panel (419:12226): padding 12, 20 between sections, 28 px corners at 60% smoothing, no lines */
 .dm-left__panel {
+  flex: 0 1 auto;
+  min-height: 0;
   padding: 12px;
   border-radius: var(--dm-side-panel-radius);
   display: flex;
@@ -309,6 +311,15 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.dm-stack .dm-stack__list {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 22%) transparent;
 }
 /* The tool switch (419:12227): one track 216 x 40, white 6%, 20 px corners, 3 px in and 3 apart */
 .dm-tools__list {
@@ -1294,6 +1305,44 @@
   min-width: 40px;
   text-align: right;
 }
+/* "Lines" (James, 2 Dec, option B): next to the zoom pill, shows or hides every path line; lit while they show */
+.dm-lines {
+  position: relative;
+  display: flex;
+  margin-left: 4px;
+}
+.dm-lines__btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--dm-control);
+  color: rgb(255 255 255 / 70%);
+  font: 600 14px/20px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-lines__btn--on {
+  background: #2b2540;
+  color: var(--dm-white);
+  box-shadow: inset 0 0 0 1.5px #6b6bf5;
+}
+.dm-lines__btn:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+.dm-lines__tip {
+  bottom: calc(100% + 8px);
+  left: 0;
+  display: none;
+}
+.dm-lines:hover .dm-lines__tip,
+.dm-lines:has(.dm-lines__btn:focus-visible) .dm-lines__tip {
+  display: flex;
+}
 .dm-zoom__fit {
   position: relative;
   min-width: var(--dm-target);
@@ -1934,6 +1983,10 @@
 }
 .dm-right {
   max-height: calc(100vh / var(--dm-ui-scale) - 20px);
+}
+/* the left panel stops above the zoom pill (10 + 48 + 10 under it); the Paths or Layers list scrolls inside (James, 2 Dec) */
+.dm-left {
+  max-height: calc(100vh / var(--dm-ui-scale) - 78px);
 }
 
 /* ---------- Spec 3: editing marks of the selected path (Figma 07 and 10): screen pixels, never in an export ---------- */

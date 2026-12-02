@@ -29,6 +29,7 @@ import { sceneToScreen } from './view'
 import type { Box, View } from './view'
 import { setPlayhead } from '../playhead'
 import { objectAt } from '../draw/objectHit'
+import { LinesSwitch } from './LinesSwitch'
 import { setSceneFocused, useSceneFocused } from '../sceneFocus'
 import { hasMotion, useIsPlaying } from '../playback'
 
@@ -100,6 +101,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   const storeApi = useEditorStoreApi()
   const scene = useEditor((s) => s.document)
   const hidden = useEditor((s) => s.hiddenPathIds)
+  const linesHidden = useEditor((s) => s.linesHidden)
   const playing = useIsPlaying()
   const motion = useEditor((s) => hasMotion(s.document))
   const selectedPause = useEditor((s) => s.selectedPause)
@@ -168,7 +170,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
     const ratio = window.devicePixelRatio || 1
-    const { document, hiddenPathIds, draft: drawing, selectedPause: pause, currentSceneId, selectedPathIds } = storeApi.getState()
+    const { document, hiddenPathIds, draft: drawing, selectedPause: pause, currentSceneId, selectedPathIds, linesHidden } = storeApi.getState()
     const v = viewRef.current
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, canvas.width, canvas.height)
@@ -184,7 +186,9 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       })
     }
     // The line being drawn is drawn as a temporary path on top; the other lines fade to 20% (the store never sees it).
-    const scene = drawing ? { ...document, paths: [draftPath(drawing), ...document.paths] } : document
+    // "Lines" off: no path lines (the one being drawn still shows)
+    const lined = linesHidden ? { ...document, paths: document.paths.map((p) => ({ ...p, showLine: false })) } : document
+    const scene = drawing ? { ...lined, paths: [draftPath(drawing), ...lined.paths] } : lined
     paintPreview(ctx, {
       scene,
       focusPathId: drawing ? DRAFT_ID : undefined,
@@ -432,7 +436,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
         </div>
       ) : null}
       <DrawLayer view={view} spaceDown={spaceDown} getTime={getTime} />
-      <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} onRemove={onRemove} />
+      {linesHidden ? null : <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} onRemove={onRemove} />}
       {popover ? (
         <PausePopover
           key={`${popover.pathId}:${popover.index}`}
@@ -451,6 +455,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
         <button type="button" className="dm-zoom__fit" aria-label="Fit the scene in the window" disabled={storedView === null} onClick={() => setView(null)}>
           Fit
         </button>
+        <LinesSwitch />
       </div>
     </div>
   )

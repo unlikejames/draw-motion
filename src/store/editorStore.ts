@@ -57,6 +57,8 @@ export interface ViewState {
   toast: Toast | null
   /** The Path panel's "More options" section is open. Kept for the whole project (all scenes), saved with it; not in undo. */
   moreOptionsOpen: boolean
+  /** "Lines" by the zoom (James, 2 Dec): every path line hidden while editing (they are never in the video). Not saved. */
+  linesHidden: boolean
   /** The Custom colour picker's recent colours (R7b.6): newest first, at most 6. For the whole project, saved with it; not in undo. */
   recentColours: readonly string[]
 }
@@ -139,6 +141,7 @@ export interface EditorActions {
   /** Turns a sub-tool on, or off with null. Choosing the one that is on turns it off. */
   setSubTool(id: SubToolId | null): void
   setMoreOptionsOpen(open: boolean): void
+  setLinesHidden(hidden: boolean): void
   /** Puts a colour first in the recent colours (no repeats, at most 6). */
   addRecentColour(hex: string): void
   /**
@@ -279,6 +282,7 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       subTool: null,
       toast: null,
       moreOptionsOpen: false,
+      linesHidden: false,
       recentColours: [],
 
       edit: (change) => {
@@ -429,6 +433,8 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       setDraft: (draft) => set({ draft }),
 
       setMoreOptionsOpen: (open) => set({ moreOptionsOpen: open }),
+
+      setLinesHidden: (hidden) => set({ linesHidden: hidden }),
 
       addRecentColour: (hex) => set({ recentColours: withRecent(get().recentColours, hex) }),
 

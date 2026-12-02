@@ -148,9 +148,6 @@ function carousel(format: FormatId): Scene {
   const [ty, ts, newX, weekX] = f.title as [number, number, number, number]
   L.slideIn({ x: newX, y: ty }, text('New', ts, ink, { serif: true, name: 'Title' }), 'left', 0.1, W)
   L.slideIn({ x: weekX, y: ty }, text('this week', ts, ink, { serif: true, italic: true, name: 'Title (italic)' }), 'right', 0.35, W)
-  const soft = mix(ink, '#F7F0E7', 0.6)
-  L.spot({ x: format === 'wide' ? 223 : 235, y: 70 }, text('No. 04 — Leather goods', f.top, soft), undefined, { startAt: 0.6, enter: 'fade', enterDuration: 0.5 })
-  L.spot({ x: format === 'wide' ? W - 154 : 919, y: 70 }, text('Made by hand', f.top, soft), undefined, { startAt: 0.6, enter: 'fade', enterDuration: 0.5 })
   const [kx, ky, ks, kw] = f.sticker as [number, number, number, number]
   sticker(L, { x: kx, y: ky }, 'burstHandmade', 'HAND MADE', '#F7F0E7', kw, -12, ks, 120)
   const [px, py, ps, pt] = f.pill as [number, number, number, number]

@@ -106,7 +106,7 @@ function ObjectTitle({ object, name }: { object: MotionObject; name: string }) {
 }
 
 /** "Turn with the path" (Figma 269:2552): on turns the object along the path; off keeps it upright (R4.5). One undo step. */
-export function TurnWithPath({ object, hint = true }: { object: MotionObject; hint?: boolean }) {
+export function TurnWithPath({ object, hint = false }: { object: MotionObject; hint?: boolean }) {
   const store = useEditorStoreApi()
   const pathFacing = useEditor((s) => s.document.paths.find((p) => p.id === object.pathId)?.motion.faceDirection ?? true)
   const spot = useOnTheSpot(object)
