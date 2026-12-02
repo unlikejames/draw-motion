@@ -5,7 +5,6 @@ import { renderScene } from '../../render/renderScene'
 import { activeViewFromRow, offsetFrom, rowSize, sceneAt, sceneRect, sceneRow } from '../../store/sceneRow'
 import { restTime } from '../ScenePreview'
 import { SceneLabel } from './SceneLabel'
-import { aiEnabled } from '../../config'
 import { SceneWave } from './SceneWave'
 import { clock, readoutTime, sceneLengthMs } from './timeReadout'
 import { PoseCache, pointAt, preparePath } from '../../engine'
@@ -413,7 +412,8 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       {/* The active scene's 1 px purple outline (Figma 324:8045), 4 px outside it; it never takes a click */}
       {activeRect && sceneFocused ? <div className="dm-stage__ring" aria-hidden="true" style={{ left: activeRect.left - 4, top: activeRect.top - 4, width: activeRect.width + 8, height: activeRect.height + 8 }} /> : null}
       {/* a new scene arrives with the centre wave (distortion-waves) */}
-      {aiEnabled() ? <SceneWave rect={activeRect} count={slots.length} /> : null}
+      {/* the wave as a new scene lands (James, 2 Dec: always, not only with the AI) */}
+      <SceneWave rect={activeRect} count={slots.length} />
       {slots.map((s, i) => {
         const r = sceneRect(row, activeId, view, s.id)
         if (!r) return null

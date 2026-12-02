@@ -4991,6 +4991,13 @@ button.dm-describe__chip:hover {
   background: var(--dm-panel);
 }
 /* The exported video at its real shape (363:9393): 14 px corners, a dark gradient behind it while it loads */
+/* the wave over the finished video as it lands (effect 3), colour only, then gone */
+.dm-done__wave {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
 .dm-done__video {
   position: relative;
   flex: none;

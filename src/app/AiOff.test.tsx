@@ -143,7 +143,7 @@ describe('editor with the AI off', () => {
     expect(document.body.textContent ?? '').not.toMatch(AI_WORDS)
   })
 
-  it('a new scene has no wave (the AI effect)', () => {
+  it('no wave until a scene is added (the wave itself plays with or without the AI, James 2 Dec)', () => {
     setup()
     expect(document.querySelector('.dm-scene-wave')).toBeNull()
   })

@@ -4,6 +4,9 @@ import closeIcon from '../assets/figma/window-close.svg'
 import downloadIcon from '../assets/figma/done-download.svg'
 import pauseIcon from '../assets/figma/done-pause.svg'
 import playIcon from '../assets/figma/done-play.svg'
+import { DistortionWave } from 'distortion-waves'
+import type { DistortionWaveHandle } from 'distortion-waves'
+import { WAVE_PALETTE, devWaveScrub } from '../canvas/SceneWave'
 import { clock, fileSizeText, lengthText, previewSize } from './doneInfo'
 import type { Rendered } from './exportJob'
 
@@ -38,6 +41,11 @@ export function ExportDone({ files, kind, title, loops, note, onDownload, onClos
   const video = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(true)
   const [time, setTime] = useState({ now: 0, total: (plan?.durationMs ?? 0) / 1000 })
+  // the finished video lands with the wave from top to bottom (effect 3, as a new AI version arrives; James, 2 Dec)
+  const [landing, setLanding] = useState(true)
+  const held = devWaveScrub(undefined, 'donewave')
+  const wave = useRef<DistortionWaveHandle>(null)
+  useEffect(() => wave.current?.play(), [])
 
   const toggle = () => {
     const v = video.current
@@ -89,6 +97,20 @@ export function ExportDone({ files, kind, title, loops, note, onDownload, onClos
               {clock(time.now)} / {clock(time.total)}
             </span>
           </div>
+        ) : null}
+        {(landing || held !== null) && typeof ResizeObserver !== 'undefined' ? (
+          <DistortionWave
+            className="dm-done__wave"
+            data-testid="done-wave"
+            aria-hidden="true"
+            type="vertical"
+            palette={WAVE_PALETTE}
+            capture={false}
+            ref={wave}
+            reducedMotion="system"
+            scrub={held}
+            onFinish={() => setLanding(false)}
+          />
         ) : null}
       </div>
       </div>
