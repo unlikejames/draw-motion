@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { straightLine } from '../draw/smoothFreehand'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createFakeCtx } from '../../render/testCtx'
@@ -95,14 +96,18 @@ describe('Freehand', () => {
     expect(pts[pts.length - 1].x).toBe(1000)
   })
 
-  it('with Shift the line is straight: two corner points from the start to the end', () => {
+  it('with Shift the line is straight: two corner points from the start, turned to the nearest 45 degrees', () => {
     const store = setup()
     drag(wave, { shift: true })
     const anchors = store.getState().document.paths[0].source?.anchors
+    const end = straightLine({ x: wave[0][0], y: wave[0][1] }, { x: wave[59][0], y: wave[59][1] })[1]
     expect(anchors).toEqual([
       { p: { x: wave[0][0], y: wave[0][1] }, smooth: false },
-      { p: { x: wave[59][0], y: wave[59][1] }, smooth: false },
+      { p: end, smooth: false },
     ])
+    const [a, b] = anchors ?? []
+    const angle = (Math.atan2((b?.p.y ?? 0) - (a?.p.y ?? 0), (b?.p.x ?? 0) - (a?.p.x ?? 0)) * 180) / Math.PI
+    expect(Math.abs(angle % 45)).toBeLessThan(1e-6)
   })
 
   it('pressing Shift in the middle of a drag switches to a straight line at once', () => {

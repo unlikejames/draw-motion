@@ -68,9 +68,18 @@ export function smoothFreehand(points: readonly Point[], tolerance: number): Poi
   return dedupe(cutCorners(simplify(points, tolerance), 2))
 }
 
-/** The Shift line: just the start and the end. */
+/** The Shift line: just the start and the end, turned to the nearest 45 degrees (flat, upright or diagonal, as in Figma and Canva). */
 export function straightLine(start: Point, end: Point): Point[] {
-  return same(start, end) ? [start] : [start, end]
+  if (same(start, end)) return [start]
+  const dx = end.x - start.x
+  const dy = end.y - start.y
+  const step = Math.PI / 4
+  const a = Math.round(Math.atan2(dy, dx) / step) * step
+  // the length along that direction, so the end stays under the pointer as near as it can
+  const len = dx * Math.cos(a) + dy * Math.sin(a)
+  const snapped = { x: start.x + len * Math.cos(a), y: start.y + len * Math.sin(a) }
+  const tidy = (v: number) => Math.round(v * 1e6) / 1e6
+  return [start, { x: tidy(snapped.x), y: tidy(snapped.y) }]
 }
 
 /** Total length of a line. */

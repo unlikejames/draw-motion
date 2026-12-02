@@ -29,6 +29,8 @@ import { LABEL_SPACE, ZOOM_STEP, fitView, gridValues, panBy, zoomAt, wheelFactor
 import { sceneToScreen } from './view'
 import type { Box, View } from './view'
 import { setPlayhead } from '../playhead'
+import { objectAt } from '../draw/objectHit'
+import { setSceneFocused, useSceneFocused } from '../sceneFocus'
 import { hasMotion, useIsPlaying } from '../playback'
 
 export { LABEL_SPACE }
@@ -354,9 +356,26 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     if (target?.closest('.dm-marker-wrap, .dm-zoom, .dm-pause-popover, .dm-stage__label')) return
     e.preventDefault()
     e.stopPropagation()
+    // the object pressed is selected straight away, not the scene first (James, 2026-12-02): it is found where the still
+    // picture showed it, at the scene's resting moment
+    const rect = sceneRect(row, activeId, view, hit)
+    const slot = slots.find((s) => s.id === hit)
     storeApi.getState().switchScene(hit)
+    setSceneFocused(true)
+    if (!rect || !slot) return
+    const k = rect.width / slot.document.width
+    const at = { x: (e.clientX - box.left - rect.left) / k, y: (e.clientY - box.top - rect.top) / k }
+    const state = storeApi.getState()
+    const object = objectAt(state.document, restTime(sceneLapMs(state.document)), at, state.hiddenPathIds)
+    if (object) state.selectObject(object.objectId)
   }
   const activeRect = sceneRect(row, activeId, view, activeId)
+  // anything selected in the scene selects the scene too (the Paths list, a shortcut, the menus)
+  const sceneFocused = useSceneFocused()
+  const anythingSelected = useEditor((s) => s.selectedPathId !== null || s.selectedObjectId !== null || s.selectedPathIds.length > 0)
+  useEffect(() => {
+    if (anythingSelected) setSceneFocused(true)
+  }, [anythingSelected])
 
   // A click on a marker only selects it (James, 2026-11-25). Its x badge removes it, as one undo step.
   const onActivate = (selection: PauseSelection) => storeApi.getState().selectPause(selection)
@@ -389,13 +408,16 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       <div className="dm-fit-region" ref={regionRef} aria-hidden="true" />
       <canvas ref={canvasRef} className="dm-workspace__canvas" style={{ width: size.width, height: size.height }} aria-label="Your scene" role="img" />
       {/* The active scene's 1 px purple outline (Figma 324:8045), 4 px outside it; it never takes a click */}
-      {activeRect ? <div className="dm-stage__ring" aria-hidden="true" style={{ left: activeRect.left - 4, top: activeRect.top - 4, width: activeRect.width + 8, height: activeRect.height + 8 }} /> : null}
+      {activeRect && sceneFocused ? <div className="dm-stage__ring" aria-hidden="true" style={{ left: activeRect.left - 4, top: activeRect.top - 4, width: activeRect.width + 8, height: activeRect.height + 8 }} /> : null}
       {/* a new scene arrives with the centre wave (distortion-waves) */}
       {aiEnabled() ? <SceneWave rect={activeRect} count={slots.length} /> : null}
       {slots.map((s, i) => {
         const r = sceneRect(row, activeId, view, s.id)
         if (!r) return null
-        return <SceneLabel key={s.id} id={s.id} name={sceneDisplayName(s.name, i)} active={s.id === activeId} style={unscaled(r.left, r.top - LABEL_SPACE * UI_SCALE)} onPick={() => storeApi.getState().switchScene(s.id)} onRename={(name) => storeApi.getState().renameScene(s.id, name)} />
+        return <SceneLabel key={s.id} id={s.id} name={sceneDisplayName(s.name, i)} active={s.id === activeId && sceneFocused} style={unscaled(r.left, r.top - LABEL_SPACE * UI_SCALE)} onPick={() => {
+          storeApi.getState().switchScene(s.id)
+          setSceneFocused(true)
+        }} onRename={(name) => storeApi.getState().renameScene(s.id, name)} />
       })}
       {/* "● 00:03 / 00:08" above the active scene's top-right corner, on its name's line (Figma 317:9603); never in an export */}
       {activeRect ? (

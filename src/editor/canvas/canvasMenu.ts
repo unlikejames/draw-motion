@@ -1,5 +1,5 @@
 import type { Point } from '../../engine'
-import type { ShapeKind } from '../../render/scene'
+import { SHAPES } from '../panels/ShapeCard'
 import type { EditorStore } from '../../store/editorStore'
 import { clampObject, freeObjectId, newShapeObject, newTextObject } from '../../store/objectEdits'
 import { nextShapeName } from '../objectLabel'
@@ -19,12 +19,6 @@ import type { MenuItem } from './ContextMenu'
 
 type Api = { getState: () => EditorStore }
 
-const SHAPES: { kind: ShapeKind; label: string }[] = [
-  { kind: 'circle', label: 'Circle' },
-  { kind: 'square', label: 'Square' },
-  { kind: 'star', label: 'Star' },
-  { kind: 'triangle', label: 'Triangle' },
-]
 
 const remove = (api: Api): MenuItem => ({ label: 'Delete', danger: true, onSelect: () => deleteSelection(api) })
 
@@ -61,8 +55,10 @@ export function canvasMenu(api: Api, at: Point, addImage: (at: Point) => void): 
     { label: 'Add text', onSelect: () => addOnTheSpotAt(api, newTextObject('', id(), api.getState().document.background), at) },
     {
       label: 'Add shape',
+      // the shapes themselves, not their names (James, 2026-12-02)
       submenu: SHAPES.map((shape) => ({
-        label: shape.label,
+        label: shape.name,
+        icon: shape.icon,
         onSelect: () => {
           const scene = api.getState().document
           const square = newShapeObject(scene, '', id())

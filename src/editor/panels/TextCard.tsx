@@ -109,10 +109,9 @@ export function TextCard({ object, name }: { object: TextObject; name: string })
     <CardShell object={object} name={name} manual>
       <WordsField object={object} />
       <Section title="Style">
-        <Row label="Font">
+        {/* font and size side by side (James, 2026-12-02): the font takes the room, the size its own */}
+        <div className="dm-mrow dm-textfont">
           <FontField object={object} />
-        </Row>
-        <Row label="Size">
           <Stepper
             label="Text size"
             value={Math.round(object.fontSize)}
@@ -123,7 +122,7 @@ export function TextCard({ object, name }: { object: TextObject; name: string })
             wide
             onChange={(fontSize) => edit(updateObject(object.id, { fontSize }))}
           />
-        </Row>
+        </div>
         <Row label="Weight">
           <Segmented fixed label="Weight" value={nearestWeight(object.fontWeight)} options={WEIGHTS} onPick={(fontWeight) => edit(updateObject(object.id, { fontWeight }))} />
         </Row>

@@ -29,6 +29,7 @@ import { useImageLibrary } from '../imageLibrary'
 import { IMAGE_TYPES, WRONG_FILE, fileProblem } from '../panels/AddTiles'
 import { freeObjectId, newImageObject } from '../../store/objectEdits'
 import { addOnTheSpotAt } from '../objectActions'
+import { setSceneFocused } from '../sceneFocus'
 
 /** A drag only starts after the pointer moved this far (screen pixels), so a click never moves anything. */
 export const DRAG_START_PX = 3
@@ -230,6 +231,8 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
       }
       // Empty scene or workspace: unselects at once (not with Shift); a drag then draws the selection rectangle.
       if (!e.shiftKey) s.selectPath(null)
+      // outside the scene nothing is selected, not even the scene (James, 2026-12-02)
+      if (!e.shiftKey) setSceneFocused(at.x >= 0 && at.y >= 0 && at.x <= s.document.width && at.y <= s.document.height)
       drag.current = { kind: 'marquee', additive: e.shiftKey, base: e.shiftKey ? s.selectedPathIds : [], startScreen: screen, started: false }
       e.currentTarget.setPointerCapture?.(e.pointerId)
       return
@@ -331,14 +334,17 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
     }
     const p = screenToScene(viewRef.current, screen)
     if (d.kind === 'objectResize') {
-      store.getState().edit(resizeObjectFrom(d.original, d.box, p, d.pad))
+      store.getState().edit(resizeObjectFrom(d.original, d.box, p, d.pad, e.shiftKey))
       return
     }
     if (d.kind === 'objectRotate') {
       store.getState().edit(rotateObjectFrom(d.original, Math.atan2(p.y - d.center.y, p.x - d.center.x) - d.startAngle, e.shiftKey))
       return
     }
-    store.getState().edit(dragEdit(d, { x: p.x - d.start.x, y: p.y - d.start.y }, p, e.shiftKey))
+    let delta = { x: p.x - d.start.x, y: p.y - d.start.y }
+    // Shift keeps a move flat or upright (James, 2026-12-02)
+    if (d.kind === 'move' && e.shiftKey) delta = Math.abs(delta.x) >= Math.abs(delta.y) ? { x: delta.x, y: 0 } : { x: 0, y: delta.y }
+    store.getState().edit(dragEdit(d, delta, p, e.shiftKey))
   }
 
   const end = (e: ReactPointerEvent) => {

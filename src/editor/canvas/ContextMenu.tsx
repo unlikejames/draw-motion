@@ -8,6 +8,8 @@ export interface MenuItem {
   submenu?: MenuItem[]
   /** Delete: red, after a divider. */
   danger?: boolean
+  /** A picture that stands for it: a submenu whose rows all have one is shown as a grid of pictures (the name on hover). */
+  icon?: string
 }
 
 /** The menu's width (Figma 510:9269). */
@@ -85,6 +87,7 @@ export function ContextMenu({ at, items, onClose }: { at: { x: number; y: number
     ))
 
   const sub = open !== null ? items[open]?.submenu : undefined
+  const grid = sub !== undefined && sub.every((item) => item.icon)
   return (
     <div
       ref={ref}
@@ -106,7 +109,23 @@ export function ContextMenu({ at, items, onClose }: { at: { x: number; y: number
         choose,
         open,
       )}
-      {sub ? (
+      {sub && grid ? (
+        <div className="dm-menu dm-menu--sub dm-menu--grid" role="menu" style={{ left: MENU_WIDTH + 4, top: (open ?? 0) * 32 }}>
+          {sub.map((item, i) => (
+            <div
+              key={item.label}
+              role="menuitem"
+              aria-label={item.label}
+              title={item.label}
+              className={`dm-menu__tile${subActive === i ? ' dm-menu__item--active' : ''}`}
+              onPointerEnter={() => setSubActive(i)}
+              onClick={() => choose(item, i)}
+            >
+              <img src={item.icon} alt="" width={20} height={20} />
+            </div>
+          ))}
+        </div>
+      ) : sub ? (
         <div className="dm-menu dm-menu--sub" role="menu" style={{ left: MENU_WIDTH + 4, top: (open ?? 0) * 32, width: 160 }}>
           {rows(sub, subActive, setSubActive, (item, i) => choose(item, i), null)}
         </div>

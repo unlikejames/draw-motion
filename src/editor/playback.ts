@@ -4,7 +4,21 @@ import { useEditor, useEditorStoreApi } from '../store/StoreContext'
 
 /** True when at least one object rides a path of the scene: only then is there anything to play. */
 export function hasMotion(scene: Pick<Scene, 'paths' | 'objects'>): boolean {
-  return scene.objects.some((o) => scene.paths.some((p) => p.id === o.pathId))
+  return scene.objects.some((o) => {
+    const path = scene.paths.find((p) => p.id === o.pathId)
+    if (!path) return false
+    // an object on the spot only counts when something about it changes over time (James, 2026-12-02)
+    return !path.spot || changesOverTime(o)
+  })
+}
+
+/** True when an object on the spot animates: a loop, or a way in or out, or a size or opacity change. */
+function changesOverTime(o: Scene['objects'][number]): boolean {
+  if (o.spot) return true
+  const look = o.look
+  if (!look) return false
+  const moved = (v: number | undefined) => v !== undefined && v !== 1
+  return (look.enter !== undefined && look.enter !== 'none') || (look.exit !== undefined && look.exit !== 'none') || moved(look.scaleFrom) || moved(look.scaleTo) || moved(look.opacityFrom) || moved(look.opacityTo) || (look.startAt ?? 0) > 0 || look.endAt !== undefined
 }
 
 /** Playing, as the bar, the webs, the clock and the canvas see it: the Play state, and something to animate. An empty scene is idle. */

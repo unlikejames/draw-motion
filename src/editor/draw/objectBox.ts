@@ -64,24 +64,26 @@ export function objectBoxHit(p: Point, box: OrientedBox, zoom: number): ObjectHi
  * grows from the centre (both sides move). A picture and a text keep their proportions (the larger stretch wins); a shape
  * changes width and height apart (a circle can become an oval). Sizes stay in range (`clampObject`).
  */
-export function resizedObject(original: MotionObject, box: OrientedBox, p: Point, pad: number): MotionObject {
+export function resizedObject(original: MotionObject, box: OrientedBox, p: Point, pad: number, keepRatio = false): MotionObject {
   const local = toBoxFrame(box, p)
   // measured against the box as drawn (it hugs the paint)
   const hw = Math.max(0, box.hw - pad)
   const hh = Math.max(0, box.hh - pad)
   const nw = Math.max(0, Math.abs(local.x) - pad)
   const nh = Math.max(0, Math.abs(local.y) - pad)
-  if (original.kind === 'shape') return { ...original, size: nw * 2, height: nh * 2 }
+  // a shape stretches freely; with Shift it keeps its proportions like everything else (James, 2026-12-02)
+  if (original.kind === 'shape' && !keepRatio) return { ...original, size: nw * 2, height: nh * 2 }
   const s = Math.max(hw > 0 ? nw / hw : 1, hh > 0 ? nh / hh : 1)
+  if (original.kind === 'shape') return { ...original, size: original.size * s, height: (original.height ?? original.size) * s }
   if (original.kind === 'image') return { ...original, width: original.width * s, height: original.height * s }
   if (original.kind === 'group') return scaledBy(original, s)
   return { ...original, fontSize: original.fontSize * s }
 }
 
 /** Resize edit: rebuilt from the object as it was when the drag began, so the drag is one undo step. */
-export function resizeObjectFrom(original: MotionObject, box: OrientedBox, p: Point, pad: number): SceneEdit {
+export function resizeObjectFrom(original: MotionObject, box: OrientedBox, p: Point, pad: number, keepRatio = false): SceneEdit {
   if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return (scene) => scene
-  const next = resizedObject(original, box, p, pad)
+  const next = resizedObject(original, box, p, pad, keepRatio)
   const patch =
     next.kind === 'shape' ? { size: next.size, height: next.height } : next.kind === 'image' ? { width: next.width, height: next.height } : next.kind === 'group' ? { children: next.children } : { fontSize: next.fontSize }
   return updateObject(original.id, patch)

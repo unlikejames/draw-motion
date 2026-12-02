@@ -5,6 +5,7 @@ import { ObjectPanel, hasCard } from './ObjectCard'
 import { SceneCard } from './SceneCard'
 import { Squircle } from '../../ui/Squircle'
 import { groupSelection } from '../objectActions'
+import { useSceneFocused } from '../sceneFocus'
 
 /** The title of the group card. */
 export function groupTitle(count: number, objects = false): string {
@@ -53,6 +54,7 @@ export function RightPanel({ onEditWithAI }: { onEditWithAI?: () => void } = {})
   const selectedPathId = useEditor((s) => s.selectedPathId)
   const selectedPathIds = useEditor((s) => s.selectedPathIds)
   const exists = useEditor((s) => s.document.paths.some((p) => p.id === s.selectedPathId))
+  const sceneFocused = useSceneFocused()
   const objectId = useEditor((s) => (hasCard(s.document.objects.find((o) => o.id === s.selectedObjectId)) ? s.selectedObjectId : null))
   return (
     <aside className="dm-right" aria-label="Settings for the selected path">
@@ -62,9 +64,9 @@ export function RightPanel({ onEditWithAI }: { onEditWithAI?: () => void } = {})
         <GroupCard ids={selectedPathIds} />
       ) : selectedPathId !== null && exists ? (
         <PathPanel pathId={selectedPathId} />
-      ) : (
+      ) : sceneFocused ? (
         <SceneCard onEditWithAI={onEditWithAI} />
-      )}
+      ) : null}
     </aside>
   )
 }

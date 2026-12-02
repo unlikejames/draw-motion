@@ -118,6 +118,13 @@ describe('straightLine', () => {
     expect(straightLine({ x: 1, y: 1 }, { x: 1, y: 1 })).toEqual([{ x: 1, y: 1 }])
   })
 
+  it('turns the line to the nearest 45 degrees', () => {
+    expect(straightLine({ x: 0, y: 0 }, { x: 100, y: 8 })).toEqual([{ x: 0, y: 0 }, { x: 100, y: 0 }])
+    expect(straightLine({ x: 0, y: 0 }, { x: 6, y: -90 })).toEqual([{ x: 0, y: 0 }, { x: 0, y: -90 }])
+    const [, end] = straightLine({ x: 0, y: 0 }, { x: 50, y: 46 })
+    expect(Math.abs((end?.x ?? 0) - (end?.y ?? 1))).toBeLessThan(1e-6)
+  })
+
   it('lineLength adds the pieces', () => {
     expect(lineLength([{ x: 0, y: 0 }, { x: 3, y: 4 }, { x: 3, y: 8 }])).toBe(9)
   })
