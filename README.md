@@ -64,6 +64,12 @@ The repo includes an AI setup (describe a post in a sentence and get a scene). I
 because its designs weren't good enough to post. The code stays in `api/`, `server/` and `src/ai/`, behind one switch:
 set `VITE_AI_ENABLED=true` (and a `GEMINI_API_KEY` on the server) to turn it on.
 
+## What's next for Draw Motion
+
+- **AI that drafts the post for you:** describe your post in one sentence and get a scene to start from, with the path,
+  product and text already placed. It's already in the code, switched off until the designs it makes are good enough to
+  post.
+
 ## Credits
 
 - **voice-glow** and **distortion-waves** by Jakub Antalik, [libraries.dev](https://libraries.dev) (MIT), used by the AI
