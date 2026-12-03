@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Squircle } from '../../ui/Squircle'
 import drawIcon from '../../editor/assets/figma/tool-draw-18.svg'
 import feelIcon from '../../editor/assets/figma/feel-bounce.svg'
@@ -10,6 +10,8 @@ import bag from './assets/welcome/bag.webp'
 import serum from './assets/welcome/serum.webp'
 import watch from './assets/welcome/watch.webp'
 import './welcome.css'
+import { ARC_PATH, PRICE_PATH, RISE_PATH, TILE, welcomeFrame } from './welcomeMotion'
+import { prefersReducedMotion } from '../../editor/ScenePreview'
 
 /** The words on the card (Figma 586:12041, James's copy, 3 Dec). */
 export const WELCOME = {
@@ -30,9 +32,6 @@ export const WELCOME_PRODUCTS: readonly { src: string; name: string }[] = [
   { src: watch, name: 'watch' },
 ]
 
-/** The arc the products ride, in the art's own 520 x 232 box (Figma 588:11674). */
-export const WELCOME_ARC = 'M-30 250Q260 -30 550 250'
-
 const ICONS = [drawIcon, feelIcon, rocketIcon]
 const TINTS = ['#6366f1', '#f26b1d', '#16a34a']
 
@@ -40,10 +39,45 @@ const TINTS = ['#6366f1', '#f26b1d', '#16a34a']
  * The welcome card (James, 3 Dec; Figma 586:12041), shown once on the first visit in place of the old five slides. Its art
  * plays one loop, over and over until the card closes: five products ride an arc and pause at each step, "20% off this week"
  * slides in from the left on its own path, holds and slides out, and "New arrivals" rises up its own path under the arc.
- * One action, "Make my first post"; × and Escape close it too. Tab stays inside. Still for Reduce Motion.
+ * One action, "Make my first post"; × and Escape close it too. Tab stays inside. With Reduce Motion it still plays, with
+ * dissolves in place of travel.
  */
 export function IntroGuide({ onDone }: { onDone: () => void }) {
   const box = useRef<HTMLDivElement>(null)
+  const art = useRef<HTMLDivElement>(null)
+
+  // the art plays one loop over and over until the card closes; each frame places every part from welcomeFrame (the
+  // products exactly on the circle). With reduced motion nothing travels: slots dissolve to the next product, words fade.
+  useEffect(() => {
+    const el = art.current
+    if (!el || typeof requestAnimationFrame !== 'function') return
+    const reduced = prefersReducedMotion()
+    const products = [...el.querySelectorAll<HTMLElement>('.dm-welcome__product')]
+    const price = el.querySelector<HTMLElement>('.dm-welcome__price')
+    const rise = el.querySelector<HTMLElement>('.dm-welcome__rise')
+    const start = performance.now()
+    let frame = 0
+    const draw = (now: number) => {
+      const f = welcomeFrame(now - start, reduced)
+      f.products.forEach((p, i) => {
+        const node = products[i]
+        if (!node) return
+        node.style.transform = `translate(${(p.x - TILE / 2).toFixed(2)}px, ${(p.y - TILE / 2).toFixed(2)}px) rotate(${p.angle.toFixed(2)}deg)`
+        node.style.opacity = String(p.opacity)
+      })
+      if (price) {
+        price.style.transform = `translate(calc(-50% + ${f.price.x.toFixed(2)}px), 0)`
+        price.style.opacity = String(f.price.opacity)
+      }
+      if (rise) {
+        rise.style.transform = `translate(-50%, ${f.rise.y.toFixed(2)}px)`
+        rise.style.opacity = String(f.rise.opacity)
+      }
+      frame = requestAnimationFrame(draw)
+    }
+    frame = requestAnimationFrame(draw)
+    return () => cancelAnimationFrame(frame)
+  }, [])
 
   // focus goes into the card itself, so no ring shows until someone presses Tab
   useEffect(() => {
@@ -76,15 +110,15 @@ export function IntroGuide({ onDone }: { onDone: () => void }) {
   return (
     <div className="dm-dim dm-dim--blur" onKeyDown={onKey}>
       <Squircle className="dm-guide dm-window dm-welcome" ref={box} shadows="css" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-welcome-title" aria-describedby="dm-welcome-line">
-        <div className="dm-welcome__art" aria-hidden="true">
+        <div className="dm-welcome__art" ref={art} aria-hidden="true">
           <svg className="dm-welcome__paths" width="520" height="232" viewBox="0 0 520 232" fill="none">
-            {/* the products' arc, the price line's path (enters from the left) and the words' path (rises from below) */}
-            <path d={WELCOME_ARC} stroke="white" strokeOpacity="0.55" strokeWidth="3" strokeLinecap="round" strokeDasharray="8 8" />
-            <path d="M-40 34H320" stroke="white" strokeOpacity="0.35" strokeWidth="2" strokeLinecap="round" strokeDasharray="6 7" />
-            <path d="M260 262V214" stroke="white" strokeOpacity="0.45" strokeWidth="2" strokeLinecap="round" strokeDasharray="6 7" />
+            {/* the products' arc (a true circle), the price line's path (the whole width) and the words' path (up from below) */}
+            <path d={ARC_PATH} strokeWidth="2.5" strokeDasharray="8 8" />
+            <path d={PRICE_PATH} strokeWidth="2" strokeDasharray="6 7" />
+            <path d={RISE_PATH} strokeWidth="2" strokeDasharray="6 7" />
           </svg>
-          {WELCOME_PRODUCTS.map((p, i) => (
-            <img key={p.name} className="dm-welcome__product" src={p.src} alt="" width={96} height={96} draggable={false} style={{ '--i': i, offsetPath: `path('${WELCOME_ARC}')` } as CSSProperties} />
+          {WELCOME_PRODUCTS.map((p) => (
+            <img key={p.name} className="dm-welcome__product" src={p.src} alt="" width={TILE} height={TILE} draggable={false} />
           ))}
           <span className="dm-welcome__price">
             <span className="dm-welcome__dot" />

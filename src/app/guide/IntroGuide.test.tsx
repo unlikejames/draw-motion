@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import welcomeCss from './welcome.css?raw'
 import { ImageStore } from '../../render/imageStore'
 import { createFakeCtx } from '../../render/testCtx'
 import { StartScreen } from '../start/StartScreen'
 import { GUIDE_KEY, hasSeen, markSeen } from './guideMemory'
 import { IntroGuide, WELCOME, WELCOME_PRODUCTS } from './IntroGuide'
+import { ARC, ARC_PATH, ART, LOOP_MS, PRICE_PATH, TILE, arcPoint, welcomeFrame } from './welcomeMotion'
 
 beforeEach(() => {
   const { ctx } = createFakeCtx()
@@ -23,7 +23,6 @@ function memory() {
   return { kept, store: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) } }
 }
 const dialog = () => screen.queryByRole('dialog', { name: /Create animated posts/ })
-const rule = (sel: string) => new RegExp(`\\${sel}\\s*{([^}]*)}`).exec(welcomeCss)?.[1] ?? ''
 
 describe('welcome card (James, 3 Dec; Figma 586:12041), one card in place of the five slides', () => {
   it("has James's words: the title, one line, three rows and one action", () => {
@@ -79,23 +78,38 @@ describe('welcome card (James, 3 Dec; Figma 586:12041), one card in place of the
     expect(art.querySelector('.dm-welcome__rise')?.textContent).toBe('New arrivals')
   })
 
-  it('one loop that never stops until the card closes; price in from the left; still for Reduce Motion', () => {
-    for (const sel of ['.dm-welcome__product', '.dm-welcome__price', '.dm-welcome__rise']) expect(rule(sel), sel).toMatch(/7\.5s[^;]*infinite/)
-    // the price line enters from the left (a negative start) and leaves to the right
-    expect(welcomeCss).toMatch(/@keyframes dm-welcome-price\s*{\s*0%\s*{\s*translate:\s*-360px 0/)
-    // products step along the arc in fifths, a step apart
-    expect(rule('.dm-welcome__product')).toMatch(/animation-delay:\s*calc\(-1\.5s \* \(var\(--i\) \+ 1\)\)/)
-    expect(welcomeCss).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-welcome__product,\s*\.dm-welcome__price,\s*\.dm-welcome__rise\s*{\s*animation:\s*none/)
+  it('the arc is a true circle and every product sits exactly on it, at every moment of the loop', () => {
+    for (let ms = 0; ms < LOOP_MS; ms += 137) {
+      for (const p of welcomeFrame(ms).products) expect(Math.hypot(p.x - ARC.cx, p.y - ARC.cy)).toBeCloseTo(ARC.r, 6)
+    }
+    // the four on the card rest left to right, mirror images about the middle, and inside the art
+    const rest = [1, 2, 3, 4].map((s) => arcPoint(s))
+    expect(rest[0]?.x).toBeCloseTo(ART.width - (rest[3]?.x ?? 0), 6)
+    expect(rest[1]?.y).toBeCloseTo(rest[2]?.y ?? 0, 6)
+    for (const r of rest) expect(r.y + TILE / 2).toBeLessThan(ART.height)
+    expect(ARC_PATH).toMatch(/A[\d.]+ [\d.]+ 0 0 1 560 260$/)
   })
 
-  it('the animations move only position, turn and see-through (no layout)', () => {
-    const frames = [...welcomeCss.matchAll(/@keyframes (dm-welcome-[\w-]+)\s*{([\s\S]*?)\n}/g)]
-    expect(frames).toHaveLength(3)
-    const allowed = new Set(['offset-distance', 'opacity', 'rotate', 'translate'])
-    for (const [, name, body] of frames) {
-      const props = [...(body ?? '').matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1])
-      for (const p of props) expect(allowed.has(p as string), `${name}: ${p}`).toBe(true)
-    }
+  it('the price line spans the whole width; the price comes in from the left and leaves to the right', () => {
+    expect(PRICE_PATH).toBe('M-20 34H540')
+    expect(welcomeFrame(0).price.x).toBeLessThan(-300)
+    expect(welcomeFrame(2500).price.x).toBeCloseTo(0, 3)
+    expect(welcomeFrame(6000).price.x).toBeGreaterThan(300)
+  })
+
+  it('one loop, over and over: the same frame every 7.5 s', () => {
+    expect(welcomeFrame(1234)).toEqual(welcomeFrame(1234 + LOOP_MS * 3))
+  })
+
+  it('with Reduce Motion it still plays, but nothing travels: slots dissolve to the next product, words fade in place', () => {
+    const a = welcomeFrame(1000, true)
+    const b = welcomeFrame(2300, true)
+    const slots = (f: typeof a) => f.products.filter((p) => p.opacity > 0).map((p) => Math.round(p.x))
+    // the same four places before and after a swap
+    expect(slots(a).sort()).toEqual(slots(b).sort())
+    expect(welcomeFrame(1680, true).products.some((p) => p.opacity < 1)).toBe(true) // mid-dissolve
+    expect(welcomeFrame(2500, true).price.x).toBe(0)
+    expect(welcomeFrame(3000, true).rise.y).toBe(0)
   })
 
   it('the memory survives a broken storage (counts as not seen)', () => {
