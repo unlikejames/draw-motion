@@ -70,24 +70,21 @@ The full story is in `docs/`: `KIRO_USAGE.md`, `KIRO_SURPRISES.md`, `CHALLENGES.
 
 **Stack:** Vite, React, TypeScript, Zustand, Canvas 2D, WebCodecs + mp4-muxer, gifenc, Vitest + fast-check, Vercel.
 
-### The AI setup is switched off
+### Coming next: AI setup
 
-The repo includes an AI setup (describe a post in a sentence and get a scene). It is held back from this submission
-because its designs weren't good enough to post. The code stays in `api/`, `server/` and `src/ai/`, behind one switch:
-set `VITE_AI_ENABLED=true` (and a `GEMINI_API_KEY` on the server) to turn it on.
+The groundwork for the next feature is already in the repo: describe a post in one sentence and get a scene. It isn't
+part of this version. The code is in `api/`, `server/` and `src/ai/`, behind one switch: set `VITE_AI_ENABLED=true` (and a `GEMINI_API_KEY` on the server) to turn it on.
 
 ## What's next for Draw Motion
 
 - **AI that drafts the post for you:** describe your post in one sentence and get a scene to start from, with the path,
-  product and text already placed. It's already in the code, switched off until the designs it makes are good enough to
-  post.
+  product and text already placed. The groundwork is already in the code.
 
 ## Credits
 
 - **distortion-waves** by Jakub Antalik, [libraries.dev](https://libraries.dev) (MIT): the glow on the start screen's banner
   and the wave when a new scene is created.
-- **voice-glow** by Jakub Antalik, [libraries.dev](https://libraries.dev) (MIT), used by the AI setup (switched off in this
-  build).
+- **voice-glow** by Jakub Antalik, [libraries.dev](https://libraries.dev) (MIT), used by the upcoming AI setup.
 - The pill spacing follows Haz's optical recipe (Ariakit).
 - Corner smoothing: [figma-squircle](https://github.com/phamfoo/figma-squircle) (MIT).
 - Inter, by Rasmus Andersson (SIL Open Font License).

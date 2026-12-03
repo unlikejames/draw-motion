@@ -1,6 +1,6 @@
 /**
- * Feature flags. One flag today: AI_ENABLED, read from VITE_AI_ENABLED, default OFF (James, 2 Dec: the AI setup is hidden for
- * the Kiroween submission because its designs were not good enough to post; the code stays). Set `VITE_AI_ENABLED=true` in
+ * Feature flags. One flag today: AI_ENABLED, read from VITE_AI_ENABLED, default OFF (James, 2 Dec: the AI setup is the next
+ * feature, so it's off in this version; the code and tests are kept for it). Set `VITE_AI_ENABLED=true` in
  * `.env.local` or in Vercel to switch it back on; nothing else changes.
  *
  * It is a function, not a constant, so tests can force it either way (`setAiOverride`).

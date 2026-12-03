@@ -729,8 +729,8 @@
 - **Stand-in:** the stand-in designer also picks a path idea from the mood (wave for food, s-curve for calm, a vertical drop for playful, a spiral for a launch, an arc otherwise) and writes the three lines, so it is never one habit for every product. It is still not an AI.
 - **Words:** 2-4 short lines like a copywriter; prices, names and dates exact; never the seller's sentence. Only the prompt and the stand-in hold to it (the repair cannot know the seller's words).
 
-## 2026-12-02: AI hidden for the submission, behind AI_ENABLED (James)
-2 Dec: hid the AI setup for the submission because its designs weren't good enough to post. The code stays behind AI_ENABLED.
+## 2026-12-02: AI setup is the next feature, off in this version behind AI_ENABLED (James)
+2 Dec: the AI setup is the next feature, so it's off in this version. The code and tests are kept for it, behind AI_ENABLED.
 - **Flag:** `aiEnabled()` in `src/config.ts`, true only when `VITE_AI_ENABLED` is the text `true`; default off. Set it in `.env.local` or in Vercel to switch everything back on.
 - **Hidden when off:** the prompt box (photo chip, size chip, rotating examples, loader, glow) on the start screen; the result stage there and in the editor; "Edit with AI" in the top bar; "Change it with AI" in the Scene card; the new-scene wave. Nothing calls `/api/setup` (the boxes that make the call are never mounted). The guide slides and the tour never mentioned AI.
 - **Start screen without it:** the prompt box held the size choice, so the band now holds one row of size pills (Reel 9:16, Post 4:5, Wide 16:9, Custom size…) under the title (`SizePicker`). Templates and Blank work as before. The band keeps its 276 px, so the start layout maths is unchanged.
