@@ -17,9 +17,8 @@ Adobe Flash is dead technology, and its best idea died with it: the motion guide
 Draw Motion brings that obsolete trick back to life and reimagines it with today's innovations:
 
 - **Made for today's formats:** Reel 9:16, Post 4:5 and Wide 16:9, for Instagram, TikTok and WhatsApp.
-- **The browser makes the video:** Flash needed a plug-in. Draw Motion makes a real MP4 on your own computer with
-  WebCodecs, in a browser tab. Your photos never leave your computer, and there's no
-  server and no account.
+- **The browser makes the video:** Flash needed a plug-in. Draw Motion makes a real MP4 right in a browser tab with
+  WebCodecs. Your photos aren't sent to any server, and there's no account to make.
 - **No timeline at all:** the path you draw is the whole animation, with feels and pauses instead of keyframes.
 - **Spec-driven development:** designed in Figma first, then specced, built and tested in Kiro Crew.
 
@@ -45,11 +44,11 @@ a guided welcome, save and open, and export, working end to end.
 - Put a product photo, text or shapes on it. Several objects can ride one path.
 - Pick a feel (Glide, Bounce, Zip, Steady), speed and direction, and add pauses where objects should stop.
 - Make several scenes, like slides.
-- Export an MP4 right in the browser (WebCodecs; your photos never leave your computer, and no server is needed), or a GIF.
+- Export an MP4 right in the browser (WebCodecs; your photos aren't sent to any server), or a GIF.
 - Save a project as one `.drawmotion` file (every scene and your pictures inside), and open it again later from the start
   screen's "Open file…", on any computer.
 
-Projects also autosave in the browser. There is no account, and your photos never leave your computer.
+Projects also autosave in the browser. There is no account, and your photos aren't sent to any server.
 
 ## Run it locally
 
