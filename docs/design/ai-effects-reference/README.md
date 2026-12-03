@@ -2,7 +2,7 @@
 
 Reference only: a stand-alone demo of the approved AI effects. Do not import these files into the app; rebuild them as real components.
 
-Live demo: https://claude.ai/artifact/AU71YdBtoyxQhVSwm5k2W5
+Live demo: private (the code below shows how each effect works).
 
 - `demo-app.jsx`: React code for the demo (prompt-box glow, diamond loader, distortion waves).
 - `demo-index.html`: the demo's CSS (the bundled script is left out).
