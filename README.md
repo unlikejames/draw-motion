@@ -12,14 +12,16 @@ Built for [Kiroween 2026](https://kiroween.devpost.com/), Resurrection category.
 ## What it does
 
 - Pick a size: Reel 9:16, Post 4:5, Wide 16:9 or a custom size.
-- Start from a template (Product reveal, Price-tag drop, Phone slide-in, Logo pop) or a blank scene.
+- Start from a template (New this week, Fresh kicks, Glow Studio, Juicy burgers) or a blank scene.
 - Draw a path by hand, or add a preset (line, arc, circle, spiral). The path you draw is the animation.
 - Put a product photo, text or shapes on it. Several objects can ride one path.
 - Pick a feel (Glide, Bounce, Zip, Steady), speed and direction, and add pauses where objects should stop.
 - Make several scenes, like slides.
 - Export an MP4 right in the browser (WebCodecs, no upload, no server), or a GIF.
+- Save a project as one `.drawmotion` file (every scene and your pictures inside), and open it again later from the start
+  screen's "Open file…", on any computer.
 
-Projects autosave in the browser. There is no account and nothing is uploaded.
+Projects also autosave in the browser. There is no account and nothing is uploaded.
 
 ## Run it locally
 
@@ -42,7 +44,7 @@ npm run build    # production build into dist/
 
 ## How it was built
 
-Every screen was designed in Figma first, then the whole app was built in Kiro Crew, one spec at a time.
+Every screen was designed in Figma first, then the app was built in Kiro Crew, one spec at a time.
 
 - **Specs** (`.kiro/specs/`): motion engine and export, editor UI, drawing tools, objects, scenes and export, AI setup.
 - **Steering** (`.kiro/steering/`): product, tech, design ("Figma is the source of truth"), safety, docs, AI setup, plus
