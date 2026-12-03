@@ -3206,22 +3206,37 @@
 .dm-start__web > svg {
   display: block;
 }
-/* The pumpkin and the star bounce softly on their threads, 4 px, each at its own pace and start (James, 2026-11-27).
-   The thread grows from its top by the same 4 px (46 and 22 long in the file), so it never looks cut. Still with
-   reduced motion. */
+/* The spider, the pumpkin and the star dangle on their threads (James, 2026-11-27; longer drops 3 Dec): each drops its own
+   distance at its own pace and start, and its thread stretches from the top by the same distance, so it never looks cut.
+   Still with reduced motion. */
 .dm-web-hang {
   animation: dm-web-bob var(--dm-bob-time) ease-in-out var(--dm-bob-delay) infinite;
 }
 .dm-web-thread {
   transform-box: fill-box;
   transform-origin: 50% 0;
-  animation: var(--dm-bob-stretch) var(--dm-bob-time) ease-in-out var(--dm-bob-delay) infinite;
+  animation: dm-web-stretch var(--dm-bob-time) ease-in-out var(--dm-bob-delay) infinite;
 }
+/* drop, and the thread's stretch: (length + drop) / length; threads 30, 46 and 22 long in the file */
+.dm-web-hang--spider,
+.dm-web-thread--spider {
+  --dm-bob-drop: 18px;
+  --dm-bob-stretch: 1.6;
+}
+.dm-web-hang--pumpkin,
 .dm-web-thread--pumpkin {
-  --dm-bob-stretch: dm-web-stretch-long;
+  --dm-bob-drop: 14px;
+  --dm-bob-stretch: 1.3043;
 }
+.dm-web-hang--star,
 .dm-web-thread--star {
-  --dm-bob-stretch: dm-web-stretch-short;
+  --dm-bob-drop: 12px;
+  --dm-bob-stretch: 1.5455;
+}
+.dm-start__web--left .dm-web-hang--spider,
+.dm-start__web--left .dm-web-thread--spider {
+  --dm-bob-time: 4.2s;
+  --dm-bob-delay: -1.1s;
 }
 .dm-start__web--left .dm-web-hang--star,
 .dm-start__web--left .dm-web-thread--star {
@@ -3232,6 +3247,11 @@
 .dm-start__web--left .dm-web-thread--pumpkin {
   --dm-bob-time: 3.2s;
   --dm-bob-delay: -1.7s;
+}
+.dm-start__web--right .dm-web-hang--spider,
+.dm-start__web--right .dm-web-thread--spider {
+  --dm-bob-time: 3.8s;
+  --dm-bob-delay: -2.9s;
 }
 .dm-start__web--right .dm-web-hang--pumpkin,
 .dm-start__web--right .dm-web-thread--pumpkin {
@@ -3249,27 +3269,16 @@
     transform: translateY(0);
   }
   50% {
-    transform: translateY(4px);
+    transform: translateY(var(--dm-bob-drop));
   }
 }
-/* (46 + 4) / 46 */
-@keyframes dm-web-stretch-long {
+@keyframes dm-web-stretch {
   0%,
   100% {
     transform: scaleY(1);
   }
   50% {
-    transform: scaleY(1.087);
-  }
-}
-/* (22 + 4) / 22 */
-@keyframes dm-web-stretch-short {
-  0%,
-  100% {
-    transform: scaleY(1);
-  }
-  50% {
-    transform: scaleY(1.1818);
+    transform: scaleY(var(--dm-bob-stretch));
   }
 }
 @media (prefers-reduced-motion: reduce) {

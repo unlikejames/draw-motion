@@ -164,8 +164,7 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
     // and the start screen webs' pumpkins and stars (dm-web-*, see StartScreen.test.tsx), which stop too
     expect(css.match(/@keyframes [\w-]+/g)?.filter((k) => !k.startsWith('@keyframes dm-ga-'))).toEqual([
       '@keyframes dm-web-bob',
-      '@keyframes dm-web-stretch-long',
-      '@keyframes dm-web-stretch-short',
+      '@keyframes dm-web-stretch',
       // "Describe it" (Spec 5, Apple look): the status chip's shimmer, which stops too
       // the shimmering words next to the diamond loader (the loader itself is a canvas that draws one still frame)
       '@keyframes dm-shine',

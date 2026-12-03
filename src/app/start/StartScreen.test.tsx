@@ -217,27 +217,29 @@ describe('start screen (Figma 00, R1)', () => {
     expect(rule('.dm-start__web--right')).toMatch(/transform:\s*scaleX\(-1\)/)
   })
 
-  it('the pumpkin and star on each web bounce 4 px on their threads, each at its own pace; still with reduced motion', () => {
+  it('the spider, pumpkin and star on each web dangle a long way on their threads, each at its own pace; still with reduced motion', () => {
     setup()
     for (const side of ['left', 'right'] as const) {
       const webEl = document.querySelector(`.dm-start__web--${side}`) as Element
-      expect(webEl.querySelectorAll('.dm-web-hang')).toHaveLength(2)
-      expect(webEl.querySelectorAll('.dm-web-thread')).toHaveLength(2)
+      expect(webEl.querySelectorAll('.dm-web-hang')).toHaveLength(3)
+      expect(webEl.querySelectorAll('.dm-web-thread')).toHaveLength(3)
       expect(webEl.innerHTML).toContain(`_dm-web-${side}`)
       expect(webEl.innerHTML).not.toContain('_18_598')
     }
-    // each thread ends where its pumpkin or star hangs (the stem at 196.5, the star's top point at 210.9)
+    // each thread ends where its spider, pumpkin or star hangs
+    expect(webMarkup('left')).toMatch(/class="dm-web-thread dm-web-thread--spider" id="Vector" d="M160\.03 73\.9141V103\.914"/)
     expect(webMarkup('left')).toMatch(/class="dm-web-thread dm-web-thread--pumpkin" d="M108\.623 150\.512V196\.512"/)
     expect(webMarkup('left')).toMatch(/class="dm-web-thread dm-web-thread--star" d="M63\.2696 188\.9V210\.9"/)
-    expect(webMarkup('left')).toMatch(/class="dm-web-hang dm-web-hang--star" id="Vector_8" d="M63\.2696 210\.9/)
-    // the thread grows by exactly the 4 px its pumpkin (46 long) or star (22 long) moves
-    const frame = (name: string) => new RegExp(`@keyframes ${name}\\s*{[\\s\\S]*?50%\\s*{\\s*transform:\\s*([a-zA-Z]+)\\(([\\d.]+)(px)?\\)`).exec(editorCss)
-    expect(Number(frame('dm-web-bob')?.[2])).toBe(4)
-    expect(Number(frame('dm-web-stretch-long')?.[2])).toBeCloseTo(50 / 46, 3)
-    expect(Number(frame('dm-web-stretch-short')?.[2])).toBeCloseTo(26 / 22, 3)
-    // four different paces and starts
+    // the thread stretches by exactly the distance its hanger drops (threads 30, 46 and 22 long; drops 18, 14 and 12 px; James, 3 Dec)
+    const drop = (k: string) => Number(new RegExp(`\\.dm-web-hang--${k},[^{]*{\\s*--dm-bob-drop:\\s*([\\d.]+)px;\\s*--dm-bob-stretch:\\s*([\\d.]+)`).exec(editorCss)?.[1])
+    const stretch = (k: string) => Number(new RegExp(`\\.dm-web-hang--${k},[^{]*{\\s*--dm-bob-drop:\\s*[\\d.]+px;\\s*--dm-bob-stretch:\\s*([\\d.]+)`).exec(editorCss)?.[1])
+    expect([drop('spider'), drop('pumpkin'), drop('star')]).toEqual([18, 14, 12])
+    expect(stretch('spider')).toBeCloseTo(48 / 30, 3)
+    expect(stretch('pumpkin')).toBeCloseTo(60 / 46, 3)
+    expect(stretch('star')).toBeCloseTo(34 / 22, 3)
+    // six different paces and starts
     const times = [...editorCss.matchAll(/--dm-bob-time:\s*([\d.]+)s;\s*--dm-bob-delay:\s*(-?[\d.]+)s/g)].map((m) => [m[1], m[2]])
-    expect(times).toEqual([['2.4', '-0.3'], ['3.2', '-1.7'], ['2.8', '-0.9'], ['3.6', '-2.5']])
+    expect(times).toEqual([['4.2', '-1.1'], ['2.4', '-0.3'], ['3.2', '-1.7'], ['3.8', '-2.9'], ['2.8', '-0.9'], ['3.6', '-2.5']])
     expect(editorCss).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-web-hang,\s*\.dm-web-thread\s*{\s*animation:\s*none !important/)
   })
 })
