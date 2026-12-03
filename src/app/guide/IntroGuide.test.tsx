@@ -143,3 +143,14 @@ describe('welcome card (James, 3 Dec; Figma 586:12041), one card in place of the
     expect(GUIDE_KEY.intro).toBe('draw-motion:intro-guide-seen')
   })
 })
+
+describe('the welcome card fits the window (James, 3 Dec: too tall on some screens)', () => {
+  it('stays full size when it fits, and shrinks as one piece when the window is short or narrow', async () => {
+    const { welcomeFit, WELCOME_MARGIN, WELCOME_MIN_SCALE } = await import('./IntroGuide')
+    expect(welcomeFit(1440, 900, 520, 720)).toBe(1)
+    expect(welcomeFit(1366, 600, 520, 720)).toBeCloseTo((600 - WELCOME_MARGIN * 2) / 720, 3)
+    expect(welcomeFit(480, 1000, 520, 720)).toBeCloseTo((480 - WELCOME_MARGIN * 2) / 520, 3)
+    // never below the floor, so the words stay readable
+    expect(welcomeFit(1366, 200, 520, 720)).toBe(WELCOME_MIN_SCALE)
+  })
+})

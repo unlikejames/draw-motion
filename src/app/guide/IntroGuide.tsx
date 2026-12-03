@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Squircle } from '../../ui/Squircle'
 import drawIcon from '../../editor/assets/figma/tool-draw-18.svg'
@@ -42,9 +42,45 @@ const TINTS = ['#6366f1', '#f26b1d', '#16a34a']
  * One action, "Make my first post"; × and Escape close it too. Tab stays inside. With Reduce Motion it still plays, with
  * dissolves in place of travel.
  */
+/** Room kept between the card and the window's edges, in CSS px, when it has to shrink. */
+export const WELCOME_MARGIN = 24
+/** It never shrinks below this, so the words stay readable; a window smaller still scrolls the dim instead. */
+export const WELCOME_MIN_SCALE = 0.6
+
+/**
+ * How much the welcome card shrinks to fit the window (James, 3 Dec: too tall on some screens): the whole card scales
+ * together, art and words alike, so its proportions never change. 1 when it fits.
+ */
+export function welcomeFit(viewW: number, viewH: number, cardW: number, cardH: number): number {
+  if (cardW <= 0 || cardH <= 0) return 1
+  const fit = Math.min(1, (viewW - WELCOME_MARGIN * 2) / cardW, (viewH - WELCOME_MARGIN * 2) / cardH)
+  return Math.max(WELCOME_MIN_SCALE, Math.round(fit * 1000) / 1000)
+}
+
 export function IntroGuide({ onDone }: { onDone: () => void }) {
   const box = useRef<HTMLDivElement>(null)
   const art = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState(1)
+
+  // fit the window: measure the card at full size, then shrink it as one piece when the window is too short or narrow
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el || typeof window === 'undefined') return
+    // offsetWidth and offsetHeight are the card's own size in CSS px, before any zoom, so no reset is needed to measure it
+    const fit = () => setScale(welcomeFit(window.innerWidth, window.innerHeight, el.offsetWidth, el.offsetHeight))
+    fit()
+    window.addEventListener('resize', fit)
+    // and again when the card itself grows (the font arriving makes it taller than at first paint)
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => fit())
+    watch?.observe(el)
+    let alive = true
+    void document.fonts?.ready.then(() => alive && fit())
+    return () => {
+      alive = false
+      window.removeEventListener('resize', fit)
+      watch?.disconnect()
+    }
+  }, [])
 
   // the art plays one loop over and over until the card closes; each frame places every part from welcomeFrame (the
   // products exactly on the circle). With reduced motion nothing travels: slots dissolve to the next product, words fade.
@@ -113,7 +149,7 @@ export function IntroGuide({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="dm-dim dm-dim--blur" onKeyDown={onKey}>
-      <Squircle className="dm-guide dm-window dm-welcome" ref={box} shadows="css" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-welcome-title" aria-describedby="dm-welcome-line">
+      <Squircle className="dm-guide dm-window dm-welcome" ref={box} shadows="css" style={scale < 1 ? { zoom: scale } : undefined} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-welcome-title" aria-describedby="dm-welcome-line">
         <div className="dm-welcome__art" ref={art} aria-hidden="true">
           <svg className="dm-welcome__paths" width="520" height="300" viewBox="0 0 520 300" fill="none">
             {/* the products' arc (a true circle), the price line's path (the whole width) and the words' path (up from below) */}
