@@ -72,8 +72,10 @@ set `VITE_AI_ENABLED=true` (and a `GEMINI_API_KEY` on the server) to turn it on.
 
 ## Credits
 
-- **voice-glow** and **distortion-waves** by Jakub Antalik, [libraries.dev](https://libraries.dev) (MIT), used by the AI
-  setup (switched off in this build).
+- **distortion-waves** by Jakub Antalik, [libraries.dev](https://libraries.dev) (MIT): the glow on the start screen's banner
+  and the wave when a new scene is created.
+- **voice-glow** by Jakub Antalik, [libraries.dev](https://libraries.dev) (MIT), used by the AI setup (switched off in this
+  build).
 - The pill spacing follows Haz's optical recipe (Ariakit).
 - Corner smoothing: [figma-squircle](https://github.com/phamfoo/figma-squircle) (MIT).
 - Inter, by Rasmus Andersson (SIL Open Font License).
