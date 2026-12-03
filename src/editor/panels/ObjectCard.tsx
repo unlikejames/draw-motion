@@ -15,7 +15,7 @@ import { TimingSections, WhileItMoves } from './LookSections'
 import { useReplacePicture } from './useReplacePicture'
 import { ContextMenu } from '../canvas/ContextMenu'
 import type { MenuItem } from '../canvas/ContextMenu'
-import { drawPathFor, pathChoices, putObjectOnPath, ungroupSelection } from '../objectActions'
+import { pathChoices, putObjectOnPath, ungroupSelection } from '../objectActions'
 import { setChildFocus, useChildFocus } from '../groupFocus'
 import { updateChild } from '../../store/spotEdits'
 import { LoopControls } from './LookSections'
@@ -209,10 +209,11 @@ export function PutOnPathButton({ object }: { object: MotionObject }) {
   const store = useEditorStoreApi()
   const spot = useOnTheSpot(object)
   const [open, setOpen] = useState(false)
-  if (!spot) return null
+  const choices = pathChoices(store)
+  // only the drawn paths (James, 3 Dec): with none yet there is nothing to put it on
+  if (!spot || choices.length === 0) return null
   const items: MenuItem[] = [
-    ...pathChoices(store).map((p) => ({ label: p.name, pathPoints: p.points, onSelect: () => putObjectOnPath(store, object.id, p.id) })),
-    { label: 'Draw a new path', separated: true, newPath: true, onSelect: () => drawPathFor(store, object.id) },
+    ...choices.map((p) => ({ label: p.name, pathPoints: p.points, onSelect: () => putObjectOnPath(store, object.id, p.id) })),
   ]
   return (
     <span className="dm-objcard__putwrap">

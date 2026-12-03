@@ -11,6 +11,10 @@
   /* menus and drop-downs: two steps lighter than the panel they open from, so they stand out (James, 3 Dec) */
   --dm-menu-fill: #2f2b28;
   --dm-menu-edge: rgb(255 255 255 / 12%);
+  /* the Apple look's frosted menus and popovers (the size menu, 449:9269): every drop-down uses it, a little more solid
+     so it stays readable over a bright scene */
+  --dm-glass-fill: rgb(52 52 54 / 90%);
+  --dm-glass-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 10%), inset 0 1px 0 0 rgb(255 255 255 / 8%), 0 16px 40px -6px rgb(0 0 0 / 40%), 0 0 1px 0 rgb(0 0 0 / 25%);
   --dm-panel-muted: #a8a29e;
   --dm-control: #404040;
   --dm-accent: #6366f1;
@@ -835,39 +839,49 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 20px;
+  gap: 6px;
   width: 300px;
-  padding: 16px;
+  padding: 6px;
   box-sizing: border-box;
-  border-radius: 16px;
-  background: var(--dm-panel);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+  /* the Apple look's frosted popover, as the size menu (James, 3 Dec) */
+  border-radius: 20px;
+  background: var(--dm-glass-fill);
+  -webkit-backdrop-filter: blur(40px) saturate(160%);
+  backdrop-filter: blur(40px) saturate(160%);
+  box-shadow: var(--dm-glass-shadow);
 }
 .dm-exportpop__title {
   margin: 0;
-  color: var(--dm-white);
-  font: 700 16px/normal Inter, system-ui, sans-serif;
+  padding: 8px 12px 4px;
+  color: var(--dm-panel-muted);
+  font: 600 13px/18px Inter, system-ui, sans-serif;
 }
 .dm-exportpop__list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0;
 }
+/* each row is a 36 px menu row with 14 px corners that lights on hover, as the size menu's */
 .dm-exportpop__row {
   position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 14px;
   color: var(--dm-white);
-  font: 500 14px/normal Inter, system-ui, sans-serif;
+  font: 400 14px/20px Inter, system-ui, sans-serif;
   white-space: nowrap;
   cursor: pointer;
 }
-/* The whole row is the click area, 6 px above and below (half the 12 px gap), so rows never overlap */
+.dm-exportpop__row:hover {
+  background: rgb(255 255 255 / 10%);
+}
 .dm-exportpop__row::after {
   content: '';
   position: absolute;
-  inset: -6px 0;
+  inset: 0;
 }
 .dm-exportpop__row--all {
   font-weight: 600;
@@ -901,11 +915,14 @@
 }
 .dm-exportpop__line {
   height: 1px;
-  background: rgb(255 255 255 / 12%);
+  margin: 0 12px;
+  background: rgb(255 255 255 / 10%);
 }
 .dm-exportpop__go {
   justify-content: center;
   width: 100%;
+  margin-top: 2px;
+  border-radius: 14px;
   cursor: pointer;
 }
 .dm-exportpop__go:disabled {
@@ -6668,12 +6685,16 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   position: absolute;
   z-index: 40;
   box-sizing: border-box;
-  padding: 4px;
-  border-radius: 10px;
-  background: var(--dm-menu-fill);
+  /* the app's Apple look, as the size menu (Figma "Apple look" 449:9269, James 3 Dec): a frosted dark material, 20 px
+     corners, a hairline inner edge and a soft drop, 6 px inset rows with 14 px corners */
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--dm-glass-fill);
+  -webkit-backdrop-filter: blur(40px) saturate(160%);
+  backdrop-filter: blur(40px) saturate(160%);
   color: var(--dm-panel-text);
-  font: 500 13px/1 Inter, system-ui, sans-serif;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--dm-menu-edge);
+  font: 400 14px/20px Inter, system-ui, sans-serif;
+  box-shadow: var(--dm-glass-shadow);
   outline: none;
   cursor: default;
 }
@@ -6696,29 +6717,26 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 32px;
-  padding: 0 8px;
-  border-radius: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 14px;
   white-space: nowrap;
 }
 .dm-menu__item--active {
-  background: var(--dm-accent);
+  background: rgb(255 255 255 / 10%);
 }
-/* a path in a menu: its drawing beside its name, as in the Paths list (James, 3 Dec) */
+/* a path in a menu: its drawing beside its name, as in the Paths list (James, 3 Dec), at an Apple menu icon's size */
 .dm-menu__item--path {
   height: 44px;
-  padding: 0 6px;
+  padding: 0 12px 0 6px;
 }
-.dm-menu__newpath {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 32px;
-  box-sizing: border-box;
-  border: 1.5px dashed rgb(255 255 255 / 30%);
-  border-radius: 8px;
-  color: rgb(255 255 255 / 80%);
+.dm-menu__item--path .dm-thumb,
+.dm-menu__item--path .dm-path-icon {
+  width: 38px;
+  height: 28px;
+}
+.dm-menu__item--path .dm-thumb {
+  border-radius: 10px;
 }
 .dm-menu__pathrow {
   display: flex;
@@ -6730,16 +6748,16 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   color: #f87171;
 }
 .dm-menu__item--danger.dm-menu__item--active {
-  background: #7f1d1d;
-  color: #ffffff;
+  background: rgb(248 113 113 / 16%);
+  color: #fca5a5;
 }
 .dm-menu__chevron {
   color: var(--dm-panel-muted);
 }
 .dm-menu__divider {
   height: 1px;
-  margin: 4px 8px;
-  background: rgba(255, 255, 255, 0.14);
+  margin: 4px 12px;
+  background: rgb(255 255 255 / 10%);
 }
 .dm-objcard__actions {
   display: flex;
@@ -6766,7 +6784,7 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 .dm-editor .dm-menu:focus,
 .dm-editor .dm-menu:focus-visible {
   outline: none;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--dm-menu-edge);
+  box-shadow: var(--dm-glass-shadow);
 }
 
 /* Text card: font and size share one row */

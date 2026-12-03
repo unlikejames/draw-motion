@@ -17,8 +17,6 @@ export interface MenuItem {
   icon?: string
   /** A path's own drawing beside its name, as in the Paths list (James, 3 Dec). */
   pathPoints?: readonly Point[]
-  /** "Draw a new path" among drawn paths: a + in the same box, so the names line up. */
-  newPath?: boolean
 }
 
 /** The menu's width (Figma 510:9269). */
@@ -87,22 +85,13 @@ export function ContextMenu({ at, items, onClose }: { at: { x: number; y: number
           role="menuitem"
           aria-haspopup={item.submenu ? 'menu' : undefined}
           aria-expanded={item.submenu ? openIndex === i : undefined}
-          className={`dm-menu__item${current === i ? ' dm-menu__item--active' : ''}${item.danger ? ' dm-menu__item--danger' : ''}${item.pathPoints || item.newPath ? ' dm-menu__item--path' : ''}`}
+          className={`dm-menu__item${current === i ? ' dm-menu__item--active' : ''}${item.danger ? ' dm-menu__item--danger' : ''}${item.pathPoints ? ' dm-menu__item--path' : ''}`}
           onPointerEnter={() => onHover(i)}
           onClick={() => onPick(item, i)}
         >
           {item.pathPoints ? (
             <span className="dm-menu__pathrow">
               <PathPreviewIcon points={item.pathPoints} faded={false} selected={current === i} />
-              {item.label}
-            </span>
-          ) : item.newPath ? (
-            <span className="dm-menu__pathrow">
-              <span className="dm-menu__newpath" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 14 14">
-                  <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                </svg>
-              </span>
               {item.label}
             </span>
           ) : (

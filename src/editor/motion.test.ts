@@ -36,7 +36,8 @@ describe('motion system (James, 3 Dec: Apple-style micro-interactions)', () => {
 
   it('makes menus and drop-downs two steps lighter than the panel', () => {
     expect(editorCss).toMatch(/--dm-menu-fill:\s*#2f2b28/)
-    expect(editorCss).toMatch(/\.dm-menu\s*{[^}]*background:\s*var\(--dm-menu-fill\)/)
+    expect(editorCss).toMatch(/\.dm-menu\s*{[^}]*background:\s*var\(--dm-glass-fill\)[^}]*backdrop-filter:\s*blur/)
+    expect(editorCss).toMatch(/\.dm-exportpop\s*{[^}]*background:\s*var\(--dm-glass-fill\)/)
     expect(editorCss).toMatch(/\.dm-fontmenu\s*{[^}]*background:\s*var\(--dm-menu-fill\)/)
   })
 })

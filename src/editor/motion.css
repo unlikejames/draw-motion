@@ -48,6 +48,11 @@
   scale: none;
 }
 
+/* the export popover's rows are labels, not buttons: their hover fades the same way */
+.dm-exportpop__row {
+  transition: background-color var(--dm-dur-hover) var(--dm-ease-out);
+}
+
 /* ---------- Template and project cards lift a little under the pointer ---------- */
 .dm-tcard__button:hover .dm-ttile,
 .dm-tcard__button:focus-visible .dm-ttile {
@@ -193,7 +198,8 @@
 
 /* ---------- Reduce Motion: none of it ---------- */
 @media (prefers-reduced-motion: reduce) {
-  :where(button, [role='button'], [role='tab'], [role='radio'], [role='menuitem']) {
+  :where(button, [role='button'], [role='tab'], [role='radio'], [role='menuitem']),
+  .dm-exportpop__row {
     transition: none;
   }
   :where(button, [role='button'], [role='tab'], [role='radio']):active,

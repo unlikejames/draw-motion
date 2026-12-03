@@ -117,22 +117,19 @@ describe('values copied from Figma', () => {
     expect(r).toMatch(/padding:\s*6px 8px/)
   })
 
-  it('Export popover 287:6527: 300 wide, #1C1917, radius 16, padding 16, gap 20, soft shadow, 8 px under the bar', () => {
+  it('Export popover 287:6527, in the Apple look (James, 3 Dec): 300 wide, frosted, radius 20, 36 px menu rows, 8 px under the bar', () => {
     const r = rule('.dm-exportpop')
     expect(r).toMatch(/width:\s*300px/)
-    expect(r).toMatch(/background:\s*var\(--dm-panel\)/)
-    expect(r).toMatch(/border-radius:\s*16px/)
-    expect(r).toMatch(/padding:\s*16px/)
-    expect(r).toMatch(/gap:\s*20px/)
-    expect(r).toMatch(/box-shadow:\s*0 8px 24px rgb\(0 0 0 \/ 35%\)/)
+    expect(r).toMatch(/background:\s*var\(--dm-glass-fill\)/)
+    expect(r).toMatch(/backdrop-filter:\s*blur\(40px\)/)
+    expect(r).toMatch(/border-radius:\s*20px/)
+    expect(r).toMatch(/padding:\s*6px/)
+    expect(r).toMatch(/box-shadow:\s*var\(--dm-glass-shadow\)/)
     expect(r).toMatch(/top:\s*calc\(100% \+ 8px\)/)
     expect(r).toMatch(/left:\s*50%/)
-    expect(rule('.dm-exportpop__title')).toMatch(/font:\s*700 16px/)
-    expect(rule('.dm-exportpop__list')).toMatch(/gap:\s*12px/)
-    expect(rule('.dm-exportpop__row')).toMatch(/gap:\s*10px/)
-    expect(rule('.dm-exportpop__row')).toMatch(/font:\s*500 14px/)
+    expect(rule('.dm-exportpop__row')).toMatch(/height:\s*36px/)
+    expect(rule('.dm-exportpop__row')).toMatch(/border-radius:\s*14px/)
     expect(rule('.dm-exportpop__row--all')).toMatch(/font-weight:\s*600/)
-    expect(rule('.dm-exportpop__line')).toMatch(/background:\s*rgb\(255 255 255 \/ 12%\)/)
   })
 
   it('top bar and bottom bar sit 10px from the window edge (James, 2026-11-23)', () => {

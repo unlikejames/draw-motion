@@ -10,7 +10,7 @@ export const TITLE_WORDS = ['making', 'animating', 'creating', 'brewing'] as con
 /**
  * The typing, in milliseconds. A key every 55–95 ms (never even, as a hand types); taking a word back is quicker, a steady
  * 38 ms a letter; the caret blinks twice between (530 ms on, 530 off: the system caret's pace) and stays solid while it
- * types or takes back. Two rounds, then it settles on the first word and the caret goes.
+ * types or takes back, round and round for as long as the start screen is open.
  */
 export const TYPING = { keyMin: 55, keyMax: 95, erase: 38, blink: 530, blinks: 2, gap: 220, rounds: 2 } as const
 
@@ -68,12 +68,11 @@ export function TypedTitle({ onWord }: { onWord?: () => void } = {}) {
     let i = 0
     let timer = 0
     const next = () => {
+      // it never settles (James, 3 Dec): at the end it carries on from the first word's take-back, so the title keeps
+      // typing however long the page is open, and again each time the start screen comes back
+      if (script[i]?.kind === 'done' || i >= script.length) i = 1
       const s = script[i++]
-      if (!s) return
-      if (s.kind === 'done') {
-        setCaret('gone')
-        return
-      }
+      if (!s || s.kind === 'done') return
       setWord(s.word)
       if (s.kind === 'blink') setCaret('blink')
       else setCaret('solid')
