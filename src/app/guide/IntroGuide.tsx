@@ -1,76 +1,64 @@
-import { useEffect, useRef, useState } from 'react'
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { prefersReducedMotion } from '../../editor/ScenePreview'
+import { useEffect, useRef } from 'react'
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Squircle } from '../../ui/Squircle'
-import slide1 from './assets/slide1.svg?raw'
-import slide2 from './assets/slide2.svg?raw'
-import slide3 from './assets/slide3.svg?raw'
-import slide4 from './assets/slide4.svg?raw'
-import slide5 from './assets/slide5.svg?raw'
+import drawIcon from '../../editor/assets/figma/tool-draw-18.svg'
+import feelIcon from '../../editor/assets/figma/feel-bounce.svg'
+import rocketIcon from '../../editor/assets/figma/top-rocket.svg'
+import sneaker from './assets/welcome/sneaker.webp'
+import headphones from './assets/welcome/headphones.webp'
+import bag from './assets/welcome/bag.webp'
+import serum from './assets/welcome/serum.webp'
+import watch from './assets/welcome/watch.webp'
+import './welcome.css'
 
-/**
- * A slide's picture as markup to draw inline, so its parts can move (the `dm-ga-*` classes). Its ids get the slide's own
- * prefix, so they never clash with another picture on the page. The markup is the project's own Figma export.
- */
-export function slideMarkup(svg: string, slide: number): string {
-  return svg.replaceAll('_18_598', `_dm-guide-${slide}`)
-}
+/** The words on the card (Figma 586:12041, James's copy, 3 Dec). */
+export const WELCOME = {
+  title: ['Create animated posts', 'that stop the scroll'],
+  line: 'Draw a path and your product moves along it.',
+  rows: ['Draw a line for it to follow', 'Drop in your product, price and words', 'Export an MP4 for Reels, TikTok or Status'],
+  action: 'Make my first post',
+  price: '20% off this week',
+  rise: 'New arrivals',
+} as const
 
-/**
- * The five slides of the intro guide (Figma 338:7960, slide 1 over the start screen 338:7594). Each picture is the slide's
- * 520 x 240 illustration exported from Figma (the banner gradient with its picture; only slide 1 has the lavender glow),
- * with the parts its animation moves tagged (James, 2026-11-27).
- */
-export const SLIDES: readonly { title: string; line: string; picture: string }[] = [
-  { title: 'Welcome to Draw Motion', line: 'Make a short product video by drawing how it moves. No timeline, no keyframes.', picture: slide1 },
-  { title: 'Pick a size', line: 'Reel for TikTok, Reels and Status. Post for the feed. Wide for YouTube.', picture: slide2 },
-  { title: 'Draw how it moves', line: 'Draw a line on the scene. Your product follows it from start to end.', picture: slide3 },
-  { title: 'Give it a feel', line: 'Glide, Bounce, Zip or Steady. Add a pause to stop it where you want it seen.', picture: slide4 },
-  { title: 'Export and post', line: 'Press Export to get an MP4, ready for TikTok, Reels or WhatsApp Status.', picture: slide5 },
+/** The products that ride the arc, one step apart (Figma-generated photos, no brands). */
+export const WELCOME_PRODUCTS: readonly { src: string; name: string }[] = [
+  { src: sneaker, name: 'sneaker' },
+  { src: headphones, name: 'headphones' },
+  { src: bag, name: 'leather bag' },
+  { src: serum, name: 'serum' },
+  { src: watch, name: 'watch' },
 ]
 
+/** The arc the products ride, in the art's own 520 x 232 box (Figma 588:11674). */
+export const WELCOME_ARC = 'M-30 250Q260 -30 550 250'
+
+const ICONS = [drawIcon, feelIcon, rocketIcon]
+const TINTS = ['#6366f1', '#f26b1d', '#16a34a']
+
 /**
- * The intro guide (Figma 338:7960): one slide at a time on the shared dim, 520 wide. "N of 5", the title, one line, the dots,
- * Skip and Next ("Start creating" on the last). Enter or → goes on, ← goes back, Escape skips; Tab stays inside. `onDone`
- * runs on Skip, Escape and "Start creating" (the caller remembers it was seen). No slide animation with reduced motion.
+ * The welcome card (James, 3 Dec; Figma 586:12041), shown once on the first visit in place of the old five slides. Its art
+ * plays one loop, over and over until the card closes: five products ride an arc and pause at each step, "20% off this week"
+ * slides in from the left on its own path, holds and slides out, and "New arrivals" rises up its own path under the arc.
+ * One action, "Make my first post"; × and Escape close it too. Tab stays inside. Still for Reduce Motion.
  */
 export function IntroGuide({ onDone }: { onDone: () => void }) {
-  const [at, setAt] = useState(0)
   const box = useRef<HTMLDivElement>(null)
-  const slide = SLIDES[at] ?? SLIDES[0]
-  const last = at === SLIDES.length - 1
-  const calm = prefersReducedMotion()
 
-  // focus goes into the guide itself, not a button, so no focus ring shows until someone presses Tab (:focus-visible)
+  // focus goes into the card itself, so no ring shows until someone presses Tab
   useEffect(() => {
     box.current?.focus()
   }, [])
-
-  const next = () => (last ? onDone() : setAt((a) => a + 1))
-  const back = () => setAt((a) => Math.max(0, a - 1))
-
-  // Chrome shows :focus-visible on a focused button after any key press. Unless the button was reached with Tab,
-  // the arrow keys hand focus back to the guide box, so the ring only ever follows Tab (James, 2026-11-27).
-  const tabbed = useRef(false)
-  const calmFocus = () => {
-    if (!tabbed.current && document.activeElement !== box.current) box.current?.focus()
-  }
 
   const onKey = (e: ReactKeyboardEvent) => {
     if (e.key === 'Escape') {
       e.preventDefault()
       e.stopPropagation()
       onDone()
-    } else if (e.key === 'ArrowRight' || (e.key === 'Enter' && (e.target as HTMLElement).tagName !== 'BUTTON')) {
+    } else if (e.key === 'Enter' && (e.target as HTMLElement).tagName !== 'BUTTON') {
       e.preventDefault()
-      calmFocus()
-      next()
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault()
-      calmFocus()
-      back()
+      onDone()
     } else if (e.key === 'Tab' && box.current) {
-      tabbed.current = true
       const items = [...box.current.querySelectorAll<HTMLElement>('button')]
       const first = items[0]
       const end = items[items.length - 1]
@@ -86,43 +74,51 @@ export function IntroGuide({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <div className="dm-dim dm-dim--blur" onKeyDown={onKey} onPointerDown={() => (tabbed.current = false)}>
-      {/* 28 px corners at 60% smoothing; the CSS shadow is drawn on that outline */}
-      <Squircle className="dm-guide dm-window" ref={box} shadows="css" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-guide-title" aria-describedby="dm-guide-line">
-        {/* key: a new slide mounts a new picture, so its animation starts fresh; only the open slide is drawn */}
-        <div
-          key={at}
-          className={calm ? 'dm-guide__picture' : `dm-guide__picture dm-guide__picture--in dm-guide__art--live dm-guide__art--${at + 1}`}
-          aria-hidden="true"
-          dangerouslySetInnerHTML={{ __html: slideMarkup(slide.picture, at + 1) }}
-        />
-        <div className="dm-guide__content">
-          <p className="dm-guide__count">
-            {at + 1} of {SLIDES.length}
-          </p>
-          <h2 id="dm-guide-title" className="dm-guide__title">
-            {slide.title}
+    <div className="dm-dim dm-dim--blur" onKeyDown={onKey}>
+      <Squircle className="dm-guide dm-window dm-welcome" ref={box} shadows="css" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-welcome-title" aria-describedby="dm-welcome-line">
+        <div className="dm-welcome__art" aria-hidden="true">
+          <svg className="dm-welcome__paths" width="520" height="232" viewBox="0 0 520 232" fill="none">
+            {/* the products' arc, the price line's path (enters from the left) and the words' path (rises from below) */}
+            <path d={WELCOME_ARC} stroke="white" strokeOpacity="0.55" strokeWidth="3" strokeLinecap="round" strokeDasharray="8 8" />
+            <path d="M-40 34H320" stroke="white" strokeOpacity="0.35" strokeWidth="2" strokeLinecap="round" strokeDasharray="6 7" />
+            <path d="M260 262V214" stroke="white" strokeOpacity="0.45" strokeWidth="2" strokeLinecap="round" strokeDasharray="6 7" />
+          </svg>
+          {WELCOME_PRODUCTS.map((p, i) => (
+            <img key={p.name} className="dm-welcome__product" src={p.src} alt="" width={96} height={96} draggable={false} style={{ '--i': i, offsetPath: `path('${WELCOME_ARC}')` } as CSSProperties} />
+          ))}
+          <span className="dm-welcome__price">
+            <span className="dm-welcome__dot" />
+            {WELCOME.price}
+          </span>
+          <span className="dm-welcome__rise">{WELCOME.rise}</span>
+        </div>
+        <button type="button" className="dm-welcome__close" aria-label="Close" onClick={onDone}>
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M2.5 2.5l9 9M11.5 2.5l-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+        </button>
+        <div className="dm-welcome__body">
+          <h2 id="dm-welcome-title" className="dm-welcome__title">
+            {WELCOME.title[0]}
+            <br />
+            {WELCOME.title[1]}
           </h2>
-          <p id="dm-guide-line" className="dm-guide__line">
-            {slide.line}
+          <p id="dm-welcome-line" className="dm-welcome__line">
+            {WELCOME.line}
           </p>
-          <div className="dm-guide__footer">
-            <span className="dm-guide__dots" aria-hidden="true">
-              {SLIDES.map((_, i) => (
-                <span key={i} className={i === at ? 'dm-guide__dot dm-guide__dot--on' : 'dm-guide__dot'} />
-              ))}
-            </span>
-            <span className="dm-guide__buttons">
-              {last ? null : (
-                <button type="button" className="dm-pill dm-guide__skip" onClick={onDone}>
-                  <span className="dm-pill__label">Skip</span>
-                </button>
-              )}
-              <button type="button" className="dm-pill dm-guide__next" onClick={next}>
-                <span className="dm-pill__label">{last ? 'Start creating' : 'Next'}</span>
-              </button>
-            </span>
-          </div>
+          <ul className="dm-welcome__rows">
+            {WELCOME.rows.map((row, i) => (
+              <li key={row} className="dm-welcome__row">
+                <span className="dm-welcome__icon" style={{ background: TINTS[i] }}>
+                  <img src={ICONS[i]} alt="" width={22} height={22} />
+                </span>
+                {row}
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="dm-welcome__go" onClick={onDone}>
+            {WELCOME.action}
+          </button>
         </div>
       </Squircle>
     </div>

@@ -1,0 +1,260 @@
+/*
+ * The welcome card (James, 3 Dec; Figma 586:12041). Sits on .dm-guide (520 wide, #1C1917, 28 px corners, the window
+ * shadow). The art is one 7.5 s loop that repeats until the card closes. Still for Reduce Motion.
+ */
+.dm-welcome {
+  position: relative;
+}
+.dm-welcome__art {
+  position: relative;
+  width: 520px;
+  height: 232px;
+  overflow: hidden;
+  background: linear-gradient(to bottom, #6366f1 0%, #6200e1 100%);
+}
+.dm-welcome__paths {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* Five products ride the arc one step apart: move for 0.6 s, pause for 0.9 s, five steps a loop. They fade in where they
+   enter at the left and out where they leave at the right, so the loop never jumps. */
+.dm-welcome__product {
+  position: absolute;
+  /* the path runs through each photo's centre (offset-anchor) */
+  top: 0;
+  left: 0;
+  width: 96px;
+  height: 96px;
+  box-sizing: border-box;
+  border: 3px solid rgb(255 255 255 / 90%);
+  border-radius: 22px;
+  object-fit: cover;
+  box-shadow: 0 10px 20px rgb(26 0 77 / 35%);
+  offset-rotate: 0deg;
+  offset-distance: calc(20% * (var(--i) + 1));
+  animation: dm-welcome-ride 7.5s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+  animation-delay: calc(-1.5s * (var(--i) + 1));
+}
+@keyframes dm-welcome-ride {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+    rotate: -12deg;
+  }
+  8% {
+    offset-distance: 20%;
+    opacity: 1;
+    rotate: -10deg;
+  }
+  20% {
+    offset-distance: 20%;
+    rotate: -10deg;
+  }
+  28% {
+    offset-distance: 40%;
+    rotate: -4deg;
+  }
+  40% {
+    offset-distance: 40%;
+    rotate: -4deg;
+  }
+  48% {
+    offset-distance: 60%;
+    rotate: 4deg;
+  }
+  60% {
+    offset-distance: 60%;
+    rotate: 4deg;
+  }
+  68% {
+    offset-distance: 80%;
+    opacity: 1;
+    rotate: 10deg;
+  }
+  80% {
+    offset-distance: 80%;
+    opacity: 1;
+    rotate: 10deg;
+  }
+  88%,
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+    rotate: 12deg;
+  }
+}
+
+/* "20% off this week": slides in from the left, holds in the middle, slides out to the right */
+.dm-welcome__price {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 16px 0 14px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 6px 14px rgb(26 0 77 / 30%);
+  color: #1c1917;
+  font: 600 14px/1 Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: dm-welcome-price 7.5s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+}
+.dm-welcome__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f26b1d;
+}
+@keyframes dm-welcome-price {
+  0% {
+    translate: -360px 0;
+    opacity: 0;
+  }
+  12% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  60% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  72%,
+  100% {
+    translate: 360px 0;
+    opacity: 0;
+  }
+}
+
+/* "New arrivals": rises up its own path under the arc, holds, drops back down */
+.dm-welcome__rise {
+  position: absolute;
+  top: 188px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ffffff;
+  font: 600 16px/20px Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  animation: dm-welcome-rise 7.5s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+}
+@keyframes dm-welcome-rise {
+  0%,
+  14% {
+    translate: 0 70px;
+    opacity: 0;
+  }
+  26% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  78% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  90%,
+  100% {
+    translate: 0 70px;
+    opacity: 0;
+  }
+}
+
+.dm-welcome__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 25%);
+  color: #ffffff;
+  cursor: pointer;
+}
+.dm-welcome__close::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+}
+.dm-welcome__close:hover {
+  background: rgb(0 0 0 / 38%);
+}
+
+.dm-welcome__body {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 28px 32px;
+}
+.dm-welcome__title {
+  margin: 0;
+  text-align: center;
+  font: 700 26px/32px Inter, system-ui, sans-serif;
+}
+.dm-welcome__line {
+  margin: -14px 0 0;
+  text-align: center;
+  color: #a8a29e;
+  font: 400 15px/21px Inter, system-ui, sans-serif;
+}
+.dm-welcome__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dm-welcome__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 600 15px/20px Inter, system-ui, sans-serif;
+}
+.dm-welcome__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.dm-welcome__icon img {
+  display: block;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+.dm-welcome__go {
+  height: 48px;
+  border: 1px solid #4f46e5;
+  border-radius: 999px;
+  background: #6366f1;
+  color: #ffffff;
+  font: 600 15px/18px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-welcome__go:hover {
+  background: #5558ee;
+}
+.dm-welcome__go:focus-visible,
+.dm-welcome__close:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dm-welcome__product,
+  .dm-welcome__price,
+  .dm-welcome__rise {
+    animation: none;
+  }
+}
