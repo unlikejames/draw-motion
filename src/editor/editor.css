@@ -3260,13 +3260,13 @@
   width: 171px;
   height: auto;
 }
-/* Hero band (360:7632): 40 from each side at y 126.9, 276 high, 32 px corners, #6366F1 to #6200E1 (115.7%) top to bottom */
+/* Hero band (360:7632): 40 from each side at y 126.9, 276 high, 32 px corners, #6366F1 to #6200E1 top to bottom, the full gradient of the welcome card art (James, 3 Dec) */
 .dm-start__band {
   z-index: 1;
   height: 276px;
   margin: calc(21.4px * var(--dm-start-gap, 1)) 40px 0;
   border-radius: 32px;
-  background: linear-gradient(to bottom, #6366f1 0%, #6200e1 115.7%);
+  background: linear-gradient(to bottom, #6366f1 0%, #6200e1 100%);
 }
 .dm-start__web {
   position: absolute;
@@ -7241,5 +7241,5 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 .dm-start__wave {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, #6366f1 0%, #6200e1 115.7%);
+  background: linear-gradient(to bottom, #6366f1 0%, #6200e1 100%);
 }

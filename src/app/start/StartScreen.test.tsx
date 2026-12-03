@@ -201,7 +201,7 @@ describe('start screen (Figma 00, R1)', () => {
 
   it('has the Figma sizes and colours', () => {
     expect(rule('.dm-start__band')).toMatch(/border-radius:\s*32px/)
-    expect(rule('.dm-start__band')).toMatch(/linear-gradient\(to bottom, #6366f1 0%, #6200e1 115.7%\)/)
+    expect(rule('.dm-start__band')).toMatch(/linear-gradient\(to bottom, #6366f1 0%, #6200e1 100%\)/)
     expect(rule('.dm-start__title')).toMatch(/font:\s*800 40px\/48px/)
     expect(rule('.dm-start__band')).toMatch(/height:\s*276px/)
     // the prompt box (360:7868) sits above the spider webs: it has its own layer, the webs none
