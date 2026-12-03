@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { DistortionWave, defaultStyle, duration } from 'distortion-waves'
+import { DistortionWave } from 'distortion-waves'
 import type { DistortionWaveHandle } from 'distortion-waves'
 import { WAVE_PALETTE } from '../../editor/canvas/SceneWave'
 
@@ -33,8 +33,8 @@ export const BANNER_WAVE_STYLE = {
  * so starting again cuts nothing you can see and leaves no empty wait.
  */
 export const BANNER_WAVE_NEXT_AT = 0.66
-/** How often a pass starts, in milliseconds (the library's own length for this style, times BANNER_WAVE_NEXT_AT). */
-export const BANNER_WAVE_EVERY_MS = Math.round(duration({ ...defaultStyle('horizontal'), ...BANNER_WAVE_STYLE }) * BANNER_WAVE_NEXT_AT * 1000)
+/** How often a pass starts, in milliseconds: the library's duration() for this style (3.18 s) times BANNER_WAVE_NEXT_AT. */
+export const BANNER_WAVE_EVERY_MS = 2100
 
 export function BannerWave({ children }: { children: ReactNode }) {
   const wave = useRef<DistortionWaveHandle>(null)
