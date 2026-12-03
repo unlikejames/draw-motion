@@ -35,7 +35,7 @@ function measure(target: string): Seen {
  * The editor tips (James, 3 Dec, Figma 617:13979: "Tour tip — Apple version", after Apple's TipKit): one small tip at a
  * time beside its target, with a pointer. Each moves on by itself when the user does it (a path drawn, something added, a
  * feel picked, a pause added, Export opened); there is no count, no dots, no Skip or Next, and no dim: the editor stays
- * usable around it. The × closes the tips for good. The ghost says hello on the first tip only. It waits while a window or
+ * usable around it. The × closes that tip only and the next one shows (James, 3 Dec); after the last, the tips are done. The ghost says hello on the first tip only. It waits while a window or
  * the Export popover is open, and is never part of an export (the export draws the scene only).
  */
 export function EditorTour({ onDone }: { onDone: () => void }) {
@@ -158,7 +158,7 @@ export function EditorTour({ onDone }: { onDone: () => void }) {
             {step.text}
           </p>
         </div>
-        <button type="button" className="dm-tour__close" aria-label="Close tips" onClick={finish}>
+        <button type="button" className="dm-tour__close" aria-label="Close this tip" onClick={() => go(at + 1)}>
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="M7 7l6 6M13 7l-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
           </svg>

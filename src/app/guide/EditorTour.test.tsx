@@ -44,13 +44,15 @@ afterEach(() => {
 })
 
 describe('when the tips run', () => {
-  it('the first time the editor opens after the intro guide; the x closes them for good', () => {
+  it('the first time the editor opens after the intro guide; each x closes one tip and the next shows, until they are done', async () => {
     vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440)
     const fresh = memory({ [GUIDE_KEY.intro]: '1' })
     const { unmount } = render(<EditorApp guideMemory={fresh} />)
-    expect(title()).toBe('Draw the motion')
-    fireEvent.click(screen.getByRole('button', { name: 'Close tips' }))
-    expect(document.querySelector('.dm-tour')).toBeNull()
+    for (const name of TITLES) {
+      await waitFor(() => expect(title()).toBe(name))
+      fireEvent.click(screen.getByRole('button', { name: 'Close this tip' }))
+    }
+    await waitFor(() => expect(document.querySelector('.dm-tour')).toBeNull())
     expect(fresh.data.get(GUIDE_KEY.tour)).toBe('1')
     unmount()
     render(<EditorApp guideMemory={fresh} />)
@@ -106,7 +108,7 @@ describe('one tip at a time, Apple style (James, 3 Dec; Figma 617:13979)', () =>
     expect(onDone).toHaveBeenCalledTimes(1)
   })
 
-  it('a blank project starts on the Draw tip and drawing moves it on; the user\'s path stays when the tips close', async () => {
+  it('a blank project starts on the Draw tip and drawing moves it on; the user\'s path stays when the tips are done', async () => {
     const store = createEditorStore(buildTemplate('blank', 'reel'))
     const onDone = vi.fn()
     render(
@@ -121,10 +123,31 @@ describe('one tip at a time, Apple style (James, 3 Dec; Figma 617:13979)', () =>
     const sample = makeSampleScene().paths[0]
     if (!sample) throw new Error('sample has paths')
     act(() => store.getState().addFinishedPath({ ...sample, id: 'mine', pauses: [] }))
-    await waitFor(() => expect(title()).toBe('Add text, shapes and pictures'))
-    fireEvent.click(screen.getByRole('button', { name: 'Close tips' }))
+    for (const name of TITLES.slice(1)) {
+      await waitFor(() => expect(title()).toBe(name))
+      fireEvent.click(screen.getByRole('button', { name: 'Close this tip' }))
+    }
     expect(onDone).toHaveBeenCalledTimes(1)
     expect(store.getState().document.paths.map((p) => p.id)).toEqual(['mine'])
+  })
+
+  it('a blank project with every tip closed: the starter Arc the later tips needed goes again, so the scene is blank', async () => {
+    const store = createEditorStore(buildTemplate('blank', 'reel'))
+    const onDone = vi.fn()
+    render(
+      <EditorStoreProvider store={store}>
+        <Editor>
+          <EditorTour onDone={onDone} />
+        </Editor>
+      </EditorStoreProvider>,
+    )
+    for (const name of TITLES) {
+      await waitFor(() => expect(title()).toBe(name))
+      fireEvent.click(screen.getByRole('button', { name: 'Close this tip' }))
+    }
+    expect(onDone).toHaveBeenCalledTimes(1)
+    expect(store.getState().document.paths).toHaveLength(0)
+    expect(store.getState().undoStack).toHaveLength(0)
   })
 
   it('waits behind the Export popover and comes back when it closes', async () => {

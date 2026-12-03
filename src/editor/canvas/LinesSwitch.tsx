@@ -42,15 +42,22 @@ export function LinesSwitch() {
   const hidden = useEditor((s) => s.linesHidden)
   const hasPath = useEditor((s) => s.document.paths.length > 0)
   // a one-time tip by the button (James, 3 Dec), the first time a path is on the scene: the way Canva and Figma point at
-  // a control once, in place, instead of in a tour. Not while the step tour is open; gone on Got it, Escape or a toggle.
+  // a control once, in place, instead of in a tour. It waits until the editor tips are done; gone on its x, Escape or a toggle. Same look as the editor tips (James, 3 Dec).
   const [tip, setTip] = useState(false)
   useEffect(() => {
     if (!hasPath || !needsLinesTip()) return
-    const t = window.setTimeout(() => {
-      if (document.querySelector('.dm-tour') || !needsLinesTip()) return
+    // after a short wait, and never over an editor tip: it waits until the editor tips are done, then shows
+    let t = 0
+    const tryShow = () => {
+      if (!needsLinesTip()) return
+      if (document.querySelector('.dm-tour')) {
+        t = window.setTimeout(tryShow, 1000)
+        return
+      }
       linesTipSeen()
       setTip(true)
-    }, LINES_TIP_DELAY_MS)
+    }
+    t = window.setTimeout(tryShow, LINES_TIP_DELAY_MS)
     return () => window.clearTimeout(t)
   }, [hasPath])
   useEffect(() => {
@@ -94,14 +101,18 @@ export function LinesSwitch() {
       {tip ? null : <Tooltip className="dm-lines__tip" id="dm-tip-lines" text={hidden ? 'Show path lines' : 'Hide path lines'} keys="L" />}
       {tip ? (
         <div className="dm-coach" role="dialog" aria-labelledby="dm-coach-lines-title" aria-describedby="dm-coach-lines-text">
-          <p id="dm-coach-lines-title" className="dm-coach__title">
-            See it without the lines
-          </p>
-          <p id="dm-coach-lines-text" className="dm-coach__text">
-            Press Lines, or L, to hide every path and watch the scene as it will export. Press again to bring them back.
-          </p>
-          <button type="button" className="dm-coach__ok" onClick={() => setTip(false)}>
-            Got it
+          <div className="dm-coach__words">
+            <p id="dm-coach-lines-title" className="dm-coach__title">
+              Hide the lines
+            </p>
+            <p id="dm-coach-lines-text" className="dm-coach__text">
+              Press Lines or L to see the scene as it will export.
+            </p>
+          </div>
+          <button type="button" className="dm-tour__close" aria-label="Close this tip" onClick={() => setTip(false)}>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M7 7l6 6M13 7l-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
           </button>
           <span className="dm-coach__pointer" aria-hidden="true" />
         </div>

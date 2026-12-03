@@ -1412,7 +1412,8 @@
   left: 0;
   display: none;
 }
-/* A one-time tip pointing at a control (the Lines tip): the tour's bubble, small, above the button */
+/* A one-time tip pointing at a control (the Lines tip): the same Apple-style tip as the editor tips (617:13979), a title,
+   one short line and an x, above the button */
 .dm-coach {
   position: absolute;
   z-index: 30;
@@ -1420,16 +1421,22 @@
   left: -4px;
   box-sizing: border-box;
   display: flex;
-  flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  width: 260px;
-  padding: 14px 16px 12px;
-  border-radius: 16px;
+  gap: 12px;
+  width: 280px;
+  padding: 14px 12px 16px 16px;
+  border-radius: 14px;
   background: #32302e;
   color: var(--dm-white);
-  filter: drop-shadow(0 12px 16px rgb(0 0 0 / 50%));
+  filter: drop-shadow(0 12px 16px rgb(0 0 0 / 45%));
   transform-origin: 28px calc(100% + 10px);
+}
+.dm-coach__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 .dm-coach__title {
   margin: 0;
@@ -1437,24 +1444,8 @@
 }
 .dm-coach__text {
   margin: 0;
-  color: rgb(255 255 255 / 75%);
-  font: 400 13px/18px Inter, system-ui, sans-serif;
-}
-.dm-coach__ok {
-  align-self: flex-end;
-  height: 32px;
-  margin-top: 4px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: var(--dm-pill);
-  background: var(--dm-accent);
-  color: var(--dm-white);
-  font: 500 13px/16px Inter, system-ui, sans-serif;
-  cursor: pointer;
-}
-.dm-coach__ok:focus-visible {
-  outline: 2px solid var(--dm-white);
-  outline-offset: 2px;
+  color: rgb(255 255 255 / 78%);
+  font: 400 14px/19px Inter, system-ui, sans-serif;
 }
 .dm-coach__pointer {
   position: absolute;
@@ -4638,7 +4629,7 @@ button.dm-describe__chip:hover {
   font: 400 14px/19px Inter, sans-serif;
   color: rgb(255 255 255 / 78%);
 }
-/* the × closes the tips for good; 20 round, its click area 32 */
+/* the × closes that tip only (the next one follows); 20 round, its click area 32 */
 .dm-tour__close {
   position: relative;
   display: grid;
