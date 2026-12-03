@@ -68,6 +68,27 @@ export function ProjectCard({
           {line ? <span className="dm-pcard__line">{line}</span> : null}
         </span>
       </button>
+      {onDelete ? (
+        // ⋯ in the corner while pointed at or focused (James, 3 Dec, as Sketch and Frame.io do): Open, Delete project
+        <button
+          type="button"
+          className={menu ? 'dm-pcard__more dm-pcard__more--open' : 'dm-pcard__more'}
+          aria-label={`More for ${name}`}
+          aria-haspopup="menu"
+          aria-expanded={menu !== null}
+          onClick={(e) => {
+            const card = e.currentTarget.parentElement?.getBoundingClientRect()
+            const box = e.currentTarget.getBoundingClientRect()
+            setMenu(menu ? null : { x: box.right - (card?.left ?? 0) - 160, y: box.bottom - (card?.top ?? 0) + 6 })
+          }}
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="3.5" cy="8" r="1.5" fill="currentColor" />
+            <circle cx="8" cy="8" r="1.5" fill="currentColor" />
+            <circle cx="12.5" cy="8" r="1.5" fill="currentColor" />
+          </svg>
+        </button>
+      ) : null}
       {menu && onDelete ? <ContextMenu at={menu} onClose={() => setMenu(null)} items={[{ label: 'Open', onSelect: onOpen }, { label: 'Delete project', danger: true, onSelect: onDelete }]} /> : null}
     </li>
   )

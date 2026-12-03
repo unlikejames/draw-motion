@@ -6823,19 +6823,63 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   color: var(--dm-panel-muted);
   font: 400 12px/18px Inter, system-ui, sans-serif;
 }
-/* a tile's scene waits for its pictures and fonts, then fades in (James, 2 Dec: no grey stand-ins while they load) */
-.dm-ttile__art {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transition: opacity 0.25s ease-out;
+/* a tile waiting for its pictures and fonts (James, 3 Dec): the mockup's own shape as a placeholder, a picture block and two
+   lines, with a slow light passing over; it fades away (0.3 s) when the tile is ready. Still for reduced motion. */
+.dm-ttile__reel,
+.dm-ttile__card {
+  position: relative;
 }
-.dm-ttile__art[data-ready='false'] {
+.dm-ttile__loading {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 12px 10px;
+  overflow: hidden;
+  border-radius: 11px;
+  background: #34312f;
+  transition: opacity 0.3s ease-out;
+  pointer-events: none;
+}
+.dm-ttile__loading[data-ready='true'] {
   opacity: 0;
 }
+.dm-ttile__loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 7%) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: dm-skeleton-sweep 1.6s ease-in-out infinite;
+}
+.dm-ttile__lblock {
+  flex: 1;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 6%);
+}
+.dm-ttile__lbar {
+  height: 5px;
+  width: 70%;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 8%);
+}
+.dm-ttile__lbar--short {
+  width: 45%;
+}
+@keyframes dm-skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .dm-ttile__art {
+  .dm-ttile__loading {
     transition: none;
+  }
+  .dm-ttile__loading::after {
+    animation: none;
   }
 }
 /* Your projects | Templates (James, 2 Dec): two words as tabs in the heading's place, the chosen one white */
@@ -6874,24 +6918,87 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   left: 50%;
   transform: translateX(-50%);
 }
-/* the typed word in the start title (James, 2 Dec) and its caret: 3 px wide, white, blinking while the word waits */
-.dm-typed__caret {
+/* the rolling word in the start title (James, 3 Dec): a warm highlight; the old word lifts away blurring as the next rises
+   in, 0.5 s, and the slot's width follows so "today?" glides. Still for reduced motion. */
+.dm-roll {
+  position: relative;
   display: inline-block;
-  width: 3px;
-  height: 0.9em;
-  margin-left: 3px;
-  border-radius: 2px;
-  background: rgb(255 255 255 / 85%);
-  vertical-align: -0.08em;
-  animation: dm-caret-blink 1s steps(1) infinite;
+  height: 1.2em;
+  vertical-align: bottom;
+  overflow: hidden;
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
-@keyframes dm-caret-blink {
-  50% {
+.dm-roll__sizer {
+  position: absolute;
+  visibility: hidden;
+  white-space: nowrap;
+}
+.dm-roll__word {
+  position: absolute;
+  left: 0;
+  right: 0;
+  white-space: nowrap;
+  text-align: center;
+  /* one warm colour (a gradient clipped to the letters blurs as a box while it moves) */
+  color: #ffc96b;
+}
+.dm-roll__word--in {
+  animation: dm-roll-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.dm-roll__word--out {
+  animation: dm-roll-out 0.4s cubic-bezier(0.55, 0, 1, 0.45) both;
+}
+@keyframes dm-roll-in {
+  from {
     opacity: 0;
+    filter: blur(6px);
+    transform: translateY(55%);
+  }
+}
+@keyframes dm-roll-out {
+  to {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(-55%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dm-typed__caret {
+  .dm-roll {
+    transition: none;
+  }
+  .dm-roll__word--in,
+  .dm-roll__word--out {
     animation: none;
   }
+}
+/* ⋯ on a project card (James, 3 Dec): top right of the tile, 28 px round, shows while the card is pointed at or focused */
+.dm-pcard__more {
+  position: absolute;
+  z-index: 4;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(30 28 27 / 72%);
+  color: var(--dm-white);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  cursor: pointer;
+}
+.dm-pcard:hover .dm-pcard__more,
+.dm-pcard:focus-within .dm-pcard__more,
+.dm-pcard__more--open {
+  opacity: 1;
+}
+.dm-pcard__more:hover {
+  background: rgb(30 28 27 / 90%);
+}
+.dm-pcard__more:focus-visible {
+  outline: 2px solid var(--dm-accent);
+  outline-offset: 2px;
 }

@@ -26,7 +26,7 @@ import type { SetupAsk, SetupOptions, SetupResult } from '../../ai/setupClient'
 import logo from './assets/logo.svg'
 import web from './assets/web-v8.svg?raw'
 import { ProjectCard } from './ProjectCard'
-import { TypedTitle } from './TypedTitle'
+import { RollingTitle } from './RollingTitle'
 import { CustomSizeWindow } from './CustomSizeWindow'
 import { aiEnabled } from '../../config'
 import { DescribeBox } from './DescribeBox'
@@ -282,7 +282,7 @@ export function StartScreen({
         <span className="dm-start__web dm-start__web--left" aria-hidden="true" dangerouslySetInnerHTML={{ __html: webMarkup('left') }} />
         <span className="dm-start__web dm-start__web--right" aria-hidden="true" dangerouslySetInnerHTML={{ __html: webMarkup('right') }} />
         <h1 id="dm-start-title" className="dm-start__title">
-          <TypedTitle />
+          <RollingTitle />
         </h1>
         {ai ? (
           <DescribeBox key={describeKey} size={size} onSize={setSize} onCustom={openCustom} onBusy={setBusy} onReady={openPlan} request={request} />

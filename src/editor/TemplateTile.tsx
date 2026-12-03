@@ -60,9 +60,14 @@ export function blankOutline(size: { width: number; height: number }, kind: Form
 
 /** A flat white screen with skeleton lines, the way each format looks where it is posted (Figma "Mockup/..." frames). */
 function Mockup({ kind, ready = true, children: art }: { kind: FormatId; ready?: boolean; children: ReactNode }) {
-  const children = (
-    <span className="dm-ttile__art" data-ready={ready ? 'true' : 'false'}>
-      {art}
+  const children = art
+  // while its pictures and fonts load, the whole mockup is a placeholder with a slow light passing over it (James, 3 Dec:
+  // a proper skeleton, the way Apple's apps wait); it fades away when the tile is ready
+  const loading = (
+    <span className="dm-ttile__loading" data-ready={ready ? 'true' : 'false'} aria-hidden="true">
+      <span className="dm-ttile__lblock" />
+      <span className="dm-ttile__lbar" />
+      <span className="dm-ttile__lbar dm-ttile__lbar--short" />
     </span>
   )
   if (kind === 'reel') {
@@ -77,6 +82,7 @@ function Mockup({ kind, ready = true, children: art }: { kind: FormatId; ready?:
           <span className="dm-ttile__bar dm-ttile__bar--light" style={{ top: 134, width: 44 }} />
           <span className="dm-ttile__bar dm-ttile__bar--lighter" style={{ top: 142, width: 28 }} />
         </Squircle>
+        {loading}
       </Squircle>
     )
   }
@@ -94,6 +100,7 @@ function Mockup({ kind, ready = true, children: art }: { kind: FormatId; ready?:
         <span className="dm-ttile__skel" style={{ width: post ? 69 : 105 }} />
         <span className="dm-ttile__skel dm-ttile__skel--soft" style={{ width: post ? 46 : 70 }} />
       </span>
+      {loading}
     </Squircle>
   )
 }
