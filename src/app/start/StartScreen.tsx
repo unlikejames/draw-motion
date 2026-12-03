@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { startLayout } from './startLayout'
 import { Squircle } from '../../ui/Squircle'
@@ -27,6 +27,8 @@ import logo from './assets/logo.svg'
 import web from './assets/web-v8.svg?raw'
 import { ProjectCard } from './ProjectCard'
 import { RollingTitle } from './RollingTitle'
+import { BannerWave } from './BannerWave'
+import type { DistortionWaveHandle } from 'distortion-waves'
 import { CustomSizeWindow } from './CustomSizeWindow'
 import { aiEnabled } from '../../config'
 import { DescribeBox } from './DescribeBox'
@@ -146,6 +148,8 @@ export function StartScreen({
   const images = useMemo(() => given ?? tileImages(), [given])
   const [imageVersion, setImageVersion] = useState(0)
   const [openedAt] = useState(now)
+  const bannerWave = useRef<DistortionWaveHandle>(null)
+  const rollWave = useCallback(() => bannerWave.current?.play(), [])
   // Your projects | Templates: projects first when there are any (to carry on), else just the templates
   const shelfTab = projects.length > 0
   const [tab, setTab] = useState<'projects' | 'templates'>('projects')
@@ -278,17 +282,21 @@ export function StartScreen({
       </header>
       {/* 32 px corners at Figma's 60% smoothing (400:12275) */}
       <Squircle as="section" className={ai ? 'dm-start__band' : 'dm-start__band dm-start__band--plain'} radius={32} aria-labelledby="dm-start-title">
-        {/* drawn inline so the pumpkin and the star can bounce on their threads; each copy gets its own ids */}
-        <span className="dm-start__web dm-start__web--left" aria-hidden="true" dangerouslySetInnerHTML={{ __html: webMarkup('left') }} />
-        <span className="dm-start__web dm-start__web--right" aria-hidden="true" dangerouslySetInnerHTML={{ __html: webMarkup('right') }} />
-        <h1 id="dm-start-title" className="dm-start__title">
-          <RollingTitle />
-        </h1>
-        {ai ? (
-          <DescribeBox key={describeKey} size={size} onSize={setSize} onCustom={openCustom} onBusy={setBusy} onReady={openPlan} request={request} />
-        ) : (
-          <SizePicker size={size} onSize={setSize} onCustom={openCustom} />
-        )}
+        {/* the distortion wave crosses the whole banner each time the title's word changes (James, 3 Dec): its lens, blur,
+            colours and glow, with no wipe (no second view: the banner stays as it is behind it) */}
+        <BannerWave ref={bannerWave}>
+          {/* drawn inline so the pumpkin and the star can bounce on their threads; each copy gets its own ids */}
+          <span className="dm-start__web dm-start__web--left" aria-hidden="true" dangerouslySetInnerHTML={{ __html: webMarkup('left') }} />
+          <span className="dm-start__web dm-start__web--right" aria-hidden="true" dangerouslySetInnerHTML={{ __html: webMarkup('right') }} />
+          <h1 id="dm-start-title" className="dm-start__title">
+            <RollingTitle onRoll={rollWave} />
+          </h1>
+          {ai ? (
+            <DescribeBox key={describeKey} size={size} onSize={setSize} onCustom={openCustom} onBusy={setBusy} onReady={openPlan} request={request} />
+          ) : (
+            <SizePicker size={size} onSize={setSize} onCustom={openCustom} />
+          )}
+        </BannerWave>
       </Squircle>
       <div ref={main} className={busy ? 'dm-start__main dm-start__main--busy' : 'dm-start__main'} aria-busy={busy || undefined}>
         <section className="dm-start__templates" aria-labelledby={shelfTab ? 'dm-start-tab-' + tab : 'dm-start-templates'}>

@@ -21,7 +21,7 @@ export function wordAt(step: number): number {
  * the old word lifts away, blurring, as the next rises in sharp, in a warm highlight, and the space it takes widens or
  * narrows smoothly so "today?" glides along. Settles on "making" after two rounds; still for reduced motion.
  */
-export function RollingTitle() {
+export function RollingTitle({ onRoll }: { onRoll?: () => void } = {}) {
   const still = prefersReducedMotion()
   const [step, setStep] = useState(0)
   const word = TITLE_WORDS[wordAt(step)]
@@ -34,9 +34,10 @@ export function RollingTitle() {
     const t = window.setTimeout(() => {
       setPrev(TITLE_WORDS[wordAt(step)])
       setStep((s) => s + 1)
+      onRoll?.()
     }, ROLL.holdMs)
     return () => window.clearTimeout(t)
-  }, [step, still])
+  }, [step, still, onRoll])
 
   // the slot's width follows the word, measured from a hidden copy in the same type
   useLayoutEffect(() => {
