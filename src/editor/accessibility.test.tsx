@@ -180,7 +180,6 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
       '@keyframes dm-witch-turn',
       '@keyframes dm-witch-float',
       '@keyframes dm-witch-rock',
-      '@keyframes dm-tour-float',
       '@keyframes dm-bubble',
       // the glow behind the cauldron breathes with the bubbles, and stops with them (.dm-cauldron--bubbling *)
       '@keyframes dm-glow-breathe',
@@ -204,7 +203,6 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-sizemenu-at\s*{\s*animation:\s*dm-sizemenu-fade/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-web-hang,\s*\.dm-web-thread\s*{\s*animation:\s*none !important/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-shimmer\s*{\s*animation:\s*none/)
-    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-tour__ghost\s*{\s*animation:\s*none !important/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-cauldron--bubbling \*\s*{\s*animation:\s*none !important/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-haunt__ghost,\s*\.dm-haunt__witch,\s*\.dm-haunt__turn,\s*\.dm-haunt__lean,\s*\.dm-haunt__float,\s*\.dm-haunt__rock,\s*\.dm-haunt__body,\s*\.dm-haunt__eyes\s*{\s*animation:\s*none !important/)
     expect(css).not.toMatch(/prefers-reduced-motion[^{]*{[^}]*\.dm-workspace/) // the scene preview keeps moving

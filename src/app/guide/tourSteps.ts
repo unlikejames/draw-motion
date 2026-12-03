@@ -26,15 +26,15 @@ export interface TourStep {
 export const TOUR_STEPS: readonly TourStep[] = [
   {
     target: 'draw',
-    title: 'Draw how it moves',
+    title: 'Draw the motion',
     // Figma "Apple look" 11 (400:25646 ring, 400:25648 bubble): the ring round the Draw segment, the bubble 26 to its right
     // and 11 below its top; the pointer points at the ring's middle (Figma's pointer sits 13 px higher, over the bubble's
     // top edge: VISUAL_CHECK)
-    text: 'Pick "Draw", then drag on the scene. Your product will follow the line you draw.',
+    text: 'Drag across the scene. Your product follows the line.',
     side: 'right',
     gap: 26,
-    offset: 11,
-    tip: 10,
+    offset: -2,
+    tip: 24,
     // Figma gives a mirrored layer's x at its right edge (285.76); its left edge is 65.36 less
     ghost: { left: 220.4, top: -30, flip: true },
   },
@@ -42,7 +42,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     // the Image, Text and Shape buttons in the top bar (James, 2 Dec): placed like the Export step, below its target
     target: 'add',
     title: 'Add text, shapes and pictures',
-    text: 'Put a picture, words or a shape in the scene. Right-click one to put it on a path.',
+    text: 'Put words, a shape or a picture in the scene. Right-click one to put it on a path.',
     side: 'below',
     gap: 22,
     offset: 0,
@@ -52,7 +52,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     target: 'image',
     title: 'Add your product',
-    text: 'Click Image and choose your photo. It rides along this path.',
+    text: 'Click Image and choose your photo. It rides this path.',
     side: 'left',
     gap: 28,
     offset: 41,
@@ -62,7 +62,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     target: 'feel',
     title: 'Pick a feel',
-    text: 'Glide, Bounce, Zip or Steady changes how it moves. Try one and watch the scene.',
+    text: 'Glide, Bounce, Zip or Steady. Try one and watch it play.',
     side: 'left',
     gap: 28,
     offset: -3.4,
@@ -72,7 +72,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     target: 'pause',
     title: 'Add a pause',
-    text: 'Click a spot on the path and your product stops there for a moment. Great for showing it off.',
+    text: 'Click a spot on the path to make your product stop there.',
     side: 'left',
     gap: 28,
     offset: -14,
@@ -81,8 +81,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     target: 'export',
-    title: 'Play, then export',
-    text: 'Press play on the bar below to watch it. When you like it, Export makes your MP4.',
+    title: 'Export your video',
+    text: 'Press play to watch it. When you like it, Export makes your MP4.',
     side: 'below',
     gap: 22,
     offset: 0,

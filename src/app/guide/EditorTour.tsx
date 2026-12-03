@@ -4,7 +4,7 @@ import { useEditorStoreApi } from '../../store/StoreContext'
 import { UI_SCALE } from '../../editor/uiScale'
 import { addShapePath } from '../../editor/ToolsPanel'
 import ghost from './assets/tour-ghost.svg'
-import { BUBBLE_WIDTH, POINTER, TOUR_STEPS, bubbleAt, dimBoxes, progressOf, ringBox, stepDone } from './tourSteps'
+import { BUBBLE_WIDTH, POINTER, TOUR_STEPS, bubbleAt, progressOf, ringBox, stepDone } from './tourSteps'
 import type { Box, TourProgress } from './tourSteps'
 
 /** Anything that covers the editor (a window on the shared dim, the Export popover): the tour waits behind it. */
@@ -32,17 +32,16 @@ function measure(target: string): Seen {
 }
 
 /**
- * The editor step tour (James, 2026-11-27; Figma 337:6407 to 337:14299, bubble 336:7334): five steps, each dimming the
- * screen (black at 55%) except its target, which gets a 2 px #9B7BFF ring 6 px around it, with a bubble and pointer
- * beside it and the ghost peeking over its top corner. A step moves on by itself when the user does it; Skip or Done ends
- * the tour. The dim lets clicks through, so the user can do each step. It waits while a window or the Export popover is
- * open, and is never part of an export (the export draws the scene only).
+ * The editor tips (James, 3 Dec, Figma 617:13979: "Tour tip — Apple version", after Apple's TipKit): one small tip at a
+ * time beside its target, with a pointer. Each moves on by itself when the user does it (a path drawn, something added, a
+ * feel picked, a pause added, Export opened); there is no count, no dots, no Skip or Next, and no dim: the editor stays
+ * usable around it. The × closes the tips for good. The ghost says hello on the first tip only. It waits while a window or
+ * the Export popover is open, and is never part of an export (the export draws the scene only).
  */
 export function EditorTour({ onDone }: { onDone: () => void }) {
   const store = useEditorStoreApi()
   const [at, setAt] = useState(0)
   const step = TOUR_STEPS[at] ?? TOUR_STEPS[0]
-  const last = at === TOUR_STEPS.length - 1
   const start = useRef<TourProgress>(progressOf(store.getState().document))
   const [seen, setSeen] = useState<Seen>(() => measure(step.target))
 
@@ -141,12 +140,8 @@ export function EditorTour({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="dm-tour" data-step={at + 1}>
-      {dimBoxes(ring, seen.view).map((d, i) => (
-        <div key={i} className="dm-tour__dim" style={{ left: d.x, top: d.y, width: d.w, height: d.h }} />
-      ))}
-      <div className="dm-tour__ring" style={{ left: ring.x, top: ring.y, width: ring.w, height: ring.h }} />
       <div
-        className="dm-tour__bubble"
+        className={at === 0 ? 'dm-tour__bubble dm-tour__bubble--hello' : 'dm-tour__bubble'}
         role="dialog"
         aria-modal="false"
         aria-labelledby={titleId}
@@ -154,33 +149,20 @@ export function EditorTour({ onDone }: { onDone: () => void }) {
         style={{ left: bubble.x, top: bubble.y }}
       >
         <span className={`dm-tour__pointer dm-tour__pointer--${step.side}`} style={pointer} aria-hidden="true" />
-        <p className="dm-tour__count">
-          {at + 1} of {TOUR_STEPS.length}
-        </p>
-        <h2 id={titleId} className="dm-tour__title">
-          {step.title}
-        </h2>
-        <p id="dm-tour-text" className="dm-tour__text">
-          {step.text}
-        </p>
-        <div className="dm-tour__footer">
-          <span className="dm-tour__dots" aria-hidden="true">
-            {TOUR_STEPS.map((_, i) => (
-              <span key={i} className={i === at ? 'dm-tour__dot dm-tour__dot--on' : 'dm-tour__dot'} />
-            ))}
-          </span>
-          <span className="dm-tour__buttons">
-            <button type="button" className="dm-tour__skip" onClick={finish}>
-              Skip
-            </button>
-            <button type="button" className="dm-tour__next" onClick={() => go(at + 1)}>
-              {last ? 'Done' : 'Next'}
-            </button>
-          </span>
+        {at === 0 ? <img className="dm-tour__ghostimg" src={ghost} alt="" width={40} height={39} aria-hidden="true" /> : null}
+        <div className="dm-tour__words">
+          <h2 id={titleId} className="dm-tour__title">
+            {step.title}
+          </h2>
+          <p id="dm-tour-text" className="dm-tour__text">
+            {step.text}
+          </p>
         </div>
-        <span className="dm-tour__ghost" style={{ left: step.ghost.left, top: step.ghost.top }} aria-hidden="true">
-          <img className={step.ghost.flip ? 'dm-tour__ghostimg dm-tour__ghostimg--flip' : 'dm-tour__ghostimg'} src={ghost} alt="" width={65.36} height={64} />
-        </span>
+        <button type="button" className="dm-tour__close" aria-label="Close tips" onClick={finish}>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M7 7l6 6M13 7l-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+        </button>
       </div>
     </div>
   )

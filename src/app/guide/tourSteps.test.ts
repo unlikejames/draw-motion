@@ -6,8 +6,9 @@ import { BUBBLE_WIDTH, TOUR_STEPS, bubbleAt, dimBoxes, progressOf, ringBox, step
 
 /** The Figma targets (each ring minus 6 px) and where each frame puts the bubble. */
 const FIGMA = [
-  // step 1 from "Apple look" 11 (400:23896): the bubble 26 right of the ring, 11 down
-  { target: { x: 22, y: 126, w: 216, h: 40 }, ring: { x: 16, y: 120, w: 228, h: 52 }, bubble: { x: 270, y: 131 } },
+  // step 1: the bubble 26 right of the ring; since the Apple-style tip (617:13979, 3 Dec) 2 above its top, so the pointer
+  // meets the ring's middle
+  { target: { x: 22, y: 126, w: 216, h: 40 }, ring: { x: 16, y: 120, w: 228, h: 52 }, bubble: { x: 270, y: 118 } },
   // the Image, Text and Shape buttons (James, 2 Dec; no Figma frame): centred below, like Export
   { target: { x: 560, y: 23, w: 140, h: 42 }, ring: { x: 554, y: 17, w: 152, h: 54 }, bubble: { x: 480, y: 93 } },
   { target: { x: 1128, y: 91, w: 66, h: 66 }, ring: { x: 1122, y: 85, w: 78, h: 78 }, bubble: { x: 794, y: 126 } },
@@ -19,7 +20,7 @@ const FIGMA = [
 describe('the step tour layout matches the five Figma frames', () => {
   it('targets in order: Draw a path, the Add buttons, Image, the feel, Add a pause, Export; the texts from Figma', () => {
     expect(TOUR_STEPS.map((s) => s.target)).toEqual(['draw', 'add', 'image', 'feel', 'pause', 'export'])
-    expect(TOUR_STEPS.map((s) => s.title)).toEqual(['Draw how it moves', 'Add text, shapes and pictures', 'Add your product', 'Pick a feel', 'Add a pause', 'Play, then export'])
+    expect(TOUR_STEPS.map((s) => s.title)).toEqual(['Draw the motion', 'Add text, shapes and pictures', 'Add your product', 'Pick a feel', 'Add a pause', 'Export your video'])
   })
 
   it('ring 6 px around the target, bubble where each frame has it', () => {

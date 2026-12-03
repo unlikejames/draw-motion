@@ -9,9 +9,7 @@ import { EditorStoreProvider } from '../../store/StoreContext'
 import { createEditorStore } from '../../store/editorStore'
 import { EditorApp } from '../EditorApp'
 import { EditorTour } from './EditorTour'
-import { addShapePath } from '../../editor/ToolsPanel'
 import { buildTemplate } from '../../templates/templates'
-import { makePath } from '../../engine/testHelpers'
 import { GUIDE_KEY } from './guideMemory'
 import { newTextObject } from '../../store/objectEdits'
 
@@ -33,7 +31,8 @@ function tour() {
   return { store, onDone }
 }
 
-const count = () => document.querySelector('.dm-tour__count')?.textContent
+const title = () => document.querySelector('.dm-tour__title')?.textContent
+const TITLES = ['Draw the motion', 'Add text, shapes and pictures', 'Add your product', 'Pick a feel', 'Add a pause', 'Export your video']
 
 beforeEach(() => {
   const { ctx } = createFakeCtx()
@@ -44,13 +43,13 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('when the step tour runs', () => {
-  it('the first time the editor opens after the intro guide; never before it, never again after', () => {
+describe('when the tips run', () => {
+  it('the first time the editor opens after the intro guide; the x closes them for good', () => {
     vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440)
     const fresh = memory({ [GUIDE_KEY.intro]: '1' })
     const { unmount } = render(<EditorApp guideMemory={fresh} />)
-    expect(count()).toBe('1 of 6')
-    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    expect(title()).toBe('Draw the motion')
+    fireEvent.click(screen.getByRole('button', { name: 'Close tips' }))
     expect(document.querySelector('.dm-tour')).toBeNull()
     expect(fresh.data.get(GUIDE_KEY.tour)).toBe('1')
     unmount()
@@ -64,16 +63,24 @@ describe('when the step tour runs', () => {
   })
 })
 
-describe('the six steps', () => {
-  it('each step spotlights its target: Draw a path, the Add buttons, Image, the first feel, Add a pause, Export', () => {
-    const { onDone } = tour()
-    const expected = ['draw', 'add', 'image', 'feel', 'pause', 'export']
-    expected.forEach((target, i) => {
-      expect(count()).toBe(`${i + 1} of 6`)
-      expect(document.querySelector(`[data-tour="${target}"]`)).not.toBeNull()
-      fireEvent.click(screen.getByRole('button', { name: i === 5 ? 'Done' : 'Next' }))
-    })
-    expect(onDone).toHaveBeenCalledTimes(1)
+describe('one tip at a time, Apple style (James, 3 Dec; Figma 617:13979)', () => {
+  it('a title, one short line and an x: no count, no dots, no Skip or Next, no dim, no ring', () => {
+    tour()
+    const tip = screen.getByRole('dialog', { name: 'Draw the motion' })
+    expect(tip.textContent).toContain('Drag across the scene. Your product follows the line.')
+    expect(document.querySelector('.dm-tour__count, .dm-tour__dots, .dm-tour__dim, .dm-tour__ring')).toBeNull()
+    expect(screen.queryByRole('button', { name: /^(Skip|Next|Done)$/ })).toBeNull()
+    expect(document.querySelectorAll('.dm-tour__bubble')).toHaveLength(1)
+  })
+
+  it('the ghost says hello on the first tip only', async () => {
+    const { store } = tour()
+    expect(document.querySelector('.dm-tour__ghostimg')).not.toBeNull()
+    const first = store.getState().document.paths[0]
+    if (!first) throw new Error('sample has paths')
+    act(() => store.getState().addFinishedPath({ ...first, id: 'new-path', pauses: [] }))
+    expect(title()).toBe('Add text, shapes and pictures')
+    expect(document.querySelector('.dm-tour__ghostimg')).toBeNull()
   })
 
   it('moves on by itself: a path drawn, something added, an image added, a feel picked, a pause added, Export opened', async () => {
@@ -81,63 +88,25 @@ describe('the six steps', () => {
     const first = store.getState().document.paths[0]
     if (!first) throw new Error('sample has paths')
     act(() => store.getState().addFinishedPath({ ...first, id: 'new-path', pauses: [] }))
-    expect(count()).toBe('2 of 6')
-    // step 2: anything added from the top bar moves it on
+    expect(title()).toBe(TITLES[1])
     act(() => {
       store.getState().addObject(newTextObject('new-path', 'new-text', store.getState().document.background))
     })
-    await waitFor(() => expect(count()).toBe('3 of 6'))
+    await waitFor(() => expect(title()).toBe(TITLES[2]))
     act(() => {
       store.getState().addObject({ id: 'new-image', pathId: 'new-path', kind: 'image', imageId: 'shoe', width: 200, height: 120 })
     })
-    // the tour finds the feel once the Path panel is back (it watches the page)
-    await waitFor(() => expect(count()).toBe('4 of 6'))
-    // step 4 points into the Path panel: the object card closes so the feels show
+    await waitFor(() => expect(title()).toBe(TITLES[3]))
     expect(document.querySelector('[data-tour="feel"]')).not.toBeNull()
     fireEvent.click(document.querySelector('[data-tour="feel"]') as Element)
-    expect(count()).toBe('5 of 6')
+    expect(title()).toBe(TITLES[4])
     act(() => store.getState().edit((s) => ({ ...s, paths: s.paths.map((p, i) => (i === 0 ? { ...p, pauses: [...p.pauses, { at: 0.42, seconds: 1 }] } : p)) })))
-    expect(count()).toBe('6 of 6')
+    expect(title()).toBe(TITLES[5])
     fireEvent.click(document.querySelector('[data-tour="export"]') as Element)
     expect(onDone).toHaveBeenCalledTimes(1)
   })
 
-  it('a brand-new blank project walks through all 6 steps: Next to the Image step adds the starter Arc, selected (James, 27 Nov)', async () => {
-    const store = createEditorStore(buildTemplate('blank', 'reel'))
-    expect(store.getState().document.paths).toHaveLength(0)
-    const onDone = vi.fn()
-    render(
-      <EditorStoreProvider store={store}>
-        <Editor>
-          <EditorTour onDone={onDone} />
-        </Editor>
-      </EditorStoreProvider>,
-    )
-    const seen: string[] = []
-    for (let i = 0; i < 6; i++) {
-      await waitFor(() => expect(count()).toBe(`${i + 1} of 6`))
-      seen.push(count() as string)
-      const target = ['draw', 'add', 'image', 'feel', 'pause', 'export'][i] as string
-      await waitFor(() => expect(document.querySelector(`[data-tour="${target}"]`)).not.toBeNull())
-      if (i === 1) expect(store.getState().document.paths).toHaveLength(0) // the Add step needs no path
-      if (i === 2) {
-        // the starter path is the Arc preset's, in the middle of the scene, selected
-        const { document: scene, selectedPathId } = store.getState()
-        expect(scene.paths).toHaveLength(1)
-        const viaPreset = createEditorStore(buildTemplate('blank', 'reel'))
-        addShapePath(viaPreset, 'arc')
-        expect(scene.paths[0]?.points).toEqual(viaPreset.getState().document.paths[0]?.points)
-        expect(selectedPathId).toBe(scene.paths[0]?.id)
-      }
-      fireEvent.click(screen.getByRole('button', { name: i === 5 ? 'Done' : 'Next' }))
-    }
-    expect(seen).toEqual(['1 of 6', '2 of 6', '3 of 6', '4 of 6', '5 of 6', '6 of 6'])
-    expect(onDone).toHaveBeenCalledTimes(1)
-    // Done takes the starter Arc back out (James, 27 Nov): a blank project is blank again
-    expect(store.getState().document.paths).toHaveLength(0)
-  })
-
-  function blankTour() {
+  it('a blank project starts on the Draw tip and drawing moves it on; the user\'s path stays when the tips close', async () => {
     const store = createEditorStore(buildTemplate('blank', 'reel'))
     const onDone = vi.fn()
     render(
@@ -147,100 +116,43 @@ describe('the six steps', () => {
         </Editor>
       </EditorStoreProvider>,
     )
-    return { store, onDone }
-  }
-
-  it('blank project, Next to step 3 (starter Arc), Skip: the scene is blank and white again, and undo cannot bring the Arc back', async () => {
-    const { store, onDone } = blankTour()
-    const white = store.getState().document.background
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    await waitFor(() => expect(store.getState().document.paths).toHaveLength(1))
-    expect(count()).toBe('3 of 6')
-    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
-    expect(onDone).toHaveBeenCalledTimes(1)
-    const s = store.getState()
-    expect(s.document.paths).toHaveLength(0)
-    expect(s.document.objects).toHaveLength(0)
-    expect(s.document.background).toBe(white)
-    expect(String(white).toUpperCase()).toMatch(/^#F{6}$|^#FFF$/)
-    expect(s.undoStack).toHaveLength(0) // no step left behind
-    act(() => store.getState().undo())
+    expect(title()).toBe('Draw the motion')
     expect(store.getState().document.paths).toHaveLength(0)
-    expect(store.getState().selectedPathId).toBeNull()
-  })
-
-  it('the user\'s own path stays when the tour ends; only the starter Arc goes, and undo still undoes the user\'s path', async () => {
-    const { store, onDone } = blankTour()
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    await waitFor(() => expect(store.getState().document.paths).toHaveLength(1))
-    const starterId = store.getState().document.paths[0]?.id
-    // the user draws their own path
-    const mine = makePath({ id: 'mine', points: [{ x: 100, y: 100 }, { x: 500, y: 700 }] })
-    act(() => store.getState().addFinishedPath(mine))
-    // and finishes the tour with Done
-    for (let i = 0; i < 6 && onDone.mock.calls.length === 0; i++) {
-      const button = screen.queryByRole('button', { name: 'Done' }) ?? screen.queryByRole('button', { name: 'Next' })
-      if (button) fireEvent.click(button)
-      await new Promise((r) => setTimeout(r, 0))
-    }
+    const sample = makeSampleScene().paths[0]
+    if (!sample) throw new Error('sample has paths')
+    act(() => store.getState().addFinishedPath({ ...sample, id: 'mine', pauses: [] }))
+    await waitFor(() => expect(title()).toBe('Add text, shapes and pictures'))
+    fireEvent.click(screen.getByRole('button', { name: 'Close tips' }))
     expect(onDone).toHaveBeenCalledTimes(1)
-    const s = store.getState()
-    expect(s.document.paths.map((p) => p.id)).toEqual(['mine'])
-    expect(s.undoStack.some((snap) => snap.paths.some((p) => p.id === starterId))).toBe(false)
-    act(() => store.getState().undo())
-    expect(store.getState().document.paths).toHaveLength(0) // one undo takes the user's path back out, as usual
-  })
-
-  it('a starter Arc the user put a picture on has become theirs: it stays', async () => {
-    const { store } = blankTour()
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    await waitFor(() => expect(store.getState().document.paths).toHaveLength(1))
-    const arc = store.getState().document.paths[0]?.id as string
-    act(() => {
-      store.getState().addObject({ id: 'pic', pathId: arc, kind: 'image', imageId: 'shoe', width: 200, height: 120 })
-    })
-    // adding the picture moves the tour on to step 4, which brings the Path panel back
-    fireEvent.click(await screen.findByRole('button', { name: 'Skip' }))
-    expect(store.getState().document.paths.map((p) => p.id)).toEqual([arc])
-    expect(store.getState().document.objects.map((o) => o.id)).toEqual(['pic'])
+    expect(store.getState().document.paths.map((p) => p.id)).toEqual(['mine'])
   })
 
   it('waits behind the Export popover and comes back when it closes', async () => {
     tour()
     fireEvent.click(document.querySelector('[data-tour="export"]') as Element)
     await waitFor(() => expect(document.querySelector('.dm-tour')).toBeNull())
-    // Export again closes the popover
     fireEvent.click(document.querySelector('[data-tour="export"]') as Element)
     await waitFor(() => expect(document.querySelector('.dm-exportpop')).toBeNull())
-    await waitFor(() => expect(count()).toBe('1 of 6'))
+    await waitFor(() => expect(title()).toBe('Draw the motion'))
   })
 
-  it('the bubble is not modal: focus stays where the user is, and the dim lets clicks through', () => {
+  it('the tip is not modal: focus stays where the user is, and clicks go through around it', () => {
     tour()
-    expect(screen.getByRole('dialog', { name: 'Draw how it moves' }).getAttribute('aria-modal')).toBe('false')
+    expect(screen.getByRole('dialog', { name: 'Draw the motion' }).getAttribute('aria-modal')).toBe('false')
     expect(document.activeElement).toBe(document.body)
     expect(editorCss).toMatch(/\.dm-tour\s*{[^}]*pointer-events:\s*none/)
   })
 })
 
-describe('looks as in Figma (336:7334)', () => {
+describe('looks as in Figma (617:13979)', () => {
   const rule = (sel: string) => new RegExp(`\\${sel}\\s*{([^}]*)}`).exec(editorCss)?.[1] ?? ''
-  it('dim 55%, ring 2 px #9B7BFF radius 12, bubble 300 wide #32302E radius 16, title Bold 17, text 14 at 85%', () => {
-    expect(rule('.dm-tour__dim')).toMatch(/rgb\(0 0 0 \/ 55%\)/)
-    expect(rule('.dm-tour__ring')).toMatch(/border:\s*2px solid #9b7bff[\s\S]*border-radius:\s*12px/)
-    expect(rule('.dm-tour__bubble')).toMatch(/width:\s*300px[\s\S]*padding:\s*16px 18px 14px[\s\S]*border-radius:\s*16px[\s\S]*background:\s*#32302e/)
+  it('300 wide (320 with the ghost), #32302E, 14 px corners; title Semi Bold 15, line 14 at 78%; a 20 px x', () => {
+    expect(rule('.dm-tour__bubble')).toMatch(/width:\s*300px[\s\S]*border-radius:\s*14px[\s\S]*background:\s*#32302e/)
+    expect(rule('.dm-tour__bubble--hello')).toMatch(/width:\s*320px/)
     expect(rule('.dm-tour__pointer')).toMatch(/background:\s*#32302e/)
-    expect(rule('.dm-tour__title')).toMatch(/font:\s*700 17px/)
-    expect(rule('.dm-tour__text')).toMatch(/font:\s*400 14px[\s\S]*rgb\(255 255 255 \/ 85%\)/)
-    expect(rule('.dm-tour__next')).toMatch(/padding:\s*8px 14px[\s\S]*background:\s*#6b3fd8/)
-  })
-
-  it('the ghost floats 4 px, 2.5 s, ease-in-out, forever; still with reduced motion', () => {
-    expect(rule('.dm-tour__ghost')).toMatch(/animation:\s*dm-tour-float 2\.5s ease-in-out infinite/)
-    expect(editorCss).toMatch(/@keyframes dm-tour-float\s*{[\s\S]*?translateY\(-4px\)/)
-    expect(editorCss).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-tour__ghost\s*{\s*animation:\s*none !important/)
+    expect(rule('.dm-tour__title')).toMatch(/font:\s*600 15px/)
+    expect(rule('.dm-tour__text')).toMatch(/font:\s*400 14px[\s\S]*rgb\(255 255 255 \/ 78%\)/)
+    expect(rule('.dm-tour__close')).toMatch(/width:\s*20px[\s\S]*height:\s*20px/)
+    expect(editorCss).not.toMatch(/\.dm-tour__dim\s*{/)
   })
 })
