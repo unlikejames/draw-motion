@@ -175,8 +175,11 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
       '@keyframes dm-ghost-blink',
       '@keyframes dm-ghost-bob',
       '@keyframes dm-witch-glide',
+      // the witch leans into the glide, squashes through each turn and rocks a beat behind her bob (James, 3 Dec)
+      '@keyframes dm-witch-lean',
       '@keyframes dm-witch-turn',
       '@keyframes dm-witch-float',
+      '@keyframes dm-witch-rock',
       '@keyframes dm-guide-in',
       '@keyframes dm-tour-float',
       '@keyframes dm-bubble',
@@ -205,7 +208,7 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-tour__ghost\s*{\s*animation:\s*none !important/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-guide__picture--in\s*{\s*animation:\s*none !important/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-cauldron--bubbling \*\s*{\s*animation:\s*none !important/)
-    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-haunt__ghost,\s*\.dm-haunt__witch,\s*\.dm-haunt__turn,\s*\.dm-haunt__float,\s*\.dm-haunt__body,\s*\.dm-haunt__eyes\s*{\s*animation:\s*none !important/)
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-haunt__ghost,\s*\.dm-haunt__witch,\s*\.dm-haunt__turn,\s*\.dm-haunt__lean,\s*\.dm-haunt__float,\s*\.dm-haunt__rock,\s*\.dm-haunt__body,\s*\.dm-haunt__eyes\s*{\s*animation:\s*none !important/)
     expect(css).not.toMatch(/prefers-reduced-motion[^{]*{[^}]*\.dm-workspace/) // the scene preview keeps moving
   })
 })

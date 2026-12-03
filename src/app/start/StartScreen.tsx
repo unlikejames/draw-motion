@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { startLayout } from './startLayout'
 import { Squircle } from '../../ui/Squircle'
@@ -28,7 +28,6 @@ import web from './assets/web-v8.svg?raw'
 import { ProjectCard } from './ProjectCard'
 import { TypedTitle } from './TypedTitle'
 import { BannerWave } from './BannerWave'
-import type { DistortionWaveHandle } from 'distortion-waves'
 import { CustomSizeWindow } from './CustomSizeWindow'
 import { aiEnabled } from '../../config'
 import { DescribeBox } from './DescribeBox'
@@ -148,8 +147,6 @@ export function StartScreen({
   const images = useMemo(() => given ?? tileImages(), [given])
   const [imageVersion, setImageVersion] = useState(0)
   const [openedAt] = useState(now)
-  const bannerWave = useRef<DistortionWaveHandle>(null)
-  const rollWave = useCallback(() => bannerWave.current?.play(), [])
   // Your projects | Templates: projects first when there are any (to carry on), else just the templates
   const shelfTab = projects.length > 0
   const [tab, setTab] = useState<'projects' | 'templates'>('projects')
@@ -282,14 +279,13 @@ export function StartScreen({
       </header>
       {/* 32 px corners at Figma's 60% smoothing (400:12275) */}
       <Squircle as="section" className={ai ? 'dm-start__band' : 'dm-start__band dm-start__band--plain'} radius={32} aria-labelledby="dm-start-title">
-        {/* the distortion wave crosses the whole banner each time the title's word changes (James, 3 Dec): its lens, blur,
-            colours and glow, with no wipe (no second view: the banner stays as it is behind it) */}
-        <BannerWave ref={bannerWave}>
+        {/* the distortion wave's glow, hairline and sparkles run round the banner in a loop (James, 3 Dec) */}
+        <BannerWave>
           {/* drawn inline so the pumpkin and the star can bounce on their threads; each copy gets its own ids */}
           <span className="dm-start__web dm-start__web--left" aria-hidden="true" dangerouslySetInnerHTML={{ __html: webMarkup('left') }} />
           <span className="dm-start__web dm-start__web--right" aria-hidden="true" dangerouslySetInnerHTML={{ __html: webMarkup('right') }} />
           <h1 id="dm-start-title" className="dm-start__title">
-            <TypedTitle onWord={rollWave} />
+            <TypedTitle />
           </h1>
           {ai ? (
             <DescribeBox key={describeKey} size={size} onSize={setSize} onCustom={openCustom} onBusy={setBusy} onReady={openPlan} request={request} />

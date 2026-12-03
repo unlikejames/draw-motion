@@ -1413,8 +1413,9 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  overflow-x: hidden;
   overflow-y: auto;
-  /* a long card scrolls inside the window with a thin bar, like the left list (James, 2 Dec) */
+  /* a long card scrolls inside the window with a thin bar, like the left list (James, 2 Dec); never sideways (3 Dec) */
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: rgb(255 255 255 / 22%) transparent;
@@ -3888,52 +3889,123 @@ button.dm-describe__chip:hover {
     transform: translateY(10px);
   }
 }
-/* the witch: from just past the left tomb (157 wide) to just before the right one (170 wide) */
+/* the witch: from just past the left tomb (157 wide) to just before the right one (170 wide). Animated the way Rive
+   animators work (James, 3 Dec): she eases out of each stop and into the next; leans into the glide as she picks up speed
+   and straightens as she slows; leans back to brake before each turn; the turn squashes through edge-on and overshoots a
+   little; and under it all she bobs and, a beat behind, rocks on the broom (follow-through). One 22 s loop. */
 .dm-haunt__witch {
   position: absolute;
   bottom: 22px;
   left: 150px;
   display: block;
-  animation: dm-witch-glide 22s ease-in-out infinite;
+  animation: dm-witch-glide 22s linear infinite;
+}
+.dm-haunt__turn,
+.dm-haunt__lean,
+.dm-haunt__float,
+.dm-haunt__rock {
+  display: block;
 }
 .dm-haunt__turn {
-  display: block;
-  animation: dm-witch-turn 22s ease-in-out infinite;
+  animation: dm-witch-turn 22s linear infinite;
+}
+.dm-haunt__lean {
+  transform-origin: 50% 60%;
+  animation: dm-witch-lean 22s linear infinite;
 }
 .dm-haunt__float {
-  display: block;
   animation: dm-witch-float 2.6s ease-in-out infinite alternate;
 }
-.dm-haunt__float img {
+.dm-haunt__rock {
+  transform-origin: 50% 40%;
+  animation: dm-witch-rock 2.6s ease-in-out -0.65s infinite alternate;
+}
+.dm-haunt__rock img {
   display: block;
 }
+/* each crossing eases out of the stop and into the next (slow, fast, slow) */
 @keyframes dm-witch-glide {
   0%,
   4% {
     translate: 0 0;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
   }
   44%,
   54% {
     translate: calc(100vw - 150px - 170px - 96px - 16px) 0;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
   }
   94%,
   100% {
     translate: 0 0;
   }
 }
-/* she faces where she goes: right, turns at the right tomb, left, turns at the left tomb */
+/* forward into the glide, upright as she arrives, back a touch to brake, then upright for the turn */
+@keyframes dm-witch-lean {
+  0%,
+  4% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+  14%,
+  30% {
+    transform: rotate(7deg);
+    animation-timing-function: ease-in-out;
+  }
+  41% {
+    transform: rotate(-4deg);
+    animation-timing-function: ease-in-out;
+  }
+  45%,
+  54% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+  64%,
+  80% {
+    transform: rotate(7deg);
+    animation-timing-function: ease-in-out;
+  }
+  91% {
+    transform: rotate(-4deg);
+    animation-timing-function: ease-in-out;
+  }
+  95%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+/* she faces where she goes; each turn squashes through edge-on, a little taller, and overshoots before it settles */
 @keyframes dm-witch-turn {
   0%,
   45% {
-    transform: scaleX(1);
+    transform: scale(1, 1);
+    animation-timing-function: ease-in;
   }
-  49%,
+  46.6% {
+    transform: scale(0.08, 1.06);
+    animation-timing-function: ease-out;
+  }
+  48.2% {
+    transform: scale(-1.08, 0.98);
+    animation-timing-function: ease-in-out;
+  }
+  49.4%,
   95% {
-    transform: scaleX(-1);
+    transform: scale(-1, 1);
+    animation-timing-function: ease-in;
   }
-  99%,
+  96.6% {
+    transform: scale(-0.08, 1.06);
+    animation-timing-function: ease-out;
+  }
+  98.2% {
+    transform: scale(1.08, 0.98);
+    animation-timing-function: ease-in-out;
+  }
+  99.4%,
   100% {
-    transform: scaleX(1);
+    transform: scale(1, 1);
   }
 }
 @keyframes dm-witch-float {
@@ -3944,11 +4016,22 @@ button.dm-describe__chip:hover {
     transform: translateY(-10px);
   }
 }
+/* the rock follows the bob a quarter beat late */
+@keyframes dm-witch-rock {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .dm-haunt__ghost,
   .dm-haunt__witch,
   .dm-haunt__turn,
+  .dm-haunt__lean,
   .dm-haunt__float,
+  .dm-haunt__rock,
   .dm-haunt__body,
   .dm-haunt__eyes {
     animation: none !important;
@@ -6524,6 +6607,21 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   outline: none;
   cursor: default;
 }
+.dm-menu--floating {
+  position: fixed;
+  z-index: 1000;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.dm-menu--floating:has(.dm-menu--sub) {
+  overflow: visible;
+}
+.dm-menu__anchor {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
 .dm-menu__item {
   display: flex;
   align-items: center;
@@ -6566,12 +6664,7 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 .dm-objcard__putwrap > .dm-objcard__replace {
   width: 100%;
 }
-/* its menu opens from the button's right edge, leftwards, so it stays inside the panel, which scrolls and so clips what
-   pokes out (James, 3 Dec: the path names were cut off) */
-.dm-objcard__putwrap > .dm-menu {
-  right: 0;
-  left: auto !important;
-}
+
 .dm-groupcard__group {
   margin-bottom: 8px;
 }
@@ -6803,9 +6896,7 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   outline-offset: 1px;
 }
 /* the scene name's right-click menu (Rename, Delete scene) takes clicks though the label does not */
-.dm-stage__label .dm-menu {
-  pointer-events: auto;
-}
+
 
 /* typing into a text on the canvas (James, 2 Dec): the words in their own look, a thin purple line round them */
 .dm-texteditor {

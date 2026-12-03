@@ -11,9 +11,10 @@ const GHOSTS: readonly { top: string; size: number; opacity: number; seconds: nu
 /**
  * The start page's haunting (James, 2 Dec): faint ghost silhouettes drifting across the sky, and a witch in a pointed hat
  * floating along the bottom from the left tomb to the right one; she turns, floats back, turns again and goes again.
- * Decoration only: never in the way of a click, and still with reduced motion.
+ * Decoration only: never in the way of a click, and still with reduced motion. `witch`: the witch too (the start page);
+ * the editor has the ghosts alone (James, 3 Dec).
  */
-export function Haunting() {
+export function Haunting({ witch: withWitch = true }: { witch?: boolean } = {}) {
   return (
     <div className="dm-haunt" aria-hidden="true">
       {GHOSTS.map((g, i) => (
@@ -25,13 +26,19 @@ export function Haunting() {
           <Ghost blinkDelay={-i * 1.3} />
         </span>
       ))}
-      <span className="dm-haunt__witch">
-        <span className="dm-haunt__turn">
-          <span className="dm-haunt__float">
-            <img src={witch} alt="" width={96} height={74} draggable={false} />
+      {withWitch ? (
+        <span className="dm-haunt__witch">
+          <span className="dm-haunt__turn">
+            <span className="dm-haunt__lean">
+              <span className="dm-haunt__float">
+                <span className="dm-haunt__rock">
+                  <img src={witch} alt="" width={96} height={74} draggable={false} />
+                </span>
+              </span>
+            </span>
           </span>
         </span>
-      </span>
+      ) : null}
     </div>
   )
 }

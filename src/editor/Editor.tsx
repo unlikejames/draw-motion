@@ -17,6 +17,7 @@ import { usePlaybackFollowsMotion } from "./playback";
 import { ResultStage } from "./stage/ResultStage";
 import { useApplyVersion } from "./stage/useVersion";
 import { NightSky } from "./sky/NightSky";
+import { Haunting } from "../app/start/Haunting";
 import type { Rect } from "./sky/shootingStar";
 import { useEditorStoreApi } from "../store/StoreContext";
 import type { Scene } from "../render/scene";
@@ -101,6 +102,8 @@ export function Editor({
         <div className="dm-editor" style={uiScaleStyle() as CSSProperties}>
           <div className="dm-grid" ref={gridRef} aria-hidden="true" />
           <NightSky getObstacles={getObstacles} />
+          {/* the start page's ghosts drift behind the editor too, without the witch (James, 3 Dec) */}
+          <Haunting witch={false} />
           <img
             className="dm-graveyard"
             src={graveyard}
