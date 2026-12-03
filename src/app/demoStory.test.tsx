@@ -56,7 +56,7 @@ describe('demo story: Reel, Fresh kicks, swap the shoe, export MP4', () => {
     // 3. Export: the popover, then the window; MP4 at 1080 x 1920
     fireEvent.click(screen.getByRole('button', { name: 'Export' }))
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Export video' })).getByRole('button', { name: 'Export 1 scene' }))
-    expect(screen.getByText('1080 × 1920 px')).toBeTruthy()
+    expect(screen.getByText('1080 × 1920')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
     // the done window: her video and its spec sheet
     expect(await screen.findByRole('button', { name: 'Download MP4' })).toBeTruthy()

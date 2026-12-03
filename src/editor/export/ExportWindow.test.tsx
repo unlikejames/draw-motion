@@ -69,17 +69,20 @@ function setup(scenes: { scene: Scene; name: string }[], deps = fakeDeps(), ids?
 }
 
 describe('Export window settings (Figma 09, R9.1)', () => {
-  it('shows "Export <scene name>", Format, Size from the Scene panel, Frame rate, Quality with the expected size, Cancel and Export MP4', async () => {
+  it("James's window (602:5624): the scene playing, its name, Size, Format, Frame rate and Quality switches, the expected size and Export MP4", async () => {
     setup([{ scene: once, name: 'Intro' }])
-    expect(screen.getByRole('heading', { name: 'Export Intro' })).toBeTruthy()
-    // its own class: ".dm-export" is the top bar's Export button
-    expect(screen.getByRole('dialog').className).toBe('dm-exportwin dm-window')
+    expect(screen.getByRole('heading', { name: 'Intro' })).toBeTruthy()
+    // its own class: ".dm-export" is the top bar's Export button; the same frame as the done window
+    expect(screen.getByRole('dialog').className).toBe('dm-exportwin dm-exportwin--done dm-exportwin--settings dm-window')
+    expect(screen.getByRole('img', { name: 'Preview of your video' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^(Pause|Play) the preview$/ })).toBeTruthy()
+    expect([...document.querySelectorAll('.dm-done__row dt')].map((d) => d.textContent)).toEqual(['Size', 'Format', 'Frame rate', 'Quality'])
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull() // the x closes it
     for (const g of ['Format', 'Frame rate', 'Quality']) expect(screen.getByRole('radiogroup', { name: g })).toBeTruthy()
     expect(screen.getByRole('radio', { name: 'MP4 video' }).getAttribute('aria-checked')).toBe('true')
     expect(screen.getByRole('radio', { name: '30 fps' }).getAttribute('aria-checked')).toBe('true')
     expect(screen.getByRole('radio', { name: 'High' }).getAttribute('aria-checked')).toBe('true')
-    expect(screen.getByText('1080 × 1920 px')).toBeTruthy()
-    expect(screen.getByText('Reel 9:16, from Scene panel')).toBeTruthy()
+    expect(screen.getByText('1080 × 1920')).toBeTruthy()
     expect(screen.getByText(/^About \d+ (MB|KB)$/)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Export MP4' })).toBeTruthy()
     fireEvent.click(screen.getByRole('radio', { name: 'GIF' }))
@@ -93,12 +96,11 @@ describe('Export window settings (Figma 09, R9.1)', () => {
     expect((screen.getByRole('radio', { name: 'MP4 video' }) as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it('the x, Cancel and Escape close it', () => {
+  it('the x and Escape close it', () => {
     const { onClose } = setup([{ scene: once, name: 'Intro' }])
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
-    expect(onClose).toHaveBeenCalledTimes(3)
+    expect(onClose).toHaveBeenCalledTimes(2)
   })
 })
 
@@ -213,7 +215,7 @@ describe('rendering and done (Figma 09b, 09c; R9.3, R9.4)', () => {
     const deps = fakeDeps()
     const two = { ...once, paths: [makePath({ id: 'x' }), makePath({ id: 'y' })] }
     const { save } = setup([{ scene: once, name: 'Intro' }, { scene: two, name: 'Big sale' }], deps, undefined, (st) => st.getState().toggleHidden('y')) // on the canvas now: Big sale
-    expect(screen.getByRole('heading', { name: 'Export 2 scenes' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: '2 scenes' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
     expect(await screen.findByRole('button', { name: 'Download 2 MP4s' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Download 2 MP4s' }))
@@ -225,7 +227,7 @@ describe('rendering and done (Figma 09b, 09c; R9.3, R9.4)', () => {
     const deps = fakeDeps()
     const { store } = setup([{ scene: once, name: 'Intro' }, { scene: once, name: 'Two' }], deps, ['scene-1'])
     void store
-    expect(screen.getByRole('heading', { name: 'Export Intro' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Intro' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
     await screen.findByRole('button', { name: 'Download MP4' })
     expect(deps.drawn).toHaveLength(1)
@@ -296,7 +298,7 @@ describe('opened from the Export popover', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Export' }))
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Export video' })).getByRole('button', { name: 'Export 1 scene' }))
-    expect(screen.getByRole('heading', { name: 'Export Scene 1' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Scene 1' })).toBeTruthy()
     // opening focuses the window itself, not its first button, so no ring shows until Tab
     const win = screen.getByRole('dialog', { name: 'Export Scene 1' })
     expect(document.activeElement).toBe(win)
@@ -324,7 +326,7 @@ describe('opened from the Export popover', () => {
     expect(within(pop).getByRole('checkbox', { name: 'James' })).toBeTruthy()
     expect(within(pop).getByRole('checkbox', { name: 'Scene 1' })).toBeTruthy()
     fireEvent.click(within(pop).getByRole('button', { name: 'Export 1 scene' }))
-    expect(screen.getByRole('heading', { name: 'Export James' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'James' })).toBeTruthy()
     const plan = { width: 2, height: 2, fps: 30, loops: 1, lapMs: 1, durationMs: 1, frameCount: 1 }
     expect(fileNameFor(plan, 'mp4', sceneDisplayName('James', 2), true)).toBe('james-draw-motion-2x2-30fps.mp4')
     expect(fileNameFor(plan, 'mp4', sceneDisplayName('Scene 1', 0), true)).toBe('scene-1-draw-motion-2x2-30fps.mp4')
