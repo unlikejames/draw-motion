@@ -211,8 +211,8 @@ export function PutOnPathButton({ object }: { object: MotionObject }) {
   const [open, setOpen] = useState(false)
   if (!spot) return null
   const items: MenuItem[] = [
-    ...pathChoices(store).map((p) => ({ label: p.name, onSelect: () => putObjectOnPath(store, object.id, p.id) })),
-    { label: 'Draw a new path', separated: true, onSelect: () => drawPathFor(store, object.id) },
+    ...pathChoices(store).map((p) => ({ label: p.name, pathPoints: p.points, onSelect: () => putObjectOnPath(store, object.id, p.id) })),
+    { label: 'Draw a new path', separated: true, newPath: true, onSelect: () => drawPathFor(store, object.id) },
   ]
   return (
     <span className="dm-objcard__putwrap">

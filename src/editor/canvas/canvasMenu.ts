@@ -35,8 +35,8 @@ export function canvasMenu(api: Api, at: Point, addImage: (at: Point) => void): 
   if (object) {
     const spot = isOnTheSpot(api, object.id)
     const paths: MenuItem[] = [
-      ...pathChoices(api, object.pathId).map((p) => ({ label: p.name, onSelect: () => putObjectOnPath(api, object.id, p.id) })),
-      { label: 'Draw a new path', separated: true, onSelect: () => drawPathFor(api, object.id) },
+      ...pathChoices(api, object.pathId).map((p) => ({ label: p.name, pathPoints: p.points, onSelect: () => putObjectOnPath(api, object.id, p.id) })),
+      { label: 'Draw a new path', separated: true, newPath: true, onSelect: () => drawPathFor(api, object.id) },
     ]
     const items: MenuItem[] = []
     if (object.kind === 'group') items.push({ label: 'Ungroup', onSelect: () => ungroupSelection(api, object.id) })
@@ -49,7 +49,7 @@ export function canvasMenu(api: Api, at: Point, addImage: (at: Point) => void): 
     const items: MenuItem[] = []
     if (canGroup(api)) items.push({ label: 'Group', onSelect: () => groupSelection(api) })
     const paths = pathChoices(api).filter((p) => !s.selectedPathIds.includes(p.id))
-    if (paths.length > 0) items.push({ label: 'Put on a path', submenu: paths.map((p) => ({ label: p.name, onSelect: () => putSelectionOnPath(api, p.id) })) })
+    if (paths.length > 0) items.push({ label: 'Put on a path', submenu: paths.map((p) => ({ label: p.name, pathPoints: p.points, onSelect: () => putSelectionOnPath(api, p.id) })) })
     return [...items, remove(api)]
   }
 

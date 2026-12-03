@@ -6704,6 +6704,28 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 .dm-menu__item--active {
   background: var(--dm-accent);
 }
+/* a path in a menu: its drawing beside its name, as in the Paths list (James, 3 Dec) */
+.dm-menu__item--path {
+  height: 44px;
+  padding: 0 6px;
+}
+.dm-menu__newpath {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 32px;
+  box-sizing: border-box;
+  border: 1.5px dashed rgb(255 255 255 / 30%);
+  border-radius: 8px;
+  color: rgb(255 255 255 / 80%);
+}
+.dm-menu__pathrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
 .dm-menu__item--danger {
   color: #f87171;
 }

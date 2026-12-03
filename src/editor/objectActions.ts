@@ -28,9 +28,9 @@ export function isOnTheSpot(api: Api, objectId: string): boolean {
 }
 
 /** The paths an object can be put on: every real path (not the spot ones), with its name as the Paths list shows it. */
-export function pathChoices(api: Api, except?: string): { id: string; name: string }[] {
+export function pathChoices(api: Api, except?: string): { id: string; name: string; points: readonly Point[] }[] {
   const paths = api.getState().document.paths
-  return paths.flatMap((p) => (p.spot || p.id === except ? [] : [{ id: p.id, name: pathName(p, pathNumberIndex(paths, p)) }]))
+  return paths.flatMap((p) => (p.spot || p.id === except ? [] : [{ id: p.id, name: pathName(p, pathNumberIndex(paths, p)), points: p.points }]))
 }
 
 export function putObjectOnPath(api: Api, objectId: string, pathId: string): void {
