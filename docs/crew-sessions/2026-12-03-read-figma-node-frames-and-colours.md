@@ -6261,7 +6261,7 @@ One thing I missed last time: the cauldron's preview box is still #292524, the s
 ## User — 2026-11-27T14:13:01.694498+00:00
 
 After the cauldron glow is committed, two things:
-1. Set this project's git identity (repo-local only, not global): git config user.name "unlikejames" and git config user.email "[my email]". Vercel blocks deploys whose commit author isn't linked to my GitHub, and the current commits are signed [my Mac]. Make sure the glow commit itself uses the new email (if it was already committed with the old one, amend just its author: git commit --amend --reset-author --no-edit, nothing else).
+1. Set this project's git identity (repo-local only, not global): git config user.name "unlikejames" and git config user.email "firstjamesnduka@gmail.com". Vercel blocks deploys whose commit author isn't linked to my GitHub, and the current commits are signed [my Mac]. Make sure the glow commit itself uses the new email (if it was already committed with the old one, amend just its author: git commit --amend --reset-author --no-edit, nothing else).
 2. I approve a push: git push origin spec4-objects-scenes-export. No force, no merge into main, no pull request. Confirm origin matches local and report the last commit's author email.
 Don't delete anything.
 
@@ -6279,12 +6279,12 @@ Both are done: the repo now uses your GitHub identity, and the push worked.
 
 | Check | Result |
 |---|---|
-| Identity (this repo only) | `unlikejames` <[my email]> |
+| Identity (this repo only) | `unlikejames` <firstjamesnduka@gmail.com> |
 | Global git settings | not changed |
 | Glow commit | author changed only, now `e024df2` (was `ab42fdf`) |
 | Push | `f9ce631..e024df2`, no force, merge or pull request |
 | Local and origin | both `e024df2` |
-| Last commit's author email | [my email] |
+| Last commit's author email | firstjamesnduka@gmail.com |
 
 Changing the glow commit's author was safe, because it had not been pushed yet.
 
@@ -6424,7 +6424,7 @@ It is now #36312F, one step lighter than the window. I saw it during a real expo
 |---|---|
 | Push | `e024df2..f0e402b`, 2 commits, no force, merge or pull request |
 | Local and origin | both `f0e402b` |
-| Author of both commits | [my email] |
+| Author of both commits | firstjamesnduka@gmail.com |
 
 [STEERING steer-eada9fa3-b01d-40a2-9492-bc226d8a8a2f: Ran the blocked grep again after the write, then added the store import.]
 [STEERING steer-cd1cd868-da77-40e6-a38f-03f3024e46b1: Ran the blocked grep again after the write, then pointed Skip at the clean-up.]
@@ -6572,7 +6572,7 @@ Standing rules:
 - Respect reduced motion.
 - Docs after each task: `docs/BUILD_LOG.md`, `docs/DECISIONS.md`, `docs/VISUAL_CHECK.md`, `docs/CHALLENGES.md`, and `docs/KIRO_USAGE.md` (for any `.kiro/` change, keeping the counts at the top correct). Never delete earlier entries. Never write lines in James's voice.
 - Reply style: "Answer Only" (short, tables, words a child knows, at most 12 words a sentence). End with [OPTIONS:] only when there is an ask.
-- Git identity is repo-local: `unlikejames` / `[my email]`.
+- Git identity is repo-local: `unlikejames` / `firstjamesnduka@gmail.com`.
 
 ## Decisions
 - **Done window v3 (Job 1, pushed):**
@@ -6660,7 +6660,7 @@ Standing rules:
 
 ## Status
 Done:
-- Job 1: Export done v3 (`1744641`) and James's redesign (`4349654`), both pushed. Origin matches local at 4349654. Author [my email].
+- Job 1: Export done v3 (`1744641`) and James's redesign (`4349654`), both pushed. Origin matches local at 4349654. Author firstjamesnduka@gmail.com.
 - Job 2: branch `spec5-ai-setup` created; spec written (requirements R1-R7, design, tasks 1-8, all unticked); `src/ai/recipe.ts` and `src/ai/recipe.test.ts` written (not yet run).
 
 Now: Job 2 task 1. Run `npx vitest run src/ai/recipe.test.ts` and fix any failures.
@@ -6699,7 +6699,7 @@ Blocked: the Figma asset URLs (figma.com) time out from the shell. Use `use_figm
 - user: remove the rule line; sizes snap to 200-3840 → agent: `snapSide`, `f9ce631`.
 - user: approve push → agent: pushed `ace0ec7..f9ce631`.
 - user: cauldron glow breathes 2.4s → agent: `dm-glow-breathe` / `dm-glow-deepen`, `ab42fdf`.
-- user: set repo-local git identity unlikejames / [my email], amend the glow commit, push → agent: `e024df2` pushed.
+- user: set repo-local git identity unlikejames / firstjamesnduka@gmail.com, amend the glow commit, push → agent: `e024df2` pushed.
 - user: tour shows all 5 steps on a blank canvas (starter Arc); remove the preset tile tooltips → agent: `62a147b`.
 - user: tour clean-up of the starter Arc on Skip/Done with no undo step; cauldron box #36312F; push → agent: `forgetPath`, `f0e402b` pushed.
 - user: JOB 1 Export done v3 (363:9392) + push; JOB 2 Spec 5 Describe it on local branch spec5-ai-setup → agent: built `ExportDone.tsx`/`doneInfo.ts`, `1744641` pushed; created spec5-ai-setup; read the Figma frames.
