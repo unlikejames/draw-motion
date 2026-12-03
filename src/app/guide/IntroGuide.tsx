@@ -55,10 +55,14 @@ export function IntroGuide({ onDone }: { onDone: () => void }) {
     const products = [...el.querySelectorAll<HTMLElement>('.dm-welcome__product')]
     const price = el.querySelector<HTMLElement>('.dm-welcome__price')
     const rise = el.querySelector<HTMLElement>('.dm-welcome__rise')
+    const arcDraw = el.querySelector<SVGRectElement>('.dm-welcome__arcdraw')
     const start = performance.now()
     let frame = 0
     const draw = (now: number) => {
       const f = welcomeFrame(now - start, reduced)
+      // reduced motion: the whole arc is there and simply fades in
+      arcDraw?.setAttribute('width', String(reduced ? 520 : Math.round(f.arc * 520)))
+      if (reduced) arcDraw?.parentElement?.parentElement?.setAttribute('opacity', String(f.arc))
       f.products.forEach((p, i) => {
         const node = products[i]
         if (!node) return
@@ -113,7 +117,11 @@ export function IntroGuide({ onDone }: { onDone: () => void }) {
         <div className="dm-welcome__art" ref={art} aria-hidden="true">
           <svg className="dm-welcome__paths" width="520" height="300" viewBox="0 0 520 300" fill="none">
             {/* the products' arc (a true circle), the price line's path (the whole width) and the words' path (up from below) */}
-            <path d={ARC_PATH} strokeWidth="2.5" strokeDasharray="8 8" />
+            {/* the arc draws itself left to right as the card opens: a clip that widens over it */}
+            <clipPath id="dm-welcome-arc-draw">
+              <rect className="dm-welcome__arcdraw" x="0" y="0" width="0" height="300" />
+            </clipPath>
+            <path d={ARC_PATH} strokeWidth="2.5" strokeDasharray="8 8" clipPath="url(#dm-welcome-arc-draw)" />
             <path d={PRICE_PATH} strokeWidth="2" strokeDasharray="6 7" />
             <path d={RISE_PATH} strokeWidth="2" strokeDasharray="6 7" />
           </svg>

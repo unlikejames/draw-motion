@@ -6,7 +6,7 @@ import { createFakeCtx } from '../../render/testCtx'
 import { StartScreen } from '../start/StartScreen'
 import { GUIDE_KEY, hasSeen, markSeen } from './guideMemory'
 import { IntroGuide, WELCOME, WELCOME_PRODUCTS } from './IntroGuide'
-import { ARC, ARC_PATH, ART, LOOP_MS, PRICE_PATH, TILE, arcPoint, welcomeFrame } from './welcomeMotion'
+import { ARC, ARC_PATH, ART, INTRO_MS, LOOP_MS, PRICE_PATH, TILE, arcPoint, welcomeFrame } from './welcomeMotion'
 
 beforeEach(() => {
   const { ctx } = createFakeCtx()
@@ -79,7 +79,7 @@ describe('welcome card (James, 3 Dec; Figma 586:12041), one card in place of the
   })
 
   it('the arc is a true circle and every product sits exactly on it, at every moment of the loop', () => {
-    for (let ms = 0; ms < LOOP_MS; ms += 137) {
+    for (let ms = 0; ms < INTRO_MS + LOOP_MS; ms += 137) {
       for (const p of welcomeFrame(ms).products) expect(Math.hypot(p.x - ARC.cx, p.y - ARC.cy)).toBeCloseTo(ARC.r, 6)
     }
     // the four on the card rest left to right, mirror images about the middle, and inside the art
@@ -92,24 +92,48 @@ describe('welcome card (James, 3 Dec; Figma 586:12041), one card in place of the
 
   it('the price line spans the whole width; the price comes in from the left and leaves to the right', () => {
     expect(PRICE_PATH).toBe('M-20 34H540')
-    expect(welcomeFrame(0).price.x).toBeLessThan(-300)
-    expect(welcomeFrame(2500).price.x).toBeCloseTo(0, 3)
-    expect(welcomeFrame(6000).price.x).toBeGreaterThan(300)
+    expect(welcomeFrame(INTRO_MS).price.x).toBeLessThan(-300)
+    expect(welcomeFrame(INTRO_MS + 2500).price.x).toBeCloseTo(0, 3)
+    expect(welcomeFrame(INTRO_MS + 6000).price.x).toBeGreaterThan(300)
   })
 
   it('one loop, over and over: the same frame every 7.5 s', () => {
-    expect(welcomeFrame(1234)).toEqual(welcomeFrame(1234 + LOOP_MS * 3))
+    expect(welcomeFrame(INTRO_MS + 1234)).toEqual(welcomeFrame(INTRO_MS + 1234 + LOOP_MS * 3))
+  })
+
+  it('the entry: the arc draws itself, then the products ride in along it, furthest first, and the loop joins with no seam', () => {
+    expect(welcomeFrame(0).arc).toBe(0)
+    expect(welcomeFrame(700).arc).toBeCloseTo(1, 2)
+    // nothing is on the card before the arc starts to fill
+    expect(welcomeFrame(0).products.every((p) => p.opacity === 0)).toBe(true)
+    // mid-entry the products are still travelling: all to the left of where they will rest
+    const mid = welcomeFrame(700).products
+    const end = welcomeFrame(INTRO_MS - 1).products
+    mid.forEach((p, i) => {
+      if (p.opacity > 0) expect(p.x).toBeLessThanOrEqual((end[i]?.x ?? 0) + 1e-6)
+    })
+    // the hand-over: the last entry frame and the first loop frame put every product in the same place
+    const join = welcomeFrame(INTRO_MS).products
+    join.forEach((p, i) => {
+      expect(p.x).toBeCloseTo(end[i]?.x ?? 0, 0)
+      expect(p.y).toBeCloseTo(end[i]?.y ?? 0, 0)
+    })
+    // the price and the words wait for the entry
+    expect(welcomeFrame(INTRO_MS - 1).price.opacity).toBe(0)
   })
 
   it('with Reduce Motion it still plays, but nothing travels: slots dissolve to the next product, words fade in place', () => {
-    const a = welcomeFrame(1000, true)
-    const b = welcomeFrame(2300, true)
+    const a = welcomeFrame(INTRO_MS + 1000, true)
+    const b = welcomeFrame(INTRO_MS + 2300, true)
     const slots = (f: typeof a) => f.products.filter((p) => p.opacity > 0).map((p) => Math.round(p.x))
     // the same four places before and after a swap
     expect(slots(a).sort()).toEqual(slots(b).sort())
-    expect(welcomeFrame(1680, true).products.some((p) => p.opacity < 1)).toBe(true) // mid-dissolve
-    expect(welcomeFrame(2500, true).price.x).toBe(0)
-    expect(welcomeFrame(3000, true).rise.y).toBe(0)
+    expect(welcomeFrame(INTRO_MS + 1680 - 600, true).products.some((p) => p.opacity < 1)).toBe(true) // mid-dissolve
+    expect(welcomeFrame(INTRO_MS + 2500, true).price.x).toBe(0)
+    expect(welcomeFrame(INTRO_MS + 3000, true).rise.y).toBe(0)
+    // its entry fades in where things rest, with no travel
+    const early = welcomeFrame(500, true).products.filter((p) => p.opacity > 0)
+    for (const p of early) expect([1, 2, 3, 4].map((k) => Math.round(arcPoint(k).x))).toContain(Math.round(p.x))
   })
 
   it('the memory survives a broken storage (counts as not seen)', () => {

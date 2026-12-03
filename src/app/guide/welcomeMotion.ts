@@ -59,35 +59,76 @@ export interface WelcomeFrame {
   products: { x: number; y: number; angle: number; opacity: number }[]
   price: { x: number; opacity: number }
   rise: { y: number; opacity: number }
+  /** How much of the arc is drawn, 0 to 1 (it draws itself left to right as the card opens). */
+  arc: number
 }
 
 /**
- * Everything at `ms`. Products step one slot along the arc every STEP_MS. With reduced motion nothing travels: each slot
- * swaps to the next product with a quick dissolve, and the words fade in and out where they rest (Apple: replace motion with
- * a fade, don't just stop).
+ * The entry (James, 3 Dec): the card's promise, acted out. The arc draws itself left to right (ARC_DRAW_MS), then the
+ * products ride in along it from the left, the one with furthest to go leaving first, and settle into place one after
+ * another. At INTRO_MS the loop takes over from exactly where they rest, so there is no seam.
  */
-export function welcomeFrame(ms: number, reduced = false): WelcomeFrame {
-  const t = ((ms % LOOP_MS) + LOOP_MS) % LOOP_MS
-  const step = Math.floor(t / STEP_MS)
-  const into = t - step * STEP_MS
+export const ARC_DRAW_MS = 650
+export const INTRO_MS = 1750
+const RIDE_MS = 1000
+const RIDE_FIRST_MS = 280
+const RIDE_GAP_MS = 110
+/** The loop is joined part-way into its first step, while the products rest after a move. */
+const JOIN_MS = MOVE_MS
+
+/** Where product `i` rests when the loop takes over (slot 0 is off the card). */
+const restSlot = (i: number) => (i + 2) % PRODUCT_COUNT
+
+function loopFrame(t: number, reduced: boolean): WelcomeFrame['products'] {
+  const tt = ((t % LOOP_MS) + LOOP_MS) % LOOP_MS
+  const step = Math.floor(tt / STEP_MS)
+  const into = tt - step * STEP_MS
   const moved = reduced ? 0 : ease(into / MOVE_MS)
   // reduced: fade out over the first 180 ms, swap, fade back in over the next 180 ms
   const dip = reduced ? Math.min(1, Math.abs(into - 180) / 180) : 1
-  const products = Array.from({ length: PRODUCT_COUNT }, (_, i) => {
+  return Array.from({ length: PRODUCT_COUNT }, (_, i) => {
     const slot = reduced ? (i + 1 + step + (into >= 180 ? 1 : 0)) % PRODUCT_COUNT : (i + 1 + step + moved) % PRODUCT_COUNT
     const p = arcPoint(slot)
     return { ...p, opacity: reduced ? (slot === 0 ? 0 : dip) : 1 }
   })
+}
+
+function introProducts(e: number, reduced: boolean): WelcomeFrame['products'] {
+  return Array.from({ length: PRODUCT_COUNT }, (_, i) => {
+    const target = restSlot(i)
+    const p = arcPoint(target)
+    if (target === 0) return { ...p, opacity: 0 }
+    // furthest first: slot 4 leaves at RIDE_FIRST_MS, slot 1 last
+    const start = RIDE_FIRST_MS + (PRODUCT_COUNT - 1 - target) * RIDE_GAP_MS
+    if (reduced) return { ...p, opacity: clamp01((e - start) / 300) }
+    const k = ease((e - start) / RIDE_MS)
+    return { ...arcPoint(target * k), opacity: e < start ? 0 : 1 }
+  })
+}
+
+/**
+ * Everything at `ms` after the card opens. First the entry, then one loop over and over: products step one slot along the
+ * arc every STEP_MS; the price travels its line; "New arrivals" rises. With reduced motion nothing travels: the entry fades
+ * in, each slot swaps to the next product with a quick dissolve, and the words fade in and out where they rest (Apple:
+ * replace motion with a fade, don't just stop).
+ */
+export function welcomeFrame(ms: number, reduced = false): WelcomeFrame {
+  const e = Math.max(0, ms)
+  const arc = reduced ? clamp01(e / 300) : ease(e / ARC_DRAW_MS)
+  const products = e < INTRO_MS ? introProducts(e, reduced) : loopFrame(e - INTRO_MS + JOIN_MS, reduced)
+  const t = e - INTRO_MS
+  if (t < 0) return { products, arc, price: { x: -400, opacity: 0 }, rise: { y: 60, opacity: 0 } }
+  const lt = t % LOOP_MS
   // price: in from the left (0 to 0.9 s), holds, out to the right (4.5 to 5.4 s)
-  const inP = ease(t / 900)
-  const outP = ease((t - 4500) / 900)
+  const inP = ease(lt / 900)
+  const outP = ease((lt - 4500) / 900)
   const price = reduced
-    ? { x: 0, opacity: clamp01(t / 400) * (1 - clamp01((t - 4500) / 400)) }
-    : { x: t < 4500 ? (inP - 1) * 400 : outP * 400, opacity: t < 4500 ? clamp01(t / 300) : 1 - clamp01((t - 4800) / 600) }
+    ? { x: 0, opacity: clamp01(lt / 400) * (1 - clamp01((lt - 4500) / 400)) }
+    : { x: lt < 4500 ? (inP - 1) * 400 : outP * 400, opacity: lt < 4500 ? clamp01(lt / 300) : 1 - clamp01((lt - 4800) / 600) }
   // words: rise 1.0 to 1.8 s, hold, drop 5.8 to 6.6 s
-  const up = ease((t - 1000) / 800)
-  const down = ease((t - 5800) / 800)
-  const shown = t < 5800 ? up : 1 - down
-  const rise = reduced ? { y: 0, opacity: clamp01((t - 1000) / 400) * (1 - clamp01((t - 5800) / 400)) } : { y: (1 - shown) * 60, opacity: shown }
-  return { products, price, rise }
+  const up = ease((lt - 1000) / 800)
+  const down = ease((lt - 5800) / 800)
+  const shown = lt < 5800 ? up : 1 - down
+  const rise = reduced ? { y: 0, opacity: clamp01((lt - 1000) / 400) * (1 - clamp01((lt - 5800) / 400)) } : { y: (1 - shown) * 60, opacity: shown }
+  return { products, arc, price, rise }
 }
