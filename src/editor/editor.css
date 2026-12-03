@@ -1087,14 +1087,21 @@
   width: 18px;
   height: 18px;
 }
+/* Three buttons since Play from start came in (Figma 608:13859, James 3 Dec): 6 apart, the row centred between the reels */
 .dm-bottombar__panel {
   top: 27px;
-  left: 112px;
+  left: 50%;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 6px;
+  transform: translateX(-50%);
 }
-.dm-bottombar__panel > button {
+.dm-bottombar__slot {
+  position: relative;
+  display: block;
+}
+.dm-bottombar__panel > button,
+.dm-bottombar__slot > button {
   position: relative;
   display: flex;
   align-items: center;
@@ -1105,7 +1112,8 @@
 .dm-play {
   padding: 10px;
 }
-.dm-bottombar__panel > button::after {
+.dm-bottombar__panel > button::after,
+.dm-bottombar__slot > button::after {
   content: '';
   position: absolute;
   inset: calc(-2px - var(--dm-hit-extra));
@@ -1116,6 +1124,8 @@
   --h: 44px;
   --icon: 24px;
   --bd: 1px;
+  /* 12 after the words (was 20.7), so all three buttons fit between the reels (Figma 609:2644, James 3 Dec) */
+  --px: 12px;
   border: 1px solid #c9bba8;
   background: var(--dm-cream);
   box-shadow:
@@ -1140,6 +1150,48 @@
   outline: 2px solid var(--dm-white);
   outline-offset: 2px;
 }
+/* Play from start (608:13914): 44 round, cream with the same #C9BBA8 edge and wooden shadows as Create new scene, the round
+   arrow 24 in #44403C */
+.dm-restart {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #c9bba8;
+  border-radius: 100px;
+  background: var(--dm-cream);
+  box-shadow:
+    0 2px 0 #b8a68f,
+    0 3px 2px rgb(13 6 2 / 75%),
+    1px 5px 6px rgb(20 10 3 / 55%),
+    0 9px 14px rgb(20 10 3 / 35%),
+    inset 0 -1px 1px rgb(168 149 124 / 45%),
+    inset 0 1px 1px rgb(255 255 255 / 85%);
+}
+.dm-restart:not(:disabled):hover {
+  background: #a7a19d;
+}
+.dm-restart:not(:disabled):active {
+  background: #857f7b;
+}
+.dm-restart:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.dm-restart:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+/* its tooltip sits above the bar, on hover or keyboard focus */
+.dm-bottombar__tip {
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.dm-bottombar__slot:hover .dm-bottombar__tip,
+.dm-bottombar__slot:has(.dm-restart:focus-visible) .dm-bottombar__tip {
+  display: flex;
+}
+.dm-restart img,
 .dm-new-scene img,
 .dm-play img {
   display: block;

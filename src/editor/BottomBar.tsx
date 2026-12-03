@@ -1,7 +1,10 @@
 import { useCallback, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { useEditorStoreApi } from "../store/StoreContext";
-import { useIsPlaying } from "./playback";
+import { hasMotion, useIsPlaying } from "./playback";
+import { playFromStart } from "./playhead";
+import { useEditor } from "../store/StoreContext";
+import { Tooltip } from "../ui/Tooltip";
 import { PauseIcon } from "./icons";
 import { figma } from "./figma";
 import { NewSceneWindow } from "./NewSceneWindow";
@@ -43,12 +46,13 @@ function WebReel({
 
 /**
  * The wooden bottom bar (Figma 50:1793, 476 x 100): the log with two web reels, "Create new scene"
- * (opens the New scene window) and the round Play button.
+ * (opens the New scene window), Play from start (the round arrow, Figma 608:13859, James 3 Dec) and the round Play button.
  */
 export function BottomBar() {
   const store = useEditorStoreApi();
   // idle (Play, still webs) until an object rides a path
   const playing = useIsPlaying();
+  const motion = useEditor((s) => hasMotion(s.document));
   const leftWeb = useRef<HTMLSpanElement>(null);
   const rightWeb = useRef<HTMLSpanElement>(null);
   useReelSpin(playing, [leftWeb, rightWeb]);
@@ -107,6 +111,22 @@ export function BottomBar() {
             <img className="dm-pill__icon" src={figma.bar.filmstrip} alt="" width={24} height={24} />
             <span className="dm-pill__label">Create new scene</span>
           </button>
+          {/* Play from start (James, 3 Dec): back to the beginning and playing; cream like Create new scene, so Play stays
+              the one indigo button. Nothing to play: it rests disabled. */}
+          <span className="dm-bottombar__slot">
+            <button
+              type="button"
+              className="dm-restart"
+              aria-label="Play from start"
+              aria-describedby="dm-tip-play-from-start"
+              aria-keyshortcuts="Home Backslash"
+              disabled={!motion}
+              onClick={playFromStart}
+            >
+              <img src={figma.bar.restart} alt="" width={24} height={24} />
+            </button>
+            <Tooltip className="dm-bottombar__tip" id="dm-tip-play-from-start" text="Play from start" keys={["Home", "\\"]} />
+          </span>
           <button
             type="button"
             className="dm-play"

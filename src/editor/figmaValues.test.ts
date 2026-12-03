@@ -137,15 +137,17 @@ describe('values copied from Figma', () => {
     expect(rule('.dm-bottombar')).toMatch(/bottom:\s*10px/)
   })
 
-  it('bottom bar 50:1793: 476 x 100, dark rim 485 wide, Create new scene at 112,27 with 14 gap', () => {
+  it('bottom bar 50:1793: 476 x 100, dark rim 485 wide, the buttons centred at 27 down, 6 apart', () => {
     const r = rule('.dm-bottombar')
     expect(r).toMatch(/width:\s*476px/)
     expect(r).toMatch(/height:\s*100px/)
     expect(rule('.dm-bottombar__rim')).toMatch(/width:\s*485px/)
     const p = rule('.dm-bottombar__panel')
     expect(p).toMatch(/top:\s*27px/)
-    expect(p).toMatch(/left:\s*112px/)
-    expect(p).toMatch(/gap:\s*14px/)
+    // three buttons since Play from start (608:13859, James 3 Dec): 6 apart, centred between the reels
+    expect(p).toMatch(/left:\s*50%/)
+    expect(p).toMatch(/transform:\s*translateX\(-50%\)/)
+    expect(p).toMatch(/gap:\s*6px/)
     expect(rule('.dm-reel')).toMatch(/width:\s*72px/)
   })
 

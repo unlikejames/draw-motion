@@ -28,7 +28,7 @@ import { paintPreview, pausePaths } from './paintPreview'
 import { LABEL_SPACE, ZOOM_STEP, fitView, gridValues, panBy, zoomAt, wheelFactor } from './view'
 import { sceneToScreen } from './view'
 import type { Box, View } from './view'
-import { setPlayhead } from '../playhead'
+import { PLAY_FROM_START, isPlayFromStartKey, setPlayhead } from '../playhead'
 import { objectAt } from '../draw/objectHit'
 import { LinesSwitch } from './LinesSwitch'
 import { setSceneFocused, useSceneFocused } from '../sceneFocus'
@@ -248,6 +248,28 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [playing, draw, showTime])
+  // Play from start (the round arrow, Home or \\): back to 0 and playing, whether it was playing or paused
+  useEffect(() => {
+    const onStart = () => {
+      if (!hasMotion(storeApi.getState().document)) return
+      timeRef.current = 0
+      draw()
+      showTime()
+      storeApi.getState().setPlaying(true)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target instanceof Element ? e.target : document.body
+      if (e.repeat || isTyping(target as never) || !isPlayFromStartKey(e)) return
+      e.preventDefault()
+      onStart()
+    }
+    window.addEventListener(PLAY_FROM_START, onStart)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener(PLAY_FROM_START, onStart)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [storeApi, draw, showTime])
   // nothing to animate: the clock rests at 00:00
   useEffect(() => {
     if (!motion) {

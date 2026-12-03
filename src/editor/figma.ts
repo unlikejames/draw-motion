@@ -1,6 +1,8 @@
 // Every picture here was exported from the Figma file (S7xg55ZnXUHVwIZBs4BHq8) with get_design_context.
 // Never draw a replacement by hand: export it from Figma and add it here.
 import barFilmstrip from './assets/figma/bar-filmstrip.svg'
+// the round arrow of Play from start (Figma 608:13859, drawn for it on 3 Dec)
+import barRestart from './assets/figma/bar-restart.svg'
 import barLog from './assets/figma/bar-log.webp'
 import barPlay from './assets/figma/bar-play.svg'
 import barTwig1 from './assets/figma/bar-twig-1.png'
@@ -43,7 +45,7 @@ import topRocket from './assets/figma/top-rocket.svg'
 import topUndo from './assets/figma/top-undo.svg'
 
 export const figma = {
-  bar: { filmstrip: barFilmstrip, log: barLog, play: barPlay, twig1: barTwig1, twig2: barTwig2 },
+  bar: { filmstrip: barFilmstrip, log: barLog, play: barPlay, restart: barRestart, twig1: barTwig1, twig2: barTwig2 },
   eye: { open: eyeOpen, closed: eyeClosed, openMuted: eyeOpenMuted, closedMuted: eyeClosedMuted },
   spookySticker,
   emptyPathsBg,

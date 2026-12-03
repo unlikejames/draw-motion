@@ -117,3 +117,38 @@ describe('playback only runs when something rides a path', () => {
     expect(playButton().getAttribute('aria-label')).toBe('Pause')
   })
 })
+
+describe('Play from start (the round arrow left of Play, Figma 608:13859, James 3 Dec)', () => {
+  const restart = () => screen.getByRole('button', { name: 'Play from start' }) as HTMLButtonElement
+  it('sits just before Play, with a tooltip naming Home and \\ as its keys', () => {
+    setup({ ...withPath(), objects: [star] })
+    const buttons = [...document.querySelectorAll('.dm-bottombar button')].map((b) => b.getAttribute('aria-label') ?? b.textContent)
+    expect(buttons).toEqual(['Create new scene', 'Play from start', 'Pause'])
+    expect(restart().getAttribute('aria-keyshortcuts')).toBe('Home Backslash')
+    const tip = document.getElementById('dm-tip-play-from-start')
+    expect(tip?.textContent).toBe('Play from start Home \\')
+    expect([...(tip?.querySelectorAll('kbd') ?? [])].map((k) => k.textContent)).toEqual(['Home', '\\'])
+  })
+
+  it('nothing to play: it rests disabled', () => {
+    setup(withPath())
+    expect(restart().disabled).toBe(true)
+  })
+
+  it('paused halfway: it goes back to 00:00 and plays; Home and \\ do the same', () => {
+    const store = setup({ ...withPath(), objects: [star] })
+    store.getState().setPlaying(false)
+    fireEvent.click(restart())
+    expect(store.getState().playing).toBe(true)
+    expect(readout().textContent?.startsWith('00:00')).toBe(true)
+    for (const key of ['Home', '\\']) {
+      store.getState().setPlaying(false)
+      fireEvent.keyDown(window, { key })
+      expect(store.getState().playing).toBe(true)
+    }
+    // not while typing, and not with Cmd or Ctrl
+    store.getState().setPlaying(false)
+    fireEvent.keyDown(window, { key: 'Home', metaKey: true })
+    expect(store.getState().playing).toBe(false)
+  })
+})

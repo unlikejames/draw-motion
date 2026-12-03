@@ -1,9 +1,10 @@
+import { Fragment } from 'react'
 export interface TooltipProps {
   /** Ties the tooltip to its control (`aria-describedby`). */
   id: string
   text: string
-  /** A keyboard shortcut, shown dimmer after the text ("⌘Z", "P"). */
-  keys?: string
+  /** A keyboard shortcut, shown dimmer after the text ("⌘Z", "P"); several when there is more than one key for it. */
+  keys?: string | readonly string[]
   /** Where it sits and when it shows; set by the control that owns it. */
   className?: string
 }
@@ -17,8 +18,12 @@ export function Tooltip({ id, text, keys, className }: TooltipProps) {
     <span className={className ? `dm-tip ${className}` : 'dm-tip'} role="tooltip" id={id}>
       <span className="dm-tip__text">{text}</span>
       {/* the space is read out between text and keys; the flex gap draws the 6 px */}
-      {keys ? ' ' : null}
-      {keys ? <kbd className="dm-tip__keys">{keys}</kbd> : null}
+      {(typeof keys === 'string' ? [keys] : keys ?? []).map((k) => (
+        <Fragment key={k}>
+          {' '}
+          <kbd className="dm-tip__keys">{k}</kbd>
+        </Fragment>
+      ))}
     </span>
   )
 }
