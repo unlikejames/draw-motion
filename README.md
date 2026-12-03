@@ -1,5 +1,7 @@
 # Draw Motion
 
+![Draw Motion: Remember Adobe Flash? Its draw-a-path trick is back, made for sellers.](docs/media/banner.png)
+
 Remember Adobe Flash? Sentenced to death in 2017, gone by 2020. Its draw-a-path trick is back, made for sellers.
 
 With Draw Motion, you can create animated product posts that stop the scroll! You draw a path, drop in your product and
@@ -8,6 +10,16 @@ text, and export a video ready to post. No timeline, no keyframes, no fear.
 **Live app:** https://trydrawmotion.vercel.app (desktop browser; Chrome, Edge or Safari for MP4, Firefox exports a GIF)
 
 Built for [Kiroween 2026](https://kiroween.devpost.com/), Resurrection category.
+
+## See it
+
+<p align="center">
+  <img src="docs/media/welcome.gif" alt="The welcome card: five products ride an arc while a price tag slides in" height="420" />
+  &nbsp;
+  <img src="docs/media/export.png" alt="The Export window: the scene plays on the left, with size, format, frame rate and quality on the right" height="420" />
+</p>
+
+![The editor: three skincare products ride a circle path in the Glow Studio template](docs/media/editor.gif)
 
 ## What it does
 
