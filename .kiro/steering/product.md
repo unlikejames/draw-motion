@@ -11,6 +11,8 @@ It is made for people who freeze at the sight of a timeline: anyone who has open
 
 Pitch: "Draw how it moves, drop in your product, post it. No timeline, no keyframes, no fear."
 
+Kiroween category: Resurrection, "bring your favorite dead technology back to life". Flash's motion guide (draw a line, the object follows it) is the dead technology; Draw Motion reimagines it with today's innovations (browser-made MP4 with WebCodecs, Reel/Post/Wide formats, no timeline) for a real problem and a real audience: small sellers.
+
 ## Who it is for
 - Primary: small sellers who promote on Instagram, TikTok and WhatsApp. They need a short product video, not a timeline, and most find video-editing software intimidating.
 - Secondary: freelancers and designers making quick showreels.

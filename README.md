@@ -11,6 +11,21 @@ text, and export a video ready to post. No timeline, no keyframes, no fear.
 
 Built for [Kiroween 2026](https://kiroween.devpost.com/), Resurrection category.
 
+## Why it's a Resurrection
+
+Adobe Flash is dead technology, and its best idea died with it: the motion guide. Draw a line and the object follows it.
+Draw Motion brings that obsolete trick back to life and reimagines it with today's innovations:
+
+- **Made for today's formats:** Reel 9:16, Post 4:5 and Wide 16:9, for Instagram, TikTok and WhatsApp.
+- **The browser makes the video:** Flash needed a plug-in. Draw Motion makes a real MP4 on your own computer with
+  WebCodecs, in a browser tab. No server, no upload, no account.
+- **No timeline at all:** the path you draw is the whole animation, with feels and pauses instead of keyframes.
+- **Spec-driven development:** designed in Figma first, then specced, built and tested in Kiro Crew.
+
+It solves a real problem for a real audience: small sellers need a moving post that stops the scroll, but most motion
+tools assume a timeline and keyframes. Draw Motion is a complete product, not just a proof of concept: templates, scenes,
+a guided welcome, save and open, and export, working end to end.
+
 ## See it
 
 <p align="center">

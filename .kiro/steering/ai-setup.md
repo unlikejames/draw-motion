@@ -5,7 +5,7 @@ fileMatchPattern: ["server/**", "api/**", "src/ai/**", "src/app/start/**"]
 
 # AI set-up ("Describe it", Spec 5)
 
-> **The next feature, off in this version (James, 2 Dec):** every AI entry point is behind `aiEnabled()` (`src/config.ts`, `VITE_AI_ENABLED=true` turns it on; default off). Keep the code; do not call `/api/setup` or show AI UI while it is off.
+> **An AI setup is the next feature, so it's off in this version (AI_ENABLED). The code and tests are kept for it.** (James, 2 Dec) every AI entry point is behind `aiEnabled()` (`src/config.ts`, `VITE_AI_ENABLED=true` turns it on; default off). Keep the code; do not call `/api/setup` or show AI UI while it is off.
 
 ## The model
 - **Live: Google's Gemini 3.5 Flash Lite** (`gemini-3.5-flash-lite`, the default since 29 Nov evening) through the Gemini API (REST `generateContent`), with structured output (JSON and the plan schema, the `concept` first), thinking level `medium` and `maxOutputTokens` = `PLAN_MAX_TOKENS` + 8,000, because thinking tokens count against it. Gemini 3.5 Flash (low or medium thinking) timed out at 27 s on the free tier. **`SETUP_MODEL` and `SETUP_THINKING` (Vercel environment) switch the model (any `gemini-…` id) and the level (`minimal`, `low`, `medium`, `high`) without a code change**; anything else falls back to the defaults. Every Gemini call logs one line with the model, level, milliseconds and finish reason, and a timeout logs `aborted`.

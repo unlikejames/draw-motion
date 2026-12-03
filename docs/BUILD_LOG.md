@@ -239,5 +239,5 @@
 - 2026-11-29: Default model back to gemini-3.5-flash-lite with medium thinking; SETUP_MODEL and SETUP_THINKING environment overrides; timeout writes its timing line (aborted).
 - 2026-11-30: Designs less safe: hero must ride a moving path (prompt + repair rule), varied beat rhythm (prompt + stand-in), short punchy on-post words (prompt + stand-in); tests.
 - 2026-11-30: Motion playbook in the system prompt (inspiration), concept gets personality/feeling/motionIdea, variety via previousMotion, copywriter words; stand-in follows; tests.
-- 2026-12-02: AI setup kept for the next feature, off in this version behind AI_ENABLED (VITE_AI_ENABLED, default off): entry points, prompt box, stage, wave; size row on the start screen; /api/setup never called; code and tests kept.
+- 2026-12-02: An AI setup is the next feature, so it's off in this version (AI_ENABLED). The code and tests are kept for it (VITE_AI_ENABLED, default off): entry points, prompt box, stage, wave; size row on the start screen; /api/setup never called; code and tests kept.
 - 2026-12-02: Playback only runs when an object rides a path: an empty scene is idle (Play, still webs, 00:00); the first object starts playback, the last one removed stops it; templates, Play/Pause and a paused project unchanged.
