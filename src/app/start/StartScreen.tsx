@@ -26,7 +26,7 @@ import type { SetupAsk, SetupOptions, SetupResult } from '../../ai/setupClient'
 import logo from './assets/logo.svg'
 import web from './assets/web-v8.svg?raw'
 import { ProjectCard } from './ProjectCard'
-import { RollingTitle } from './RollingTitle'
+import { TypedTitle } from './TypedTitle'
 import { BannerWave } from './BannerWave'
 import type { DistortionWaveHandle } from 'distortion-waves'
 import { CustomSizeWindow } from './CustomSizeWindow'
@@ -289,7 +289,7 @@ export function StartScreen({
           <span className="dm-start__web dm-start__web--left" aria-hidden="true" dangerouslySetInnerHTML={{ __html: webMarkup('left') }} />
           <span className="dm-start__web dm-start__web--right" aria-hidden="true" dangerouslySetInnerHTML={{ __html: webMarkup('right') }} />
           <h1 id="dm-start-title" className="dm-start__title">
-            <RollingTitle onRoll={rollWave} />
+            <TypedTitle onWord={rollWave} />
           </h1>
           {ai ? (
             <DescribeBox key={describeKey} size={size} onSize={setSize} onCustom={openCustom} onBusy={setBusy} onReady={openPlan} request={request} />

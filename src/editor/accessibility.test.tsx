@@ -151,9 +151,8 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
       // a template tile's loading placeholder fades away once its pictures and fonts are in (James, 3 Dec), and stops too
       '.dm-ttile__loading',
       '@media (prefers-reduced-motion: reduce)',
-      // the start title's word slot widens or narrows with the word (James, 3 Dec), and stops too
-      '.dm-roll',
-      '@media (prefers-reduced-motion: reduce)',
+      // the start title's caret fades away once the typing settles (James, 3 Dec)
+      '.dm-typed__caret--gone',
     ])
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-ttile__loading\s*{\s*transition:\s*none/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-start__main\s*{\s*transition:\s*none/)
@@ -194,11 +193,10 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
       '@keyframes dm-loop-sway',
       // the loading placeholder's light sweep (James, 3 Dec), still for reduced motion
       '@keyframes dm-skeleton-sweep',
-      // the start title's word rolls in and out (James, 3 Dec), still for reduced motion
-      '@keyframes dm-roll-in',
-      '@keyframes dm-roll-out',
+      // the start title's caret blinks between words (James, 3 Dec), still for reduced motion
+      '@keyframes dm-caret-blink',
     ])
-    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-roll\s*{\s*transition:\s*none;?\s*}\s*\.dm-roll__word--in,\s*\.dm-roll__word--out\s*{\s*animation:\s*none/)
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-typed__caret--blink\s*{\s*animation:\s*none/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-looptile:hover \.dm-looptile__icon\s*{\s*animation:\s*none/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-sizemenu-at\s*{\s*animation:\s*dm-sizemenu-fade/)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.dm-web-hang,\s*\.dm-web-thread\s*{\s*animation:\s*none !important/)

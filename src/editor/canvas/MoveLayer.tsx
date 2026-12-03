@@ -51,7 +51,8 @@ interface Target {
 }
 
 type Drag =
-  | ({ kind: 'move' } & Target)
+  /** `thenSelect`: a press on an object inside the selected path's box drags the path; a click that never moved picks it */
+  | ({ kind: 'move'; thenSelect?: string } & Target)
   | ({ kind: 'resize'; objects: MotionObject[]; corner: BoxCorner } & Target)
   | ({ kind: 'rotate'; center: Point; startAngle: number } & Target)
   | ({ kind: 'stretch'; side: BoxSide } & Target)
@@ -206,6 +207,7 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
 
   const onPointerDown = (e: ReactPointerEvent) => {
     if (e.button !== 0 || spaceDown) return
+    let pendingObject: string | undefined
     e.stopPropagation()
     const screen = local(e)
     const s = store.getState()
@@ -216,7 +218,16 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
     // step. Clicks in the panels and bars never reach this layer.
     if ((hit.kind === 'empty' || hit.kind === 'line' || hit.kind === 'box') && s.subTool === null) {
       const object = objectAt(s.document, getTime(), at, s.hiddenPathIds)
-      if (object) {
+      // The selection drags first (James, 3 Dec, as in Figma and Keynote): with a path selected, a press inside its box or
+      // on its line moves the path even over an object; a click that never moves still picks the object.
+      const onSelection =
+        object !== null &&
+        s.selectedObjectId === null &&
+        !e.shiftKey &&
+        s.selectedPathIds.length > 0 &&
+        (hit.kind === 'box' || (hit.kind === 'line' && s.selectedPathIds.includes(hit.pathId)))
+      if (object && onSelection) pendingObject = object.objectId
+      else if (object) {
         // a single press picks the whole group again (double-click goes inside)
         setChildFocus(null)
         if (e.shiftKey) s.toggleSelectPath(object.pathId)
@@ -273,7 +284,7 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
       const startAngle = Math.atan2(start.y - b.center.y, start.x - b.center.x)
       drag.current = { kind: 'rotate', center: b.center, startAngle, ...target }
     } else {
-      drag.current = { kind: 'move', ...target }
+      drag.current = pendingObject ? { kind: 'move', thenSelect: pendingObject, ...target } : { kind: 'move', ...target }
     }
     e.currentTarget.setPointerCapture?.(e.pointerId)
   }
@@ -367,6 +378,7 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
       return
     }
     if (d.started) store.getState().endGesture()
+    else if (d.kind === 'move' && d.thenSelect) store.getState().selectObject(d.thenSelect)
     if ((d.kind === 'objectResize' || d.kind === 'objectRotate') && d.resume) store.getState().setPlaying(true)
   }
 
