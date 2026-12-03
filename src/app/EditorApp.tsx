@@ -1,3 +1,4 @@
+import { preloadEditorPictures } from '../editor/preloadPictures'
 import { imageIdsOf } from '../render/scene'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Editor } from '../editor/Editor'
@@ -278,6 +279,8 @@ export function App({ storage: given, shelf: givenShelf }: { storage?: ProjectSt
   const shelf = useMemo(() => givenShelf ?? (given ? singleShelf(given) : devOpensStart() ? new MemoryShelf() : appShelf()), [given, givenShelf])
   const sample = devOpensSample()
   const [boot, setBoot] = useState<Boot>(() => (sample ? { kind: 'start', projects: [] } : { kind: 'loading' }))
+  // the editor's pictures load while the start screen is open, so none pop in late
+  useEffect(() => preloadEditorPictures(), [])
   // read the shelf again each time the start screen comes back (the editor's logo)
   const [visit, setVisit] = useState(0)
   const seeded = useRef<Promise<void> | null>(null)

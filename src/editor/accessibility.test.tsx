@@ -196,6 +196,7 @@ describe('focus ring, click targets and reduced motion in the stylesheet', () =>
       '@keyframes dm-loop-sway',
       // the loading placeholder's light sweep (James, 3 Dec), still for reduced motion
       '@keyframes dm-skeleton-sweep',
+      '@keyframes dm-sparkle-twinkle',
       // the start title's caret blinks between words (James, 3 Dec), still for reduced motion
       '@keyframes dm-caret-blink',
     ])

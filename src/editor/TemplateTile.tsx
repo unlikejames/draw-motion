@@ -59,17 +59,30 @@ export function blankOutline(size: { width: number; height: number }, kind: Form
 }
 
 /** A flat white screen with skeleton lines, the way each format looks where it is posted (Figma "Mockup/..." frames). */
-function Mockup({ kind, ready = true, children: art }: { kind: FormatId; ready?: boolean; children: ReactNode }) {
-  const children = art
-  // while its pictures and fonts load, the whole mockup is a placeholder with a slow light passing over it (James, 3 Dec:
-  // a proper skeleton, the way Apple's apps wait); it fades away when the tile is ready
-  const loading = (
+// while its pictures and fonts load, the whole mockup is a placeholder with a slow light passing over it (James, 3 Dec:
+// a proper skeleton, the way Apple's apps wait); it fades away when the tile is ready
+function Loading({ ready }: { ready: boolean }) {
+  return (
     <span className="dm-ttile__loading" data-ready={ready ? 'true' : 'false'} aria-hidden="true">
       <span className="dm-ttile__lblock" />
       <span className="dm-ttile__lbar" />
       <span className="dm-ttile__lbar dm-ttile__lbar--short" />
     </span>
   )
+}
+
+/** The largest box a project's own picture fills inside the tile (James, 3 Dec: projects show the work alone, no mockup). */
+export const BARE_BOX = 156
+
+/** A project's scene fitted into BARE_BOX at its own shape. */
+export function bareSize(size: { width: number; height: number }): { width: number; height: number } {
+  const k = Math.min(BARE_BOX / size.width, BARE_BOX / size.height)
+  return { width: Math.round(size.width * k), height: Math.round(size.height * k) }
+}
+
+function Mockup({ kind, ready = true, children: art }: { kind: FormatId; ready?: boolean; children: ReactNode }) {
+  const children = art
+  const loading = <Loading ready={ready} />
   if (kind === 'reel') {
     return (
       <Squircle as="span" className="dm-ttile__reel" radius={11} shadows={MOCKUP_SHADOW}>
@@ -122,6 +135,7 @@ export function TemplateTile({
   overlay,
   tone = 'solid',
   still,
+  bare = false,
 }: {
   size: { width: number; height: number }
   scene: Scene | null
@@ -134,6 +148,8 @@ export function TemplateTile({
   tone?: 'solid' | 'glass'
   /** The Figma picture for a resting Reel tile (Figma 400:12557 and the others: the motion trail and the shadows). */
   still?: string
+  /** The scene alone at its own shape, with no phone or post around it (the start screen's Your projects). */
+  bare?: boolean
 }) {
   const kind = mockupFor(size)
   // the templates' own fonts (the serif headlines), loaded once for every tile
@@ -147,13 +163,18 @@ export function TemplateTile({
   const showStill = Boolean(still) && !playing && kind === 'reel'
   const ring = tone === 'glass' ? GLASS_RING : SOLID_RING
   return (
-    <span className={`dm-ttile dm-ttile--${tone} dm-ttile--${state}`} style={scale === 1 ? undefined : { zoom: scale }} data-mockup={scene ? kind : 'blank'}>
+    <span className={`dm-ttile dm-ttile--${tone} dm-ttile--${state}`} style={scale === 1 ? undefined : { zoom: scale }} data-mockup={scene ? (bare ? 'bare' : kind) : 'blank'}>
       {/* the soft ring outside the tile, on the same smoothed outline */}
       <svg className="dm-ttile__ring" aria-hidden="true" width={TILE + ring.spread * 2} height={TILE + ring.spread * 2} style={{ left: -ring.spread, top: -ring.spread }}>
         <path d={ring.d} fillRule="evenodd" />
       </svg>
       <span className="dm-ttile__inner" style={{ clipPath: clipPathOf(TILE_PATH) }}>
-        {scene ? (
+        {scene && bare ? (
+          <Squircle as="span" className="dm-ttile__bare" radius={10} shadows={MOCKUP_SHADOW} style={bareSize(size)}>
+            <ScenePreview scene={scene} {...bareSize(size)} images={images} version={version + fontVersion * 1000} playing={playing} fit="cover" />
+            <Loading ready={ready} />
+          </Squircle>
+        ) : scene ? (
           <Mockup kind={kind} ready={ready || showStill}>
             {showStill ? (
               <img className="dm-ttile__still" src={still} alt="" width={87} height={154} draggable={false} />

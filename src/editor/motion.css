@@ -1,0 +1,227 @@
+/*
+ * Draw Motion's motion system (James, 3 Dec), after Apple's HIG on motion and WWDC23 "Animate with springs":
+ * - Feedback is brief and precise. A press answers at once (0.1 s) and springs back without bounce.
+ * - Things that open come from where they were opened: a menu grows from its button, a tip from what it points at,
+ *   a window from the middle. Opening is a short spring (0.3 to 0.4 s, a hint of bounce only on small popovers).
+ * - Nothing waits on an animation, and motion only uses opacity and scale/translate (cheap, never moves the layout).
+ * - The individual `scale` and `translate` properties are used, never `transform`, so they add to an element's own
+ *   placement instead of replacing it.
+ * - Reduce Motion: every one of these stops (the last block).
+ */
+:root {
+  /* Apple's default, no-bounce spring (duration 0.5, bounce 0) as a curve: fast out, long gentle settle */
+  --dm-ease-smooth: cubic-bezier(0.32, 0.72, 0, 1);
+  /* a snappy spring with a little bounce (duration 0.35, bounce 0.15): small popovers and tips */
+  --dm-ease-spring: cubic-bezier(0.34, 1.32, 0.5, 1);
+  /* plain fast ease-out for colour and fades */
+  --dm-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dm-dur-press: 100ms;
+  --dm-dur-release: 380ms;
+  --dm-dur-hover: 160ms;
+  --dm-dur-pop: 320ms;
+  --dm-dur-window: 420ms;
+}
+
+/* ---------- Buttons: a precise press and an even release, everywhere outside the scene ---------- */
+:where(button, [role='button'], [role='tab'], [role='radio'], [role='menuitem']) {
+  transition:
+    scale var(--dm-dur-release) var(--dm-ease-smooth),
+    translate var(--dm-dur-release) var(--dm-ease-smooth),
+    background-color var(--dm-dur-hover) var(--dm-ease-out),
+    color var(--dm-dur-hover) var(--dm-ease-out),
+    box-shadow var(--dm-dur-hover) var(--dm-ease-out),
+    opacity var(--dm-dur-hover) var(--dm-ease-out);
+}
+:where(button, [role='button'], [role='tab'], [role='radio']):not(:disabled, [aria-disabled='true']):active {
+  scale: 0.96;
+  transition-duration: var(--dm-dur-press);
+  transition-timing-function: var(--dm-ease-out);
+}
+/* big cards give way less; things on the scene and dragged rows never shrink under the pointer */
+.dm-tcard__button:active {
+  scale: 0.985;
+}
+.dm-workspace :where(button, [role='button']):active,
+.dm-stack__list :where(button, [role='button']):active,
+.dm-handle:active,
+.dm-row:active {
+  scale: none;
+}
+
+/* ---------- Template and project cards lift a little under the pointer ---------- */
+.dm-tcard__button:hover .dm-ttile,
+.dm-tcard__button:focus-visible .dm-ttile {
+  translate: 0 -3px;
+}
+.dm-ttile {
+  transition: translate var(--dm-dur-release) var(--dm-ease-smooth);
+}
+
+/* ---------- Menus and popovers grow out of what opened them ---------- */
+@keyframes dm-pop-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes dm-drop-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 -6px;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+@keyframes dm-rise-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes dm-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dm-window-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.dm-menu--shown {
+  transform-origin: top left;
+  animation: dm-drop-in 240ms var(--dm-ease-smooth) both;
+}
+.dm-menu--shown[data-above='true'] {
+  transform-origin: bottom left;
+}
+.dm-menu--sub {
+  transform-origin: top left;
+  animation: dm-pop-in 200ms var(--dm-ease-smooth) both;
+}
+.dm-fontmenu,
+.dm-cp,
+.dm-exportpop,
+.dm-pause-popover {
+  transform-origin: top center;
+  animation: dm-drop-in var(--dm-dur-pop) var(--dm-ease-smooth) both;
+}
+.dm-coach {
+  animation: dm-pop-in var(--dm-dur-pop) var(--dm-ease-spring) both;
+}
+
+/* tooltips: a quick fade and a 2 px drift towards where they point from */
+.dm-tip {
+  animation: dm-rise-in 160ms var(--dm-ease-out) both;
+}
+
+/* ---------- Windows: the dim fades, the window settles in from the middle ---------- */
+.dm-dim {
+  animation: dm-fade-in 220ms var(--dm-ease-out) both;
+}
+.dm-dim .dm-window {
+  animation: dm-window-in var(--dm-dur-window) var(--dm-ease-smooth) both;
+}
+
+/* ---------- Messages slide down into place ---------- */
+.dm-toast {
+  animation: dm-drop-in var(--dm-dur-pop) var(--dm-ease-spring) both;
+}
+
+/* ---------- Panels: a new card rises into the right panel; the editor's chrome arrives in a short wave ---------- */
+.dm-objpanel,
+.dm-right > * {
+  animation: dm-rise-in 280ms var(--dm-ease-smooth) both;
+}
+.dm-left,
+.dm-topbar,
+.dm-right,
+.dm-bottombar {
+  animation: dm-rise-in 520ms var(--dm-ease-smooth) both;
+}
+.dm-topbar {
+  animation-delay: 40ms;
+}
+.dm-right {
+  animation-delay: 80ms;
+}
+.dm-bottombar {
+  animation-name: dm-fade-in;
+  animation-delay: 120ms;
+}
+
+/* ---------- Start screen: the cards come in one after another, also when a tab changes ---------- */
+.dm-start__cards > li {
+  animation: dm-rise-in 460ms var(--dm-ease-smooth) both;
+}
+.dm-start__cards > li:nth-child(2) {
+  animation-delay: 35ms;
+}
+.dm-start__cards > li:nth-child(3) {
+  animation-delay: 70ms;
+}
+.dm-start__cards > li:nth-child(4) {
+  animation-delay: 105ms;
+}
+.dm-start__cards > li:nth-child(5) {
+  animation-delay: 140ms;
+}
+.dm-start__cards > li:nth-child(n + 6) {
+  animation-delay: 175ms;
+}
+
+/* ---------- Reduce Motion: none of it ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :where(button, [role='button'], [role='tab'], [role='radio'], [role='menuitem']) {
+    transition: none;
+  }
+  :where(button, [role='button'], [role='tab'], [role='radio']):active,
+  .dm-tcard__button:active {
+    scale: none;
+  }
+  .dm-tcard__button:hover .dm-ttile,
+  .dm-tcard__button:focus-visible .dm-ttile {
+    translate: none;
+  }
+  .dm-menu--shown,
+  .dm-menu--sub,
+  .dm-fontmenu,
+  .dm-cp,
+  .dm-exportpop,
+  .dm-pause-popover,
+  .dm-coach,
+  .dm-tip,
+  .dm-dim,
+  .dm-dim .dm-window,
+  .dm-toast,
+  .dm-objpanel,
+  .dm-right > *,
+  .dm-left,
+  .dm-topbar,
+  .dm-right,
+  .dm-bottombar,
+  .dm-start__cards > li {
+    animation: none;
+  }
+}

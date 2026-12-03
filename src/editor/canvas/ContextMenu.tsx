@@ -98,7 +98,8 @@ export function ContextMenu({ at, items, onClose }: { at: { x: number; y: number
   const menu = (
     <div
       ref={ref}
-      className="dm-menu dm-menu--floating"
+      className={place.ready ? 'dm-menu dm-menu--floating dm-menu--shown' : 'dm-menu dm-menu--floating'}
+      data-above={place.above ? 'true' : undefined}
       role="menu"
       tabIndex={-1}
       style={{ left: place.x, top: place.y, width: MENU_WIDTH, zoom: place.zoom, maxHeight: place.maxHeight, visibility: place.ready ? undefined : 'hidden' }}
@@ -156,7 +157,7 @@ const EDGE = 8
  * in to stay EDGE inside the window, or above its anchor when there is no room below; never taller than the window.
  */
 function useFloating(anchor: React.RefObject<HTMLSpanElement | null>, menu: React.RefObject<HTMLDivElement | null>) {
-  const [place, setPlace] = useState({ x: 0, y: 0, zoom: 1, maxHeight: undefined as number | undefined, subLeft: false, ready: false })
+  const [place, setPlace] = useState({ x: 0, y: 0, zoom: 1, maxHeight: undefined as number | undefined, subLeft: false, ready: false, above: false })
   useLayoutEffect(() => {
     const a = anchor.current
     const m = menu.current
@@ -186,7 +187,7 @@ function useFloating(anchor: React.RefObject<HTMLSpanElement | null>, menu: Reac
     }
     const subLeft = vw > 0 && x + w + (4 + 220) * zoom > vw - EDGE
     // the left and top of a zoomed element are counted in its own (zoomed) pixels
-    setPlace({ x: x / zoom, y: y / zoom, zoom, maxHeight, subLeft, ready: true })
+    setPlace({ x: x / zoom, y: y / zoom, zoom, maxHeight, subLeft, ready: true, above: y < box.top })
   }, [anchor, menu])
   return place
 }

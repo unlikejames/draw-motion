@@ -62,7 +62,7 @@ export function ProjectCard({
         onFocus={() => setActive(true)}
         onBlur={() => setActive(false)}
       >
-        <TemplateTile size={{ width: scene.width, height: scene.height }} scene={scene} images={images} version={imageVersion} playing={active && !prefersReducedMotion()} state={active ? 'hover' : 'idle'} />
+        <TemplateTile size={{ width: scene.width, height: scene.height }} scene={scene} images={images} version={imageVersion} playing={active && !prefersReducedMotion()} state={active ? 'hover' : 'idle'} bare />
         <span className="dm-tcard__text">
           <span className="dm-tcard__name">{name}</span>
           {line ? <span className="dm-pcard__line">{line}</span> : null}

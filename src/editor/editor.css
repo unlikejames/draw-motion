@@ -8,6 +8,9 @@
   --dm-page: #404040;
   --dm-panel: #1c1917;
   --dm-panel-text: #ffffff;
+  /* menus and drop-downs: two steps lighter than the panel they open from, so they stand out (James, 3 Dec) */
+  --dm-menu-fill: #2f2b28;
+  --dm-menu-edge: rgb(255 255 255 / 12%);
   --dm-panel-muted: #a8a29e;
   --dm-control: #404040;
   --dm-accent: #6366f1;
@@ -1340,6 +1343,60 @@
   bottom: calc(100% + 8px);
   left: 0;
   display: none;
+}
+/* A one-time tip pointing at a control (the Lines tip): the tour's bubble, small, above the button */
+.dm-coach {
+  position: absolute;
+  z-index: 30;
+  bottom: calc(100% + 14px);
+  left: -4px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 260px;
+  padding: 14px 16px 12px;
+  border-radius: 16px;
+  background: #32302e;
+  color: var(--dm-white);
+  filter: drop-shadow(0 12px 16px rgb(0 0 0 / 50%));
+  transform-origin: 28px calc(100% + 10px);
+}
+.dm-coach__title {
+  margin: 0;
+  font: 600 15px/20px Inter, system-ui, sans-serif;
+}
+.dm-coach__text {
+  margin: 0;
+  color: rgb(255 255 255 / 75%);
+  font: 400 13px/18px Inter, system-ui, sans-serif;
+}
+.dm-coach__ok {
+  align-self: flex-end;
+  height: 32px;
+  margin-top: 4px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--dm-pill);
+  background: var(--dm-accent);
+  color: var(--dm-white);
+  font: 500 13px/16px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-coach__ok:focus-visible {
+  outline: 2px solid var(--dm-white);
+  outline-offset: 2px;
+}
+.dm-coach__pointer {
+  position: absolute;
+  bottom: -7px;
+  left: 26px;
+  width: 14px;
+  height: 14px;
+  background: #32302e;
+  transform: rotate(45deg);
+  border-radius: 2px;
 }
 .dm-lines:hover .dm-lines__tip,
 .dm-lines:has(.dm-lines__btn:focus-visible) .dm-lines__tip {
@@ -2979,9 +3036,9 @@
   max-height: 420px;
   padding: 8px;
   box-sizing: border-box;
-  border: 1px solid #36312c;
+  border: 1px solid var(--dm-menu-edge);
   border-radius: 12px;
-  background: var(--dm-panel);
+  background: var(--dm-menu-fill);
   filter: drop-shadow(0 12px 14px rgb(0 0 0 / 35%));
 }
 /* Drawn in the editor root so no panel cuts it off; placed under the Font field, at the chrome's scale */
@@ -4271,6 +4328,19 @@ button.dm-describe__chip:hover {
   top: 3px;
   left: 3px;
   border-radius: 8px;
+}
+/* A project's own scene, alone at its shape (James, 3 Dec): no phone, no post frame */
+.dm-ttile__bare {
+  position: relative;
+  display: block;
+  flex: none;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #e5e5ea;
+}
+.dm-ttile__bare canvas {
+  position: absolute;
+  inset: 0;
 }
 .dm-ttile__screen {
   position: relative;
@@ -6600,10 +6670,10 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   box-sizing: border-box;
   padding: 4px;
   border-radius: 10px;
-  background: var(--dm-panel);
+  background: var(--dm-menu-fill);
   color: var(--dm-panel-text);
   font: 500 13px/1 Inter, system-ui, sans-serif;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--dm-menu-edge);
   outline: none;
   cursor: default;
 }
@@ -6647,12 +6717,15 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 .dm-menu__divider {
   height: 1px;
   margin: 4px 8px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.14);
 }
 .dm-objcard__actions {
   display: flex;
   gap: 8px;
   position: relative;
+}
+.dm-objcard__actions:empty {
+  display: none;
 }
 .dm-objcard__actions > .dm-objcard__replace,
 .dm-objcard__putwrap {
@@ -6671,7 +6744,7 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 .dm-editor .dm-menu:focus,
 .dm-editor .dm-menu:focus-visible {
   outline: none;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--dm-menu-edge);
 }
 
 /* Text card: font and size share one row */
@@ -6994,6 +7067,9 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   gap: 20px;
 }
 .dm-start__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -7007,6 +7083,46 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 .dm-start__tab--on,
 .dm-start__tab--on:hover {
   color: var(--dm-white);
+}
+.dm-start__sparkle {
+  flex: none;
+  overflow: visible;
+}
+.dm-start__sparkle path {
+  fill: #c4b5fd;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* every few seconds the big star swells and turns a little, then the small one answers */
+.dm-start__sparkle-big {
+  animation: dm-sparkle-twinkle 4.2s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+}
+.dm-start__sparkle-small {
+  animation: dm-sparkle-twinkle 4.2s cubic-bezier(0.32, 0.72, 0, 1) 0.18s infinite;
+}
+@keyframes dm-sparkle-twinkle {
+  0%,
+  70%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  78% {
+    transform: scale(1.35) rotate(20deg);
+    opacity: 1;
+  }
+  86% {
+    transform: scale(0.85) rotate(-6deg);
+    opacity: 0.7;
+  }
+}
+.dm-start__tab--on .dm-start__sparkle path {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-start__sparkle path {
+    animation: none;
+  }
 }
 .dm-start__tab:focus-visible {
   outline: 2px solid var(--dm-accent);

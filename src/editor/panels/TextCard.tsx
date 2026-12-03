@@ -6,10 +6,10 @@ import chevron from '../assets/figma/font-chevron.svg'
 import { useFontLibrary } from '../fonts/FontContext'
 import { weightAfterSwitch } from '../fonts/fonts'
 import { FontMenu } from './FontMenu'
-import { CardShell } from './ObjectCard'
+import { CardShell, PutOnPathButton, TurnWithPath } from './ObjectCard'
 import { ColourRow } from './ColourRow'
 import { Row, Section, Segmented, Stepper } from './Controls'
-import { TimingSections } from './LookSections'
+import { TimingSections, WhileItMoves } from './LookSections'
 import { FillControls } from './FillControls'
 import { firstFillColour } from '../../render/fill'
 
@@ -102,7 +102,7 @@ const nearestWeight = (w: number): number => WEIGHTS.reduce((best, o) => (Math.a
 
 /**
  * The Text card (docs/design/manual-controls.md, Figma 465:11612): the words, Style (font, size, weight, colour, align), On
- * screen, Appear and Leave, Remove from path. Every control writes the field the AI plan writes; one undo step each.
+ * screen, Appear and Leave, While it moves, Remove from path. Put on a path and Turn with the path as on a picture's card. Every control writes the field the AI plan writes; one undo step each.
  */
 export function TextCard({ object, name }: { object: TextObject; name: string }) {
   const store = useEditorStoreApi()
@@ -110,6 +110,11 @@ export function TextCard({ object, name }: { object: TextObject; name: string })
   return (
     <CardShell object={object} name={name} manual>
       <WordsField object={object} />
+      {/* like a picture's card (James, 3 Dec): put it on a path, then turn with it */}
+      <div className="dm-objcard__actions">
+        <PutOnPathButton object={object} />
+      </div>
+      <TurnWithPath object={object} hint={false} />
       <Section title="Style">
         {/* font and size side by side (James, 2026-12-02): the font takes the room, the size its own */}
         <div className="dm-mrow dm-textfont">
@@ -139,6 +144,7 @@ export function TextCard({ object, name }: { object: TextObject; name: string })
         </Row>
       </Section>
       <TimingSections object={object} />
+      <WhileItMoves object={object} />
     </CardShell>
   )
 }

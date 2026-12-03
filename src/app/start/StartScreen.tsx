@@ -310,7 +310,18 @@ export function StartScreen({
                     className={tab === t ? 'dm-start__tab dm-start__tab--on' : 'dm-start__tab'}
                     onClick={() => setTab(t)}
                   >
-                    {t === 'projects' ? 'Your projects' : 'Templates'}
+                    {t === 'projects' ? (
+                      'Your projects'
+                    ) : (
+                      <>
+                        {/* a sparkle that twinkles now and then, so the templates are never forgotten (James, 3 Dec) */}
+                        <svg className="dm-start__sparkle" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                          <path className="dm-start__sparkle-big" d="M8 1.5L9.5 5.5L13.5 7L9.5 8.5L8 12.5L6.5 8.5L2.5 7L6.5 5.5L8 1.5Z" />
+                          <path className="dm-start__sparkle-small" d="M13 11L13.6 12.4L15 13L13.6 13.6L13 15L12.4 13.6L11 13L12.4 12.4L13 11Z" />
+                        </svg>
+                        Templates
+                      </>
+                    )}
                   </button>
                 ))}
               </div>
@@ -321,7 +332,7 @@ export function StartScreen({
             )}
             <div className="dm-start__headside">{openButton}</div>
           </div>
-          <ul className="dm-start__cards" role={shelfTab ? 'tabpanel' : undefined} aria-labelledby={shelfTab ? 'dm-start-tab-' + tab : undefined}>
+          <ul key={shelfTab ? tab : "templates"} className="dm-start__cards" role={shelfTab ? 'tabpanel' : undefined} aria-labelledby={shelfTab ? 'dm-start-tab-' + tab : undefined}>
             {shelfTab && tab === 'projects' ? (
               <>
                 {/* a new one first, so even one project fills the row with something to do (Recraft, MagicPath) */}

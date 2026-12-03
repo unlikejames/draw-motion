@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { Tooltip } from '../../ui/Tooltip'
 
@@ -8,6 +8,31 @@ function typing(target: EventTarget | null): boolean {
   return !!el && (el.isContentEditable || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')
 }
 
+const TIP_KEY = 'draw-motion:lines-tip-seen'
+let tipSeenThisPage = false
+
+/** True until the Lines tip has been shown once in this browser. */
+export function needsLinesTip(): boolean {
+  if (tipSeenThisPage) return false
+  try {
+    return window.localStorage.getItem(TIP_KEY) !== '1'
+  } catch {
+    return true
+  }
+}
+
+function linesTipSeen(): void {
+  tipSeenThisPage = true
+  try {
+    window.localStorage.setItem(TIP_KEY, '1')
+  } catch {
+    // blocked: this page remembers
+  }
+}
+
+/** How long after the first path the tip waits, so it never lands on top of the drawing. */
+export const LINES_TIP_DELAY_MS = 1600
+
 /**
  * "Lines" by the zoom (James, 2 Dec, option B; Figma 552:11666): shows or hides every path line at once, like guides in
  * Keynote or Figma. The lines are only a guide while editing; they are never in the video. L does the same.
@@ -15,11 +40,34 @@ function typing(target: EventTarget | null): boolean {
 export function LinesSwitch() {
   const store = useEditorStoreApi()
   const hidden = useEditor((s) => s.linesHidden)
-  const toggle = () => store.getState().setLinesHidden(!store.getState().linesHidden)
+  const hasPath = useEditor((s) => s.document.paths.length > 0)
+  // a one-time tip by the button (James, 3 Dec), the first time a path is on the scene: the way Canva and Figma point at
+  // a control once, in place, instead of in a tour. Not while the step tour is open; gone on Got it, Escape or a toggle.
+  const [tip, setTip] = useState(false)
+  useEffect(() => {
+    if (!hasPath || !needsLinesTip()) return
+    const t = window.setTimeout(() => {
+      if (document.querySelector('.dm-tour') || !needsLinesTip()) return
+      linesTipSeen()
+      setTip(true)
+    }, LINES_TIP_DELAY_MS)
+    return () => window.clearTimeout(t)
+  }, [hasPath])
+  useEffect(() => {
+    if (!tip) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setTip(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [tip])
+  const toggle = () => {
+    setTip(false)
+    store.getState().setLinesHidden(!store.getState().linesHidden)
+  }
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() !== 'l' || e.metaKey || e.ctrlKey || e.altKey || e.repeat || typing(e.target)) return
       e.preventDefault()
+      setTip(false)
       store.getState().setLinesHidden(!store.getState().linesHidden)
     }
     window.addEventListener('keydown', onKey)
@@ -43,7 +91,21 @@ export function LinesSwitch() {
         </svg>
         <span>Lines</span>
       </button>
-      <Tooltip className="dm-lines__tip" id="dm-tip-lines" text={hidden ? 'Show path lines' : 'Hide path lines'} keys="L" />
+      {tip ? null : <Tooltip className="dm-lines__tip" id="dm-tip-lines" text={hidden ? 'Show path lines' : 'Hide path lines'} keys="L" />}
+      {tip ? (
+        <div className="dm-coach" role="dialog" aria-labelledby="dm-coach-lines-title" aria-describedby="dm-coach-lines-text">
+          <p id="dm-coach-lines-title" className="dm-coach__title">
+            See it without the lines
+          </p>
+          <p id="dm-coach-lines-text" className="dm-coach__text">
+            Press Lines, or L, to hide every path and watch the scene as it will export. Press again to bring them back.
+          </p>
+          <button type="button" className="dm-coach__ok" onClick={() => setTip(false)}>
+            Got it
+          </button>
+          <span className="dm-coach__pointer" aria-hidden="true" />
+        </div>
+      ) : null}
     </div>
   )
 }

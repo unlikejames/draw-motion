@@ -7,13 +7,30 @@ import { WAVE_PALETTE } from '../../editor/canvas/SceneWave'
 /**
  * The banner's distortion wave (James, 3 Dec): the wave's own effect without the front that travels from one side to the
  * other (no lens, blur, swell or colour band crossing it). What stays: the coloured glow running round the banner's edge,
- * the white hairline and the sparkling dots, round and round in a loop. Fills the banner; its corners clip it. Still for
+ * the white hairline and the sparkling dots, slowly and without a break, on a beat of its own (not the title's). Fills the banner; its corners clip it. Still for
  * reduced motion.
  */
-export const BANNER_WAVE_STYLE = { amplitude: 0, aberration: 0, swell: 0, blur: 0, blurAhead: 0, blurBehind: 0, strength: 0, pull: 0, inhale: 0 }
+export const BANNER_WAVE_STYLE = {
+  amplitude: 0,
+  aberration: 0,
+  swell: 0,
+  blur: 0,
+  blurAhead: 0,
+  blurBehind: 0,
+  strength: 0,
+  pull: 0,
+  inhale: 0,
+  // about twice as slow as the wave's own timing, so the glow drifts round on its own beat, never with the title's words
+  anticipation: 1,
+  travel: 4.8,
+  rimFade: 5.5,
+  hairlineLinger: 1,
+  hairlineFade: 5,
+  particleLife: 3.6,
+}
 
-/** The breath between one pass and the next, in milliseconds. */
-export const BANNER_WAVE_REST_MS = 400
+/** No pause between passes: each one starts as the last one fades, so the glow never stops. */
+export const BANNER_WAVE_REST_MS = 0
 
 export function BannerWave({ children }: { children: ReactNode }) {
   const wave = useRef<DistortionWaveHandle>(null)
