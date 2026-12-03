@@ -5,21 +5,25 @@
  */
 
 /** The art's box. */
-export const ART = { width: 520, height: 232 } as const
+export const ART = { width: 520, height: 300 } as const
 /** One loop. */
 export const LOOP_MS = 7500
 /** Products: five, a step apart; each step moves for MOVE_MS, then holds. */
 export const STEP_MS = 1500
 export const MOVE_MS = 600
 export const PRODUCT_COUNT = 5
-export const TILE = 96
+export const TILE = 120
 
-/** The circle the arc lies on: through (-40, 260) and (560, 260), its top at (260, 100). */
+/** Where the arc starts (off the bottom left; it ends mirrored at the bottom right) and how high its top is. */
+export const ARC_END = { x: -50, y: 370 } as const
+export const ARC_TOP = 130
+
+/** The circle the arc lies on: through ARC_END and its mirror image, its top at (260, ARC_TOP). */
 export const ARC = (() => {
-  const left = { x: -40, y: 260 }
-  const top = 100
-  const half = ART.width / 2 - left.x // 300
-  const drop = left.y - top // 160
+  const left = ARC_END
+  const top = ARC_TOP
+  const half = ART.width / 2 - left.x
+  const drop = left.y - top
   const r = (half * half + drop * drop) / (2 * drop)
   const cx = ART.width / 2
   const cy = top + r
@@ -29,11 +33,11 @@ export const ARC = (() => {
 })()
 
 /** The arc as SVG path data. */
-export const ARC_PATH = `M-40 260A${ARC.r} ${ARC.r} 0 0 1 560 260`
+export const ARC_PATH = `M${ARC_END.x} ${ARC_END.y}A${ARC.r} ${ARC.r} 0 0 1 ${ART.width - ARC_END.x} ${ARC_END.y}`
 /** The price line's path: the whole width, left to right. */
 export const PRICE_PATH = 'M-20 34H540'
 /** The words' path: up from below the art to just under where they rest. */
-export const RISE_PATH = 'M260 252V206'
+export const RISE_PATH = 'M260 316V262'
 
 /** A point on the arc at slot `s` (0 = its left end, PRODUCT_COUNT = its right end; 1 to 4 are on the card). */
 export function arcPoint(s: number): { x: number; y: number; angle: number } {

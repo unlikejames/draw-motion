@@ -13,11 +13,11 @@ import './welcome.css'
 import { ARC_PATH, PRICE_PATH, RISE_PATH, TILE, welcomeFrame } from './welcomeMotion'
 import { prefersReducedMotion } from '../../editor/ScenePreview'
 
-/** The words on the card (Figma 586:12041, James's copy, 3 Dec). */
+/** The words on the card (Figma 586:12041, James's copy as he set it in Figma, 3 Dec). */
 export const WELCOME = {
   title: ['Create animated posts', 'that stop the scroll'],
   line: 'Draw a path and your product moves along it.',
-  rows: ['Draw a line for it to follow', 'Drop in your product, price and words', 'Export an MP4 for Reels, TikTok or Status'],
+  rows: ['Draw a line for it to follow', 'Drop in your product and texts', 'Export an MP4 for IG, TikTok or Ads'],
   action: 'Make my first post',
   price: '20% off this week',
   rise: 'New arrivals',
@@ -111,7 +111,7 @@ export function IntroGuide({ onDone }: { onDone: () => void }) {
     <div className="dm-dim dm-dim--blur" onKeyDown={onKey}>
       <Squircle className="dm-guide dm-window dm-welcome" ref={box} shadows="css" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="dm-welcome-title" aria-describedby="dm-welcome-line">
         <div className="dm-welcome__art" ref={art} aria-hidden="true">
-          <svg className="dm-welcome__paths" width="520" height="232" viewBox="0 0 520 232" fill="none">
+          <svg className="dm-welcome__paths" width="520" height="300" viewBox="0 0 520 300" fill="none">
             {/* the products' arc (a true circle), the price line's path (the whole width) and the words' path (up from below) */}
             <path d={ARC_PATH} strokeWidth="2.5" strokeDasharray="8 8" />
             <path d={PRICE_PATH} strokeWidth="2" strokeDasharray="6 7" />

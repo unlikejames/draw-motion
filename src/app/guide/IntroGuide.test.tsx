@@ -87,7 +87,7 @@ describe('welcome card (James, 3 Dec; Figma 586:12041), one card in place of the
     expect(rest[0]?.x).toBeCloseTo(ART.width - (rest[3]?.x ?? 0), 6)
     expect(rest[1]?.y).toBeCloseTo(rest[2]?.y ?? 0, 6)
     for (const r of rest) expect(r.y + TILE / 2).toBeLessThan(ART.height)
-    expect(ARC_PATH).toMatch(/A[\d.]+ [\d.]+ 0 0 1 560 260$/)
+    expect(ARC_PATH).toMatch(/A[\d.]+ [\d.]+ 0 0 1 570 370$/)
   })
 
   it('the price line spans the whole width; the price comes in from the left and leaves to the right', () => {
