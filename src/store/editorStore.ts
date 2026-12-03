@@ -250,6 +250,8 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
   let toastCount = 0
   let sceneCount = 1
   let deleted: { slot: SceneSlot; index: number } | null = null
+  /** The blank scene put in when the last scene was deleted, until Undo or another delete. */
+  let standIn: string | null = null
   const firstId = options.sceneId ?? 'scene-1'
   return createStore<EditorStore>()((set, get) => {
     /** Ends a drag first, so undo and redo never act in the middle of one. */
@@ -522,8 +524,28 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
         const slots = syncedSlots()
         const index = slots.findIndex((s) => s.id === id)
         const slot = slots[index]
-        if (!slot || slots.length < 2) return false
+        if (!slot) return false
         deleted = { slot, index }
+        // any scene can go, the last one too (James, 3 Dec): a blank scene of the same size takes its place, since the
+        // editor always shows one; Undo brings the deleted one back
+        if (slots.length === 1) {
+          let fresh = ''
+          do {
+            sceneCount += 1
+            fresh = `scene-${sceneCount}`
+          } while (fresh === id)
+          const blank: SceneSlot = {
+            id: fresh,
+            name: 'Scene 1',
+            document: { width: slot.document.width, height: slot.document.height, background: '#FFFFFF', paths: [], objects: [] },
+            undo: [],
+            redo: [],
+            hiddenPathIds: new Set<string>(),
+          }
+          standIn = fresh
+          set({ scenes: [blank], ...onCanvas(blank) })
+          return true
+        }
         const rest = slots.filter((s) => s.id !== id)
         if (get().currentSceneId !== id) {
           set({ scenes: rest })
@@ -540,7 +562,11 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
         settle()
         const { slot, index } = deleted
         deleted = null
-        const slots = syncedSlots().filter((s) => s.id !== slot.id)
+        // the blank stand-in for a deleted last scene goes away again if nothing was put on it
+        const isUntouchedStandIn = (x: SceneSlot) => x.document.paths.length === 0 && x.document.objects.length === 0 && x.undo.length === 0
+        let slots = syncedSlots().filter((s) => s.id !== slot.id)
+        if (slots.length === 1 && slots[0] && isUntouchedStandIn(slots[0]) && standIn === slots[0].id) slots = []
+        standIn = null
         slots.splice(Math.min(index, slots.length), 0, slot)
         set({ scenes: slots, ...onCanvas(slot) })
         return true

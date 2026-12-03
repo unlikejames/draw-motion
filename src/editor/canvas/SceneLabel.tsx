@@ -10,7 +10,7 @@ const MAX_NAME = 40
  * A scene's name above its top-left corner, like a Figma frame's (Figma 324:7572 active, 324:8047 the others): the film icon
  * and the name, white Semi Bold 12 on the active scene, grey Medium 12 on the others. A click on another scene's name makes
  * it active; a double-click renames the scene in place (Enter or leaving keeps it, Escape cancels). A right-click offers
- * Rename and Delete scene; Delete or Backspace on the focused name deletes it too (James, 2 Dec). Never the last scene.
+ * Rename and Delete scene; Delete or Backspace on the focused name deletes it too (James, 2 Dec). Any scene, the last one too (James, 3 Dec).
  */
 export function SceneLabel({
   id,
@@ -27,7 +27,6 @@ export function SceneLabel({
   style: CSSProperties
   onPick: () => void
   onRename: (name: string) => void
-  /** Missing when it is the only scene (a project always has one). */
   onDelete?: () => void
 }) {
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)

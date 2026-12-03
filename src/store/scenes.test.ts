@@ -143,9 +143,8 @@ describe('scenes like slides (Spec 4)', () => {
 })
 
 describe('deleting a scene (James, 2 Dec)', () => {
-  it('never the last one; the one on the canvas hands over to the scene before it; Undo puts it back with its history', () => {
+  it('the one on the canvas hands over to the scene before it; Undo puts it back with its history', () => {
     const store = createEditorStore(makeTestScene())
-    expect(store.getState().deleteScene('scene-1')).toBe(false)
     const two = store.getState().addScene(blank(), 'Two')
     store.getState().edit(withBackground('#222222'))
     const three = store.getState().addScene(blank(), 'Three')
@@ -159,6 +158,28 @@ describe('deleting a scene (James, 2 Dec)', () => {
     expect(store.getState().document.background).toBe('#222222')
     expect(store.getState().undoStack).toHaveLength(1)
     expect(store.getState().restoreScene()).toBe(false)
+  })
+
+  it('the last scene can go too (James, 3 Dec): a blank scene of the same size takes its place; Undo brings it back and the blank goes', () => {
+    const store = createEditorStore(makeTestScene())
+    const { width, height } = store.getState().document
+    expect(store.getState().deleteScene('scene-1')).toBe(true)
+    const st = store.getState()
+    expect(st.scenes).toHaveLength(1)
+    expect(st.currentSceneId).not.toBe('scene-1')
+    expect(st.document).toEqual({ width, height, background: '#FFFFFF', paths: [], objects: [] })
+    expect(st.scenes[0]?.name).toBe('Scene 1')
+    expect(store.getState().restoreScene()).toBe(true)
+    expect(store.getState().scenes.map((s) => s.id)).toEqual(['scene-1'])
+    expect(store.getState().currentSceneId).toBe('scene-1')
+  })
+
+  it('a stand-in that was drawn on stays when the deleted scene comes back', () => {
+    const store = createEditorStore(makeTestScene())
+    store.getState().deleteScene('scene-1')
+    store.getState().edit(withBackground('#111111'))
+    store.getState().restoreScene()
+    expect(store.getState().scenes).toHaveLength(2)
   })
 
   it('deleting another scene leaves the canvas where it is', () => {
