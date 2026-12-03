@@ -11,10 +11,11 @@
   /* menus and drop-downs: two steps lighter than the panel they open from, so they stand out (James, 3 Dec) */
   --dm-menu-fill: #2f2b28;
   --dm-menu-edge: rgb(255 255 255 / 12%);
-  /* the Apple look's frosted menus and popovers (the size menu, 449:9269): every drop-down uses it, a little more solid
-     so it stays readable over a bright scene */
-  --dm-glass-fill: rgb(52 52 54 / 90%);
-  --dm-glass-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 10%), inset 0 1px 0 0 rgb(255 255 255 / 8%), 0 16px 40px -6px rgb(0 0 0 / 40%), 0 0 1px 0 rgb(0 0 0 / 25%);
+  /* every drop-down: a hairline inside, a soft lift below (Apple's dark menus) */
+  --dm-menu-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 12%), 0 12px 32px -4px rgb(0 0 0 / 50%), 0 2px 6px rgb(0 0 0 / 25%);
+  /* the row under the pointer, and Delete's red (Apple's dark system red) */
+  --dm-menu-hover: rgb(255 255 255 / 9%);
+  --dm-menu-danger: #ff6b61;
   --dm-panel-muted: #a8a29e;
   --dm-control: #404040;
   --dm-accent: #6366f1;
@@ -843,16 +844,14 @@
   width: 300px;
   padding: 6px;
   box-sizing: border-box;
-  /* the Apple look's frosted popover, as the size menu (James, 3 Dec) */
-  border-radius: 20px;
-  background: var(--dm-glass-fill);
-  -webkit-backdrop-filter: blur(40px) saturate(160%);
-  backdrop-filter: blur(40px) saturate(160%);
-  box-shadow: var(--dm-glass-shadow);
+  /* Apple's dark menu, as every drop-down (James, 3 Dec): solid, one step lighter than the bar it opens from */
+  border-radius: 14px;
+  background: var(--dm-menu-fill);
+  box-shadow: var(--dm-menu-shadow);
 }
 .dm-exportpop__title {
   margin: 0;
-  padding: 8px 12px 4px;
+  padding: 6px 10px 2px;
   color: var(--dm-panel-muted);
   font: 600 13px/18px Inter, system-ui, sans-serif;
 }
@@ -867,16 +866,16 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 14px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
   color: var(--dm-white);
   font: 400 14px/20px Inter, system-ui, sans-serif;
   white-space: nowrap;
   cursor: pointer;
 }
 .dm-exportpop__row:hover {
-  background: rgb(255 255 255 / 10%);
+  background: var(--dm-menu-hover);
 }
 .dm-exportpop__row::after {
   content: '';
@@ -915,14 +914,14 @@
 }
 .dm-exportpop__line {
   height: 1px;
-  margin: 0 12px;
-  background: rgb(255 255 255 / 10%);
+  margin: 0 10px;
+  background: rgb(255 255 255 / 8%);
 }
 .dm-exportpop__go {
   justify-content: center;
   width: 100%;
   margin-top: 2px;
-  border-radius: 14px;
+  border-radius: 10px;
   cursor: pointer;
 }
 .dm-exportpop__go:disabled {
@@ -3053,10 +3052,10 @@
   max-height: 420px;
   padding: 8px;
   box-sizing: border-box;
-  border: 1px solid var(--dm-menu-edge);
+  border: 0;
   border-radius: 12px;
   background: var(--dm-menu-fill);
-  filter: drop-shadow(0 12px 14px rgb(0 0 0 / 35%));
+  box-shadow: var(--dm-menu-shadow);
 }
 /* Drawn in the editor root so no panel cuts it off; placed under the Font field, at the chrome's scale */
 .dm-fontmenu--floating {
@@ -5957,16 +5956,12 @@ button.dm-describe__chip:hover {
   display: flex;
   flex-direction: column;
   width: 200px;
-  padding: 6px;
+  padding: 5px;
   box-sizing: border-box;
-  border-radius: 20px;
-  background: rgb(58 58 60 / 62%);
-  backdrop-filter: blur(40px);
-  box-shadow:
-    inset 0 0 0 0.5px rgb(255 255 255 / 10%),
-    inset 0 1px 0 0 rgb(255 255 255 / 8%),
-    0 16px 40px -6px rgb(0 0 0 / 40%),
-    0 0 1px 0 rgb(0 0 0 / 25%);
+  /* Apple's dark menu like every drop-down (James, 3 Dec): solid, no frosted glass */
+  border-radius: 12px;
+  background: var(--dm-menu-fill);
+  box-shadow: var(--dm-menu-shadow);
   color: var(--dm-white);
   font-family: Inter, system-ui, sans-serif;
 }
@@ -5992,10 +5987,10 @@ button.dm-describe__chip:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 36px;
-  padding: 0 12px 0 10px;
+  height: 32px;
+  padding: 0 10px 0 8px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 8px;
   background: transparent;
   color: var(--dm-white);
   font: 400 14px/20px Inter, system-ui, sans-serif;
@@ -6685,16 +6680,14 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   position: absolute;
   z-index: 40;
   box-sizing: border-box;
-  /* the app's Apple look, as the size menu (Figma "Apple look" 449:9269, James 3 Dec): a frosted dark material, 20 px
-     corners, a hairline inner edge and a soft drop, 6 px inset rows with 14 px corners */
-  padding: 6px;
-  border-radius: 20px;
-  background: var(--dm-glass-fill);
-  -webkit-backdrop-filter: blur(40px) saturate(160%);
-  backdrop-filter: blur(40px) saturate(160%);
+  /* Apple's dark menu (James, 3 Dec): a solid fill one step lighter than the panel it opens from, a hairline edge, 12 px
+     corners, 5 px inset rows with 8 px corners; no frosted glass */
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--dm-menu-fill);
   color: var(--dm-panel-text);
   font: 400 14px/20px Inter, system-ui, sans-serif;
-  box-shadow: var(--dm-glass-shadow);
+  box-shadow: var(--dm-menu-shadow);
   outline: none;
   cursor: default;
 }
@@ -6727,8 +6720,8 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 }
 /* a path in a menu: its drawing beside its name, as in the Paths list (James, 3 Dec), at an Apple menu icon's size */
 .dm-menu__item--path {
-  height: 44px;
-  padding: 0 12px 0 6px;
+  height: 40px;
+  padding: 0 10px 0 5px;
 }
 .dm-menu__item--path .dm-thumb,
 .dm-menu__item--path .dm-path-icon {
@@ -6736,7 +6729,7 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   height: 28px;
 }
 .dm-menu__item--path .dm-thumb {
-  border-radius: 10px;
+  border-radius: 6px;
 }
 .dm-menu__pathrow {
   display: flex;
@@ -6756,8 +6749,8 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 }
 .dm-menu__divider {
   height: 1px;
-  margin: 4px 12px;
-  background: rgb(255 255 255 / 10%);
+  margin: 5px 10px;
+  background: rgb(255 255 255 / 8%);
 }
 .dm-objcard__actions {
   display: flex;
@@ -6784,7 +6777,7 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 .dm-editor .dm-menu:focus,
 .dm-editor .dm-menu:focus-visible {
   outline: none;
-  box-shadow: var(--dm-glass-shadow);
+  box-shadow: var(--dm-menu-shadow);
 }
 
 /* Text card: font and size share one row */
@@ -6886,9 +6879,9 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   grid-template-columns: repeat(5, 40px);
   gap: 6px;
   padding: 8px;
-  border-radius: 16px;
-  background: var(--dm-panel);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+  border-radius: 12px;
+  background: var(--dm-menu-fill);
+  box-shadow: var(--dm-menu-shadow);
   transform: translateX(-50%);
 }
 .dm-shapemenu__icon {

@@ -30,7 +30,8 @@ export function ContextMenu({ at, items, onClose }: { at: { x: number; y: number
   const ref = useRef<HTMLDivElement>(null)
   const anchor = useRef<HTMLSpanElement>(null)
   const place = useFloating(anchor, ref)
-  const [active, setActive] = useState(0)
+  // nothing is lit when a menu opens, as on a Mac (James, 3 Dec): the pointer or an arrow key lights a row
+  const [active, setActive] = useState(-1)
   const [open, setOpen] = useState<number | null>(null)
   const [subActive, setSubActive] = useState(0)
 
@@ -71,7 +72,7 @@ export function ContextMenu({ at, items, onClose }: { at: { x: number; y: number
     const at = sub ? subActive : active
     const set = sub ? setSubActive : setActive
     if (e.key === 'ArrowDown') set((at + 1) % list.length)
-    else if (e.key === 'ArrowUp') set((at - 1 + list.length) % list.length)
+    else if (e.key === 'ArrowUp') set(at < 0 ? list.length - 1 : (at - 1 + list.length) % list.length)
     else if (e.key === 'Enter' || e.key === ' ' || (e.key === 'ArrowRight' && !sub)) choose(list[at], at)
     else return
     e.preventDefault()

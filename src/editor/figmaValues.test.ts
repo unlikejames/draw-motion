@@ -117,18 +117,18 @@ describe('values copied from Figma', () => {
     expect(r).toMatch(/padding:\s*6px 8px/)
   })
 
-  it('Export popover 287:6527, in the Apple look (James, 3 Dec): 300 wide, frosted, radius 20, 36 px menu rows, 8 px under the bar', () => {
+  it('Export popover 287:6527, as the Apple dark menu (James, 3 Dec): 300 wide, solid, radius 14, 34 px rows, 8 px under the bar', () => {
     const r = rule('.dm-exportpop')
     expect(r).toMatch(/width:\s*300px/)
-    expect(r).toMatch(/background:\s*var\(--dm-glass-fill\)/)
-    expect(r).toMatch(/backdrop-filter:\s*blur\(40px\)/)
-    expect(r).toMatch(/border-radius:\s*20px/)
+    expect(r).toMatch(/background:\s*var\(--dm-menu-fill\)/)
+    expect(r).not.toMatch(/backdrop-filter/)
+    expect(r).toMatch(/border-radius:\s*14px/)
     expect(r).toMatch(/padding:\s*6px/)
-    expect(r).toMatch(/box-shadow:\s*var\(--dm-glass-shadow\)/)
+    expect(r).toMatch(/box-shadow:\s*var\(--dm-menu-shadow\)/)
     expect(r).toMatch(/top:\s*calc\(100% \+ 8px\)/)
     expect(r).toMatch(/left:\s*50%/)
-    expect(rule('.dm-exportpop__row')).toMatch(/height:\s*36px/)
-    expect(rule('.dm-exportpop__row')).toMatch(/border-radius:\s*14px/)
+    expect(rule('.dm-exportpop__row')).toMatch(/height:\s*34px/)
+    expect(rule('.dm-exportpop__row')).toMatch(/border-radius:\s*8px/)
     expect(rule('.dm-exportpop__row--all')).toMatch(/font-weight:\s*600/)
   })
 

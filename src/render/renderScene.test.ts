@@ -229,10 +229,13 @@ describe('layer order', () => {
       const markers = calls.map((c, i) => (c[0] === 'arc' && c[3] === 13 ? i : -1)).filter((i) => i >= 0)
       return { calls, firstObject, lastObject, dashes, markers }
     }
-    // nothing selected: both lines under every object
+    // nothing selected: each line directly under its own path's objects (James, 3 Dec), so the top layer's line comes
+    // after the bottom layer's objects
     const none = draw()
     expect(none.dashes).toHaveLength(2)
-    for (const d of none.dashes) expect(d).toBeLessThan(none.firstObject)
+    expect(none.dashes[0]).toBeLessThan(none.firstObject)
+    expect(none.dashes[1]).toBeGreaterThan(none.firstObject)
+    expect(none.dashes[1]).toBeLessThan(none.lastObject)
     // one selected: its line on top, the other still under (James, 2026-11-27)
     const one = draw(new Set([two.paths[0]?.id as string]))
     expect(one.dashes.filter((d) => d < one.firstObject)).toHaveLength(1)

@@ -21,7 +21,7 @@ export const BANNER_WAVE_STYLE = {
   pull: 0,
   inhale: 0,
   // about twice as slow as the wave's own timing, so the glow drifts round on its own beat, never with the title's words
-  anticipation: 1,
+  anticipation: 0.2,
   travel: 4.8,
   rimFade: 5.5,
   hairlineLinger: 1,
@@ -29,8 +29,11 @@ export const BANNER_WAVE_STYLE = {
   particleLife: 3.6,
 }
 
-/** No pause between passes: each one starts as the last one fades, so the glow never stops. */
-export const BANNER_WAVE_REST_MS = 0
+/**
+ * A new pass starts this often, as the last one is fading (James, 3 Dec: never more than a second without the glow). The
+ * pass itself runs longer, mostly as an invisible tail, so waiting for it to finish left gaps of four or five seconds.
+ */
+export const BANNER_WAVE_EVERY_MS = 2200
 
 export function BannerWave({ children }: { children: ReactNode }) {
   const wave = useRef<DistortionWaveHandle>(null)
@@ -38,9 +41,10 @@ export function BannerWave({ children }: { children: ReactNode }) {
   useEffect(() => {
     // play on the next frame, once the wave has its element (it misses a play() made in the same commit)
     const raf = requestAnimationFrame(() => wave.current?.play())
+    timer.current = window.setInterval(() => wave.current?.play(), BANNER_WAVE_EVERY_MS)
     return () => {
       cancelAnimationFrame(raf)
-      window.clearTimeout(timer.current)
+      window.clearInterval(timer.current)
     }
   }, [])
   if (typeof ResizeObserver === 'undefined') return <div className="dm-start__wave">{children}</div>
@@ -53,9 +57,6 @@ export function BannerWave({ children }: { children: ReactNode }) {
       reducedMotion="system"
       cornerRadius={32}
       waveStyle={BANNER_WAVE_STYLE}
-      onFinish={() => {
-        timer.current = window.setTimeout(() => wave.current?.play(), BANNER_WAVE_REST_MS)
-      }}
     >
       {children}
     </DistortionWave>

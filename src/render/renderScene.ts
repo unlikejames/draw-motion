@@ -131,14 +131,17 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
   // Layer order: the first path in the list is the top row of the Motion Stack, so its objects are drawn last, on top.
   const unit = guide > 0 ? 1 / guide : 1
   const layers = [...scene.paths].reverse().map((path) => ({ path, prepared: preparePath(path.points) }))
-  // While editing (James, 2026-11-27; replaces "every line on top" of 2026-11-26): a path's line sits under the objects,
+  // While editing (James, 2026-11-27; replaces "every line on top" of 2026-11-26): a path's line sits under its objects,
   // except the selected path's (and the one being drawn), which comes on top of everything. The export draws no lines.
   const lineColour = pathLineColour(scene.background)
   const fade = (path: Path) => (focusPathId === undefined || focusPathId === path.id ? 1 : GUIDE_FADE)
   const raised = (path: Path) => path.id === focusPathId || (raisedPathIds?.has(path.id) ?? false)
   const shown = showPaths ? layers.filter(({ path }) => path.showLine !== false && !path.spot) : []
-  for (const { path } of shown) if (!raised(path)) drawPathLine(ctx, path, unit, fade(path), lineColour)
+  // each line sits directly under its own path's objects, not under everything (James, 3 Dec): a lower layer's picture
+  // never hides a higher layer's line
+  const lined = new Set(shown.map(({ path }) => path.id))
   for (const { path, prepared } of layers) {
+    if (lined.has(path.id) && !raised(path)) drawPathLine(ctx, path, unit, fade(path), lineColour)
     // Face direction is per object (Spec 4). The pose is always worked out facing the path (the same path object every
     // frame, so the smoothing cache keeps running); an object that stays upright just leaves the angle out.
     const facingPath = facingVersion(path)

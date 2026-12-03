@@ -36,8 +36,14 @@ describe('motion system (James, 3 Dec: Apple-style micro-interactions)', () => {
 
   it('makes menus and drop-downs two steps lighter than the panel', () => {
     expect(editorCss).toMatch(/--dm-menu-fill:\s*#2f2b28/)
-    expect(editorCss).toMatch(/\.dm-menu\s*{[^}]*background:\s*var\(--dm-glass-fill\)[^}]*backdrop-filter:\s*blur/)
-    expect(editorCss).toMatch(/\.dm-exportpop\s*{[^}]*background:\s*var\(--dm-glass-fill\)/)
+    expect(editorCss).toMatch(/\.dm-menu\s*{[^}]*background:\s*var\(--dm-menu-fill\)/)
+    expect(editorCss).toMatch(/\.dm-exportpop\s*{[^}]*background:\s*var\(--dm-menu-fill\)/)
     expect(editorCss).toMatch(/\.dm-fontmenu\s*{[^}]*background:\s*var\(--dm-menu-fill\)/)
+    // solid, never frosted (James, 3 Dec)
+    for (const sel of ['.dm-menu', '.dm-exportpop', '.dm-sizemenu', '.dm-shapemenu', '.dm-fontmenu']) {
+      const rule = editorCss.match(new RegExp(sel.replace('.', '\\.') + '\\s*{[^}]*}'))?.[0] ?? ''
+      expect(rule, sel).toMatch(/background:\s*var\(--dm-menu-fill\)/)
+      expect(rule, sel).not.toMatch(/backdrop-filter/)
+    }
   })
 })

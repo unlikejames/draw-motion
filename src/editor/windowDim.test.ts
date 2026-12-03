@@ -47,7 +47,7 @@ describe('the dims and windows, as in Figma "Apple look" (28 Nov; Figma wins)', 
     for (const s of ['.dm-customwin__box', '.dm-customwin__preview', '.dm-newscene__detail', '.dm-newscene__input']) expect(rule(s), s).toMatch(/background:\s*var\(--dm-window-box\)/)
     // the purple buttons stay as they were; the export popover is the Apple look's frosted menu (James, 3 Dec)
     expect(rule('.dm-customwin__use')).toMatch(/background:\s*#6b3fd8/)
-    expect(rule('.dm-exportpop')).toMatch(/background:\s*var\(--dm-glass-fill\)/)
+    expect(rule('.dm-exportpop')).toMatch(/background:\s*var\(--dm-menu-fill\)/)
     expect(editorCss).toMatch(/--dm-panel:\s*#1c1917/i)
   })
 

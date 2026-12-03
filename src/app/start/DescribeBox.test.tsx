@@ -212,11 +212,12 @@ describe('Describe it: empty and typed (Figma "Apple look" 400:12493, 400:12908)
     expect(document.activeElement).toBe(chip)
   })
 
-  it('the size menu look (449:9269): glass #3A3A3C at 62%, blur 40, 200 wide, 6 in, 36 px rows', () => {
+  it('the size menu (449:9269), now the Apple dark menu like every drop-down (James, 3 Dec): solid, 200 wide, 5 in, 32 px rows', () => {
     const m = rule('.dm-sizemenu')
-    for (const v of ['width:\\s*200px', 'padding:\\s*6px', 'background:\\s*rgb\\(58 58 60 / 62%\\)', 'backdrop-filter:\\s*blur\\(40px\\)']) expect(m).toMatch(new RegExp(v))
+    for (const v of ['width:\\s*200px', 'padding:\\s*5px', 'background:\\s*var\\(--dm-menu-fill\\)']) expect(m).toMatch(new RegExp(v))
+    expect(m).not.toMatch(/backdrop-filter/)
     const r = rule('.dm-sizemenu__row')
-    for (const v of ['height:\\s*36px', 'border-radius:\\s*14px', 'padding:\\s*0 12px 0 10px', 'gap:\\s*8px']) expect(r).toMatch(new RegExp(v))
+    for (const v of ['height:\\s*32px', 'border-radius:\\s*8px', 'padding:\\s*0 10px 0 8px', 'gap:\\s*8px']) expect(r).toMatch(new RegExp(v))
   })
 })
 

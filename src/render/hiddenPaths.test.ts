@@ -163,9 +163,9 @@ function editingPicture(scene: Scene, t: number, focusPathId?: string): Call[] {
   const objectsOf = (id: string) => layerCalls({ ...scene, paths: scene.paths.map((p) => (p.id === id ? { ...p, showLine: false } : p)) }, id, t, focusPathId)
   const lineOf = (id: string) => layerCalls({ ...scene, objects: [], paths: scene.paths.map((p) => ({ ...p, pauses: [] })) }, id, t, focusPathId)
   const markersOf = (id: string) => layerCalls({ ...scene, objects: [] }, id, t, focusPathId).slice(lineOf(id).length)
+  // each layer: its own line (unless it is the focus path's), then its objects (James, 3 Dec)
   return [
-    ...shown.filter((p) => p.id !== focusPathId).flatMap((p) => lineOf(p.id)),
-    ...rows.flatMap((p) => objectsOf(p.id)),
+    ...rows.flatMap((p) => [...(p.showLine !== false && p.id !== focusPathId ? lineOf(p.id) : []), ...objectsOf(p.id)]),
     ...shown.filter((p) => p.id === focusPathId).flatMap((p) => lineOf(p.id)),
     ...shown.flatMap((p) => markersOf(p.id)),
   ]
@@ -193,7 +193,7 @@ describe('Show line (one path)', () => {
       fc.property(sceneArb, fc.integer({ min: 0, max: 3 }), timeArb, (scene, which, t) => {
         const target = scene.paths[which % scene.paths.length]?.id as string
         const off = withLineOff(scene, target)
-        // the whole picture: every layer's objects bottom row first, then every line and marker on top
+        // the whole picture: bottom row first, each layer's line under its own objects, then the focus line and markers on top
         const expected = editingPicture(off, t)
         const calls = callsOf(off, t, true)
         expect(calls.slice(SETUP_CALLS, -1)).toEqual(expected)
