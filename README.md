@@ -57,6 +57,7 @@ the product photos they already have. A path, a price and a few words become a s
 TikTok or WhatsApp. Built entirely with Draw Motion.
 
 - **Woyin Cakes** (cakes and sweet treats): [Instagram reel](https://www.instagram.com/reel/DgiDOJLuZUN/)
+- **Avventura by Penaldo** (football jerseys): [Instagram post](https://www.instagram.com/share/BBLXMWB5wZ)
 
 ## Run it locally
 

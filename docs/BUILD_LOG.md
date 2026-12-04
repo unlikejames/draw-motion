@@ -252,3 +252,4 @@
 - 2026-12-04: The right column ends like the left panel: content is cut 14 px above its rounded end by a strip in the panel colour (no fade).
 - 4 Dec: README gets a "Made with Draw Motion" section with sellers' live posts (Woyin Cakes).
 - 4 Dec: hiding or showing a layer is now an undo step; undo and redo bring the eyes back with the scene (each undo snapshot remembers the hidden layers).
+- 4 Dec: README sellers list adds Avventura by Penaldo's live post.
