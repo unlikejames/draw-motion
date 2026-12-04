@@ -50,6 +50,14 @@ a guided welcome, save and open, and export, working end to end.
 
 Projects also autosave in the browser. There is no account, and your photos aren't sent to any server.
 
+## Made with Draw Motion
+
+Small sellers are already posting videos made with Draw Motion. Cake shops, perfume stores and jersey sellers start with
+the product photos they already have. A path, a price and a few words become a short video that's ready for Instagram,
+TikTok or WhatsApp. No editing app needed.
+
+- **Woyin Cakes** (cakes and sweet treats): [Instagram reel](https://www.instagram.com/reel/DgiDOJLuZUN/)
+
 ## Run it locally
 
 You need Node.js 22 or newer.
