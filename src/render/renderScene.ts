@@ -93,6 +93,26 @@ function drawPauseMarkers(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: 
 }
 
 /**
+ * Where an object is drawn at moment `t` (ms) and whether it is on screen then, worked out exactly as `renderScene` does
+ * (the scene's own clock, the object's start, its look and Bigger in the middle). The editor uses it to pick and box only
+ * what the preview shows (James, 2026-12-04). Null when the object or its path is missing.
+ */
+export function objectShownAt(scene: Scene, objectId: string, t: number): { pose: Pose; visible: boolean; scale: number } | null {
+  const object = scene.objects.find((o) => o.id === objectId)
+  const path = object ? scene.paths.find((p) => p.id === object.pathId) : undefined
+  if (!object || !path) return null
+  const slot = objectsOnPath(scene, path.id).findIndex((o) => o.id === objectId)
+  const sceneMs = scene.duration !== undefined && scene.duration > 0 ? scene.duration * 1000 : Infinity
+  const sceneT = Number.isFinite(sceneMs) && t > 0 ? t % sceneMs : t
+  const look = hasAppearance(object.look) ? appearanceAt(object.look, sceneT, sceneMs) : undefined
+  const ownT = look ? Math.max(0, sceneT - Math.max(0, object.look?.startAt ?? 0) * 1000) : sceneT
+  const pose = smoothedPose(facingVersion(path), preparePath(path.points), slot, ownT, object.id)
+  const visible = look ? look.visible && look.opacity > 0.01 : true
+  const scale = (look?.scale ?? 1) * (object.middleSize !== undefined ? middleSizeAt(object.middleSize, pose.x, scene.width) : 1)
+  return { pose, visible, scale }
+}
+
+/**
  * Bigger in the middle: the size factor at x, from 1 at the scene's left and right edges (and beyond) to `middle` at its centre,
  * eased so it swells smoothly through the middle.
  */

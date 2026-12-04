@@ -1,8 +1,8 @@
-import { preparePath, smoothedPose } from '../../engine'
 import type { Point } from '../../engine'
 import { objectsOnPath } from '../../render/scene'
 import type { MotionObject, Scene } from '../../render/scene'
 import { inkBounds } from '../../render/drawObject'
+import { objectShownAt } from '../../render/renderScene'
 import type { Ctx2D, InkBounds } from '../../render/drawObject'
 
 let measurer: Ctx2D | null | undefined
@@ -52,19 +52,22 @@ export function halfSize(object: MotionObject): { hw: number; hh: number } {
 
 /**
  * The object under `p` (scene units) at moment `t` of the preview, the top-most first (the first path draws on top, and on a
- * path the later objects draw over the earlier ones). Hidden paths are skipped. The box is not turned with the object, which
- * is close enough for a click. Null when there is none.
+ * path the later objects draw over the earlier ones). Hidden paths are skipped, and so is anything not on screen at that
+ * moment (James, 2026-12-04: a click picks only what the scene shows). The box is not turned with the object, which is close
+ * enough for a click. Null when there is none.
  */
 export function objectAt(scene: Scene, t: number, p: Point, hiddenPathIds: ReadonlySet<string>): { objectId: string; pathId: string } | null {
   for (const path of scene.paths) {
     if (hiddenPathIds.has(path.id) || path.points.length < 2) continue
-    const prepared = preparePath(path.points)
     const objects = objectsOnPath(scene, path.id)
     for (let slot = objects.length - 1; slot >= 0; slot--) {
       const object = objects[slot]
-      const pose = smoothedPose(path, prepared, slot, t, object.id)
+      const shown = objectShownAt(scene, object.id, t)
+      if (!shown || !shown.visible) continue
+      const { pose, scale } = shown
       const ink = objectInk(object)
-      if (p.x - pose.x >= ink.left && p.x - pose.x <= ink.right && p.y - pose.y >= ink.top && p.y - pose.y <= ink.bottom) return { objectId: object.id, pathId: path.id }
+      const k = scale > 0 ? scale : 1
+      if (p.x - pose.x >= ink.left * k && p.x - pose.x <= ink.right * k && p.y - pose.y >= ink.top * k && p.y - pose.y <= ink.bottom * k) return { objectId: object.id, pathId: path.id }
     }
   }
   return null

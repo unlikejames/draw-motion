@@ -1,9 +1,7 @@
 import { scaledBy } from '../../store/objectEdits'
-import { preparePath, smoothedPose } from '../../engine'
 import type { Point } from '../../engine'
 import { objectTurn } from '../../render/drawObject'
-import { facingVersion } from '../../render/renderScene'
-import { objectsOnPath } from '../../render/scene'
+import { objectShownAt } from '../../render/renderScene'
 import type { MotionObject, Scene } from '../../render/scene'
 import { updateObject } from '../../store/objectEdits'
 import type { SceneEdit } from '../../store/documentEdits'
@@ -21,12 +19,16 @@ export function objectBox(scene: Scene, objectId: string, t: number, zoom: numbe
   const object = scene.objects.find((o) => o.id === objectId)
   const path = object ? scene.paths.find((p) => p.id === object.pathId) : undefined
   if (!object || !path || path.points.length < 2) return null
-  const slot = objectsOnPath(scene, path.id).findIndex((o) => o.id === objectId)
-  const pose = smoothedPose(facingVersion(path), preparePath(path.points), slot, t, objectId)
+  // drawn where the preview draws it; nothing to box while it is off screen (James, 2026-12-04)
+  const shown = objectShownAt(scene, objectId, t)
+  if (!shown || !shown.visible) return null
+  const pose = shown.pose
   const facing = object.faceDirection ?? path.motion.faceDirection
   const pad = BOX_PAD_PX / (zoom > 0 ? zoom : 1)
   // the box hugs the paint exactly (a text's letters, not its line box); its middle may sit off the pose, turned with it
-  const ink = objectInk(object)
+  const k = shown.scale > 0 ? shown.scale : 1
+  const raw = objectInk(object)
+  const ink = { left: raw.left * k, top: raw.top * k, right: raw.right * k, bottom: raw.bottom * k }
   const angle = (facing ? pose.angle : 0) + objectTurn(object)
   const mx = (ink.left + ink.right) / 2
   const my = (ink.top + ink.bottom) / 2

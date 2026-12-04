@@ -244,3 +244,4 @@
 - 2026-12-04: Text can curve along its path ("Curve along the path" switch on the Text card): each letter stands on the line, readable on paths drawn either way; long words no longer spill out of the Objects tiles; tests.
 - 2026-12-04: "In the middle" size (While it moves): an object grows as it nears the middle of the scene and shrinks as it leaves, like a carousel; tests.
 - 2026-12-04: Layers show when each object is on screen (a thin bar under its name, with a tick for now); the line above the scene can be dragged to jump to any moment; clicking a path or layer brings the scene to a moment when it is on screen; tests.
+- 2026-12-04: A click on the scene picks only what it shows at that moment (where it is drawn, at its size); an object off screen has no box; tests.
