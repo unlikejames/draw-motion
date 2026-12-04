@@ -490,8 +490,9 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       })}
       {/* Under the active scene, like a player (James, 2026-12-04, Figma "Room to breathe" option B): the line to jump to a
           moment, then the time so far under its left end and the scene's length under its right end. Never in an export. */}
-      {activeRect && motion ? (
+      {activeRect ? (
         <SceneScrub
+          idle={!motion}
           style={unscaled(activeRect.left, activeRect.top + activeRect.height + 16 * UI_SCALE)}
           width={activeRect.width / UI_SCALE}
           nowOf={nowOf}

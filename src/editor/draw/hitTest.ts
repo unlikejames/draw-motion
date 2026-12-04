@@ -1,6 +1,9 @@
 import type { Path, Point } from '../../engine'
 import type { Scene } from '../../render/scene'
+import { objectTurn } from '../../render/drawObject'
+import { objectShownAt } from '../../render/renderScene'
 import { UI_SCALE } from '../uiScale'
+import { objectInk } from './objectHit'
 import { nearestOnPolyline } from './bezier'
 import { boxCorners, orientedBox, toBoxFrame } from './transformPath'
 import type { BoxCorner, BoxSide, OrientedBox } from './transformPath'
@@ -32,17 +35,33 @@ export function moveBox(path: { points: readonly Point[]; rotation?: number }, z
 
 /**
  * The box the Move tool draws round the selection: one path's own (turned) box, or for two or more paths one plain box
- * round all of them (James, 2026-11-25). Hidden paths are left out. Null when nothing visible is selected.
+ * round all of them (James, 2026-11-25) that also holds every object on them as the preview draws it at moment `t` (James,
+ * 2026-12-04: picking several objects shows one box round them all, ready to group). Hidden paths are left out. Null when
+ * nothing visible is selected.
  */
-export function selectionBox(scene: Scene, ids: readonly string[], hidden: ReadonlySet<string>, zoom: number): OrientedBox | null {
+export function selectionBox(scene: Scene, ids: readonly string[], hidden: ReadonlySet<string>, zoom: number, t?: number): OrientedBox | null {
   const paths = scene.paths.filter((p) => ids.includes(p.id) && !hidden.has(p.id))
   if (paths.length === 0) return null
   if (ids.length === 1 && paths.length === 1) return moveBox(paths[0] as Path, zoom)
-  return orientedBox(
-    paths.flatMap((p) => p.points),
-    0,
-    BOX_PAD_PX / (zoom > 0 ? zoom : 1),
-  )
+  const points: Point[] = paths.flatMap((p) => p.points)
+  if (t !== undefined) {
+    const on = new Set(paths.map((p) => p.id))
+    for (const o of scene.objects) {
+      if (!on.has(o.pathId)) continue
+      const shown = objectShownAt(scene, o.id, t)
+      if (!shown || !shown.visible) continue
+      const path = paths.find((p) => p.id === o.pathId)
+      const k = shown.scale > 0 ? shown.scale : 1
+      const ink = objectInk(o)
+      const turn = ((o.faceDirection ?? path?.motion.faceDirection) ? shown.pose.angle : 0) + objectTurn(o)
+      const cos = Math.cos(turn)
+      const sin = Math.sin(turn)
+      for (const [x, y] of [[ink.left, ink.top], [ink.right, ink.top], [ink.right, ink.bottom], [ink.left, ink.bottom]] as const) {
+        points.push({ x: shown.pose.x + (x * cos - y * sin) * k, y: shown.pose.y + (x * sin + y * cos) * k })
+      }
+    }
+  }
+  return orientedBox(points, 0, BOX_PAD_PX / (zoom > 0 ? zoom : 1))
 }
 
 export type Hit =
@@ -61,6 +80,8 @@ export interface HitContext {
   hiddenPathIds: ReadonlySet<string>
   /** Screen pixels per scene unit. */
   zoom: number
+  /** The preview's moment, so the group box holds the objects where they are drawn. Absent: the paths' points only. */
+  t?: number
 }
 
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
@@ -86,7 +107,7 @@ export function hitTest(p: Point, ctx: HitContext): Hit {
   const visible = ctx.scene.paths.filter((path) => !ctx.hiddenPathIds.has(path.id))
   const group = ctx.selectedPathIds && ctx.selectedPathIds.length > 1 ? ctx.selectedPathIds : null
   const selected = group ? visible.find((path) => group.includes(path.id)) : visible.find((path) => path.id === ctx.selectedPathId)
-  const box = group ? selectionBox(ctx.scene, group, ctx.hiddenPathIds, zoom) : selected ? moveBox(selected, zoom) : null
+  const box = group ? selectionBox(ctx.scene, group, ctx.hiddenPathIds, zoom, ctx.t) : selected ? moveBox(selected, zoom) : null
   let inside = false
   if (selected && box) {
     const corners = boxCorners(box)

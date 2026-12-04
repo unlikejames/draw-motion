@@ -8,7 +8,7 @@ import { usePlayhead } from '../playhead'
  * to jump to any moment; playback pauses while you drag. Two small marks show when the selected object appears and leaves.
  * It never changes the scene: times are still set in the object's card.
  */
-export function SceneScrub({ style, width, nowOf, lengthMs, marks, onSeek }: {
+export function SceneScrub({ style, width, nowOf, lengthMs, marks, onSeek, idle = false }: {
   style: CSSProperties
   /** Its width on screen, in the overlay's own pixels. */
   width: number
@@ -18,11 +18,20 @@ export function SceneScrub({ style, width, nowOf, lengthMs, marks, onSeek }: {
   /** The selected object's on-screen start and end, in ms. Absent: no marks. */
   marks?: { start: number; end: number }
   onSeek: (ms: number) => void
+  /** Nothing moves yet (a blank scene): the line shows, greyed out, and does nothing (James, 4 Dec). */
+  idle?: boolean
 }) {
   const nowMs = nowOf(usePlayhead())
   const track = useRef<HTMLDivElement>(null)
   const dragging = useRef(false)
-  if (!(lengthMs > 0) || !(width > 0)) return null
+  if (!(width > 0)) return null
+  if (idle || !(lengthMs > 0)) {
+    return (
+      <div className="dm-scrub dm-scrub--idle" style={{ ...style, width }} aria-hidden="true">
+        <span className="dm-scrub__track" />
+      </div>
+    )
+  }
   const share = (ms: number) => Math.min(1, Math.max(0, ms / lengthMs))
   const timeAt = (e: { clientX: number }) => {
     const r = track.current?.getBoundingClientRect()

@@ -55,9 +55,10 @@ export function moveGroupFrom(originals: readonly Path[], d: Point): SceneEdit {
 }
 
 /** Resizes the group from `corner` (proportions kept, the opposite corner stays); every path's objects scale too. */
-export function resizeGroupFrom(originals: readonly Path[], d: Point, objects: readonly MotionObject[], corner: BoxCorner): SceneEdit {
+export function resizeGroupFrom(originals: readonly Path[], d: Point, objects: readonly MotionObject[], corner: BoxCorner, around?: Bounds): SceneEdit {
   return (scene) => {
-    const box = groupBounds(originals)
+    // the box on screen (it holds the objects too, James 4 Dec); the paths' own bounds when none is given
+    const box = around ?? groupBounds(originals)
     if (!box || !finite(d)) return scene
     const right = corner === 1 || corner === 2
     const down = corner === 2 || corner === 3
@@ -74,9 +75,9 @@ function stretchFor(size: number, d: number): number {
 }
 
 /** Stretches the group from one edge (the opposite edge stays). Only the paths stretch; objects keep their size. */
-export function stretchGroupFrom(originals: readonly Path[], d: Point, side: BoxSide): SceneEdit {
+export function stretchGroupFrom(originals: readonly Path[], d: Point, side: BoxSide, around?: Bounds): SceneEdit {
   return (scene) => {
-    const box = groupBounds(originals)
+    const box = around ?? groupBounds(originals)
     if (!box || !finite(d)) return scene
     const w = box.right - box.left
     const h = box.bottom - box.top

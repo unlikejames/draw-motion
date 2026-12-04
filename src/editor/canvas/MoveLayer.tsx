@@ -14,7 +14,7 @@ import type { OrientedBox } from '../draw/transformPath'
 import { BOX_PAD_PX } from '../draw/hitTest'
 import { objectNames } from '../objectLabel'
 import { selectionInk } from '../colour'
-import type { BoxCorner, BoxSide } from '../draw/transformPath'
+import type { BoxCorner, BoxSide, Bounds } from '../draw/transformPath'
 import type { MotionObject } from '../../render/scene'
 import { nearestOnPolyline } from '../draw/bezier'
 import { addPause } from '../../store/documentEdits'
@@ -53,9 +53,9 @@ interface Target {
 type Drag =
   /** `thenSelect`: a press on an object inside the selected path's box drags the path; a click that never moved picks it */
   | ({ kind: 'move'; thenSelect?: string } & Target)
-  | ({ kind: 'resize'; objects: MotionObject[]; corner: BoxCorner } & Target)
+  | ({ kind: 'resize'; objects: MotionObject[]; corner: BoxCorner; around?: Bounds } & Target)
   | ({ kind: 'rotate'; center: Point; startAngle: number } & Target)
-  | ({ kind: 'stretch'; side: BoxSide } & Target)
+  | ({ kind: 'stretch'; side: BoxSide; around?: Bounds } & Target)
   /** A selected object's box (task 7): a corner resizes it, just outside a corner rotates it. `resume`: play again after. */
   | { kind: 'objectResize'; original: MotionObject; box: OrientedBox; pad: number; resume: boolean; startScreen: Point; started: boolean }
   | { kind: 'objectRotate'; original: MotionObject; center: Point; startAngle: number; resume: boolean; startScreen: Point; started: boolean }
@@ -72,8 +72,8 @@ export interface Marquee {
 function dragEdit(d: Exclude<Drag, { kind: 'marquee' | 'objectResize' | 'objectRotate' }>, delta: Point, p: Point, snap: boolean): SceneEdit {
   const one = d.originals[0] as Path
   if (d.kind === 'move') return d.group ? moveGroupFrom(d.originals, delta) : movePathFrom(one, delta)
-  if (d.kind === 'resize') return d.group ? resizeGroupFrom(d.originals, delta, d.objects, d.corner) : resizePathFrom(one, delta, d.objects, d.corner)
-  if (d.kind === 'stretch') return d.group ? stretchGroupFrom(d.originals, delta, d.side) : stretchPathFrom(one, delta, d.side)
+  if (d.kind === 'resize') return d.group ? resizeGroupFrom(d.originals, delta, d.objects, d.corner, d.around) : resizePathFrom(one, delta, d.objects, d.corner)
+  if (d.kind === 'stretch') return d.group ? stretchGroupFrom(d.originals, delta, d.side, d.around) : stretchPathFrom(one, delta, d.side)
   const turnBy = Math.atan2(p.y - d.center.y, p.x - d.center.x) - d.startAngle
   return d.group ? rotateGroupFrom(d.originals, d.center, turnBy, snap) : rotatePathFrom(one, d.center, turnBy, snap)
 }
@@ -151,7 +151,7 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
 
   const selected = scene.paths.filter((p) => selectedPathIds.includes(p.id) && !hidden.has(p.id))
   const isGroup = selectedPathIds.length > 1
-  const box = selectedObjectId !== null ? objectBox(scene, selectedObjectId, getTime(), view.scale) : selectionBox(scene, selectedPathIds, hidden, view.scale)
+  const box = selectedObjectId !== null ? objectBox(scene, selectedObjectId, getTime(), view.scale) : selectionBox(scene, selectedPathIds, hidden, view.scale, getTime())
 
   const local = (e: ReactPointerEvent) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -167,6 +167,7 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
       selectedPathIds: own ? s.selectedPathIds : [],
       hiddenPathIds: s.hiddenPathIds,
       zoom: viewRef.current.scale,
+      t: getTime(),
     })
   }
 
@@ -272,14 +273,17 @@ export function MoveLayer({ view, spaceDown, getTime = () => 0 }: { view: View; 
     }
     s.selectPause(null)
     const target = { originals, group, start, startScreen: screen, started: false }
+    // a group's box holds its objects as drawn now (James, 4 Dec): its corners and edges resize and stretch round that box
+    const gb = group ? selectionBox(s.document, s.selectedPathIds, s.hiddenPathIds, viewRef.current.scale, getTime()) : null
+    const around: Bounds | undefined = gb ? { left: gb.center.x - gb.hw, top: gb.center.y - gb.hh, right: gb.center.x + gb.hw, bottom: gb.center.y + gb.hh } : undefined
     if (hit.kind === 'corner') {
       const ids = new Set(originals.map((p) => p.id))
       const objects = s.document.objects.filter((o) => ids.has(o.pathId))
-      drag.current = { kind: 'resize', objects, corner: hit.corner, ...target }
+      drag.current = { kind: 'resize', objects, corner: hit.corner, around, ...target }
     } else if (hit.kind === 'edge') {
-      drag.current = { kind: 'stretch', side: hit.side, ...target }
+      drag.current = { kind: 'stretch', side: hit.side, around, ...target }
     } else if (hit.kind === 'rotate') {
-      const b = selectionBox(s.document, s.selectedPathIds, s.hiddenPathIds, viewRef.current.scale)
+      const b = selectionBox(s.document, s.selectedPathIds, s.hiddenPathIds, viewRef.current.scale, getTime())
       if (!b) return
       const startAngle = Math.atan2(start.y - b.center.y, start.x - b.center.x)
       drag.current = { kind: 'rotate', center: b.center, startAngle, ...target }

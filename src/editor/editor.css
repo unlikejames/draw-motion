@@ -250,8 +250,9 @@
   display: flex;
   flex: none;
   align-items: center;
-  height: 58px;
-  padding: 4px 20px 0;
+  /* room above the ghost's raised pen (James, 4 Dec: too tight at the top) */
+  height: 66px;
+  padding: 8px 20px 0;
   box-sizing: border-box;
 }
 /* The dark panel (419:12226): padding 12, 20 between sections, 28 px corners at 60% smoothing, no lines */
@@ -2133,9 +2134,9 @@
 .dm-right {
   max-height: calc(100vh / var(--dm-ui-scale) - 20px);
 }
-/* the left panel stops 20 above the zoom pill (10 + 48 + 20 under it; James, 4 Dec: 10 was too tight); the list scrolls inside */
+/* the left panel stops 28 above the zoom pill (10 + 48 + 28 under it; James, 4 Dec: 10, then 20, were too tight); the list scrolls inside */
 .dm-left {
-  max-height: calc(100vh / var(--dm-ui-scale) - 88px);
+  max-height: calc(100vh / var(--dm-ui-scale) - 96px);
 }
 
 /* ---------- Spec 3: editing marks of the selected path (Figma 07 and 10): screen pixels, never in an export ---------- */
@@ -6993,4 +6994,12 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 .dm-clock__total {
   color: rgb(255 255 255 / 55%);
   font-weight: 500;
+}
+/* A blank scene (nothing moves yet): the line shows, greyed out, and takes no clicks (James, 4 Dec) */
+.dm-scrub--idle {
+  cursor: default;
+  pointer-events: none;
+}
+.dm-scrub--idle .dm-scrub__track {
+  background: rgb(255 255 255 / 10%);
 }

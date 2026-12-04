@@ -217,10 +217,12 @@ describe('Move tool: one box round a group', () => {
     both(store)
     const box = screen.getByTestId('move-box')
     expect(box.getAttribute('aria-label')).toMatch(/^2 paths selected/)
-    // exactly round scene 100..900 x 300..800 (no gap), at scale 0.5 and offset 100,50
-    expect(Number(box.getAttribute('x'))).toBeCloseTo(100 + 100 * 0.5)
-    expect(Number(box.getAttribute('width'))).toBeCloseTo(800 * 0.5)
-    expect(Number(box.getAttribute('height'))).toBeCloseTo(500 * 0.5)
+    // round the paths and their objects as drawn (James, 4 Dec): the circle of 80 at the square's start (300,300) and the circle
+    // of 40 at the line's start (100,800) widen the paths' 100..900 x 300..800 to 80..900 x 260..820; scale 0.5, offset 100,50
+    expect(Number(box.getAttribute('x'))).toBeCloseTo(100 + 80 * 0.5)
+    expect(Number(box.getAttribute('y'))).toBeCloseTo(50 + 260 * 0.5)
+    expect(Number(box.getAttribute('width'))).toBeCloseTo(820 * 0.5)
+    expect(Number(box.getAttribute('height'))).toBeCloseTo(560 * 0.5)
   })
 
   it('dragging a selected line moves every path of the group, in one undo step', () => {
@@ -238,20 +240,36 @@ describe('Move tool: one box round a group', () => {
   it('a corner resizes the whole group with its objects; the opposite corner stays', () => {
     const store = setup()
     both(store)
-    drag([900, 800], [1300, 800])
-    expect(boundsOf(pathOf(store, 'line').points)).toEqual({ left: 100, top: 1050, right: 1300, bottom: 1050 })
-    expect(boundsOf(pathOf(store, 'sq').points)).toEqual({ left: 400, top: 300, right: 700, bottom: 600 })
-    expect(sizeOf(store, 'o')).toBeCloseTo(120)
-    expect(sizeOf(store, 'p')).toBeCloseTo(60)
+    // the box's bottom-right corner (900,820) dragged right: everything scales about its top-left corner (80,260)
+    drag([900, 820], [1300, 820])
+    const k = sizeOf(store, 'o') / 80
+    expect(k).toBeGreaterThan(1.3)
+    expect(sizeOf(store, 'p')).toBeCloseTo(40 * k)
+    const line = boundsOf(pathOf(store, 'line').points)!
+    expect(line.left).toBeCloseTo(80 + 20 * k)
+    expect(line.right).toBeCloseTo(80 + 820 * k)
+    expect(line.top).toBeCloseTo(260 + 540 * k)
+    const sq = boundsOf(pathOf(store, 'sq').points)!
+    expect(sq.left).toBeCloseTo(80 + 220 * k)
+    expect(sq.top).toBeCloseTo(260 + 40 * k)
     expect(store.getState().undoStack).toHaveLength(1)
   })
 
   it('an edge stretches every path; objects keep their size', () => {
     const store = setup()
     both(store)
+    // the box's right edge (x 900) dragged 400 right: everything stretches from its left edge (x 80, the line's object)
     drag([916, 550], [1316, 550])
-    expect(boundsOf(pathOf(store, 'line').points)).toEqual({ left: 100, top: 800, right: 1300, bottom: 800 })
-    expect(boundsOf(pathOf(store, 'sq').points)).toEqual({ left: 400, top: 300, right: 700, bottom: 500 })
+    const sx = 1220 / 820
+    const line = boundsOf(pathOf(store, 'line').points)!
+    expect(line.left).toBeCloseTo(80 + 20 * sx)
+    expect(line.right).toBeCloseTo(80 + 820 * sx)
+    expect(line.top).toBeCloseTo(800)
+    const sq = boundsOf(pathOf(store, 'sq').points)!
+    expect(sq.left).toBeCloseTo(80 + 220 * sx)
+    expect(sq.right).toBeCloseTo(80 + 420 * sx)
+    expect(sq.top).toBeCloseTo(300)
+    expect(sq.bottom).toBeCloseTo(500)
     expect(sizeOf(store, 'o')).toBe(80)
     expect(store.getState().undoStack).toHaveLength(1)
   })
