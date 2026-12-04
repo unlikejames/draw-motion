@@ -9,6 +9,8 @@ text, and export a video ready to post. No timeline, no keyframes, no fear.
 
 **Live app:** https://trydrawmotion.vercel.app (desktop browser; Chrome, Edge or Safari for MP4, Firefox exports a GIF)
 
+**Demo video (2:45):** https://youtu.be/aO_EuLSlvcY
+
 Built for [Kiroween 2026](https://kiroween.devpost.com/), Resurrection category.
 
 ## Why it's a Resurrection
