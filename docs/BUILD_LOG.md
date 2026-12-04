@@ -246,3 +246,4 @@
 - 2026-12-04: Layers show when each object is on screen (a thin bar under its name, with a tick for now); the line above the scene can be dragged to jump to any moment; clicking a path or layer brings the scene to a moment when it is on screen; tests.
 - 2026-12-04: A click on the scene picks only what it shows at that moment (where it is drawn, at its size); an object off screen has no box; tests.
 - 2026-12-04: Layers rows get room (56 tall, 4 apart, 40 px pictures, the bar 12 px under the name); the line to jump to a moment and its two times sit under the scene like a player; with Lines off, a path's own Show line switch shows just its line; tests.
+- 2026-12-04: More room in the left panel: the logo row no longer squeezes (the ghost's pen is clear of the top), and the panel stops 20 above the zoom pill.

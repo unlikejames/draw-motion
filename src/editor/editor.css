@@ -243,13 +243,15 @@
   background: #565252;
   pointer-events: none;
 }
-/* The logo row (315:25426): 50 high, 20 from the left */
+/* The logo row (315:25426): 20 from the left, 58 high, the logo a little below centre (James, 2026-12-04: it was squeezed
+   to 44 by the panel's height, so the ghost's raised pen touched the panel's top edge) */
 .dm-left__home {
   position: relative;
   display: flex;
+  flex: none;
   align-items: center;
-  height: 50px;
-  padding: 0 20px;
+  height: 58px;
+  padding: 4px 20px 0;
   box-sizing: border-box;
 }
 /* The dark panel (419:12226): padding 12, 20 between sections, 28 px corners at 60% smoothing, no lines */
@@ -2131,9 +2133,9 @@
 .dm-right {
   max-height: calc(100vh / var(--dm-ui-scale) - 20px);
 }
-/* the left panel stops above the zoom pill (10 + 48 + 10 under it); the Paths or Layers list scrolls inside (James, 2 Dec) */
+/* the left panel stops 20 above the zoom pill (10 + 48 + 20 under it; James, 4 Dec: 10 was too tight); the list scrolls inside */
 .dm-left {
-  max-height: calc(100vh / var(--dm-ui-scale) - 78px);
+  max-height: calc(100vh / var(--dm-ui-scale) - 88px);
 }
 
 /* ---------- Spec 3: editing marks of the selected path (Figma 07 and 10): screen pixels, never in an export ---------- */
