@@ -250,9 +250,9 @@
   display: flex;
   flex: none;
   align-items: center;
-  /* room above the ghost's raised pen (James, 4 Dec: too tight at the top) */
-  height: 66px;
-  padding: 8px 20px 0;
+  /* 10 above the logo and 8 under it (James, 4 Dec: 20 and 12 were too much; 58 high was too tight) */
+  height: 52px;
+  padding: 2px 20px 0;
   box-sizing: border-box;
 }
 /* The dark panel (419:12226): padding 12, 20 between sections, 28 px corners at 60% smoothing, no lines */
@@ -1534,6 +1534,9 @@
   gap: 12px;
   overflow-x: hidden;
   overflow-y: auto;
+  /* a long card is cut by the column's own 28 px corners, like the left panel's list (James, 4 Dec), so the rounded end shows
+     and the part under it says there is more to scroll to */
+  border-radius: var(--dm-side-panel-radius);
   /* a long card scrolls inside the window with a thin bar, like the left list (James, 2 Dec); never sideways (3 Dec) */
   overscroll-behavior: contain;
   scrollbar-width: thin;
