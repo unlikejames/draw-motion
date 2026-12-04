@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { removePaths } from '../../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../../store/StoreContext'
 import { PathPanel } from './PathCard'
@@ -56,8 +57,9 @@ export function RightPanel({ onEditWithAI }: { onEditWithAI?: () => void } = {})
   const exists = useEditor((s) => s.document.paths.some((p) => p.id === s.selectedPathId))
   const sceneFocused = useSceneFocused()
   const objectId = useEditor((s) => (hasCard(s.document.objects.find((o) => o.id === s.selectedObjectId)) ? s.selectedObjectId : null))
+  const more = useMoreBelow()
   return (
-    <aside className="dm-right" aria-label="Settings for the selected path">
+    <aside ref={more.ref} className={more.below ? 'dm-right dm-right--more' : 'dm-right'} aria-label="Settings for the selected path" onScroll={more.check}>
       {objectId !== null ? (
         <ObjectPanel objectId={objectId} />
       ) : selectedPathIds.length > 1 ? (
@@ -69,4 +71,31 @@ export function RightPanel({ onEditWithAI }: { onEditWithAI?: () => void } = {})
       ) : null}
     </aside>
   )
+}
+
+/**
+ * True while the column has more to scroll to below (James, 2026-12-04): the bottom then fades a little, so a card cut by the
+ * column's rounded end is not taken for its end. Checked on scroll, on resize and when the card inside changes.
+ */
+export function useMoreBelow() {
+  const ref = useRef<HTMLElement>(null)
+  const [below, setBelow] = useState(false)
+  const check = () => {
+    const el = ref.current
+    if (el) setBelow(el.scrollHeight - el.scrollTop - el.clientHeight > 4)
+  }
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    check()
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(check) : null
+    ro?.observe(el)
+    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(check) : null
+    mo?.observe(el, { childList: true, subtree: true })
+    return () => {
+      ro?.disconnect()
+      mo?.disconnect()
+    }
+  }, [])
+  return { ref, below, check }
 }

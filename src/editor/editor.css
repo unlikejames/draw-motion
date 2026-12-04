@@ -1542,6 +1542,11 @@
   scrollbar-width: thin;
   scrollbar-color: rgb(255 255 255 / 22%) transparent;
 }
+/* more below: the last 64 px fade out, so it reads as "keep scrolling", not as the card's end (James, 4 Dec) */
+.dm-right--more {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent);
+}
 .dm-card {
   display: flex;
   flex-direction: column;
