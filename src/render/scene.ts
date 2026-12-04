@@ -21,6 +21,11 @@ interface ObjectBase {
   /** True: turns along the path as it moves; false: stays upright. Absent: the path's own setting (older scenes). */
   faceDirection?: boolean
   /**
+   * Bigger in the middle (James, 2026-12-04): its size when it passes the middle of the scene, 1 = the same size. It grows as
+   * it comes towards the middle and shrinks again as it leaves, like a carousel. Absent: 1 (off).
+   */
+  middleSize?: number
+  /**
    * Its name in the editor, set when it is added (James, 2026-11-25): a picture's cleaned-up file name, or a shape's type
    * with a number ("Star 2"). A text is named by its own words. Absent (older scenes): what it is. Never drawn.
    */

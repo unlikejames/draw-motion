@@ -212,6 +212,12 @@ export function WhileItMoves({ object }: { object: MotionObject }) {
     <Section title={spot ? 'Over time' : 'While it moves'}>
       <Pair label="Size" from={look?.scaleFrom ?? 1} to={look?.scaleTo ?? 1} step={0.05} min={0.1} max={3} onFrom={(v) => set({ scaleFrom: v })} onTo={(v) => set({ scaleTo: v })} />
       <Pair label="Opacity" from={look?.opacityFrom ?? 1} to={look?.opacityTo ?? 1} step={0.05} min={0} max={1} onFrom={(v) => set({ opacityFrom: v })} onTo={(v) => set({ opacityTo: v })} />
+      {/* Bigger in the middle (James, 2026-12-04): grows as it nears the middle of the scene, shrinks as it leaves */}
+      {spot ? null : (
+        <Row label="In the middle">
+          <Stepper label="Size in the middle" value={object.middleSize ?? 1} step={0.1} min={0.5} max={3} format={percent} onChange={(v) => edit(updateObject(object.id, { middleSize: Math.round(v * 100) / 100 }))} />
+        </Row>
+      )}
     </Section>
   )
 }

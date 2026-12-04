@@ -1,5 +1,5 @@
 import { appearanceAt, hasAppearance, normalizePauses, pointAt, preparePath, smoothedPose, spotAt } from '../engine'
-import type { Path, Pose, PoseCache, PreparedPath } from '../engine'
+import type { AppearanceState, Path, Pose, PoseCache, PreparedPath } from '../engine'
 import { drawObject, objectSize } from './drawObject'
 import { fillBackground } from './fill'
 import { PATH_LINE_COLOR, pathLineColour } from './lineColour'
@@ -92,6 +92,25 @@ function drawPauseMarkers(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: 
   ctx.restore()
 }
 
+/**
+ * Bigger in the middle: the size factor at x, from 1 at the scene's left and right edges (and beyond) to `middle` at its centre,
+ * eased so it swells smoothly through the middle.
+ */
+export function middleSizeAt(middle: number, x: number, width: number): number {
+  if (!(width > 0) || !Number.isFinite(middle) || middle === 1) return 1
+  const near = Math.max(0, 1 - Math.abs(x - width / 2) / (width / 2))
+  const eased = near * near * (3 - 2 * near)
+  return 1 + (middle - 1) * eased
+}
+
+/** Its look with Bigger in the middle applied (a plain look is made for an object that has none). */
+function withMiddleSize(object: MotionObject, pose: Pose, width: number, look: AppearanceState | undefined): AppearanceState | undefined {
+  if (object.middleSize === undefined || object.middleSize === 1) return look
+  const k = middleSizeAt(object.middleSize, pose.x, width)
+  const base: AppearanceState = look ?? { visible: true, opacity: 1, scale: 1, wipe: { left: 1, up: 1 } }
+  return { ...base, scale: base.scale * k }
+}
+
 /** True when a path runs mostly right to left, so text curved along it is laid the other way round to stay readable. */
 export function readsBackwards(path: Path): boolean {
   const first = path.points[0]
@@ -166,7 +185,8 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
           : undefined
       // curve along the path: the letters follow the line (a path drawn right to left lays them the other way, never upside down)
       const along = object.kind === 'text' && object.curve && !path.spot ? { prepared, reversed: readsBackwards(path) } : undefined
-      drawObject(ctx, object, pose, images, object.faceDirection ?? path.motion.faceDirection, look, spot, childSpot, along)
+      const sized = withMiddleSize(object, pose, scene.width, look)
+      drawObject(ctx, object, pose, images, object.faceDirection ?? path.motion.faceDirection, sized, spot, childSpot, along)
     })
   }
   // The selected path's line on top of every object; then every pause marker, on top as before (James, 2026-11-26), so a
