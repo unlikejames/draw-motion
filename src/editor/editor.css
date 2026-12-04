@@ -1542,10 +1542,19 @@
   scrollbar-width: thin;
   scrollbar-color: rgb(255 255 255 / 22%) transparent;
 }
-/* more below: the last 64 px fade out, so it reads as "keep scrolling", not as the card's end (James, 4 Dec) */
-.dm-right--more {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent);
+/* A long card ends like the left panel (James, 4 Dec): the content is cut 14 px above the column's rounded end, and a strip in
+   the panel's own colour with the same corners stays pinned there while there is more to scroll to. At the very end it sits
+   on the card's own bottom padding, so nothing changes there. No fade. */
+.dm-right::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  flex: none;
+  height: 14px;
+  margin-top: -26px;
+  border-radius: 0 0 var(--dm-side-panel-radius) var(--dm-side-panel-radius);
+  background: var(--dm-panel);
+  pointer-events: none;
 }
 .dm-card {
   display: flex;
