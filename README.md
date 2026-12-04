@@ -52,7 +52,7 @@ Projects also autosave in the browser. There is no account, and your photos aren
 
 ## Made with Draw Motion
 
-Small sellers are already posting videos made with Draw Motion. Cake shops, perfume stores and jersey sellers start with
+Small sellers are already making their own videos with Draw Motion. Cake shops, perfume stores and jersey sellers start with
 the product photos they already have. A path, a price and a few words become a short video that's ready for Instagram,
 TikTok or WhatsApp. No editing app needed.
 
