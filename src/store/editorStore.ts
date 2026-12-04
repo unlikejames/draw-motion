@@ -50,6 +50,7 @@ export interface ViewState {
   /** The object row the Pause point card edits. */
   selectedPauseObjectId: string | null
   tool: ToolId
+  /** Layers hidden with the eye. Hiding and showing are undo steps (James, 2026-12-04); each undo snapshot remembers this set. */
   hiddenPathIds: ReadonlySet<string>
   playing: boolean
   /** Zoom and pan of the workspace. Null means "fit" (follows the window size). View state: not in undo, not in the export. */
@@ -138,6 +139,7 @@ export interface EditorActions {
   removeObject(id: string): void
   selectPauseObject(id: string | null): void
   setTool(tool: ToolId): void
+  /** Hides or shows a layer. One undo step. */
   toggleHidden(pathId: string): void
   setPlaying(playing: boolean): void
   setView(view: View | null): void
@@ -209,6 +211,26 @@ export function onePath(id: string | null): Pick<ViewState, 'selectedPathId' | '
 export function somePaths(ids: readonly string[]): Pick<ViewState, 'selectedPathId' | 'selectedPathIds' | 'selectedObjectId'> {
   const unique = [...new Set(ids)]
   return unique.length === 1 ? onePath(unique[0] as string) : { selectedPathId: null, selectedPathIds: unique, selectedObjectId: null }
+}
+
+/**
+ * Which layers were hidden when each undo snapshot was taken (James, 2026-12-04): hiding and showing a layer is an undo step
+ * too, so undo and redo bring the eyes back with the scene.
+ */
+const hiddenAt = new WeakMap<Scene, ReadonlySet<string>>()
+
+/** `scene` for the undo or redo list, remembering which layers were hidden at that moment (a copy only when it already stands for another moment). */
+function snapshot(scene: Scene, hidden: ReadonlySet<string>): Scene {
+  const known = hiddenAt.get(scene)
+  const same = known !== undefined && known.size === hidden.size && [...known].every((id) => hidden.has(id))
+  const entry = known === undefined || same ? scene : { ...scene }
+  hiddenAt.set(entry, hidden)
+  return entry
+}
+
+/** The hidden layers to show with a scene taken back from the undo or redo list. */
+function hiddenFor(scene: Scene, fallback: ReadonlySet<string>): ReadonlySet<string> {
+  return hiddenAt.get(scene) ?? fallback
 }
 
 /** Keeps the selection true after the document changed under it (undo, redo). */
@@ -310,14 +332,14 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       recentColours: [],
 
       edit: (change) => {
-        const { document, gestureStart, undoStack, redoStack } = get()
+        const { document, gestureStart, undoStack, redoStack, hiddenPathIds } = get()
         const next = change(document)
         if (sameScene(next, document)) return
         if (gestureStart !== null) {
           set({ document: next })
           return
         }
-        const history = pushHistory({ undo: undoStack, redo: redoStack }, document)
+        const history = pushHistory({ undo: undoStack, redo: redoStack }, snapshot(document, hiddenPathIds))
         set({ document: next, undoStack: history.undo, redoStack: history.redo })
       },
 
@@ -326,22 +348,28 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       },
 
       endGesture: () => {
-        const { gestureStart, document, undoStack, redoStack } = get()
+        const { gestureStart, document, undoStack, redoStack, hiddenPathIds } = get()
         if (gestureStart === null) return
         if (sameScene(gestureStart, document)) {
           set({ gestureStart: null })
           return
         }
-        const history = pushHistory({ undo: undoStack, redo: redoStack }, gestureStart)
+        const history = pushHistory({ undo: undoStack, redo: redoStack }, snapshot(gestureStart, hiddenPathIds))
         set({ gestureStart: null, undoStack: history.undo, redoStack: history.redo })
       },
 
       undo: () => {
         settle()
         const state = get()
-        const step = undoHistory({ undo: state.undoStack, redo: state.redoStack }, state.document)
+        const step = undoHistory({ undo: state.undoStack, redo: state.redoStack }, snapshot(state.document, state.hiddenPathIds))
         if (!step) return
-        set({ document: step.value, undoStack: step.history.undo, redoStack: step.history.redo, ...repairSelection(state, step.value) })
+        set({
+          document: step.value,
+          hiddenPathIds: hiddenFor(step.value, state.hiddenPathIds),
+          undoStack: step.history.undo,
+          redoStack: step.history.redo,
+          ...repairSelection(state, step.value),
+        })
       },
 
       forgetPath: (id) => {
@@ -355,9 +383,15 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       redo: () => {
         settle()
         const state = get()
-        const step = redoHistory({ undo: state.undoStack, redo: state.redoStack }, state.document)
+        const step = redoHistory({ undo: state.undoStack, redo: state.redoStack }, snapshot(state.document, state.hiddenPathIds))
         if (!step) return
-        set({ document: step.value, undoStack: step.history.undo, redoStack: step.history.redo, ...repairSelection(state, step.value) })
+        set({
+          document: step.value,
+          hiddenPathIds: hiddenFor(step.value, state.hiddenPathIds),
+          undoStack: step.history.undo,
+          redoStack: step.history.redo,
+          ...repairSelection(state, step.value),
+        })
       },
 
       selectPath: (id) => {
@@ -428,9 +462,13 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       },
 
       toggleHidden: (pathId) => {
-        const next = new Set(get().hiddenPathIds)
+        // one undo step (James, 2026-12-04): undo shows or hides the layer again
+        settle()
+        const { document, undoStack, redoStack, hiddenPathIds } = get()
+        const next = new Set(hiddenPathIds)
         if (!next.delete(pathId)) next.add(pathId)
-        set({ hiddenPathIds: next })
+        const history = pushHistory({ undo: undoStack, redo: redoStack }, snapshot(document, hiddenPathIds))
+        set({ hiddenPathIds: next, undoStack: history.undo, redoStack: history.redo })
       },
 
       setPlaying: (playing) => set({ playing }),
@@ -438,9 +476,9 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
 
       addFinishedPath: (path, objects = []) => {
         settle()
-        const { document, undoStack, redoStack } = get()
+        const { document, undoStack, redoStack, hiddenPathIds } = get()
         const next: Scene = { ...document, paths: [path, ...document.paths], objects: [...document.objects, ...objects] }
-        const history = pushHistory({ undo: undoStack, redo: redoStack }, document)
+        const history = pushHistory({ undo: undoStack, redo: redoStack }, snapshot(document, hiddenPathIds))
         set({
           document: next,
           undoStack: history.undo,

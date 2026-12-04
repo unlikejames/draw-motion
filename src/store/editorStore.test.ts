@@ -130,7 +130,6 @@ describe('editor store: view state stays out of history', () => {
   type Op = (s: EditorStoreApi) => void
   const viewOp: fc.Arbitrary<Op> = fc.oneof(
     fc.constantFrom<ToolId>('move', 'freehand').map((t): Op => (s) => s.getState().setTool(t)),
-    fc.constantFrom('p1', 'p2', 'p3').map((id): Op => (s) => s.getState().toggleHidden(id)),
     fc.constantFrom<string | null>('p1', 'p2', 'p3', null).map((id): Op => (s) => s.getState().selectPath(id)),
     fc.boolean().map((b): Op => (s) => s.getState().setPlaying(b)),
     fc.constant<Op>((s) => s.getState().selectPause({ pathId: 'p1', index: 0 })),
@@ -140,7 +139,7 @@ describe('editor store: view state stays out of history', () => {
     fc.nat(5).map((id): Op => (s) => s.getState().dismissToast(id)),
   )
 
-  it('[PBT] tools, sub-tools, selection, points, draft, toasts, eye and playing never touch the document or the history', () => {
+  it('[PBT] tools, sub-tools, selection, points, draft, toasts and playing never touch the document or the history (the eye is an undo step since 4 Dec)', () => {
     fc.assert(
       fc.property(fc.array(viewOp, { maxLength: 40 }), (ops) => {
         const store = createEditorStore(makeTestScene())
@@ -253,5 +252,39 @@ describe('editor store: sub-tools, points and toasts', () => {
     expect(store.getState().toast?.text).toBe('two')
     store.getState().dismissToast(second)
     expect(store.getState().toast).toBeNull()
+  })
+})
+
+describe('editor store: hiding a layer is an undo step (James, 2026-12-04)', () => {
+  it('undo shows the layer again and redo hides it again', () => {
+    const store = createEditorStore(makeTestScene())
+    store.getState().toggleHidden('p1')
+    expect(store.getState().hiddenPathIds.has('p1')).toBe(true)
+    expect(store.getState().undoStack).toHaveLength(1)
+    store.getState().undo()
+    expect(store.getState().hiddenPathIds.has('p1')).toBe(false)
+    store.getState().redo()
+    expect(store.getState().hiddenPathIds.has('p1')).toBe(true)
+  })
+
+  it('walks back through hides and edits in order', () => {
+    const store = createEditorStore(makeTestScene())
+    store.getState().toggleHidden('p1')
+    store.getState().edit(withBackground('#222222'))
+    store.getState().toggleHidden('p1')
+    expect(store.getState().hiddenPathIds.has('p1')).toBe(false)
+    store.getState().undo()
+    expect(store.getState().hiddenPathIds.has('p1')).toBe(true)
+    expect(store.getState().document.background).toBe('#222222')
+    store.getState().undo()
+    expect(store.getState().hiddenPathIds.has('p1')).toBe(true)
+    expect(store.getState().document.background).not.toBe('#222222')
+    store.getState().undo()
+    expect(store.getState().hiddenPathIds.has('p1')).toBe(false)
+    store.getState().redo()
+    store.getState().redo()
+    store.getState().redo()
+    expect(store.getState().hiddenPathIds.has('p1')).toBe(false)
+    expect(store.getState().document.background).toBe('#222222')
   })
 })

@@ -144,11 +144,13 @@ describe('eye toggle', () => {
     expect(editorCss).not.toMatch(/\.dm-editor :focus[^-]/)
   })
 
-  it('does not select the row or change the history', async () => {
+  it('does not select the row, and is one undo step (James, 2026-12-04)', async () => {
     const store = setupStack()
     await userEvent.click(eye(2))
     expect(store.getState().selectedPathId).toBe('dev-path')
-    expect(store.getState().undoStack).toHaveLength(0)
+    expect(store.getState().undoStack).toHaveLength(1)
+    act(() => store.getState().undo())
+    expect(eye(2).getAttribute('aria-label')).toBe('Hide path')
   })
 
   it('[PBT] the rows always match the store: hidden rows say Show path, the others Hide path', () => {
