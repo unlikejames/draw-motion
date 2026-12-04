@@ -28,7 +28,9 @@ import { paintPreview, pausePaths } from './paintPreview'
 import { LABEL_SPACE, ZOOM_STEP, fitView, gridValues, panBy, zoomAt, wheelFactor } from './view'
 import { sceneToScreen } from './view'
 import type { Box, View } from './view'
-import { PLAY_FROM_START, isPlayFromStartKey, setPlayhead } from '../playhead'
+import { PLAY_FROM_START, SEEK, isPlayFromStartKey, setPlayhead } from '../playhead'
+import { SceneScrub } from './SceneScrub'
+import { onScreenRange } from '../../store/lookEdits'
 import { objectAt } from '../draw/objectHit'
 import { LinesSwitch } from './LinesSwitch'
 import { setSceneFocused, useSceneFocused } from '../sceneFocus'
@@ -282,6 +284,34 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   useEffect(() => showTime(), [scene, hidden, showTime])
   const lengthMs = useMemo(() => sceneLengthMs(scene, hidden), [scene, hidden])
 
+  // the line along the top of the scene: jump to a moment (playback pauses while you drag)
+  const seek = useCallback(
+    (ms: number, pause = true) => {
+      if (pause) storeApi.getState().setPlaying(false)
+      timeRef.current = Math.max(0, ms)
+      draw()
+      showTime()
+    },
+    [storeApi, draw, showTime],
+  )
+  // a click on a row in the Paths or Layers list brings the scene to a moment when it is on screen
+  useEffect(() => {
+    const onSeek = (e: Event) => {
+      const d = (e as CustomEvent<{ ms: number; pause?: boolean }>).detail
+      if (d && Number.isFinite(d.ms)) seek(d.ms, d.pause === true)
+    }
+    window.addEventListener(SEEK, onSeek)
+    return () => window.removeEventListener(SEEK, onSeek)
+  }, [seek])
+  const nowOf = useCallback((playhead: number) => readoutTime(scene, playhead, hidden), [scene, hidden])
+  const selectedObjectId = useEditor((s) => s.selectedObjectId)
+  const marks = useMemo(() => {
+    const o = selectedObjectId ? scene.objects.find((x) => x.id === selectedObjectId) : undefined
+    if (!o || lengthMs <= 0) return undefined
+    const r = onScreenRange(o.look, lengthMs / 1000)
+    return { start: r.start * 1000, end: r.end * 1000 }
+  }, [selectedObjectId, scene, lengthMs])
+
   /** The preview's current moment, so a click can find the object under the pointer. */
   const getTime = useCallback(() => timeRef.current, [])
 
@@ -460,6 +490,16 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
           </span>
           <span className="dm-readout__total">{clock(lengthMs)}</span>
         </div>
+      ) : null}
+      {activeRect && motion ? (
+        <SceneScrub
+          style={unscaled(activeRect.left, activeRect.top - 9 * UI_SCALE)}
+          width={activeRect.width / UI_SCALE}
+          nowOf={nowOf}
+          lengthMs={lengthMs}
+          marks={marks}
+          onSeek={seek}
+        />
       ) : null}
       <DrawLayer view={view} spaceDown={spaceDown} getTime={getTime} />
       {linesHidden ? null : <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} onRemove={onRemove} onlyPathIds={pausePaths(selectedPathIds, selectedPause)} />}

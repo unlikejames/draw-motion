@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { KeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from 'react'
+import type { MotionObject } from '../render/scene'
 import { MAX_PATH_NAME, gapForPointer, movePath, pathName, pathNumberIndex, renamePath, targetIndexForGap } from '../store/documentEdits'
 import { useEditor, useEditorStoreApi } from '../store/StoreContext'
 import { figma } from './figma'
@@ -9,6 +10,9 @@ import dragDots from './assets/figma/drag-dots-muted.svg'
 import { ObjectPicture } from './panels/ObjectPicture'
 import { objectLabel, objectNames } from './objectLabel'
 import { moveInTrain, updateObject } from '../store/objectEdits'
+import { onScreenRange, sceneSeconds } from '../store/lookEdits'
+import { getPlayhead, seekTo, subscribePlayhead } from './playhead'
+import { showMomentFor } from './showMoment'
 
 /** One row of either list: what it shows and what it does. */
 export interface StackItem {
@@ -24,6 +28,8 @@ export interface StackItem {
   onSelect: (additive: boolean) => void
   onToggleEye: () => void
   onRename: (name: string) => void
+  /** Layers only: when the object is on screen, in seconds, and the scene's length (the thin bar under its name). */
+  onScreen?: { start: number; end: number; length: number }
 }
 
 interface RowProps {
@@ -112,6 +118,7 @@ export function MotionRow({ item, number, count, dragging, slide = 0, onGrab, on
           {item.picture({ selected, hidden })}
           <span className="dm-row__text">
             <span className="dm-row__name">{name}</span>
+            {item.onScreen ? <ShowsBar {...item.onScreen} /> : null}
           </span>
         </button>
       )}
@@ -120,6 +127,39 @@ export function MotionRow({ item, number, count, dragging, slide = 0, onGrab, on
       </button>
     </li>
   )
+}
+
+const secs = (s: number) => `${(Math.round(s * 10) / 10).toFixed(1)} s`
+
+/**
+ * Under a layer's name (James, 2026-12-04): a thin bar of the whole scene with the part when this object is on screen, and a tick
+ * at the moment the preview is showing (it follows the CSS variable --dm-now set on the list). Read-only: times are set in the card.
+ */
+export function ShowsBar({ start, end, length }: { start: number; end: number; length: number }) {
+  const l = length > 0 ? length : 1
+  const left = Math.min(1, Math.max(0, start / l))
+  const right = Math.min(1, Math.max(left, end / l))
+  return (
+    <span className="dm-shows" title={`On screen ${secs(start)} – ${secs(end)}`} aria-label={`On screen ${secs(start)} to ${secs(end)}`}>
+      <span className="dm-shows__bar" style={{ left: `${left * 100}%`, width: `${(right - left) * 100}%` }} />
+      <span className="dm-shows__now" aria-hidden="true" />
+    </span>
+  )
+}
+
+/** Keeps --dm-now (0 to 1, how far the scene has played) on an element, without a React render each frame. */
+function useNowVariable(ref: { current: HTMLElement | null }, lengthMs: number) {
+  useEffect(() => {
+    const set = () => {
+      const el = ref.current
+      if (!el) return
+      const t = getPlayhead()
+      const share = lengthMs > 0 ? (((t % lengthMs) + lengthMs) % lengthMs) / lengthMs : 0
+      el.style.setProperty('--dm-now', share.toFixed(4))
+    }
+    set()
+    return subscribePlayhead(set)
+  }, [ref, lengthMs])
 }
 
 /** The card shown when the scene has no paths yet (Figma 273:5764). */
@@ -232,6 +272,13 @@ export function MotionStack() {
   const hiddenPathIds = useEditor((s) => s.hiddenPathIds)
   const [tab, setTab] = useState<StackTab>('paths')
 
+  // a click on a row brings the scene to a moment when that path's objects (or that object) are on screen (James, 4 Dec)
+  const jumpTo = (list: readonly MotionObject[]) => {
+    const st = store.getState()
+    const ms = showMomentFor(st.document, list, getPlayhead())
+    if (ms !== null) seekTo(ms)
+  }
+
   const pathItems: StackItem[] = paths
     .filter((p) => !p.spot)
     .map((path) => ({
@@ -242,7 +289,11 @@ export function MotionStack() {
       selected: selectedPathIds.includes(path.id),
       hidden: hiddenPathIds.has(path.id),
       eyeLabel: { hide: 'Hide path', show: 'Show path' },
-      onSelect: (additive) => (additive ? store.getState().toggleSelectPath(path.id) : store.getState().selectPath(path.id)),
+      onSelect: (additive) => {
+        if (additive) store.getState().toggleSelectPath(path.id)
+        else store.getState().selectPath(path.id)
+        jumpTo(objects.filter((o) => o.pathId === path.id))
+      },
       onToggleEye: () => store.getState().toggleHidden(path.id),
       onRename: (name) => store.getState().edit(renamePath(path.id, name)),
     }))
@@ -250,6 +301,10 @@ export function MotionStack() {
   const names = objectNames(objects)
   // the first row draws on top: paths in order, and on a path the later objects draw over the earlier ones
   const layerObjects = paths.flatMap((p) => objects.filter((o) => o.pathId === p.id).reverse())
+  const scene = useEditor((s) => s.document)
+  const length = sceneSeconds(scene)
+  const stackRef = useRef<HTMLElement>(null)
+  useNowVariable(stackRef, length * 1000)
   const layerItems: StackItem[] = layerObjects.map((object) => ({
     id: object.id,
     pathId: object.pathId,
@@ -262,8 +317,12 @@ export function MotionStack() {
     selected: selectedObjectId === object.id,
     hidden: hiddenPathIds.has(object.pathId),
     eyeLabel: { hide: 'Hide', show: 'Show' },
-    onSelect: () => store.getState().selectObject(object.id),
+    onSelect: () => {
+      store.getState().selectObject(object.id)
+      jumpTo([object])
+    },
     onToggleEye: () => store.getState().toggleHidden(object.pathId),
+    onScreen: { ...onScreenRange(object.look, length), length },
     onRename: (name) => {
       const clean = name.trim().slice(0, MAX_PATH_NAME)
       if (clean) store.getState().edit(updateObject(object.id, { name: clean }))
@@ -285,7 +344,7 @@ export function MotionStack() {
   }
 
   return (
-    <section className="dm-stack" aria-label={tab === 'paths' ? 'Paths' : 'Layers'}>
+    <section ref={stackRef} className="dm-stack" aria-label={tab === 'paths' ? 'Paths' : 'Layers'}>
       <div className="dm-stack__head">
         <div className="dm-stackswitch" role="tablist" aria-label="Show">
           {(['paths', 'layers'] as const).map((t) => (

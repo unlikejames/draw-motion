@@ -2119,6 +2119,7 @@
 .dm-toasts,
 .dm-stage__label,
 .dm-readout,
+.dm-scrub,
 .dm-subtoolbar,
 .dm-pause-popover,
 .dm-canvas-hint,
@@ -6848,4 +6849,106 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 .dm-start__wave--echo {
   background: none;
   pointer-events: none;
+}
+
+/* Layers: when each object is on screen (James, 2026-12-04). The pale track is the whole scene, the bar its time on screen,
+   the tick the moment the preview shows (--dm-now on the list). Read-only. */
+.dm-row__text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+}
+.dm-shows {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 140px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 12%);
+}
+.dm-shows__bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 3px;
+  border-radius: 2px;
+  background: #cfc8c0;
+}
+.dm-row--selected .dm-shows__bar {
+  background: #a99bf7;
+}
+.dm-row--hidden .dm-shows__bar {
+  opacity: 0.35;
+}
+.dm-shows__now {
+  position: absolute;
+  top: -3px;
+  left: calc(var(--dm-now, 0) * 100%);
+  width: 1.5px;
+  height: 10px;
+  border-radius: 1px;
+  background: rgb(255 255 255 / 90%);
+  transform: translateX(-50%);
+}
+.dm-row--hidden .dm-shows__now {
+  opacity: 0.4;
+}
+
+/* The line along the top of the active scene (James, 2026-12-04): drag or click to jump to a moment. */
+.dm-scrub {
+  position: absolute;
+  z-index: 3;
+  height: 10px;
+  transform: translateY(-50%);
+  cursor: ew-resize;
+  touch-action: none;
+  outline: none;
+}
+.dm-scrub__track,
+.dm-scrub__played {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 3px;
+  border-radius: 2px;
+  transform: translateY(-50%);
+}
+.dm-scrub__track {
+  right: 0;
+  background: rgb(255 255 255 / 15%);
+}
+.dm-scrub__played {
+  background: #6d5df6;
+}
+.dm-scrub__mark {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 9px;
+  border-radius: 1px;
+  background: #a99bf7;
+  transform: translate(-50%, -50%);
+}
+.dm-scrub__handle {
+  position: absolute;
+  top: 50%;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 3px solid #6d5df6;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+.dm-scrub:hover .dm-scrub__handle,
+.dm-scrub:focus-visible .dm-scrub__handle,
+.dm-scrub:active .dm-scrub__handle {
+  opacity: 1;
+}
+.dm-scrub:focus-visible .dm-scrub__track {
+  box-shadow: 0 0 0 2px rgb(169 155 247 / 60%);
 }
