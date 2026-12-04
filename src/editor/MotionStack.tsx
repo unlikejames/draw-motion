@@ -62,7 +62,7 @@ export function MotionRow({ item, number, count, dragging, slide = 0, onGrab, on
   }
   return (
     <li
-      className={['dm-row', selected ? 'dm-row--selected' : '', hidden ? 'dm-row--hidden' : '', dragging ? 'dm-row--dragging' : ''].filter(Boolean).join(' ')}
+      className={['dm-row', item.onScreen ? 'dm-row--timed' : '', selected ? 'dm-row--selected' : '', hidden ? 'dm-row--hidden' : '', dragging ? 'dm-row--dragging' : ''].filter(Boolean).join(' ')}
       data-path-id={item.pathId}
       data-row-id={item.id}
       style={slide ? { transform: `translateY(${slide}px)` } : undefined}
@@ -311,7 +311,7 @@ export function MotionStack() {
     name: names.get(object.id) ?? objectLabel(object),
     picture: ({ hidden }) => (
       <span className={hidden ? 'dm-layer-pic dm-layer-pic--faded' : 'dm-layer-pic'}>
-        <ObjectPicture object={object} size={26} />
+        <ObjectPicture object={object} size={32} />
       </span>
     ),
     selected: selectedObjectId === object.id,

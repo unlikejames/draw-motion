@@ -47,6 +47,8 @@ const DIRECTIONS = [
 export function MoreOptions({ pathId }: { pathId: string }) {
   const store = useEditorStoreApi()
   const path = useEditor((s) => s.document.paths.find((p) => p.id === pathId))
+  const linesHidden = useEditor((s) => s.linesHidden)
+  const linesKept = useEditor((s) => s.linesKept)
   if (!path) return null
   const { motion } = path
   const direction = motion.direction ?? 'forward'
@@ -113,7 +115,18 @@ export function MoreOptions({ pathId }: { pathId: string }) {
         <span className="dm-motion__divider" aria-hidden="true" />
         <Switch id="dm-reverse" label="Back and forth" on={motion.reverse} onChange={(on) => edit(setReverse(pathId, on))} />
       </div>
-      <Switch id="dm-show-line" label="Show line while editing" on={path.showLine !== false} onChange={(on) => edit(setShowLine(pathId, on))} />
+      {/* with "Lines" off this switch shows just this path's line (James, 2026-12-04); with it on, it hides or shows the line as before */}
+      <Switch
+        id="dm-show-line"
+        label="Show line while editing"
+        on={linesHidden ? linesKept.has(pathId) && path.showLine !== false : path.showLine !== false}
+        onChange={(on) => {
+          if (linesHidden) {
+            if (on && path.showLine === false) edit(setShowLine(pathId, true))
+            store.getState().keepLine(pathId, on)
+          } else edit(setShowLine(pathId, on))
+        }}
+      />
     </div>
   )
 }

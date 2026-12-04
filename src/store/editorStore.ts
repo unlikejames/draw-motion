@@ -61,6 +61,11 @@ export interface ViewState {
   moreOptionsOpen: boolean
   /** "Lines" by the zoom (James, 2 Dec): every path line hidden while editing (they are never in the video). Not saved. */
   linesHidden: boolean
+  /**
+   * Paths whose line still shows while "Lines" is off (James, 2026-12-04): their own "Show line while editing" switched on while
+   * every other line is hidden. Not saved, not in undo.
+   */
+  linesKept: ReadonlySet<string>
   /** The text being typed into on the canvas (double-click, James 2 Dec): the canvas leaves it out while the editor shows it. */
   editingTextId: string | null
   /** The Custom colour picker's recent colours (R7b.6): newest first, at most 6. For the whole project, saved with it; not in undo. */
@@ -146,6 +151,8 @@ export interface EditorActions {
   setSubTool(id: SubToolId | null): void
   setMoreOptionsOpen(open: boolean): void
   setLinesHidden(hidden: boolean): void
+  /** While "Lines" is off: show this path's line anyway, or hide it again. */
+  keepLine(pathId: string, keep: boolean): void
   setEditingText(id: string | null): void
   /** Puts a colour first in the recent colours (no repeats, at most 6). */
   addRecentColour(hex: string): void
@@ -298,6 +305,7 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
       toast: null,
       moreOptionsOpen: false,
       linesHidden: false,
+      linesKept: new Set<string>(),
       editingTextId: null,
       recentColours: [],
 
@@ -450,7 +458,13 @@ export function createEditorStore(initial: Scene, options: { sceneId?: string; s
 
       setMoreOptionsOpen: (open) => set({ moreOptionsOpen: open }),
 
-      setLinesHidden: (hidden) => set({ linesHidden: hidden }),
+      setLinesHidden: (hidden) => set({ linesHidden: hidden, linesKept: new Set<string>() }),
+      keepLine: (pathId, keep) => {
+        const next = new Set(get().linesKept)
+        if (keep) next.add(pathId)
+        else next.delete(pathId)
+        set({ linesKept: next })
+      },
       setEditingText: (id) => set({ editingTextId: id }),
 
       addRecentColour: (hex) => set({ recentColours: withRecent(get().recentColours, hex) }),

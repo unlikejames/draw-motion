@@ -33,7 +33,7 @@ function setup(scene: Scene) {
   return store
 }
 const playButton = () => document.querySelector('.dm-play') as HTMLButtonElement
-const readout = () => document.querySelector('.dm-readout') as HTMLElement
+const readout = () => document.querySelector('.dm-clock') as HTMLElement
 
 describe('playback only runs when something rides a path', () => {
   it('hasMotion: needs an object on a path that exists', () => {

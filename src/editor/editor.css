@@ -2120,6 +2120,7 @@
 .dm-stage__label,
 .dm-readout,
 .dm-scrub,
+.dm-clock,
 .dm-subtoolbar,
 .dm-pause-popover,
 .dm-canvas-hint,
@@ -6853,18 +6854,35 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 
 /* Layers: when each object is on screen (James, 2026-12-04). The pale track is the whole scene, the bar its time on screen,
    the tick the moment the preview shows (--dm-now on the list). Read-only. */
-.dm-row__text {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-  min-width: 0;
+/* A Layers row with its bar (James, 2026-12-04, Figma "Room to breathe"): 56 tall, 4 apart, a 40 px picture, the name at
+   the top and the bar 12 px under it, clear of the row's edge (like Apple Music's queue rows) */
+.dm-stack__list:has(.dm-row--timed) {
+  gap: 4px;
+}
+.dm-row--timed {
+  flex: none;
+  height: 56px;
+  padding: 0 8px;
+}
+.dm-row--timed .dm-row__select {
+  gap: 12px;
+  height: 40px;
+}
+.dm-row--timed .dm-layer-pic {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
+.dm-row--timed .dm-row__text {
+  align-self: stretch;
+  justify-content: flex-start;
+  gap: 12px;
+  padding-top: 2px;
 }
 .dm-shows {
   position: relative;
   display: block;
   width: 100%;
-  max-width: 140px;
   height: 4px;
   border-radius: 2px;
   background: rgb(255 255 255 / 12%);
@@ -6901,7 +6919,7 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 .dm-scrub {
   position: absolute;
   z-index: 3;
-  height: 10px;
+  height: 20px;
   transform: translateY(-50%);
   cursor: ew-resize;
   touch-action: none;
@@ -6912,7 +6930,7 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   position: absolute;
   top: 50%;
   left: 0;
-  height: 3px;
+  height: 4px;
   border-radius: 2px;
   transform: translateY(-50%);
 }
@@ -6936,8 +6954,8 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
   position: absolute;
   top: 50%;
   box-sizing: border-box;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border: 3px solid #6d5df6;
   border-radius: 50%;
   background: #fff;
@@ -6951,4 +6969,26 @@ body:has(> .dm-rstage) > .dm-sizemenu-at {
 }
 .dm-scrub:focus-visible .dm-scrub__track {
   box-shadow: 0 0 0 2px rgb(169 155 247 / 60%);
+}
+
+/* Under the line (option B): the time so far under its left end, white; the length under its right end, grey */
+.dm-clock {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 14px;
+  font: 600 11px/14px Inter, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.dm-clock__now {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--dm-white);
+}
+.dm-clock__total {
+  color: rgb(255 255 255 / 55%);
+  font-weight: 500;
 }

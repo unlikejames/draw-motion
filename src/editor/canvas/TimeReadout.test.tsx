@@ -64,12 +64,13 @@ describe('time readout in the editor', () => {
     )
     return store
   }
-  const readout = () => document.querySelector('.dm-readout') as HTMLElement
+  const readout = () => document.querySelector('.dm-clock') as HTMLElement
 
-  it('sits on the active scene\'s name line, "00:00 / 00:03"; the dot only while playing', () => {
+  it('sits under the active scene like a player (James, 4 Dec): "00:00" left, "00:03" right; the dot only while playing', () => {
     const store = setup(false)
     expect(readout().getAttribute('role')).toBe('timer')
-    expect(readout().textContent).toBe('00:00/00:03')
+    expect(readout().querySelector('.dm-clock__now')?.textContent).toBe('00:00')
+    expect(readout().querySelector('.dm-clock__total')?.textContent).toBe('00:03')
     expect(readout().querySelector('.dm-readout__dot')).toBeNull()
     act(() => store.getState().setPlaying(true))
     expect(readout().querySelector('.dm-readout__dot')).toBeTruthy()
@@ -79,8 +80,8 @@ describe('time readout in the editor', () => {
     const store = setup(false)
     const id = store.getState().document.paths[0]?.id ?? ''
     act(() => store.getState().edit(setSpeed(id, 0)))
-    expect(readout().querySelector('.dm-readout__total')?.textContent).toBe(clock(sceneLengthMs(store.getState().document)))
-    expect(readout().querySelector('.dm-readout__total')?.textContent).toBe('00:10')
+    expect(readout().querySelector('.dm-clock__total')?.textContent).toBe(clock(sceneLengthMs(store.getState().document)))
+    expect(readout().querySelector('.dm-clock__total')?.textContent).toBe('00:10')
   })
 
   it('is Inter 13 with tabular numbers, the Figma colours, and never in an export', () => {

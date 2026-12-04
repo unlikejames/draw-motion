@@ -10,6 +10,7 @@ import { SceneWave } from './SceneWave'
 import { clock, readoutTime, sceneLengthMs } from './timeReadout'
 import { PoseCache, pointAt, preparePath } from '../../engine'
 import type { ImageStore } from '../../render/imageStore'
+import type { Scene } from '../../render/scene'
 import { useImageLibrary, useLibraryVersion } from '../imageLibrary'
 import { useFontLibrary, useFontVersion, useSceneFonts } from '../fonts/FontContext'
 import { advanceTime, timeOnPlay } from '../../render/playback'
@@ -25,7 +26,7 @@ import { PauseMarkers } from './PauseMarkers'
 import { PausePopover } from '../panels/PauseCard'
 import { DRAFT_ID, draftPath } from '../tools/freehandTool'
 import { paintPreview, pausePaths } from './paintPreview'
-import { LABEL_SPACE, ZOOM_STEP, fitView, gridValues, panBy, zoomAt, wheelFactor } from './view'
+import { FOOT_SPACE, LABEL_SPACE, ZOOM_STEP, fitView, gridValues, panBy, zoomAt, wheelFactor } from './view'
 import { sceneToScreen } from './view'
 import type { Box, View } from './view'
 import { PLAY_FROM_START, SEEK, isPlayFromStartKey, setPlayhead } from '../playhead'
@@ -42,7 +43,12 @@ export { LABEL_SPACE }
 /** A screen position (workspace pixels) for a part drawn inside the UI scale: CSS zoom multiplies its left and top too. */
 /** Fit as the editor uses it: the label space and the largest size both follow the UI scale. */
 export function fitEditorView(scene: { width: number; height: number }, region: Box): View {
-  return fitView(scene, region, LABEL_SPACE * UI_SCALE, fitMaxScale())
+  return fitView(scene, region, LABEL_SPACE * UI_SCALE, fitMaxScale(), FOOT_SPACE * UI_SCALE)
+}
+
+/** "Lines" off: every path's line hidden except the ones kept with their own switch. */
+export function withKeptLines(scene: Scene, kept: ReadonlySet<string>): Scene {
+  return { ...scene, paths: scene.paths.map((p) => (kept.has(p.id) ? { ...p, showLine: true } : { ...p, showLine: false })) }
 }
 
 export function unscaled(x: number, y: number): { left: number; top: number } {
@@ -105,6 +111,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
   const scene = useEditor((s) => s.document)
   const hidden = useEditor((s) => s.hiddenPathIds)
   const linesHidden = useEditor((s) => s.linesHidden)
+  const linesKept = useEditor((s) => s.linesKept)
   const editingTextId = useEditor((s) => s.editingTextId)
   const playing = useIsPlaying()
   const motion = useEditor((s) => hasMotion(s.document))
@@ -174,7 +181,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
     const ratio = window.devicePixelRatio || 1
-    const { document, hiddenPathIds, draft: drawing, selectedPause: pause, currentSceneId, selectedPathIds, linesHidden, editingTextId } = storeApi.getState()
+    const { document, hiddenPathIds, draft: drawing, selectedPause: pause, currentSceneId, selectedPathIds, linesHidden, linesKept, editingTextId } = storeApi.getState()
     const v = viewRef.current
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, canvas.width, canvas.height)
@@ -193,7 +200,8 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
     // "Lines" off: no path lines (the one being drawn still shows)
     // the text being typed into on the canvas is shown by its editor, not drawn twice
     const typing = editingTextId ? { ...document, objects: document.objects.filter((o) => o.id !== editingTextId) } : document
-    const lined = linesHidden ? { ...typing, paths: typing.paths.map((p) => ({ ...p, showLine: false })) } : typing
+    // a path whose own switch is on keeps its line while the rest are hidden (James, 2026-12-04)
+    const lined = linesHidden ? withKeptLines(typing, linesKept) : typing
     const scene = drawing ? { ...lined, paths: [draftPath(drawing), ...lined.paths] } : lined
     paintPreview(ctx, {
       scene,
@@ -219,7 +227,7 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
       canvas.height = Math.round(size.height * ratio)
     }
     draw()
-  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion, libraryVersion, fontVersion, draft, selectedPause, selectedPathIds, others, row, linesHidden, editingTextId])
+  }, [draw, size.width, size.height, view.scale, view.x, view.y, scene, hidden, imageVersion, libraryVersion, fontVersion, draft, selectedPause, selectedPathIds, others, row, linesHidden, linesKept, editingTextId])
 
   // Pressing Play on a finished scene starts it again.
   useEffect(() => {
@@ -480,20 +488,11 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
           setSceneFocused(true)
         }} onRename={(name) => storeApi.getState().renameScene(s.id, name)} onDelete={() => deleteSceneWithUndo(storeApi, s.id, sceneDisplayName(s.name, i))} />
       })}
-      {/* "● 00:03 / 00:08" above the active scene's top-right corner, on its name's line (Figma 317:9603); never in an export */}
-      {activeRect ? (
-        <div className="dm-readout" style={unscaled(activeRect.left + activeRect.width, activeRect.top - LABEL_SPACE * UI_SCALE)} role="timer" aria-label={`${clock(shownMs)} of ${clock(lengthMs)}`}>
-          {playing ? <span className="dm-readout__dot" aria-hidden="true" /> : null}
-          <span className="dm-readout__now">{clock(shownMs)}</span>
-          <span className="dm-readout__slash" aria-hidden="true">
-            /
-          </span>
-          <span className="dm-readout__total">{clock(lengthMs)}</span>
-        </div>
-      ) : null}
+      {/* Under the active scene, like a player (James, 2026-12-04, Figma "Room to breathe" option B): the line to jump to a
+          moment, then the time so far under its left end and the scene's length under its right end. Never in an export. */}
       {activeRect && motion ? (
         <SceneScrub
-          style={unscaled(activeRect.left, activeRect.top - 9 * UI_SCALE)}
+          style={unscaled(activeRect.left, activeRect.top + activeRect.height + 16 * UI_SCALE)}
           width={activeRect.width / UI_SCALE}
           nowOf={nowOf}
           lengthMs={lengthMs}
@@ -501,8 +500,17 @@ export function PreviewCanvas({ loadImages = loadSampleImages, onViewChange }: {
           onSeek={seek}
         />
       ) : null}
+      {activeRect ? (
+        <div className="dm-clock" style={{ ...unscaled(activeRect.left, activeRect.top + activeRect.height + 28 * UI_SCALE), width: activeRect.width / UI_SCALE }} role="timer" aria-label={`${clock(shownMs)} of ${clock(lengthMs)}`}>
+          <span className="dm-clock__now">
+            {playing ? <span className="dm-readout__dot" aria-hidden="true" /> : null}
+            {clock(shownMs)}
+          </span>
+          <span className="dm-clock__total">{clock(lengthMs)}</span>
+        </div>
+      ) : null}
       <DrawLayer view={view} spaceDown={spaceDown} getTime={getTime} />
-      {linesHidden ? null : <PauseMarkers scene={scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} onRemove={onRemove} onlyPathIds={pausePaths(selectedPathIds, selectedPause)} />}
+      {linesHidden && linesKept.size === 0 ? null : <PauseMarkers scene={linesHidden ? withKeptLines(scene, linesKept) : scene} hiddenPathIds={hidden} view={view} width={size.width} height={size.height} selected={selectedPause} onActivate={onActivate} onRemove={onRemove} onlyPathIds={pausePaths(selectedPathIds, selectedPause)} />}
       {popover ? (
         <PausePopover
           key={`${popover.pathId}:${popover.index}`}

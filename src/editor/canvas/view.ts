@@ -29,6 +29,8 @@ export const MAX_SCALE = 8
 export const FIT_MAX_SCALE = 658 / 1920
 /** The label above the scene (15px) and the gap under it (8px). */
 export const LABEL_SPACE = 23
+/** Under the active scene: the line to jump to a moment and its two times (James, 2026-12-04: like a player). */
+export const FOOT_SPACE = 44
 /** One step of Cmd or Ctrl + plus or minus. */
 export const ZOOM_STEP = 1.25
 
@@ -38,10 +40,10 @@ export function clampScale(scale: number): number {
 }
 
 /** The "fit" view: the scene (with its label above it) centred in the free area between the bars, never bigger than Figma's size. */
-export function fitView(scene: { width: number; height: number }, region: Box, labelSpace = LABEL_SPACE, maxScale = FIT_MAX_SCALE): View {
-  const room = { w: Math.max(1, region.width), h: Math.max(1, region.height - labelSpace) }
+export function fitView(scene: { width: number; height: number }, region: Box, labelSpace = LABEL_SPACE, maxScale = FIT_MAX_SCALE, footSpace = 0): View {
+  const room = { w: Math.max(1, region.width), h: Math.max(1, region.height - labelSpace - footSpace) }
   const scale = clampScale(Math.min(maxScale, room.w / Math.max(1, scene.width), room.h / Math.max(1, scene.height)))
-  const blockHeight = labelSpace + scene.height * scale
+  const blockHeight = labelSpace + scene.height * scale + footSpace
   return {
     scale,
     x: region.left + (region.width - scene.width * scale) / 2,
