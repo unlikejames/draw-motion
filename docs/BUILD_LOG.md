@@ -241,3 +241,4 @@
 - 2026-11-30: Motion playbook in the system prompt (inspiration), concept gets personality/feeling/motionIdea, variety via previousMotion, copywriter words; stand-in follows; tests.
 - 2026-12-02: An AI setup is the next feature, so it's off in this version (AI_ENABLED). The code and tests are kept for it (VITE_AI_ENABLED, default off): entry points, prompt box, stage, wave; size row on the start screen; /api/setup never called; code and tests kept.
 - 2026-12-02: Playback only runs when an object rides a path: an empty scene is idle (Play, still webs, 00:00); the first object starts playback, the last one removed stops it; templates, Play/Pause and a paused project unchanged.
+- 2026-12-04: Text can curve along its path ("Curve along the path" switch on the Text card): each letter stands on the line, readable on paths drawn either way; long words no longer spill out of the Objects tiles; tests.

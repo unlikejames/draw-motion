@@ -1,4 +1,5 @@
-import type { AppearanceState, Pose, SpotState } from '../engine'
+import { angleAt, pointAt } from '../engine'
+import type { AppearanceState, Pose, PreparedPath, SpotState } from '../engine'
 import type { ImageStore } from './imageStore'
 import type { GroupChild, MotionObject } from './scene'
 import { isOutline, traceOutline } from './shapes'
@@ -197,7 +198,18 @@ export function objectTurn(object: MotionObject): number {
  * Draws one object, centred on its pose. It turns along the path when it faces its direction (its own setting, or the
  * path's when it has none: `facing`), plus its own Rotate. `look`: its opacity, scale and wipe at this moment. Never throws.
  */
-export function drawObject(ctx: Ctx2D, object: MotionObject, pose: Pose, images: ImageStore, facing = true, look?: AppearanceState, spot?: SpotState, childSpot?: ChildSpot): void {
+export function drawObject(ctx: Ctx2D, object: MotionObject, pose: Pose, images: ImageStore, facing = true, look?: AppearanceState, spot?: SpotState, childSpot?: ChildSpot, along?: Along): void {
+  if (object.kind === 'text' && object.curve && along && along.prepared.total > 0) {
+    ctx.save()
+    try {
+      drawCurvedText(ctx, object, pose, along, look, spot)
+    } catch {
+      // a bad object must not stop the rest of the frame
+    } finally {
+      ctx.restore()
+    }
+    return
+  }
   ctx.save()
   try {
     // on the spot: a nudge on screen (Bob), then an extra turn (Spin, Sway) and size (Breathe) around its own centre
@@ -366,6 +378,100 @@ export function inkBounds(ctx: Ctx2D, object: MotionObject): InkBounds {
     })
     return b
   } finally {
+    ctx.restore()
+  }
+}
+
+/** The path a curved text follows, and whether its letters run against the path's direction to stay readable. */
+export interface Along {
+  prepared: PreparedPath
+  /** True when the path is drawn right to left: the letters are laid the other way round so they are never upside down. */
+  reversed: boolean
+}
+
+/** The fraction (0-1) along the path of the point nearest to x, y. */
+export function nearestFraction(prepared: PreparedPath, x: number, y: number): number {
+  const pts = prepared.points
+  if (pts.length < 2 || prepared.total <= 0) return 0
+  let best = Infinity
+  let at = 0
+  for (let k = 0; k < pts.length - 1; k++) {
+    const a = pts[k]
+    const b = pts[k + 1]
+    const dx = b.x - a.x
+    const dy = b.y - a.y
+    const len2 = dx * dx + dy * dy
+    const u = len2 > 0 ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / len2)) : 0
+    const px = a.x + u * dx - x
+    const py = a.y + u * dy - y
+    const d = px * px + py * py
+    if (d < best) {
+      best = d
+      at = (prepared.cumulative[k] + u * Math.sqrt(len2)) / prepared.total
+    }
+  }
+  return at
+}
+
+/** A point and the direction of the path at a distance along it, carried straight on past either end. */
+function alongAt(prepared: PreparedPath, f: number): { x: number; y: number; angle: number } {
+  const c = Math.max(0, Math.min(1, f))
+  const p = pointAt(prepared, c)
+  const angle = angleAt(prepared, c)
+  const over = (f - c) * prepared.total
+  return { x: p.x + Math.cos(angle) * over, y: p.y + Math.sin(angle) * over, angle }
+}
+
+function mixColour(a: string, b: string, t: number): string {
+  const hex = (h: string) => {
+    const v = h.replace('#', '')
+    const full = v.length === 3 ? [...v].map((ch) => ch + ch).join('') : v.slice(0, 6)
+    const n = parseInt(full, 16)
+    return Number.isNaN(n) ? null : [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+  }
+  const x = hex(a)
+  const y = hex(b)
+  if (!x || !y) return a
+  return `rgb(${x.map((v, k) => Math.round(v + (y[k] - v) * t)).join(',')})`
+}
+
+/**
+ * Curve along the path (James, 2026-12-04): the words in one line, each letter standing on the path where it falls, turned
+ * with the path there. The middle of the words rides where the object is. Appear and Leave (fade, pop, blur, type), Breathe,
+ * Bob and the extra turn still work; a gradient runs from the first letter to the last.
+ */
+function drawCurvedText(ctx: Ctx2D, object: Extract<MotionObject, { kind: 'text' }>, pose: Pose, along: Along, look?: AppearanceState, spot?: SpotState): void {
+  const { prepared, reversed } = along
+  ctx.font = textFont(object)
+  ctx.textBaseline = 'middle'
+  ctx.textAlign = 'center'
+  const words = object.text.replace(/\s*\n\s*/g, ' ')
+  const chars = [...words]
+  if (chars.length === 0) return
+  const full = widthOf(ctx, words, object.fontSize)
+  const size = (look?.scale ?? 1) * (spot?.scale ?? 1)
+  const centre = nearestFraction(prepared, pose.x, pose.y)
+  const flip = reversed ? -1 : 1
+  const letters = look?.letters ?? 1
+  const shown = letters < 1 ? Math.round(Math.max(0, letters) * chars.length) : chars.length
+  if (look && look.opacity !== 1) ctx.globalAlpha = look.opacity
+  if (look?.blur && look.blur > 0.2 && 'filter' in ctx) ctx.filter = `blur(${look.blur.toFixed(1)}px)`
+  const extra = objectTurn(object) + (look?.turn ?? 0) + (spot?.angle ?? 0)
+  let before = ''
+  for (let k = 0; k < shown; k++) {
+    const ch = chars[k]
+    const left = widthOf(ctx, before, object.fontSize)
+    before += ch
+    const right = widthOf(ctx, before, object.fontSize)
+    const offset = ((left + right) / 2 - full / 2) * size
+    const at = alongAt(prepared, centre + (flip * offset) / prepared.total)
+    ctx.save()
+    ctx.translate(at.x + (spot?.dx ?? 0), at.y + (spot?.dy ?? 0))
+    ctx.rotate(at.angle + (reversed ? Math.PI : 0) + extra)
+    if (size !== 1) ctx.scale(size, size)
+    const t = chars.length > 1 ? k / (chars.length - 1) : 0
+    ctx.fillStyle = typeof object.fill === 'string' ? object.fill : mixColour(object.fill.from, object.fill.to, t)
+    ctx.fillText(ch, 0, 0)
     ctx.restore()
   }
 }

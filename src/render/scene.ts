@@ -52,6 +52,8 @@ export type MotionObject =
       textAlign?: TextAlign
       /** The text wraps to lines no wider than this, in scene pixels. Absent: one line. */
       maxWidth?: number
+      /** True: the letters follow the curve of its path, in one line (James, 2026-12-04). Absent: a straight block. */
+      curve?: boolean
     })
   /**
    * A group (James, 2026-12-02): several objects that move, appear and loop as one. Each child sits at `at`, its centre's offset

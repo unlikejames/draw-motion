@@ -1596,6 +1596,17 @@
 .dm-tile__text {
   font: 800 13px Inter, system-ui, sans-serif;
 }
+/* Long words stay inside the tile: at most two lines, broken anywhere, cut with an ellipsis (James, 2026-12-04) */
+.dm-tile .dm-tile__text {
+  display: -webkit-box;
+  max-width: 54px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 .dm-tile--add {
   gap: 4px;
   padding: 0;
@@ -1633,6 +1644,7 @@
 .dm-tile__select {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;

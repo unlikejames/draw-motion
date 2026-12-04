@@ -6,7 +6,9 @@ import chevron from '../assets/figma/font-chevron.svg'
 import { useFontLibrary } from '../fonts/FontContext'
 import { weightAfterSwitch } from '../fonts/fonts'
 import { FontMenu } from './FontMenu'
-import { CardShell, PutOnPathButton, TurnWithPath } from './ObjectCard'
+import { CardShell, PutOnPathButton, TurnWithPath, useOnTheSpot } from './ObjectCard'
+import { figma } from '../figma'
+import switchOn from '../assets/figma/card-switch-on.svg'
 import { ColourRow } from './ColourRow'
 import { Row, Section, Segmented, Stepper } from './Controls'
 import { TimingSections, WhileItMoves } from './LookSections'
@@ -115,6 +117,7 @@ export function TextCard({ object, name }: { object: TextObject; name: string })
         <PutOnPathButton object={object} />
       </div>
       <TurnWithPath object={object} hint={false} />
+      <CurveAlongPath object={object} />
       <Section title="Style">
         {/* font and size side by side (James, 2026-12-02): the font takes the room, the size its own */}
         <div className="dm-mrow dm-textfont">
@@ -146,5 +149,33 @@ export function TextCard({ object, name }: { object: TextObject; name: string })
       <TimingSections object={object} />
       <WhileItMoves object={object} />
     </CardShell>
+  )
+}
+
+/** "Curve along the path" (James, 2026-12-04): on, the letters follow the line of the path in one line. One undo step. */
+function CurveAlongPath({ object }: { object: TextObject }) {
+  const store = useEditorStoreApi()
+  const spot = useOnTheSpot(object)
+  const on = object.curve === true
+  // on the spot there is no line to follow
+  if (spot) return null
+  return (
+    <div className="dm-objcard__switch">
+      <span className="dm-switch-row__text">
+        <span id="dm-curve-label" className="dm-objcard__switch-label">
+          Curve along the path
+        </span>
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-labelledby="dm-curve-label"
+        className="dm-switch dm-objcard__toggle"
+        onClick={() => store.getState().edit(updateObject(object.id, { curve: !on }))}
+      >
+        <img src={on ? switchOn : figma.motion.switchOff} alt="" width={40} height={24} />
+      </button>
+    </div>
   )
 }

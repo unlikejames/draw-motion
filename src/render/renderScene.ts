@@ -92,6 +92,13 @@ function drawPauseMarkers(ctx: Ctx2D, path: Path, prepared: PreparedPath, unit: 
   ctx.restore()
 }
 
+/** True when a path runs mostly right to left, so text curved along it is laid the other way round to stay readable. */
+export function readsBackwards(path: Path): boolean {
+  const first = path.points[0]
+  const last = path.points[path.points.length - 1]
+  return !!first && !!last && last.x < first.x
+}
+
 const facing = new WeakMap<Path, Path>()
 
 /** The path with face direction on, the same object for the same path, so the smoothing cache is not restarted each frame. */
@@ -157,7 +164,9 @@ export function renderScene(ctx: Ctx2D, fullScene: Scene, t: number, options: Re
         object.kind === 'group' && object.children.some((c) => c.spot)
           ? (c: MotionObject) => (c.spot ? spotAt(c.spot, sceneT, sceneMs, c.spot.kind === 'bob' ? objectSize(ctx, c).height : 0) : undefined)
           : undefined
-      drawObject(ctx, object, pose, images, object.faceDirection ?? path.motion.faceDirection, look, spot, childSpot)
+      // curve along the path: the letters follow the line (a path drawn right to left lays them the other way, never upside down)
+      const along = object.kind === 'text' && object.curve && !path.spot ? { prepared, reversed: readsBackwards(path) } : undefined
+      drawObject(ctx, object, pose, images, object.faceDirection ?? path.motion.faceDirection, look, spot, childSpot, along)
     })
   }
   // The selected path's line on top of every object; then every pause marker, on top as before (James, 2026-11-26), so a
