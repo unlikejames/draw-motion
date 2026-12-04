@@ -248,4 +248,4 @@
 - 2026-12-04: Layers rows get room (56 tall, 4 apart, 40 px pictures, the bar 12 px under the name); the line to jump to a moment and its two times sit under the scene like a player; with Lines off, a path's own Show line switch shows just its line; tests.
 - 2026-12-04: More room in the left panel: the logo row no longer squeezes (the ghost's pen is clear of the top), and the panel stops 20 above the zoom pill.
 - 2026-12-04: Two or more objects picked show one box round all of them (it resizes and stretches round that box); a blank scene shows its line greyed out; more room above the logo and above the zoom pill; tests.
-- 2026-12-04: The right column's long cards end in its own rounded corners, like the left panel; the logo has 10 above and 8 under it.
+- 2026-12-04: The right column's long cards end in its own rounded corners, like the left panel; the logo has 8 above and 8 under it.

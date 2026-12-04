@@ -250,9 +250,9 @@
   display: flex;
   flex: none;
   align-items: center;
-  /* 10 above the logo and 8 under it (James, 4 Dec: 20 and 12 were too much; 58 high was too tight) */
-  height: 52px;
-  padding: 2px 20px 0;
+  /* 8 above the logo and 8 under it (James, 4 Dec) */
+  height: 50px;
+  padding: 0 20px;
   box-sizing: border-box;
 }
 /* The dark panel (419:12226): padding 12, 20 between sections, 28 px corners at 60% smoothing, no lines */
